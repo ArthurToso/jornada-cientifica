@@ -4,8 +4,10 @@ import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,6 +76,26 @@ public class SubmissaoService {
     @Transactional(readOnly = true)
     public Optional<SubmissaoDTO> buscarPorIdSeExistir(UUID submissaoId) {
         return submissaoRepository.findById(submissaoId).map(SubmissaoDTO::de);
+    }
+
+    /**
+     * Regra 4 — "valor do momento" de uma etapa: o conteudo da submissao mais recente
+     * APROVADA; se nenhuma foi aprovada ainda, o da mais recente enviada.
+     *
+     * Este e o UNICO lugar onde essa decisao de dois passos existe. Nenhum controller,
+     * nenhuma outra service e nenhuma tela pode recalcular isso — quem precisar do
+     * valor atual de uma etapa chama aqui.
+     */
+    @Transactional(readOnly = true)
+    public Optional<SubmissaoDTO> valorDoMomento(UUID jornadaId, UUID etapaId) {
+        List<Submissao> aprovadas = submissaoRepository.buscarComDecisaoMaisRecentesPrimeiro(
+                jornadaId, etapaId, Decisao.APROVADO, Limit.of(1));
+        if (!aprovadas.isEmpty()) {
+            return Optional.of(SubmissaoDTO.de(aprovadas.get(0)));
+        }
+        return submissaoRepository
+                .findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId)
+                .map(SubmissaoDTO::de);
     }
 
     private void validarConteudo(EtapaDTO etapa, String conteudo) {

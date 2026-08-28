@@ -1,9 +1,11 @@
 package br.ufpr.jornadacientifica.comum.api;
 
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.CredenciaisInvalidasException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -26,6 +28,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ProblemDetail tratarRecursoNaoEncontrado(RecursoNaoEncontradoException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflitoDeEstadoException.class)
+    public ProblemDetail tratarConflitoDeEstado(ConflitoDeEstadoException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * Lancada pelo JPA quando o @Version de uma entidade detecta que outra transacao
+     * ja alterou aquela linha. Sem este handler cairia no catch generico e viraria 500,
+     * escondendo do cliente que a acao dele so precisa ser refeita.
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ProblemDetail tratarConflitoDeConcorrencia(ObjectOptimisticLockingFailureException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Este item foi alterado por outra acao enquanto voce trabalhava nele. Tente de novo.");
     }
 
     @ExceptionHandler(AccessDeniedException.class)

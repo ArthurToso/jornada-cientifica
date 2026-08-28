@@ -4,10 +4,12 @@ import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Limit;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +17,8 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -120,5 +124,52 @@ class SubmissaoServiceTest {
         assertThat(historico).hasSize(2);
         assertThat(historico.get(0).numeroVersao()).isEqualTo(2);
         assertThat(historico.get(1).numeroVersao()).isEqualTo(1);
+    }
+
+    /**
+     * Regra 4, primeiro caso: existe submissao aprovada, entao o valor do momento e o
+     * conteudo dela — mesmo que o aluno ja tenha enviado uma versao mais nova depois
+     * (que ainda esta EM_ANALISE).
+     */
+    @Test
+    void valorDoMomentoDeveSerAAprovadaMaisRecenteQuandoExisteAlguma() {
+        Submissao aprovada = new Submissao(jornadaId, etapaId, 2, "Titulo aprovado", alunoId);
+        when(submissaoRepository.buscarComDecisaoMaisRecentesPrimeiro(eq(jornadaId), eq(etapaId), eq(Decisao.APROVADO), any(Limit.class)))
+                .thenReturn(List.of(aprovada));
+
+        Optional<SubmissaoDTO> resultado = submissaoService.valorDoMomento(jornadaId, etapaId);
+
+        assertThat(resultado).isPresent();
+        assertThat(resultado.get().conteudo()).isEqualTo("Titulo aprovado");
+    }
+
+    /**
+     * Regra 4, segundo caso: nenhuma submissao aprovada ainda, entao cai para a mais
+     * recente enviada.
+     */
+    @Test
+    void valorDoMomentoDeveCairParaAMaisRecenteEnviadaQuandoNenhumaFoiAprovada() {
+        Submissao maisRecente = new Submissao(jornadaId, etapaId, 3, "Ultima tentativa", alunoId);
+        when(submissaoRepository.buscarComDecisaoMaisRecentesPrimeiro(eq(jornadaId), eq(etapaId), eq(Decisao.APROVADO), any(Limit.class)))
+                .thenReturn(List.of());
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.of(maisRecente));
+
+        Optional<SubmissaoDTO> resultado = submissaoService.valorDoMomento(jornadaId, etapaId);
+
+        assertThat(resultado).isPresent();
+        assertThat(resultado.get().conteudo()).isEqualTo("Ultima tentativa");
+    }
+
+    @Test
+    void valorDoMomentoDeveSerVazioQuandoNaoHaNenhumaSubmissao() {
+        when(submissaoRepository.buscarComDecisaoMaisRecentesPrimeiro(eq(jornadaId), eq(etapaId), eq(Decisao.APROVADO), any(Limit.class)))
+                .thenReturn(List.of());
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.empty());
+
+        Optional<SubmissaoDTO> resultado = submissaoService.valorDoMomento(jornadaId, etapaId);
+
+        assertThat(resultado).isEmpty();
     }
 }

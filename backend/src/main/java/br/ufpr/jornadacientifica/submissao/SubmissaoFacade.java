@@ -9,10 +9,10 @@ import java.util.UUID;
 
 /**
  * Unico ponto de entrada do modulo {@code submissao} para os demais modulos. Nenhum
- * outro modulo consome isso ainda nesta fatia (Feedback, na proxima fatia, fica no
- * mesmo modulo e acessa Submissao direto via repository) — mas o padrao arquitetural
- * exige a Facade junto das entidades, nao so quando surge o primeiro consumidor
- * externo (mesmo criterio usado em IdentidadeFacade e JornadaFacade).
+ * outro modulo consome isso ainda — Feedback fica no mesmo modulo e acessa Submissao
+ * direto via repository — mas o padrao arquitetural exige a Facade junto das
+ * entidades, nao so quando surge o primeiro consumidor externo (mesmo criterio usado
+ * em IdentidadeFacade e JornadaFacade).
  */
 @Component
 public class SubmissaoFacade {
@@ -25,5 +25,10 @@ public class SubmissaoFacade {
 
     public Optional<SubmissaoDTO> obterSubmissao(UUID submissaoId) {
         return submissaoService.buscarPorIdSeExistir(submissaoId);
+    }
+
+    /** Regra 4 — ver SubmissaoService.valorDoMomento. */
+    public Optional<SubmissaoDTO> obterValorDoMomento(UUID jornadaId, UUID etapaId) {
+        return submissaoService.valorDoMomento(jornadaId, etapaId);
     }
 }
