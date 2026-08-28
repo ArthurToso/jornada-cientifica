@@ -116,7 +116,8 @@ Cada pasta sob `br.ufpr.jornadacientifica.` é um **módulo**. Estrutura interna
 ```
 submissao/
 ├── api/            # controllers REST + DTOs de entrada/saída
-├── dominio/        # entidades JPA, enums, regras de negócio, eventos
+│   └── evento/     # eventos de dominio que OUTRO módulo escuta (contrato público)
+├── dominio/        # entidades JPA, enums, regras de negócio, eventos internos
 ├── aplicacao/      # services (casos de uso, @Transactional)
 ├── infra/          # repositories Spring Data
 └── SubmissaoFacade.java   # ÚNICO ponto de entrada para outros módulos
@@ -131,6 +132,11 @@ submissao/
   (`ApplicationEventPublisher` + `@TransactionalEventListener`).
   Exemplo: `submissao` publica `SubmissaoAprovadaEvent`; `gamificacao` escuta e concede XP.
   `submissao` não conhece `gamificacao`.
+- **Evento que outro módulo vai escutar mora em `api/evento/`, nunca em `dominio/`.**
+  A classe do evento é um contrato público (mesmo raciocínio de DTO) — se morasse em
+  `dominio/evento/`, o módulo que escuta precisaria importar `dominio` de outro módulo,
+  violando a regra acima. Evento que só o próprio módulo publica e escuta (nenhum outro
+  módulo depende dele) pode ficar em `dominio/evento/`.
 - **Sem foreign key entre tabelas de módulos diferentes.** Guarde o UUID e resolva via Facade.
 - Cada módulo prefixa suas tabelas: `sub_submissao`, `gam_emblema`, `idt_usuario`.
 
