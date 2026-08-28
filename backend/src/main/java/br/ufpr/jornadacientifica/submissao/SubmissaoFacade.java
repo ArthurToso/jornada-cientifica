@@ -1,0 +1,29 @@
+package br.ufpr.jornadacientifica.submissao;
+
+import br.ufpr.jornadacientifica.submissao.aplicacao.SubmissaoService;
+import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Unico ponto de entrada do modulo {@code submissao} para os demais modulos. Nenhum
+ * outro modulo consome isso ainda nesta fatia (Feedback, na proxima fatia, fica no
+ * mesmo modulo e acessa Submissao direto via repository) — mas o padrao arquitetural
+ * exige a Facade junto das entidades, nao so quando surge o primeiro consumidor
+ * externo (mesmo criterio usado em IdentidadeFacade e JornadaFacade).
+ */
+@Component
+public class SubmissaoFacade {
+
+    private final SubmissaoService submissaoService;
+
+    public SubmissaoFacade(SubmissaoService submissaoService) {
+        this.submissaoService = submissaoService;
+    }
+
+    public Optional<SubmissaoDTO> obterSubmissao(UUID submissaoId) {
+        return submissaoService.buscarPorIdSeExistir(submissaoId);
+    }
+}
