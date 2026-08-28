@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <jjwt.version>0.13.0</jjwt.version>
     </properties>
 
     <dependencies>
@@ -53,6 +54,36 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Geracao e validacao de JWT. jjwt-api e a API compilada contra o codigo;
+             jjwt-impl e jjwt-jackson so entram em tempo de execucao (o codigo nunca
+             chama classe delas diretamente), por isso scope runtime nas duas. -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Le backend/.env e expoe cada chave como property source, com o mesmo
+             relaxed binding de uma variavel de ambiente de verdade (JORNADA_JWT_SEGREDO
+             vira jornada.jwt.segredo). Segredos ficam fora do que o git versiona. -->
+        <dependency>
+            <groupId>me.paulschwarz</groupId>
+            <artifactId>spring-dotenv</artifactId>
+            <version>5.1.0</version>
         </dependency>
 
         <dependency>

@@ -5,6 +5,14 @@ spring:
     username: jornada
     password: jornada
 
+jornada:
+  jwt:
+    # Vem de backend/.env (nao versionado — ver .gitignore), lido pelo spring-dotenv.
+    # Sem valor padrao aqui de proposito: se faltar backend/.env, a aplicacao deve
+    # falhar ao subir em vez de usar um segredo hardcoded silenciosamente.
+    segredo: "${JORNADA_JWT_SEGREDO}"
+    expiracao-minutos: 120
+
 logging:
   level:
     br.ufpr.jornadacientifica: DEBUG
