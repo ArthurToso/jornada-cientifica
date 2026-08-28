@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: jornada-cientifica
+  autoconfigure:
+    # Autenticacao e feita manualmente em AuthService (e-mail + BCrypt), sem
+    # AuthenticationManager/UserDetailsService do Spring Security. Sem excluir isso,
+    # o Spring Boot cria um usuario padrao com senha aleatoria a cada start, so ruido.
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080

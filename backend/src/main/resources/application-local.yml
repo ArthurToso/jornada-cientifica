@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    # Porta 5433: 5432 esta ocupada pelo Postgres nativo do Windows na maquina de dev.
+    url: jdbc:postgresql://localhost:5433/jornada_cientifica
+    username: jornada
+    password: jornada
+
+logging:
+  level:
+    br.ufpr.jornadacientifica: DEBUG

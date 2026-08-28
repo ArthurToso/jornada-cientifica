@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: jornada-postgres
+    environment:
+      POSTGRES_DB: jornada_cientifica
+      POSTGRES_USER: jornada
+      POSTGRES_PASSWORD: jornada
+    ports:
+      # 5433 no host: 5432 ja esta ocupado pelo Postgres nativo do Windows.
+      - "5433:5432"
+    volumes:
+      - jornada-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jornada -d jornada_cientifica"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jornada-postgres-data:

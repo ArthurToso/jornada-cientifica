@@ -1,0 +1,285 @@
+# CLAUDE.md — Jornada Científica
+
+Contexto permanente do projeto. Leia este arquivo inteiro antes de qualquer tarefa.
+
+---
+
+## 1. O que é o projeto
+
+Plataforma web gamificada para ensinar escrita de artigos científicos a estudantes de
+graduação. TCC do curso TADS/UFPR.
+
+O aluno percorre 5 fases. Cada fase combina:
+1. Uma **orientação do professor** (texto + anexo opcional)
+2. Uma **missão interativa** em RPG Paper Maker embutida via `<iframe>`
+3. Uma ou mais **tarefas de escrita** submetidas para avaliação humana
+4. **Feedback do professor**, com aprovação ou pedido de revisão
+5. **Recompensas** (XP, emblemas, nível)
+
+> **Ponto central de modelagem:** a plataforma NÃO é um jogo que se autoavalia. É um
+> fluxo de trabalho assíncrono entre aluno e professor, com uma camada de gamificação
+> por cima. Toda submissão é avaliada por uma pessoa. Nunca implemente correção
+> automática de conteúdo científico.
+
+### Fases
+
+| # | Nome | Produção do aluno |
+|---|------|-------------------|
+| 1 | Aprendiz de Título | Título do artigo |
+| 2 | Especialista em Introdução e Fundamentação Teórica | 3+ PDFs de artigos relacionados, Introdução, Fundamentação |
+| 3 | Mestre em Metodologia | Seção de Metodologia |
+| 4 | Arquiteto de Teses | Estrutura completa do artigo |
+| 5 | Boss Fight: O Criador de Artigos | Artigo final, exportado em LaTeX |
+
+---
+
+## 2. Regras de domínio invioláveis
+
+Estas regras vieram de orientação acadêmica e não são negociáveis. Se uma tarefa parecer
+exigir violar uma delas, **pare e pergunte**.
+
+1. **Submissão é imutável.** Nunca faça `UPDATE` no conteúdo de uma submissão existente.
+   Nova tentativa = nova linha, com `numeroVersao` incrementado.
+2. **Histórico é permanente.** Submissões e feedbacks nunca são deletados nem
+   sobrescritos. O aluno precisa ver toda a evolução do trabalho dele.
+3. **Aprovação é reversível pelo próprio aluno.** Um item aprovado pode ser alterado.
+   Ao submeter nova versão de um item aprovado, a etapa volta para `EM_ANALISE` e
+   precisa de nova aprovação do professor. XP já concedido **não** é removido.
+4. **"Valor do momento"** de uma etapa = conteúdo da submissão mais recente **aprovada**;
+   se não houver nenhuma aprovada, o da mais recente enviada. Esse cálculo mora em um
+   único método de domínio — não replique essa lógica em controller nem no frontend.
+5. **Conteúdo das fases é configurável em banco**, nunca hardcoded (RNF14).
+6. **Todo endpoint verifica o papel do usuário.** Aluno só enxerga a própria jornada.
+   Professor só avalia alunos das turmas dele.
+
+---
+
+## 3. Stack
+
+### Backend
+- Java 21, Spring Boot 3.x
+- Spring Web, Spring Data JPA, Spring Security (JWT), Bean Validation
+- PostgreSQL 16
+- Flyway para migrations
+- Maven
+- JUnit 5 + AssertJ + MockMvc
+
+### Frontend
+<!-- ═══ BLOCO ESPECÍFICO DE FRAMEWORK — trocar aqui se mudar para Vue ═══ -->
+- Angular 17+ (standalone components, signals)
+- Angular Router com guards por papel
+- Quill (editor de texto rico) — via `ngx-quill`
+- SCSS, sem framework de UI pesado
+- Build: `ng build` / dev: `ng serve`
+<!-- ═══ FIM DO BLOCO ═══ -->
+
+### Outros
+- RPG Paper Maker exportado para web, embutido em `<iframe>`, comunicação por `postMessage`
+- Docker Compose para o Postgres local
+
+---
+
+## 4. Estrutura do repositório
+
+```
+/
+├── CLAUDE.md
+├── docker-compose.yml
+├── backend/
+│   ├── pom.xml
+│   └── src/main/java/br/ufpr/jornadacientifica/
+│       ├── JornadaCientificaApplication.java
+│       ├── comum/              # exceções, respostas de erro, utilitários
+│       ├── identidade/         # usuário, autenticação, papéis
+│       ├── turma/              # turma, matrícula, vínculo professor-aluno
+│       ├── jornada/            # progressão do aluno, fases, desbloqueio
+│       ├── submissao/          # submissões, versões, feedbacks, estados
+│       ├── arquivo/            # upload/armazenamento de PDFs e anexos
+│       ├── gamificacao/        # XP, níveis, emblemas
+│       ├── artigo/             # montagem e exportação LaTeX
+│       ├── biblioteca/         # materiais de apoio
+│       └── comunidade/         # fórum
+├── frontend/
+└── docs/
+    ├── prototipos/             # PNGs exportados do Figma
+    │   └── README.md           # mapa tela → RF → arquivo
+    ├── requisitos.md           # RF01–RF65 + novos
+    └── decisoes/               # ADRs numerados
+```
+
+---
+
+## 5. Arquitetura: monólito modular
+
+Cada pasta sob `br.ufpr.jornadacientifica.` é um **módulo**. Estrutura interna:
+
+```
+submissao/
+├── api/            # controllers REST + DTOs de entrada/saída
+├── dominio/        # entidades JPA, enums, regras de negócio, eventos
+├── aplicacao/      # services (casos de uso, @Transactional)
+├── infra/          # repositories Spring Data
+└── SubmissaoFacade.java   # ÚNICO ponto de entrada para outros módulos
+```
+
+### Fronteiras — regras rígidas
+
+- Um módulo **nunca** importa `dominio`, `infra` ou `aplicacao` de outro módulo.
+- Comunicação síncrona entre módulos passa **exclusivamente** pela `Facade` pública,
+  trocando DTOs — nunca entidades JPA.
+- Comunicação assíncrona usa eventos de domínio Spring
+  (`ApplicationEventPublisher` + `@TransactionalEventListener`).
+  Exemplo: `submissao` publica `SubmissaoAprovadaEvent`; `gamificacao` escuta e concede XP.
+  `submissao` não conhece `gamificacao`.
+- **Sem foreign key entre tabelas de módulos diferentes.** Guarde o UUID e resolva via Facade.
+- Cada módulo prefixa suas tabelas: `sub_submissao`, `gam_emblema`, `idt_usuario`.
+
+Essa separação é o argumento de "monólito modular" que vai ser defendido na banca.
+Violá-la esvazia a justificativa arquitetural do trabalho.
+
+---
+
+## 6. Convenções de código
+
+- **Domínio em português** (`Submissao`, `Feedback`, `Jornada`, `avaliarSubmissao`).
+  Termos técnicos de framework ficam em inglês (`Repository`, `Controller`, `Service`).
+- Entidades JPA: PK `UUID`, gerada na aplicação. Sem `@Data` do Lombok em entidade —
+  use `@Getter` e construtores explícitos.
+- Setters públicos em entidade são proibidos. Mudança de estado acontece por método
+  de domínio nomeado (`aprovar()`, `solicitarRevisao(String)`).
+- DTOs são `record`. Nunca exponha entidade JPA em controller.
+- Datas: `Instant` no banco (UTC), conversão para fuso local só na apresentação.
+- Erros: `@RestControllerAdvice` central em `comum`, retornando RFC 7807 (`ProblemDetail`).
+
+### Migrations
+- **Toda mudança de schema é uma migration Flyway nova.** Nunca edite uma migration já
+  aplicada. Nunca use `ddl-auto: update` — a configuração é `validate`.
+- Nome: `V{n}__{descricao_snake_case}.sql` em `src/main/resources/db/migration`.
+
+### Rastreabilidade acadêmica
+Todo método de controller que atende um requisito documentado leva o código no Javadoc:
+
+```java
+/** Submete a produção escrita do aluno para avaliação. RF24, RF25. */
+```
+
+Isso alimenta a seção de resultados do artigo. Não pule.
+
+### Testes
+- Regra de negócio em `dominio` → teste unitário puro, sem Spring.
+- Endpoint → `@WebMvcTest` com service mockado.
+- Toda regra da seção 2 deste arquivo precisa de teste explícito.
+
+---
+
+## 7. Comandos
+
+```bash
+# Banco
+docker compose up -d
+
+# Backend
+cd backend && ./mvnw spring-boot:run
+cd backend && ./mvnw test
+cd backend && ./mvnw verify
+
+# Frontend
+cd frontend && npm install
+cd frontend && ng serve
+cd frontend && ng test
+```
+
+Backend em `http://localhost:8080`, frontend em `http://localhost:4200`.
+
+---
+
+## 8. Como trabalhar comigo
+
+1. **Uma fatia vertical por vez.** Migration → entidade → service → controller → teste →
+   tela. Não gere seis módulos de uma vez.
+2. **Planeje antes de codar** em qualquer tarefa que crie tabela ou mude fronteira de
+   módulo. Apresente o plano e espere aprovação.
+3. **Não adicione dependência sem perguntar.** Justifique o porquê.
+4. **Não invente requisito.** Se o pedido não cobre um caso, pergunte em vez de decidir
+   sozinho e seguir.
+5. **Não crie arquivo de documentação** (`README`, `RESUMO.md`, etc.) a menos que eu peça.
+6. **Rode os testes** antes de dizer que terminou.
+7. Ao terminar uma fatia, liste em duas linhas o que mudou e qual o próximo passo natural.
+8. Commits: `feat(submissao): registra versão de submissão`. Mensagem em português.
+
+---
+
+## 9. Glossário
+
+| Termo | Significado no código |
+|---|---|
+| **Jornada** | Instância de progresso de um aluno na plataforma. Um aluno, uma jornada. |
+| **Fase** | Uma das 5 etapas macro. Configurável em banco. |
+| **Etapa** | Unidade avaliável dentro de uma fase (ex.: "Título", "Introdução"). Uma fase tem N etapas. |
+| **Orientação** | Texto + anexo que o professor publica no início de uma fase. |
+| **Submissão** | Registro imutável e versionado de uma produção escrita do aluno para uma etapa. |
+| **Feedback** | Avaliação do professor sobre uma submissão específica. |
+| **Missão** | Trecho jogável em RPG Paper Maker dentro de uma fase. |
+| **Recompensa** | XP, emblema ou nível concedido ao concluir etapa/fase. |
+
+---
+
+## 10. Estados de uma etapa
+
+```
+NAO_INICIADA
+   ↓ (aluno começa)
+EM_ANDAMENTO
+   ↓ (aluno submete)
+EM_ANALISE ──────────────┐
+   ↓ (professor avalia)   │
+   ├─ APROVADA            │
+   │     ↓ (aluno submete nova versão)
+   │     └────────────────┘
+   └─ REVISAO_NECESSARIA
+         ↓ (aluno submete nova versão)
+         └────────────────┘
+```
+
+A transição `APROVADA → EM_ANALISE` é a regra que a professora pediu explicitamente e é
+a que mais gente esquece. Ela precisa ter teste.
+
+## 11. Modo didático
+
+Este projeto é um TCC. Vou defender este código em banca e mantê-lo sozinho depois.
+Código que eu não entendo não serve, mesmo que funcione.
+
+### Escreva explícito, não elegante
+- Prefira código verboso e óbvio a código conciso e esperto.
+- Sem `var` — declare o tipo.
+- Nada de stream encadeado com mais de dois passos. Se ficar denso, use `for`.
+- Sem ternário aninhado. Sem operador condicional dentro de expressão maior.
+- Um método faz uma coisa e o nome diz qual. Método a mais é melhor que linha densa.
+- Não crie abstração "para facilitar depois": interface com uma implementação só,
+  generics sem necessidade, camada de mapper genérica. Só abstraia o que já tem
+  dois casos concretos.
+- Não use recurso de linguagem ou de framework que não seja o caminho padrão da
+  documentação oficial, sem antes me explicar por quê.
+
+### Explique antes de escrever
+Em qualquer tarefa que crie tabela, mude fronteira de módulo, ou introduza um conceito
+novo de framework: apresente antes, em português, o que vai fazer, qual alternativa
+descartou e por quê. Espere minha resposta.
+
+### Comente o que é invisível
+Não comente o que o código já diz. Comente:
+- Comportamento de framework que não é visível no arquivo (proxy de @Transactional,
+  ordem de filtro, quando um listener de evento roda, ciclo de vida de componente)
+- Por que uma decisão foi tomada, quando havia alternativa razoável
+- Armadilhas conhecidas (lazy loading, condição de corrida, ordem de migration)
+
+### Ao terminar uma fatia
+Feche com:
+1. Duas linhas sobre o que mudou
+2. **Um conceito que eu preciso entender** para manter esse trecho, em 3 a 5 linhas,
+   em português, sem jargão desnecessário
+3. Uma pergunta de verificação sobre esse conceito, para eu responder
+
+### Commits
+Um commit por fatia vertical, pequeno o suficiente para eu ler o diff inteiro.
+Nunca um commit gigante no fim da sessão.
