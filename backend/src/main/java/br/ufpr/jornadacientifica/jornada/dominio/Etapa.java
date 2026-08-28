@@ -1,0 +1,132 @@
+package br.ufpr.jornadacientifica.jornada.dominio;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Unidade avaliavel dentro de uma fase. Esta semana a Fase 1 tem uma unica etapa
+ * ("Titulo do artigo"), mas uma fase pode ter N etapas.
+ *
+ * faseId e um UUID cru, nao um @ManyToOne pra Fase: mesmo estando no mesmo modulo (a
+ * tabela TEM foreign key de verdade, ver migration), evito a associacao JPA de
+ * proposito — sem ela nao existe risco de lazy loading disparando uma query extra sem
+ * eu perceber. Toda leitura de Fase a partir de uma Etapa e uma busca explicita via
+ * FaseRepository, do mesmo jeito que uma referencia entre modulos diferentes seria.
+ */
+@Entity
+@Table(name = "jrn_etapa")
+public class Etapa {
+
+    @Id
+    private UUID id;
+
+    @Column(name = "fase_id", nullable = false)
+    private UUID faseId;
+
+    @Column(name = "ordem", nullable = false)
+    private int ordem;
+
+    @Column(name = "nome", nullable = false)
+    private String nome;
+
+    @Column(name = "enunciado", nullable = false)
+    private String enunciado;
+
+    @Column(name = "dicas")
+    private String dicas;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_producao", nullable = false)
+    private TipoProducao tipoProducao;
+
+    @Column(name = "tamanho_minimo")
+    private Integer tamanhoMinimo;
+
+    @Column(name = "tamanho_maximo")
+    private Integer tamanhoMaximo;
+
+    @Column(name = "xp_conclusao", nullable = false)
+    private int xpConclusao;
+
+    @Column(name = "criado_em", nullable = false)
+    private Instant criadoEm;
+
+    protected Etapa() {
+        // exigido pelo JPA
+    }
+
+    public Etapa(
+            UUID faseId,
+            int ordem,
+            String nome,
+            String enunciado,
+            String dicas,
+            TipoProducao tipoProducao,
+            Integer tamanhoMinimo,
+            Integer tamanhoMaximo,
+            int xpConclusao) {
+        this.id = UUID.randomUUID();
+        this.faseId = Objects.requireNonNull(faseId, "faseId e obrigatorio");
+        this.ordem = ordem;
+        this.nome = Objects.requireNonNull(nome, "nome e obrigatorio");
+        this.enunciado = Objects.requireNonNull(enunciado, "enunciado e obrigatorio");
+        this.dicas = dicas;
+        this.tipoProducao = Objects.requireNonNull(tipoProducao, "tipoProducao e obrigatorio");
+        this.tamanhoMinimo = tamanhoMinimo;
+        this.tamanhoMaximo = tamanhoMaximo;
+        this.xpConclusao = xpConclusao;
+        this.criadoEm = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getFaseId() {
+        return faseId;
+    }
+
+    public int getOrdem() {
+        return ordem;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEnunciado() {
+        return enunciado;
+    }
+
+    public String getDicas() {
+        return dicas;
+    }
+
+    public TipoProducao getTipoProducao() {
+        return tipoProducao;
+    }
+
+    public Integer getTamanhoMinimo() {
+        return tamanhoMinimo;
+    }
+
+    public Integer getTamanhoMaximo() {
+        return tamanhoMaximo;
+    }
+
+    public int getXpConclusao() {
+        return xpConclusao;
+    }
+
+    public Instant getCriadoEm() {
+        return criadoEm;
+    }
+}
