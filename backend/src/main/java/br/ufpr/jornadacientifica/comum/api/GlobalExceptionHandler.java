@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.comum.api;
 import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.CredenciaisInvalidasException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -33,6 +34,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflitoDeEstadoException.class)
     public ProblemDetail tratarConflitoDeEstado(ConflitoDeEstadoException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * Cobre as subclasses de cada modulo (conteudo fora das regras da etapa, comentario
+     * faltando numa revisao, anexo invalido): erro do que veio na requisicao, 400.
+     */
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ProblemDetail tratarRequisicaoInvalida(RequisicaoInvalidaException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     /**

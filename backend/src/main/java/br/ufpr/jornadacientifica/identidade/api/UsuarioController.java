@@ -1,7 +1,6 @@
 package br.ufpr.jornadacientifica.identidade.api;
 
 import br.ufpr.jornadacientifica.identidade.aplicacao.UsuarioService;
-import br.ufpr.jornadacientifica.identidade.infra.seguranca.UsuarioAutenticado;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;

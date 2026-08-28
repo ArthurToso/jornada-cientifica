@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.identidade.infra.seguranca;
 
+import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

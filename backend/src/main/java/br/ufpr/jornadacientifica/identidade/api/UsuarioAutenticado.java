@@ -1,4 +1,4 @@
-package br.ufpr.jornadacientifica.identidade.infra.seguranca;
+package br.ufpr.jornadacientifica.identidade.api;
 
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 

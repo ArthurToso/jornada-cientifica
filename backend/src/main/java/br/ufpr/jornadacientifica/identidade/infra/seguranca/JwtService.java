@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.identidade.infra.seguranca;
 
+import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import io.jsonwebtoken.Claims;
