@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada;
 
 import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
+import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ProgressoEtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
@@ -10,6 +11,7 @@ import br.ufpr.jornadacientifica.jornada.aplicacao.JornadaService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.ProgressoEtapaService;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +46,11 @@ public class JornadaFacade {
 
     public ProgressoEtapaDTO registrarEnvio(UUID jornadaId, UUID etapaId) {
         return progressoEtapaService.registrarEnvio(jornadaId, etapaId);
+    }
+
+    /** Etapas aguardando parecer, as que esperam ha mais tempo primeiro. */
+    public List<EtapaEmAnaliseDTO> listarEtapasEmAnalise() {
+        return progressoEtapaService.listarEtapasEmAnalise();
     }
 
     public ResultadoAvaliacaoDTO registrarAvaliacao(

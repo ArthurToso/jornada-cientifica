@@ -51,6 +51,8 @@ public class FeedbackService {
      */
     @Transactional
     public FeedbackDTO avaliar(UUID submissaoId, UUID professorId, Decisao decisao, String comentario) {
+        exigirComentarioQuandoPedeRevisao(decisao, comentario);
+
         Submissao submissao = submissaoRepository.findById(submissaoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Submissao nao encontrada."));
 
@@ -81,6 +83,24 @@ public class FeedbackService {
     @Transactional(readOnly = true)
     public Optional<FeedbackDTO> buscarPorSubmissao(UUID submissaoId) {
         return feedbackRepository.findBySubmissaoId(submissaoId).map(FeedbackDTO::de);
+    }
+
+    /**
+     * Pedir revisao sem dizer o que corrigir deixa o aluno sem acao possivel, entao o
+     * comentario e obrigatorio nesse caso. Numa aprovacao ele e opcional.
+     *
+     * A checagem mora aqui, e nao numa anotacao no DTO de entrada, por dois motivos: a
+     * regra e condicional (depende da decisao) e este e o unico caminho que cria
+     * Feedback — validar aqui vale para qualquer chamador, hoje e depois.
+     */
+    private void exigirComentarioQuandoPedeRevisao(Decisao decisao, String comentario) {
+        if (decisao != Decisao.REVISAO_NECESSARIA) {
+            return;
+        }
+        if (comentario == null || comentario.isBlank()) {
+            throw new ComentarioObrigatorioException(
+                    "Comentario e obrigatorio quando a decisao e REVISAO_NECESSARIA.");
+        }
     }
 
     /**

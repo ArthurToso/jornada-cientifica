@@ -13,6 +13,11 @@ jornada:
     segredo: "${JORNADA_JWT_SEGREDO}"
     expiracao-minutos: 120
 
+  arquivos:
+    # Filesystem local (decisao provisoria): os anexos ficam nesta pasta, o banco
+    # guarda so o caminho. Nao sobrevive a um ambiente com disco efemero.
+    diretorio: ./dados/arquivos
+
 logging:
   level:
     br.ufpr.jornadacientifica: DEBUG

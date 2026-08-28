@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Cria a Fase 1 ("Aprendiz de Titulo") e sua unica etapa no perfil local, se ainda nao
- * existirem. So a Fase 1 e semeada esta semana — as fases 2 a 5 nao tem conteudo
- * definido ainda, mas o schema ja comporta quando forem cadastradas.
+ * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
+ * semeadas porque a trilha (GET /api/jornada) mostra todas — mas so a Fase 1 tem
+ * etapa cadastrada: o conteudo das fases 2 a 5 ainda nao foi definido.
  */
 @Component
 @Profile("local")
@@ -29,19 +29,46 @@ public class SeedCatalogoLocal implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Fase fase1 = faseRepository.findByOrdem(1).orElseGet(this::criarFase1);
-        criarEtapaTituloSeNaoExistir(fase1);
-    }
-
-    private Fase criarFase1() {
-        Fase fase = new Fase(
+        Fase fase1 = criarFaseSeNaoExistir(
                 1,
                 "Aprendiz de Titulo",
                 "Primeira fase da jornada: o aluno aprende a formular um titulo claro "
                         + "e especifico para o artigo cientifico.",
                 30,
                 50);
-        return faseRepository.save(fase);
+        criarEtapaTituloSeNaoExistir(fase1);
+
+        criarFaseSeNaoExistir(
+                2,
+                "Especialista em Introducao e Fundamentacao Teorica",
+                "Levantamento de artigos relacionados, escrita da Introducao e da "
+                        + "Fundamentacao Teorica.",
+                180,
+                120);
+        criarFaseSeNaoExistir(
+                3,
+                "Mestre em Metodologia",
+                "Descricao do metodo de pesquisa adotado no trabalho.",
+                120,
+                100);
+        criarFaseSeNaoExistir(
+                4,
+                "Arquiteto de Teses",
+                "Montagem da estrutura completa do artigo.",
+                150,
+                150);
+        criarFaseSeNaoExistir(
+                5,
+                "Boss Fight: O Criador de Artigos",
+                "Escrita do artigo final e exportacao em LaTeX.",
+                300,
+                200);
+    }
+
+    private Fase criarFaseSeNaoExistir(
+            int ordem, String nome, String descricao, int tempoEstimadoMinutos, int xpConclusao) {
+        return faseRepository.findByOrdem(ordem).orElseGet(() ->
+                faseRepository.save(new Fase(ordem, nome, descricao, tempoEstimadoMinutos, xpConclusao)));
     }
 
     private void criarEtapaTituloSeNaoExistir(Fase fase) {

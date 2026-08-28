@@ -2,15 +2,24 @@ package br.ufpr.jornadacientifica.jornada.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
+import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
 import br.ufpr.jornadacientifica.jornada.api.ProgressoEtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
+import br.ufpr.jornadacientifica.jornada.dominio.EstadoProgressoEtapa;
+import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
+import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Jornada;
 import br.ufpr.jornadacientifica.jornada.dominio.ProgressoEtapa;
+import br.ufpr.jornadacientifica.jornada.infra.EtapaRepository;
+import br.ufpr.jornadacientifica.jornada.infra.FaseRepository;
 import br.ufpr.jornadacientifica.jornada.infra.JornadaRepository;
 import br.ufpr.jornadacientifica.jornada.infra.ProgressoEtapaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -18,11 +27,54 @@ public class ProgressoEtapaService {
 
     private final ProgressoEtapaRepository progressoEtapaRepository;
     private final JornadaRepository jornadaRepository;
+    private final EtapaRepository etapaRepository;
+    private final FaseRepository faseRepository;
 
     public ProgressoEtapaService(
-            ProgressoEtapaRepository progressoEtapaRepository, JornadaRepository jornadaRepository) {
+            ProgressoEtapaRepository progressoEtapaRepository,
+            JornadaRepository jornadaRepository,
+            EtapaRepository etapaRepository,
+            FaseRepository faseRepository) {
         this.progressoEtapaRepository = progressoEtapaRepository;
         this.jornadaRepository = jornadaRepository;
+        this.etapaRepository = etapaRepository;
+        this.faseRepository = faseRepository;
+    }
+
+    /**
+     * Etapas aguardando parecer do professor, as que esperam ha mais tempo primeiro.
+     * Usado pela fila de avaliacao em {@code submissao}, que cruza este resultado com
+     * a submissao correspondente de cada etapa.
+     */
+    @Transactional(readOnly = true)
+    public List<EtapaEmAnaliseDTO> listarEtapasEmAnalise() {
+        List<ProgressoEtapa> progressos =
+                progressoEtapaRepository.findByEstadoOrderByAtualizadaEm(EstadoProgressoEtapa.EM_ANALISE);
+
+        List<EtapaEmAnaliseDTO> emAnalise = new ArrayList<>();
+        for (ProgressoEtapa progresso : progressos) {
+            Optional<Jornada> jornada = jornadaRepository.findById(progresso.getJornadaId());
+            Optional<Etapa> etapa = etapaRepository.findById(progresso.getEtapaId());
+            if (jornada.isEmpty() || etapa.isEmpty()) {
+                continue;
+            }
+            emAnalise.add(new EtapaEmAnaliseDTO(
+                    progresso.getJornadaId(),
+                    jornada.get().getAlunoId(),
+                    progresso.getEtapaId(),
+                    etapa.get().getNome(),
+                    nomeDaFase(etapa.get().getFaseId()),
+                    progresso.getAtualizadaEm()));
+        }
+        return emAnalise;
+    }
+
+    private String nomeDaFase(UUID faseId) {
+        Optional<Fase> fase = faseRepository.findById(faseId);
+        if (fase.isEmpty()) {
+            return "";
+        }
+        return fase.get().getNome();
     }
 
     /**

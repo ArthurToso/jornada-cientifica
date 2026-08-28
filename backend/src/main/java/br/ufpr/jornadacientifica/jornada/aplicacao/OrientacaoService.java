@@ -53,4 +53,18 @@ public class OrientacaoService {
         orientacaoRepository.save(orientacao);
         return OrientacaoDTO.de(orientacao);
     }
+
+    /**
+     * Publica a orientacao com anexo opcional, numa unica transacao: se a gravacao do
+     * anexo falhar, o texto tambem nao e salvo. Anexo nulo mantem o anexo que ja
+     * estivesse la (o professor pode estar so corrigindo o texto).
+     */
+    @Transactional
+    public OrientacaoDTO publicarComAnexo(UUID faseId, String texto, UUID arquivoId) {
+        OrientacaoDTO publicada = publicar(faseId, texto);
+        if (arquivoId == null) {
+            return publicada;
+        }
+        return anexar(faseId, arquivoId);
+    }
 }

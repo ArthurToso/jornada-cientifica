@@ -1,0 +1,28 @@
+package br.ufpr.jornadacientifica.jornada.api;
+
+import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Detalhe de uma fase para o aluno: orientacao do professor (com o anexo, se houver),
+ * etapas com o estado de cada uma e o progresso agregado.
+ *
+ * orientacaoTexto e anexo sao nulos quando o professor ainda nao publicou a orientacao.
+ * O anexo traz so o metadado — o conteudo vem de GET /api/arquivos/{id}.
+ */
+public record DetalheFaseDTO(
+        UUID id,
+        int ordem,
+        String nome,
+        String descricao,
+        int tempoEstimadoMinutos,
+        int xpConclusao,
+        boolean desbloqueada,
+        String orientacaoTexto,
+        ArquivoDTO anexo,
+        List<EtapaNaFaseDTO> etapas,
+        int totalEtapas,
+        int etapasAprovadas) {
+}

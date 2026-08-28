@@ -24,6 +24,9 @@ yarn-error.log*
 .env
 *.local
 
+# Anexos gravados no filesystem local (ver jornada.arquivos.diretorio)
+dados/
+
 # SO
 .DS_Store
 Thumbs.db
