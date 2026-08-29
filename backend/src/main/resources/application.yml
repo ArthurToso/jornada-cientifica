@@ -12,6 +12,18 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      # O padrao do Spring Boot e 1MB por arquivo, pequeno demais para o PDF de um
+      # artigo cientifico (anexo da orientacao hoje; producao do aluno na Fase 2).
+      max-file-size: 15MB
+      max-request-size: 20MB
+
+jornada:
+  cors:
+    # Origens que podem chamar esta API pelo navegador. O `ng serve` do Angular sobe
+    # em 4200 por padrao. Lista: aceita mais de uma separada por virgula.
+    origens: http://localhost:4200
 
 server:
   port: 8080
