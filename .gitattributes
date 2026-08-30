@@ -1,0 +1,17 @@
+# Normaliza texto no repositorio, mas so no que e mesmo texto.
+* text=auto
+
+# Binarios: NUNCA converter quebra de linha. Sem isto, com core.autocrlf=true
+# (o padrao no Windows), o Git troca LF por CRLF no checkout e corrompe o
+# arquivo — num PDF isso desloca os offsets da tabela xref e ele para de abrir.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.zip   binary
+
+# Scripts de shell precisam de LF mesmo no Windows: com CRLF, a linha do shebang
+# vira "#!/usr/bin/env bash\r" e o sistema procura um interpretador chamado
+# "bash\r", falhando com "bad interpreter".
+*.sh    text eol=lf
+mvnw    text eol=lf
