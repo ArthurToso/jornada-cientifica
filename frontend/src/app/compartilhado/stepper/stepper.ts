@@ -1,0 +1,23 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+export type EstadoPasso = 'CONCLUIDO' | 'ATUAL' | 'PENDENTE';
+
+export interface PassoStepper {
+  rotulo: string;
+  estado: EstadoPasso;
+}
+
+/**
+ * Indicador dos tres passos da fase: jogar a missao, escrever, receber feedback.
+ * O componente so desenha — quem decide o estado de cada passo e a tela, a
+ * partir do estado da etapa que veio do backend.
+ */
+@Component({
+  selector: 'jc-stepper',
+  templateUrl: './stepper.html',
+  styleUrl: './stepper.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Stepper {
+  readonly passos = input.required<PassoStepper[]>();
+}

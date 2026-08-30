@@ -1,0 +1,66 @@
+<h1 class="jc-titulo-tela">Histórico da etapa</h1>
+<p class="jc-subtitulo-tela">
+  Todas as versões que você enviou. Nada é apagado nem sobrescrito — cada tentativa fica
+  registrada com o parecer que recebeu.
+</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando o histórico…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else {
+  <ol class="jc-linha-do-tempo">
+    @for (submissao of historico(); track submissao.id) {
+      <li class="jc-versao" [class.jc-versao--vigente]="submissao.valorDoMomento">
+        <jc-cartao>
+          <div class="jc-versao__topo">
+            <h2 class="jc-versao__titulo">Versão {{ submissao.numeroVersao }}</h2>
+
+            @if (submissao.valorDoMomento) {
+              <span class="jc-versao__vigente">Vigente</span>
+            }
+
+            @if (submissao.feedback; as feedback) {
+              <jc-badge-estado
+                [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
+              />
+            } @else {
+              <jc-badge-estado estado="EM_ANALISE" />
+            }
+
+            <span class="jc-versao__data">
+              Enviada em {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+              · {{ submissao.tamanhoCaracteres }} caracteres
+            </span>
+          </div>
+
+          <blockquote class="jc-versao__conteudo">{{ submissao.conteudo }}</blockquote>
+
+          @if (submissao.feedback; as feedback) {
+            <div
+              class="jc-versao__feedback"
+              [class.jc-versao__feedback--aprovado]="feedback.decisao === 'APROVADO'"
+            >
+              <p class="jc-versao__feedback-rotulo">
+                Feedback do professor ·
+                {{ feedback.avaliadoEm | date: 'dd/MM/yyyy HH:mm' }}
+              </p>
+              <p class="jc-versao__feedback-texto">
+                {{ feedback.comentario ?? 'Aprovado sem comentários.' }}
+              </p>
+            </div>
+          } @else {
+            <p class="jc-versao__sem-feedback">Ainda não avaliada pelo professor.</p>
+          }
+        </jc-cartao>
+      </li>
+    } @empty {
+      <li class="jc-vazio">Você ainda não enviou nenhuma versão nesta etapa.</li>
+    }
+  </ol>
+
+  <jc-botao variante="texto" (acionado)="voltar()">← Voltar ao resultado da etapa</jc-botao>
+}

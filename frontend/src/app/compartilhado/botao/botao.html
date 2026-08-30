@@ -1,0 +1,17 @@
+<button
+  class="jc-botao"
+  [class.jc-botao--primario]="variante() === 'primario'"
+  [class.jc-botao--secundario]="variante() === 'secundario'"
+  [class.jc-botao--texto]="variante() === 'texto'"
+  [class.jc-botao--largura-total]="larguraTotal()"
+  [attr.type]="tipo()"
+  [disabled]="desabilitado() || carregando()"
+  (click)="aoClicar()"
+>
+  @if (carregando()) {
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    <span>Aguarde…</span>
+  } @else {
+    <ng-content />
+  }
+</button>

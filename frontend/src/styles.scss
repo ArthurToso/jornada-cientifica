@@ -1,0 +1,76 @@
+/*
+ * Folha global. Ordem importa:
+ * 1) Bootstrap (reset, grid, utilitarios, form-control, spinner)
+ * 2) tokens do projeto
+ * 3) base, que aplica os tokens por cima do Bootstrap
+ *
+ * Usamos o CSS ja compilado do Bootstrap (e nao o codigo-fonte Sass) porque o
+ * Bootstrap 5 ainda distribui seu Sass com @import, sintaxe que o Dart Sass esta
+ * removendo e que enche o build de aviso de depreciacao. Como toda a identidade
+ * visual vem dos nossos tokens e dos nossos componentes, o Bootstrap aqui entra
+ * so como reset + grid + utilitarios.
+ */
+@use 'bootstrap/dist/css/bootstrap.min.css';
+@use 'styles/tokens';
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  /* RNF12: a plataforma e desktop-only. Abaixo de 1280px a pagina rola na
+     horizontal em vez de reorganizar o layout — nao ha versao mobile. */
+  min-width: var(--jc-largura-minima);
+  background-color: var(--jc-fundo);
+  color: var(--jc-texto);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+  line-height: var(--jc-altura-corpo);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--jc-altura-titulo);
+  font-weight: var(--jc-peso-forte);
+  color: var(--jc-texto);
+}
+
+a {
+  color: var(--jc-azul-700);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Rotulo de secao em caixa alta, repetido em varias telas do prototipo. */
+.jc-rotulo {
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-semi);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+  color: var(--jc-texto-suave);
+}
+
+/* Bloco de carregamento padrao de qualquer tela. */
+.jc-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  padding: var(--jc-esp-6);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-erro {
+  border: 1px solid var(--jc-erro);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-erro-fundo);
+  color: var(--jc-erro);
+  padding: var(--jc-esp-4);
+}

@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+
+import { CampoTexto } from './campo-texto';
+
+describe('CampoTexto', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [CampoTexto] }).compileComponents();
+  });
+
+  function montar(valor: string, minimo: number | null, maximo: number | null) {
+    const fixture = TestBed.createComponent(CampoTexto);
+    fixture.componentRef.setInput('valor', valor);
+    fixture.componentRef.setInput('minimo', minimo);
+    fixture.componentRef.setInput('maximo', maximo);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  it('conta os caracteres ignorando espacos nas pontas', () => {
+    const campo = montar('  titulo  ', null, 200);
+
+    expect(campo.quantidade()).toBe(6);
+  });
+
+  it('mostra o contador no formato atual/maximo', () => {
+    const campo = montar('abc', 10, 200);
+
+    expect(campo.textoDoContador()).toBe('3/200');
+  });
+
+  it('acusa texto abaixo do minimo configurado na etapa', () => {
+    const campo = montar('curto', 10, 200);
+
+    expect(campo.foraDoLimite()).toBeTrue();
+    expect(campo.mensagemDeLimite()).toBe('Mínimo de 10 caracteres.');
+  });
+
+  it('acusa texto acima do maximo configurado na etapa', () => {
+    const campo = montar('x'.repeat(201), 10, 200);
+
+    expect(campo.foraDoLimite()).toBeTrue();
+    expect(campo.mensagemDeLimite()).toBe('Máximo de 200 caracteres.');
+  });
+
+  it('nao reclama de campo vazio: quem bloqueia o envio e a tela', () => {
+    const campo = montar('', 10, 200);
+
+    expect(campo.foraDoLimite()).toBeFalse();
+  });
+});

@@ -1,0 +1,41 @@
+<div class="jc-login">
+  <form class="jc-login__cartao" (ngSubmit)="entrar()">
+    <h1 class="jc-login__marca">Jornada Científica</h1>
+    <p class="jc-login__subtitulo">Entre com seu e-mail institucional.</p>
+
+    @if (sessaoExpirou()) {
+      <p class="jc-login__aviso">Sua sessão expirou. Entre novamente.</p>
+    }
+
+    <label class="jc-login__rotulo" for="email">E-mail institucional</label>
+    <input
+      id="email"
+      class="jc-login__entrada"
+      type="email"
+      autocomplete="username"
+      placeholder="aluno1@ufpr.br"
+      [ngModel]="email()"
+      (ngModelChange)="email.set($event)"
+      name="email"
+    />
+
+    <label class="jc-login__rotulo" for="senha">Senha</label>
+    <input
+      id="senha"
+      class="jc-login__entrada"
+      type="password"
+      autocomplete="current-password"
+      [ngModel]="senha()"
+      (ngModelChange)="senha.set($event)"
+      name="senha"
+    />
+
+    @if (erro() !== null) {
+      <p class="jc-login__erro">{{ erro() }}</p>
+    }
+
+    <jc-botao tipo="submit" [carregando]="enviando()" [larguraTotal]="true" (acionado)="entrar()">
+      Entrar
+    </jc-botao>
+  </form>
+</div>

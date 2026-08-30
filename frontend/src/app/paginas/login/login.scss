@@ -1,0 +1,66 @@
+.jc-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--jc-fundo);
+}
+
+.jc-login__cartao {
+  width: 420px;
+  background-color: var(--jc-superficie);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-lg);
+  box-shadow: var(--jc-sombra-card);
+  padding: var(--jc-esp-6);
+}
+
+.jc-login__marca {
+  margin: 0;
+  font-size: var(--jc-texto-xl);
+  color: var(--jc-azul-700);
+}
+
+.jc-login__subtitulo {
+  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-login__aviso {
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta);
+  padding: var(--jc-esp-3);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-login__rotulo {
+  display: block;
+  margin-bottom: var(--jc-esp-2);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-login__entrada {
+  width: 100%;
+  margin-bottom: var(--jc-esp-4);
+  border: 1px solid var(--jc-borda-forte);
+  border-radius: var(--jc-raio-sm);
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+}
+
+.jc-login__entrada:focus {
+  outline: none;
+  border-color: var(--jc-azul-700);
+  box-shadow: 0 0 0 3px var(--jc-azul-050);
+}
+
+.jc-login__erro {
+  margin-bottom: var(--jc-esp-4);
+  color: var(--jc-erro);
+  font-size: var(--jc-texto-md);
+}

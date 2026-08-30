@@ -1,0 +1,185 @@
+.jc-chip {
+  display: inline-block;
+  margin: 0 0 var(--jc-esp-4);
+  padding: var(--jc-esp-1) var(--jc-esp-3);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-700);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-titulo-tela {
+  margin: var(--jc-esp-5) 0 0;
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-subtitulo-tela {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-colunas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--jc-esp-5);
+}
+
+.jc-coluna-principal {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-5);
+  max-width: 720px;
+}
+
+.jc-coluna-lateral {
+  flex: 0 0 320px;
+}
+
+.jc-orientacao {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  white-space: pre-wrap;
+}
+
+.jc-orientacao--vazia {
+  color: var(--jc-texto-suave);
+  font-style: italic;
+}
+
+.jc-anexo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-4);
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-anexo__nome {
+  flex: 1 1 auto;
+  font-weight: var(--jc-peso-medio);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-anexo__tamanho {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-divisor {
+  margin: var(--jc-esp-5) 0 var(--jc-esp-4);
+  border: none;
+  border-top: 1px solid var(--jc-borda);
+}
+
+.jc-cartao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jc-meta {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-missao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--jc-esp-5);
+}
+
+.jc-missao__medalha {
+  flex: 0 0 120px;
+  width: 120px;
+  border-radius: var(--jc-raio-md);
+}
+
+.jc-missao__titulo {
+  margin: 0 0 var(--jc-esp-2);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-missao__texto {
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-missao__nota {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-etapas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-etapas__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-4);
+  padding: var(--jc-esp-3) 0;
+  border-bottom: 1px solid var(--jc-borda);
+}
+
+.jc-etapas__item:last-child {
+  border-bottom: none;
+}
+
+.jc-etapas__nome {
+  margin: 0;
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-etapas__enunciado {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-recompensa {
+  text-align: center;
+}
+
+.jc-recompensa__medalha {
+  width: 160px;
+  margin-bottom: var(--jc-esp-3);
+}
+
+.jc-recompensa__nome {
+  margin: 0 0 var(--jc-esp-2);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-recompensa__texto {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-recompensa__xp {
+  display: inline-block;
+  margin: 0;
+  padding: var(--jc-esp-2) var(--jc-esp-5);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-xp);
+  color: var(--jc-xp-texto);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-recompensa__progresso {
+  margin: var(--jc-esp-3) 0 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}

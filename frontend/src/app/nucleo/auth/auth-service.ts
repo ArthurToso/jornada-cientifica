@@ -1,0 +1,77 @@
+import { Injectable, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+
+import { API_BASE } from '../api';
+import { Papel, RespostaLogin, Usuario } from '../modelos';
+
+const CHAVE_TOKEN = 'jc.token';
+const CHAVE_USUARIO = 'jc.usuario';
+
+/**
+ * Guarda a sessao: o JWT e o usuario autenticado.
+ *
+ * Estado em signal (e nao em BehaviorSubject) porque quem le e o template do
+ * shell: signal notifica a deteccao de mudanca do Angular sozinho, sem async pipe.
+ *
+ * A persistencia e em localStorage para o F5 nao derrubar a sessao. O token nao e
+ * segredo do servidor — ele ja e enviado a cada requisicao —, mas fica exposto a
+ * XSS; para o escopo do TCC isso e aceitavel e esta registrado aqui de proposito.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly tokenAtual = signal<string | null>(localStorage.getItem(CHAVE_TOKEN));
+  private readonly usuarioAtual = signal<Usuario | null>(lerUsuarioSalvo());
+
+  readonly usuario = this.usuarioAtual.asReadonly();
+  readonly autenticado = computed(() => this.tokenAtual() !== null);
+  readonly papel = computed<Papel | null>(() => this.usuarioAtual()?.papel ?? null);
+
+  constructor(private readonly http: HttpClient) {}
+
+  token(): string | null {
+    return this.tokenAtual();
+  }
+
+  entrar(email: string, senha: string): Observable<RespostaLogin> {
+    return this.http
+      .post<RespostaLogin>(`${API_BASE}/auth/login`, { email, senha })
+      .pipe(tap((resposta) => this.guardarSessao(resposta)));
+  }
+
+  sair(): void {
+    this.tokenAtual.set(null);
+    this.usuarioAtual.set(null);
+    localStorage.removeItem(CHAVE_TOKEN);
+    localStorage.removeItem(CHAVE_USUARIO);
+  }
+
+  /** Rota inicial de cada papel, usada pelo login e pelo guard. */
+  rotaInicial(): string {
+    if (this.papel() === 'PROFESSOR') {
+      return '/professor/avaliacoes';
+    }
+    return '/aluno/dashboard';
+  }
+
+  private guardarSessao(resposta: RespostaLogin): void {
+    this.tokenAtual.set(resposta.token);
+    this.usuarioAtual.set(resposta.usuario);
+    localStorage.setItem(CHAVE_TOKEN, resposta.token);
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(resposta.usuario));
+  }
+}
+
+function lerUsuarioSalvo(): Usuario | null {
+  const bruto = localStorage.getItem(CHAVE_USUARIO);
+  if (bruto === null) {
+    return null;
+  }
+  try {
+    return JSON.parse(bruto) as Usuario;
+  } catch {
+    // localStorage corrompido (edicao manual, versao antiga do app): trata como
+    // sessao inexistente em vez de quebrar a inicializacao do app inteiro.
+    return null;
+  }
+}

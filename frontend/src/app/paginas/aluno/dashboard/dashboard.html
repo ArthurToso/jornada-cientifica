@@ -1,0 +1,57 @@
+<h1 class="jc-titulo-tela">Minha jornada</h1>
+<p class="jc-subtitulo-tela">Cinco fases até o artigo científico completo.</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando sua trilha…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (trilha(); as trilhaCarregada) {
+  <div class="jc-xp-resumo">
+    <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
+    <span class="jc-xp-resumo__valor">{{ trilhaCarregada.xpTotal }} XP</span>
+    <span class="jc-xp-resumo__texto">acumulados nesta jornada</span>
+  </div>
+
+  <ol class="jc-trilha">
+    @for (fase of trilhaCarregada.fases; track fase.id) {
+      <li
+        class="jc-trilha__item"
+        [class.jc-trilha__item--bloqueada]="!fase.desbloqueada"
+        (click)="abrirFase(fase)"
+      >
+        <jc-cartao>
+          <div class="jc-fase">
+            <div class="jc-fase__ordem" aria-hidden="true">
+              @if (fase.desbloqueada) {
+                {{ fase.ordem }}
+              } @else {
+                🔒
+              }
+            </div>
+
+            <div class="jc-fase__corpo">
+              <p class="jc-rotulo">Fase {{ fase.ordem }} · {{ rotuloDoEstado(fase) }}</p>
+              <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
+              <p class="jc-fase__descricao">{{ fase.descricao }}</p>
+              <p class="jc-fase__meta">
+                ⏱ {{ fase.tempoEstimadoMinutos }} min · ★ {{ fase.xpConclusao }} XP ·
+                {{ fase.etapasAprovadas }}/{{ fase.totalEtapas }} etapas aprovadas
+              </p>
+            </div>
+
+            <div class="jc-fase__acao">
+              @if (fase.desbloqueada) {
+                <span class="jc-fase__link">Abrir fase →</span>
+              } @else {
+                <span class="jc-fase__bloqueio">Conclua a fase anterior</span>
+              }
+            </div>
+          </div>
+        </jc-cartao>
+      </li>
+    }
+  </ol>
+}

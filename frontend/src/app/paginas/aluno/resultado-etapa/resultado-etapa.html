@@ -1,0 +1,203 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando o resultado…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (etapa(); as etapaCarregada) {
+  <h1 class="jc-titulo-tela">Avaliação de escrita</h1>
+
+  <div class="jc-stepper-caixa">
+    <jc-stepper [passos]="passos()" />
+  </div>
+
+  <div class="jc-resultado">
+    <!-- Tela 4: aguardando avaliação -->
+    @if (estado() === 'EM_ANALISE') {
+      <jc-cartao>
+        <div class="jc-aguardando">
+          <span class="jc-aguardando__icone" aria-hidden="true">⏳</span>
+          <jc-badge-estado estado="EM_ANALISE" />
+          <h2 class="jc-aguardando__titulo">Entrega enviada. Aguardando avaliação.</h2>
+          <p class="jc-aguardando__texto">
+            Sua produção está na fila do professor. A avaliação é feita por uma pessoa,
+            então pode levar algum tempo — você não precisa ficar nesta tela.
+          </p>
+
+          @if (vigente(); as submissaoVigente) {
+            <p class="jc-aguardando__meta">
+              Versão {{ submissaoVigente.numeroVersao }}, enviada em
+              {{ submissaoVigente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+            <blockquote class="jc-citacao">
+              <p class="jc-citacao__rotulo">Texto submetido</p>
+              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+            </blockquote>
+          }
+
+          <div class="jc-acoes">
+            <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao>
+            <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+          </div>
+        </div>
+      </jc-cartao>
+    }
+
+    <!-- Tela 5: feedback aprovado (RF30) -->
+    @if (estado() === 'APROVADA') {
+      <jc-cartao>
+        <div class="jc-aprovado">
+          <div class="jc-aprovado__cabecalho">
+            <jc-badge-estado estado="APROVADA" />
+          </div>
+          <img
+            class="jc-aprovado__medalha"
+            src="medalha-fase1.png"
+            alt="Emblema Aprendiz de Título"
+          />
+          <h2 class="jc-aprovado__titulo">Excelente trabalho!</h2>
+          <p class="jc-aprovado__texto">
+            Sua produção atende aos critérios da etapa “{{ etapaCarregada.nome }}”.
+          </p>
+
+          @if (vigente(); as submissaoVigente) {
+            <blockquote class="jc-citacao">
+              <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
+              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+            </blockquote>
+
+            @if (comentarioDoProfessor() !== null) {
+              <div class="jc-comentario jc-comentario--elogio">
+                <p class="jc-comentario__rotulo">Comentário do professor</p>
+                <p class="jc-comentario__texto">{{ comentarioDoProfessor() }}</p>
+              </div>
+            }
+          }
+
+          <div class="jc-xp">
+            <p class="jc-xp__linha">
+              <span>XP obtido nesta etapa</span>
+              <strong>+{{ etapaCarregada.xpConclusao }} XP</strong>
+            </p>
+            <p class="jc-xp__linha jc-xp__linha--total">
+              <span>XP acumulado na jornada</span>
+              <strong>{{ xpTotal() }} XP</strong>
+            </p>
+          </div>
+
+          <div class="jc-acoes">
+            <jc-botao variante="secundario" (acionado)="pedirConfirmacaoDeEdicao()">
+              Editar título
+            </jc-botao>
+            <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+          </div>
+        </div>
+      </jc-cartao>
+    }
+
+    <!-- Tela 6: feedback com pedido de revisão (RF31, RF32) -->
+    @if (estado() === 'REVISAO_NECESSARIA') {
+      <jc-cartao>
+        <div class="jc-revisao">
+          <div class="jc-revisao__cabecalho">
+            <h2 class="jc-revisao__titulo">Quase lá!</h2>
+            <jc-badge-estado estado="REVISAO_NECESSARIA" />
+          </div>
+          <p class="jc-revisao__texto">
+            O professor pediu ajustes antes de aprovar esta etapa.
+          </p>
+
+          @if (vigente(); as submissaoVigente) {
+            <blockquote class="jc-citacao">
+              <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
+              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+            </blockquote>
+          }
+
+          <div class="jc-comentario jc-comentario--revisao">
+            <p class="jc-comentario__rotulo">Feedback construtivo</p>
+            <p class="jc-comentario__texto">
+              {{ comentarioDoProfessor() ?? 'O professor não deixou comentário.' }}
+            </p>
+          </div>
+
+          <div class="jc-acoes">
+            <jc-botao variante="secundario" (acionado)="reverOrientacao()">
+              Rever orientação
+            </jc-botao>
+            <jc-botao (acionado)="tentarNovamente()">Tentar novamente</jc-botao>
+          </div>
+        </div>
+      </jc-cartao>
+    }
+
+    <!-- Estados anteriores ao envio: o aluno chegou aqui pela URL, sem ter entregado -->
+    @if (estado() === 'NAO_INICIADA' || estado() === 'EM_ANDAMENTO') {
+      <jc-cartao>
+        <p>Você ainda não enviou nada nesta etapa.</p>
+        <div class="jc-acoes">
+          <jc-botao (acionado)="tentarNovamente()">Ir para a tarefa</jc-botao>
+        </div>
+      </jc-cartao>
+    }
+
+    <!-- Histórico sempre visível, nunca dentro de acordeão fechado -->
+    <jc-cartao rotulo="Histórico de versões" titulo="Todas as suas tentativas">
+      <ul class="jc-historico">
+        @for (submissao of historico(); track submissao.id) {
+          <li class="jc-historico__item" [class.jc-historico__item--vigente]="submissao.valorDoMomento">
+            <div class="jc-historico__topo">
+              <span class="jc-historico__versao">Versão {{ submissao.numeroVersao }}</span>
+              <span class="jc-historico__data">
+                {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+              @if (submissao.valorDoMomento) {
+                <span class="jc-historico__vigente">Vigente</span>
+              }
+              @if (submissao.feedback; as feedback) {
+                <jc-badge-estado
+                  [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
+                />
+              } @else {
+                <jc-badge-estado estado="EM_ANALISE" />
+              }
+            </div>
+            <p class="jc-historico__conteudo">{{ submissao.conteudo }}</p>
+            @if (submissao.feedback?.comentario) {
+              <p class="jc-historico__feedback">“{{ submissao.feedback!.comentario }}”</p>
+            }
+          </li>
+        } @empty {
+          <li class="jc-historico__vazio">Nenhuma versão enviada ainda.</li>
+        }
+      </ul>
+
+      <div class="jc-acoes jc-acoes--esquerda">
+        <jc-botao variante="texto" (acionado)="verHistorico()">
+          Ver histórico completo →
+        </jc-botao>
+      </div>
+    </jc-cartao>
+  </div>
+
+  <!-- Confirmação de edição de item aprovado (regra 3 do domínio) -->
+  @if (confirmacaoAberta()) {
+    <div class="jc-modal__fundo" (click)="cancelarEdicao()"></div>
+    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao">
+      <h2 class="jc-modal__titulo" id="titulo-confirmacao">Editar um item já aprovado?</h2>
+      <p class="jc-modal__texto">
+        Você pode alterar sua produção quando quiser. Mas ao enviar uma nova versão, esta
+        etapa <strong>deixa de estar aprovada</strong> e volta para análise, precisando de
+        nova aprovação do professor.
+      </p>
+      <p class="jc-modal__texto jc-modal__texto--calma">
+        O XP que você já ganhou não é removido, e a versão aprovada continua no histórico.
+      </p>
+      <div class="jc-acoes">
+        <jc-botao variante="secundario" (acionado)="cancelarEdicao()">Cancelar</jc-botao>
+        <jc-botao (acionado)="confirmarEdicao()">Entendi, quero editar</jc-botao>
+      </div>
+    </div>
+  }
+}

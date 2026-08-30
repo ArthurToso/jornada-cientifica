@@ -1,0 +1,44 @@
+.jc-titulo-tela {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-subtitulo-tela {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 880px;
+}
+
+.jc-pendente {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-5);
+}
+
+.jc-pendente__corpo {
+  flex: 1 1 auto;
+}
+
+.jc-pendente__aluno {
+  margin: var(--jc-esp-1) 0;
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-pendente__meta {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-vazio {
+  color: var(--jc-texto-suave);
+}

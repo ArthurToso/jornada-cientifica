@@ -1,0 +1,61 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { AuthService } from '../../nucleo/auth/auth-service';
+import { Botao } from '../../compartilhado/botao/botao';
+
+@Component({
+  selector: 'jc-login',
+  imports: [FormsModule, Botao],
+  templateUrl: './login.html',
+  styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Login implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+
+  readonly email = signal('');
+  readonly senha = signal('');
+  readonly enviando = signal(false);
+  readonly erro = signal<string | null>(null);
+  readonly sessaoExpirou = signal(false);
+
+  ngOnInit(): void {
+    this.sessaoExpirou.set(this.rota.snapshot.queryParamMap.get('expirou') === 'true');
+  }
+
+  entrar(): void {
+    if (this.email().trim() === '' || this.senha() === '') {
+      this.erro.set('Informe e-mail institucional e senha.');
+      return;
+    }
+
+    this.enviando.set(true);
+    this.erro.set(null);
+
+    this.auth.entrar(this.email().trim(), this.senha()).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        this.router.navigateByUrl(this.auth.rotaInicial());
+      },
+      error: (erro: unknown) => {
+        this.enviando.set(false);
+        this.erro.set(mensagemDeErro(erro));
+      },
+    });
+  }
+}
+
+function mensagemDeErro(erro: unknown): string {
+  if (erro instanceof HttpErrorResponse && erro.status === 401) {
+    return 'E-mail ou senha inválidos.';
+  }
+  if (erro instanceof HttpErrorResponse && erro.status === 0) {
+    return 'Não foi possível falar com o servidor. A API está no ar?';
+  }
+  return 'Não foi possível entrar. Tente novamente.';
+}

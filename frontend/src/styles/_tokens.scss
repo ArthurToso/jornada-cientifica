@@ -1,0 +1,85 @@
+/*
+ * Tokens visuais extraidos dos prototipos do Figma
+ * (docs/prototipos/30-fase1-introducao.png, 32-fase1-escrita.png, 33-fase1-feedback.png).
+ *
+ * Sao custom properties CSS (nao variaveis Sass) de proposito: o estilo de cada
+ * componente standalone e compilado isolado, entao uma variavel Sass exigiria um
+ * @use em todo arquivo. Custom property declarada no :root vale no documento inteiro.
+ */
+:root {
+  /* --- Cor: marca --- */
+  --jc-azul-900: #1e3a8a; /* botao de acao principal, titulo da marca */
+  --jc-azul-700: #1d4ed8; /* primaria: item de menu ativo, links, destaques */
+  --jc-azul-500: #3b82f6; /* hover e barra de progresso */
+  --jc-azul-100: #e8eefc; /* fundo de citacao (texto submetido) */
+  --jc-azul-050: #eef3ff; /* chip "Modulo 1", rodape de card */
+
+  /* --- Cor: superficie --- */
+  --jc-fundo: #f5f7ff; /* fundo da area de conteudo */
+  --jc-superficie: #ffffff; /* card, painel */
+  --jc-lateral: #fdfdff; /* menu lateral */
+  --jc-borda: #e5e9f5; /* borda de card, divisor */
+  --jc-borda-forte: #cbd5e1; /* borda de campo de texto */
+
+  /* --- Cor: texto --- */
+  --jc-texto: #0f172a;
+  --jc-texto-secundario: #475569;
+  --jc-texto-suave: #94a3b8;
+  --jc-texto-invertido: #ffffff;
+
+  /* --- Cor: estado --- */
+  --jc-sucesso: #16a34a;
+  --jc-sucesso-fundo: #e8f6ee;
+  --jc-alerta: #b45309;
+  --jc-alerta-fundo: #fef6e0;
+  --jc-erro: #dc2626;
+  --jc-erro-fundo: #fef2f2;
+  --jc-neutro-fundo: #f1f5f9;
+
+  /* --- Cor: gamificacao --- */
+  --jc-xp: #f5b301; /* pilula de XP, estrela */
+  --jc-xp-texto: #7c4a03;
+
+  /* --- Tipografia --- */
+  --jc-fonte: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --jc-texto-xs: 12px; /* contador de caracteres, rotulo de secao */
+  --jc-texto-sm: 13px; /* meta do menu lateral */
+  --jc-texto-md: 14px; /* rotulo de stepper, corpo pequeno */
+  --jc-texto-base: 16px; /* corpo, item de menu */
+  --jc-texto-lg: 20px; /* titulo de card */
+  --jc-texto-xl: 24px; /* marca, titulo de secao grande */
+  --jc-texto-2xl: 32px; /* H1 da tela */
+
+  --jc-peso-normal: 400;
+  --jc-peso-medio: 500;
+  --jc-peso-semi: 600;
+  --jc-peso-forte: 700;
+
+  --jc-altura-corpo: 1.5;
+  --jc-altura-titulo: 1.2;
+  --jc-espacamento-rotulo: 0.08em; /* rotulo em caixa alta */
+
+  /* --- Raio de borda --- */
+  --jc-raio-sm: 8px; /* campo de texto, chip pequeno */
+  --jc-raio-md: 12px; /* botao, item de menu */
+  --jc-raio-lg: 16px; /* card, painel */
+  --jc-raio-pilula: 999px; /* badge de estado, pilula de XP, barra */
+
+  /* --- Sombra --- */
+  --jc-sombra-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --jc-sombra-flutuante: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+  /* --- Espacamento (escala de 4px) --- */
+  --jc-esp-1: 4px;
+  --jc-esp-2: 8px;
+  --jc-esp-3: 12px;
+  --jc-esp-4: 16px;
+  --jc-esp-5: 24px;
+  --jc-esp-6: 32px;
+  --jc-esp-7: 48px;
+
+  /* --- Layout --- */
+  --jc-largura-menu: 256px;
+  --jc-largura-minima: 1280px; /* RNF12: desktop apenas */
+}

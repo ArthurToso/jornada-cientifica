@@ -1,0 +1,71 @@
+.jc-stepper {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-stepper__passo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  flex: 1 1 0;
+  min-width: 120px;
+}
+
+.jc-stepper__marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--jc-raio-pilula);
+  border: 1px solid var(--jc-borda-forte);
+  background-color: var(--jc-superficie);
+  color: var(--jc-texto-suave);
+  font-weight: var(--jc-peso-semi);
+  z-index: 1;
+}
+
+.jc-stepper__rotulo {
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-medio);
+  color: var(--jc-texto-secundario);
+  text-align: center;
+}
+
+/* A linha liga o marcador deste passo ao do proximo; por isso ela sai da metade
+   direita do passo atual e atravessa ate a metade esquerda do seguinte. */
+.jc-stepper__linha {
+  position: absolute;
+  top: 20px;
+  left: calc(50% + 24px);
+  width: calc(100% - 48px);
+  height: 2px;
+  background-color: var(--jc-borda-forte);
+}
+
+.jc-stepper__passo--concluido .jc-stepper__marcador {
+  background-color: var(--jc-azul-700);
+  border-color: var(--jc-azul-700);
+  color: var(--jc-texto-invertido);
+}
+
+.jc-stepper__passo--concluido .jc-stepper__linha {
+  background-color: var(--jc-azul-700);
+}
+
+.jc-stepper__passo--atual .jc-stepper__marcador {
+  background-color: var(--jc-azul-900);
+  border-color: var(--jc-azul-900);
+  color: var(--jc-texto-invertido);
+}
+
+.jc-stepper__passo--atual .jc-stepper__rotulo {
+  color: var(--jc-azul-700);
+  font-weight: var(--jc-peso-semi);
+}

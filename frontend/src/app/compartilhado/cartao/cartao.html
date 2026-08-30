@@ -1,0 +1,9 @@
+<section class="jc-cartao" [class.jc-cartao--destacado]="destacado()">
+  @if (rotulo() !== null) {
+    <p class="jc-rotulo jc-cartao__rotulo">{{ rotulo() }}</p>
+  }
+  @if (titulo() !== null) {
+    <h2 class="jc-cartao__titulo">{{ titulo() }}</h2>
+  }
+  <ng-content />
+</section>

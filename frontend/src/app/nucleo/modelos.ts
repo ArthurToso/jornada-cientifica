@@ -1,0 +1,153 @@
+/*
+ * Espelho em TypeScript dos records devolvidos pela API. Um tipo por DTO do
+ * backend, com o mesmo nome de campo — se o backend mudar um contrato, a
+ * correcao acontece aqui e o compilador aponta todas as telas afetadas.
+ */
+
+export type Papel = 'ALUNO' | 'PROFESSOR';
+
+export type EstadoEtapa =
+  | 'NAO_INICIADA'
+  | 'EM_ANDAMENTO'
+  | 'EM_ANALISE'
+  | 'APROVADA'
+  | 'REVISAO_NECESSARIA';
+
+export type EstadoFase = 'NAO_INICIADA' | 'EM_ANDAMENTO' | 'CONCLUIDA';
+
+export type Decisao = 'APROVADO' | 'REVISAO_NECESSARIA';
+
+/** identidade/api/UsuarioDTO */
+export interface Usuario {
+  id: string;
+  nomeCompleto: string;
+  emailInstitucional: string;
+  papel: Papel;
+}
+
+/** identidade/api/LoginResponse */
+export interface RespostaLogin {
+  token: string;
+  usuario: Usuario;
+}
+
+/** arquivo/api/ArquivoDTO */
+export interface Arquivo {
+  id: string;
+  nomeOriginal: string;
+  tipoConteudo: string;
+  tamanhoBytes: number;
+}
+
+/** jornada/api/FaseNaTrilhaDTO */
+export interface FaseNaTrilha {
+  id: string;
+  ordem: number;
+  nome: string;
+  descricao: string;
+  tempoEstimadoMinutos: number;
+  xpConclusao: number;
+  desbloqueada: boolean;
+  estado: EstadoFase;
+  totalEtapas: number;
+  etapasAprovadas: number;
+}
+
+/** jornada/api/TrilhaDTO */
+export interface Trilha {
+  jornadaId: string;
+  xpTotal: number;
+  fases: FaseNaTrilha[];
+}
+
+/** jornada/api/EtapaNaFaseDTO */
+export interface EtapaNaFase {
+  id: string;
+  ordem: number;
+  nome: string;
+  enunciado: string;
+  dicas: string | null;
+  tipoProducao: 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS';
+  tamanhoMinimo: number | null;
+  tamanhoMaximo: number | null;
+  xpConclusao: number;
+  estado: EstadoEtapa;
+}
+
+/** jornada/api/DetalheFaseDTO */
+export interface DetalheFase {
+  id: string;
+  ordem: number;
+  nome: string;
+  descricao: string;
+  tempoEstimadoMinutos: number;
+  xpConclusao: number;
+  desbloqueada: boolean;
+  orientacaoTexto: string | null;
+  anexo: Arquivo | null;
+  etapas: EtapaNaFase[];
+  totalEtapas: number;
+  etapasAprovadas: number;
+}
+
+/** submissao/api/FeedbackDTO */
+export interface Feedback {
+  id: string;
+  submissaoId: string;
+  professorId: string;
+  decisao: Decisao;
+  comentario: string | null;
+  avaliadoEm: string;
+}
+
+/**
+ * submissao/api/SubmissaoNoHistoricoDTO
+ *
+ * valorDoMomento marca a versao vigente da etapa (a mais recente aprovada ou, se
+ * nenhuma foi aprovada, a mais recente enviada). Exatamente uma vem com true —
+ * quem decide isso e o backend, o frontend so exibe.
+ */
+export interface SubmissaoNoHistorico {
+  id: string;
+  numeroVersao: number;
+  conteudo: string;
+  tamanhoCaracteres: number;
+  enviadaEm: string;
+  valorDoMomento: boolean;
+  feedback: Feedback | null;
+}
+
+/** submissao/api/SubmissaoDTO */
+export interface Submissao {
+  id: string;
+  jornadaId: string;
+  etapaId: string;
+  numeroVersao: number;
+  conteudo: string;
+  tamanhoCaracteres: number;
+  enviadaEm: string;
+  enviadaPor: string;
+}
+
+/** submissao/api/PendenteDeAvaliacaoDTO */
+export interface PendenteDeAvaliacao {
+  submissaoId: string;
+  etapaId: string;
+  etapaNome: string;
+  faseNome: string;
+  alunoNome: string;
+  numeroVersao: number;
+  enviadaEm: string;
+  esperandoHaMinutos: number;
+}
+
+/** submissao/api/DetalheAvaliacaoDTO */
+export interface DetalheAvaliacao {
+  submissaoId: string;
+  etapaId: string;
+  etapaNome: string;
+  alunoNome: string;
+  ehAVersaoMaisRecente: boolean;
+  submissao: SubmissaoNoHistorico;
+  historico: SubmissaoNoHistorico[];
+}

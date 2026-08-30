@@ -1,0 +1,17 @@
+<ol class="jc-stepper">
+  @for (passo of passos(); track passo.rotulo; let indice = $index, ultimo = $last) {
+    <li class="jc-stepper__passo" [class]="'jc-stepper__passo--' + passo.estado.toLowerCase()">
+      <span class="jc-stepper__marcador">
+        @if (passo.estado === 'CONCLUIDO') {
+          ✓
+        } @else {
+          {{ indice + 1 }}
+        }
+      </span>
+      <span class="jc-stepper__rotulo">{{ passo.rotulo }}</span>
+      @if (!ultimo) {
+        <span class="jc-stepper__linha" aria-hidden="true"></span>
+      }
+    </li>
+  }
+</ol>

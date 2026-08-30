@@ -1,0 +1,96 @@
+.jc-titulo-tela {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-subtitulo-tela {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
+  max-width: 720px;
+  color: var(--jc-texto-secundario);
+}
+
+.jc-linha-do-tempo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  margin: 0 0 var(--jc-esp-5);
+  padding: 0;
+  list-style: none;
+  max-width: 800px;
+}
+
+.jc-versao--vigente jc-cartao {
+  display: block;
+  border-radius: var(--jc-raio-lg);
+  outline: 2px solid var(--jc-azul-700);
+}
+
+.jc-versao__topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-3);
+}
+
+.jc-versao__titulo {
+  margin: 0;
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-versao__vigente {
+  padding: var(--jc-esp-1) var(--jc-esp-3);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-700);
+  color: var(--jc-texto-invertido);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-versao__data {
+  margin-left: auto;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-versao__conteudo {
+  margin: 0 0 var(--jc-esp-3);
+  padding: var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-100);
+  font-weight: var(--jc-peso-medio);
+}
+
+.jc-versao__feedback {
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-left: 4px solid var(--jc-erro);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-erro-fundo);
+}
+
+.jc-versao__feedback--aprovado {
+  border-left-color: var(--jc-sucesso);
+  background-color: var(--jc-sucesso-fundo);
+}
+
+.jc-versao__feedback-rotulo {
+  margin: 0 0 var(--jc-esp-1);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-versao__feedback-texto {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  white-space: pre-wrap;
+}
+
+.jc-versao__sem-feedback {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-vazio {
+  color: var(--jc-texto-suave);
+}

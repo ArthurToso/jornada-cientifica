@@ -1,0 +1,112 @@
+.jc-titulo-tela {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-subtitulo-tela {
+  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-xp-resumo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--jc-esp-2);
+  margin-bottom: var(--jc-esp-5);
+  padding: var(--jc-esp-2) var(--jc-esp-4);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-xp-texto);
+}
+
+.jc-xp-resumo__estrela {
+  color: var(--jc-xp);
+}
+
+.jc-xp-resumo__valor {
+  font-size: var(--jc-texto-lg);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-xp-resumo__texto {
+  font-size: var(--jc-texto-md);
+}
+
+.jc-trilha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 960px;
+}
+
+.jc-trilha__item {
+  cursor: pointer;
+}
+
+.jc-trilha__item--bloqueada {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.jc-fase {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-5);
+}
+
+.jc-fase__ordem {
+  flex: 0 0 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-700);
+  color: var(--jc-texto-invertido);
+  font-size: var(--jc-texto-lg);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-trilha__item--bloqueada .jc-fase__ordem {
+  background-color: var(--jc-neutro-fundo);
+  color: var(--jc-texto-suave);
+}
+
+.jc-fase__corpo {
+  flex: 1 1 auto;
+}
+
+.jc-fase__nome {
+  margin: var(--jc-esp-1) 0;
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-fase__descricao {
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-fase__meta {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-fase__acao {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.jc-fase__link {
+  color: var(--jc-azul-700);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-fase__bloqueio {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}

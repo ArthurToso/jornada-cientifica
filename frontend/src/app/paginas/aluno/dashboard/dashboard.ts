@@ -1,0 +1,69 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { JornadaService } from '../../../nucleo/jornada-service';
+import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
+
+/**
+ * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF12.
+ *
+ * Fase bloqueada nao e clicavel: quem decide o desbloqueio e o backend
+ * (campo `desbloqueada`), a tela so obedece.
+ */
+@Component({
+  selector: 'jc-dashboard',
+  imports: [Cartao],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Dashboard implements OnInit {
+  private readonly jornada = inject(JornadaService);
+  private readonly router = inject(Router);
+
+  readonly trilha = signal<Trilha | null>(null);
+  readonly carregando = signal(true);
+  readonly erro = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  abrirFase(fase: FaseNaTrilha): void {
+    if (!fase.desbloqueada) {
+      return;
+    }
+    this.router.navigate(['/aluno/fases', fase.id]);
+  }
+
+  rotuloDoEstado(fase: FaseNaTrilha): string {
+    if (!fase.desbloqueada) {
+      return 'Bloqueada';
+    }
+    switch (fase.estado) {
+      case 'CONCLUIDA':
+        return 'Concluída';
+      case 'EM_ANDAMENTO':
+        return 'Em andamento';
+      default:
+        return 'Disponível';
+    }
+  }
+
+  private carregar(): void {
+    this.carregando.set(true);
+    this.erro.set(null);
+
+    this.jornada.buscarTrilha().subscribe({
+      next: (trilha) => {
+        this.trilha.set(trilha);
+        this.carregando.set(false);
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar sua trilha.');
+        this.carregando.set(false);
+      },
+    });
+  }
+}

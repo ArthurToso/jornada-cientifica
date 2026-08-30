@@ -1,0 +1,22 @@
+.jc-cartao {
+  position: relative;
+  background-color: var(--jc-superficie);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-lg);
+  box-shadow: var(--jc-sombra-card);
+  padding: var(--jc-esp-5);
+}
+
+/* Filete azul no topo, como no card de tarefa do prototipo 32. */
+.jc-cartao--destacado {
+  border-top: 4px solid var(--jc-azul-900);
+}
+
+.jc-cartao__rotulo {
+  margin: 0 0 var(--jc-esp-3);
+}
+
+.jc-cartao__titulo {
+  margin: 0 0 var(--jc-esp-3);
+  font-size: var(--jc-texto-lg);
+}

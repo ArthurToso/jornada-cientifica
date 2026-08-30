@@ -1,0 +1,49 @@
+import { Routes } from '@angular/router';
+
+import { exigePapel } from './nucleo/auth/papel-guard';
+import { Shell } from './layout/shell/shell';
+import { Login } from './paginas/login/login';
+import { Dashboard } from './paginas/aluno/dashboard/dashboard';
+import { FaseIntroducao } from './paginas/aluno/fase-introducao/fase-introducao';
+import { TarefaEscrita } from './paginas/aluno/tarefa-escrita/tarefa-escrita';
+import { ResultadoEtapa } from './paginas/aluno/resultado-etapa/resultado-etapa';
+import { HistoricoEtapa } from './paginas/aluno/historico-etapa/historico-etapa';
+import { FilaAvaliacao } from './paginas/professor/fila-avaliacao/fila-avaliacao';
+import { AvaliarSubmissao } from './paginas/professor/avaliar-submissao/avaliar-submissao';
+
+/**
+ * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
+ * rota-filha: /aluno/** exige papel ALUNO, /professor/** exige PROFESSOR.
+ * Nao ha como esquecer de proteger uma tela nova — basta pendura-la aqui dentro.
+ */
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'login', component: Login },
+
+  {
+    path: 'aluno',
+    component: Shell,
+    canActivate: [exigePapel('ALUNO')],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'fases/:faseId', component: FaseIntroducao },
+      { path: 'fases/:faseId/etapas/:etapaId/escrita', component: TarefaEscrita },
+      { path: 'fases/:faseId/etapas/:etapaId/resultado', component: ResultadoEtapa },
+      { path: 'fases/:faseId/etapas/:etapaId/historico', component: HistoricoEtapa },
+    ],
+  },
+
+  {
+    path: 'professor',
+    component: Shell,
+    canActivate: [exigePapel('PROFESSOR')],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'avaliacoes' },
+      { path: 'avaliacoes', component: FilaAvaliacao },
+      { path: 'avaliacoes/:submissaoId', component: AvaliarSubmissao },
+    ],
+  },
+
+  { path: '**', redirectTo: 'login' },
+];

@@ -1,0 +1,34 @@
+<h1 class="jc-titulo-tela">Fila de avaliação</h1>
+<p class="jc-subtitulo-tela">Quem está esperando há mais tempo aparece primeiro.</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando a fila…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else {
+  <ul class="jc-fila">
+    @for (pendente of pendentes(); track pendente.submissaoId) {
+      <li class="jc-fila__item">
+        <jc-cartao>
+          <div class="jc-pendente">
+            <div class="jc-pendente__corpo">
+              <p class="jc-rotulo">{{ pendente.faseNome }} · {{ pendente.etapaNome }}</p>
+              <h2 class="jc-pendente__aluno">{{ pendente.alunoNome }}</h2>
+              <p class="jc-pendente__meta">
+                Versão {{ pendente.numeroVersao }} · enviada em
+                {{ pendente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }} · esperando há
+                {{ esperaLegivel(pendente.esperandoHaMinutos) }}
+              </p>
+            </div>
+            <jc-botao (acionado)="abrir(pendente)">Avaliar</jc-botao>
+          </div>
+        </jc-cartao>
+      </li>
+    } @empty {
+      <li class="jc-vazio">Nenhuma submissão aguardando avaliação.</li>
+    }
+  </ul>
+}

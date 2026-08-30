@@ -1,0 +1,45 @@
+<div class="jc-shell">
+  <aside class="jc-menu">
+    <p class="jc-menu__marca">Jornada Científica</p>
+
+    <div class="jc-menu__perfil">
+      <div class="jc-menu__avatar" aria-hidden="true">👤</div>
+      <p class="jc-menu__nome">{{ usuario()?.nomeCompleto }}</p>
+      <p class="jc-menu__papel">{{ papelPorExtenso() }}</p>
+
+      @if (ehAluno()) {
+        <p class="jc-menu__xp">
+          @if (xpTotal() === null) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>carregando XP…</span>
+          } @else {
+            <span class="jc-menu__xp-estrela" aria-hidden="true">★</span>
+            <span>{{ xpTotal() }} XP</span>
+          }
+        </p>
+      }
+    </div>
+
+    <nav class="jc-menu__navegacao">
+      @for (item of itens(); track item.rota) {
+        <a
+          class="jc-menu__item"
+          routerLinkActive="jc-menu__item--ativo"
+          [routerLink]="item.rota"
+        >
+          <span class="jc-menu__icone" aria-hidden="true">{{ item.icone }}</span>
+          {{ item.rotulo }}
+        </a>
+      }
+    </nav>
+
+    <button class="jc-menu__sair" type="button" (click)="sair()">
+      <span aria-hidden="true">⏻</span>
+      Sair
+    </button>
+  </aside>
+
+  <main class="jc-conteudo">
+    <router-outlet />
+  </main>
+</div>

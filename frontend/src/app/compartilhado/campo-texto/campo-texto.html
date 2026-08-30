@@ -1,0 +1,27 @@
+<div class="jc-campo">
+  @if (rotulo() !== null) {
+    <label class="jc-campo__rotulo" [attr.for]="'campo-texto'">{{ rotulo() }}</label>
+  }
+
+  <textarea
+    id="campo-texto"
+    class="jc-campo__entrada"
+    [class.jc-campo__entrada--invalida]="foraDoLimite()"
+    [rows]="linhas()"
+    [placeholder]="placeholder()"
+    [disabled]="desabilitado()"
+    [value]="valor()"
+    (input)="aoDigitar($event)"
+  ></textarea>
+
+  <div class="jc-campo__rodape">
+    @if (mensagemDeLimite() !== null) {
+      <span class="jc-campo__aviso">{{ mensagemDeLimite() }}</span>
+    } @else {
+      <span></span>
+    }
+    <span class="jc-campo__contador" [class.jc-campo__contador--invalido]="foraDoLimite()">
+      {{ textoDoContador() }}
+    </span>
+  </div>
+</div>

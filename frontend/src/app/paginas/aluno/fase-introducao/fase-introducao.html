@@ -1,0 +1,110 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando a fase…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (fase(); as faseCarregada) {
+  <p class="jc-chip">Fase {{ faseCarregada.ordem }}</p>
+
+  <jc-stepper [passos]="passos()" />
+
+  <h1 class="jc-titulo-tela">Fase {{ faseCarregada.ordem }}: {{ faseCarregada.nome }}</h1>
+  <p class="jc-subtitulo-tela">{{ faseCarregada.descricao }}</p>
+
+  <div class="jc-colunas">
+    <div class="jc-coluna-principal">
+      <jc-cartao rotulo="Orientação do professor" titulo="Por que o título importa?">
+        @if (faseCarregada.orientacaoTexto !== null) {
+          <p class="jc-orientacao">{{ faseCarregada.orientacaoTexto }}</p>
+        } @else {
+          <p class="jc-orientacao jc-orientacao--vazia">
+            O professor ainda não publicou a orientação desta fase.
+          </p>
+        }
+
+        @if (faseCarregada.anexo; as anexo) {
+          <div class="jc-anexo">
+            <span class="jc-anexo__icone" aria-hidden="true">📎</span>
+            <span class="jc-anexo__nome">{{ anexo.nomeOriginal }}</span>
+            <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
+            <jc-botao
+              variante="secundario"
+              [carregando]="baixandoAnexo()"
+              (acionado)="baixarAnexo()"
+            >
+              Baixar anexo
+            </jc-botao>
+          </div>
+        }
+
+        <hr class="jc-divisor" />
+
+        <div class="jc-cartao-rodape">
+          <span class="jc-meta">⏱ Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min</span>
+          <jc-botao (acionado)="irParaEtapa()">{{ rotuloDaAcao() }} ▷</jc-botao>
+        </div>
+      </jc-cartao>
+
+      <!-- Placeholder da missao em RPG Paper Maker: e um card estatico de proposito,
+           sem <iframe>, enquanto a integracao por postMessage nao esta validada. -->
+      <jc-cartao rotulo="Missão interativa — integração em validação">
+        <div class="jc-missao">
+          <img
+            class="jc-missao__medalha"
+            src="medalha-fase1.png"
+            alt="Medalha da Fase 1: Aprendiz de Título"
+          />
+          <div>
+            <h2 class="jc-missao__titulo">Missão “Aprendiz de Título”</h2>
+            <p class="jc-missao__texto">
+              A missão jogável em RPG Paper Maker será embutida aqui. A integração
+              (carregamento do jogo e retorno da conclusão para a plataforma) está em
+              validação, então esta área é uma prévia estática — nenhum conteúdo é
+              carregado de fora.
+            </p>
+            <p class="jc-missao__nota">
+              Enquanto isso, siga direto para a tarefa de escrita: ela não depende da missão.
+            </p>
+          </div>
+        </div>
+      </jc-cartao>
+
+      <jc-cartao titulo="Etapas desta fase">
+        <ul class="jc-etapas">
+          @for (etapa of faseCarregada.etapas; track etapa.id) {
+            <li class="jc-etapas__item">
+              <div>
+                <p class="jc-etapas__nome">{{ etapa.ordem }}. {{ etapa.nome }}</p>
+                <p class="jc-etapas__enunciado">{{ etapa.enunciado }}</p>
+              </div>
+              <jc-badge-estado [estado]="etapa.estado" />
+            </li>
+          }
+        </ul>
+      </jc-cartao>
+    </div>
+
+    <aside class="jc-coluna-lateral">
+      <jc-cartao rotulo="Recompensa da fase">
+        <div class="jc-recompensa">
+          <img
+            class="jc-recompensa__medalha"
+            src="medalha-fase1.png"
+            alt="Emblema Aprendiz de Título"
+          />
+          <h2 class="jc-recompensa__nome">{{ faseCarregada.nome }}</h2>
+          <p class="jc-recompensa__texto">
+            Conclua as {{ faseCarregada.totalEtapas }} etapa(s) desta fase para desbloquear
+            este emblema.
+          </p>
+          <p class="jc-recompensa__xp">★ +{{ faseCarregada.xpConclusao }} XP</p>
+          <p class="jc-recompensa__progresso">
+            {{ faseCarregada.etapasAprovadas }} de {{ faseCarregada.totalEtapas }} aprovadas
+          </p>
+        </div>
+      </jc-cartao>
+    </aside>
+  </div>
+}

@@ -1,0 +1,35 @@
+.jc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
+  border-radius: var(--jc-raio-pilula);
+  padding: var(--jc-esp-1) var(--jc-esp-3);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  white-space: nowrap;
+}
+
+.jc-badge__icone {
+  font-size: var(--jc-texto-xs);
+}
+
+.jc-badge--nao_iniciada,
+.jc-badge--em_andamento {
+  background-color: var(--jc-neutro-fundo);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-badge--em_analise {
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-700);
+}
+
+.jc-badge--aprovada {
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso);
+}
+
+.jc-badge--revisao_necessaria {
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta);
+}

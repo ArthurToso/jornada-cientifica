@@ -1,0 +1,92 @@
+.jc-titulo-tela {
+  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-stepper-caixa {
+  max-width: 800px;
+  margin-bottom: var(--jc-esp-5);
+  padding: var(--jc-esp-4) var(--jc-esp-5);
+  background-color: var(--jc-superficie);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-lg);
+}
+
+jc-cartao {
+  display: block;
+  max-width: 800px;
+}
+
+.jc-tarefa__titulo {
+  margin: 0 0 var(--jc-esp-2);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-tarefa__enunciado {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-tarefa__versao {
+  margin: 0 0 var(--jc-esp-4);
+  padding: var(--jc-esp-3);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-900);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-dicas {
+  margin-top: var(--jc-esp-4);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-dicas__gatilho {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  width: 100%;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-azul-700);
+  cursor: pointer;
+}
+
+.jc-dicas__seta {
+  margin-left: auto;
+  font-size: var(--jc-texto-xs);
+}
+
+.jc-dicas__texto {
+  margin: 0;
+  padding: 0 var(--jc-esp-4) var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-tarefa__erro {
+  margin-top: var(--jc-esp-4);
+}
+
+.jc-tarefa__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 800px;
+  margin-top: var(--jc-esp-4);
+  padding: var(--jc-esp-4) var(--jc-esp-5);
+  background-color: var(--jc-azul-050);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-lg);
+}
+
+.jc-tarefa__acoes {
+  display: flex;
+  gap: var(--jc-esp-3);
+}

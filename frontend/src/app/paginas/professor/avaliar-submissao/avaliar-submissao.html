@@ -1,0 +1,83 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando a submissão…</span>
+  </div>
+} @else if (erro() !== null && detalhe() === null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (detalhe(); as avaliacao) {
+  <h1 class="jc-titulo-tela">{{ avaliacao.etapaNome }}</h1>
+  <p class="jc-subtitulo-tela">Produção de {{ avaliacao.alunoNome }}</p>
+
+  @if (!avaliacao.ehAVersaoMaisRecente) {
+    <p class="jc-erro">
+      O aluno enviou uma versão mais nova depois desta. Avalie a versão mais recente —
+      esta não aceita mais parecer.
+    </p>
+  }
+
+  <jc-cartao rotulo="Versão em avaliação">
+    <p class="jc-meta">
+      Versão {{ avaliacao.submissao.numeroVersao }} · enviada em
+      {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+    </p>
+    <blockquote class="jc-conteudo">{{ avaliacao.submissao.conteudo }}</blockquote>
+
+    <jc-campo-texto
+      [(valor)]="comentario"
+      rotulo="Comentário para o aluno"
+      placeholder="O que está bom e o que precisa mudar…"
+      [linhas]="5"
+      [desabilitado]="enviando()"
+    />
+
+    @if (erro() !== null) {
+      <p class="jc-erro jc-erro--interno">{{ erro() }}</p>
+    }
+
+    <div class="jc-acoes">
+      <jc-botao variante="texto" (acionado)="voltar()">← Voltar à fila</jc-botao>
+      <jc-botao
+        variante="secundario"
+        [desabilitado]="!avaliacao.ehAVersaoMaisRecente"
+        [carregando]="enviando()"
+        (acionado)="pedirRevisao()"
+      >
+        Pedir revisão
+      </jc-botao>
+      <jc-botao
+        [desabilitado]="!avaliacao.ehAVersaoMaisRecente"
+        [carregando]="enviando()"
+        (acionado)="aprovar()"
+      >
+        Aprovar
+      </jc-botao>
+    </div>
+  </jc-cartao>
+
+  <jc-cartao rotulo="Histórico do aluno nesta etapa">
+    <ul class="jc-historico">
+      @for (submissao of avaliacao.historico; track submissao.id) {
+        <li class="jc-historico__item">
+          <div class="jc-historico__topo">
+            <span class="jc-historico__versao">Versão {{ submissao.numeroVersao }}</span>
+            <span class="jc-historico__data">
+              {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </span>
+            @if (submissao.feedback; as feedback) {
+              <jc-badge-estado
+                [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
+              />
+            } @else {
+              <jc-badge-estado estado="EM_ANALISE" />
+            }
+          </div>
+          <p class="jc-historico__conteudo">{{ submissao.conteudo }}</p>
+          @if (submissao.feedback?.comentario) {
+            <p class="jc-historico__feedback">“{{ submissao.feedback!.comentario }}”</p>
+          }
+        </li>
+      }
+    </ul>
+  </jc-cartao>
+}
