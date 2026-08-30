@@ -1,0 +1,81 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { Botao } from '../../../compartilhado/botao/botao';
+import { Stepper } from '../../../compartilhado/stepper/stepper';
+import { JornadaService } from '../../../nucleo/jornada-service';
+import { DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
+import { passosDaFase1 } from '../passos-da-fase';
+
+/**
+ * Missao interativa da fase: o passo 1 dos tres. RF15.
+ *
+ * A area central e onde o RPG Paper Maker exportado vai ser embutido. Hoje ela e
+ * um placeholder estatico, sem <iframe>: a integracao (carregar o jogo e receber
+ * a conclusao de volta por postMessage) ainda esta em validacao.
+ *
+ * Quando a integracao entrar, o unico ponto que muda e o miolo desta tela — a
+ * navegacao (introducao -> missao -> escrita) ja fica pronta agora. Enquanto
+ * isso, avancar para a escrita nao depende de concluir a missao, senao o aluno
+ * ficaria travado.
+ */
+@Component({
+  selector: 'jc-missao',
+  imports: [Botao, Stepper],
+  templateUrl: './missao.html',
+  styleUrl: './missao.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Missao implements OnInit {
+  private readonly rota = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly jornada = inject(JornadaService);
+
+  private faseId = '';
+
+  readonly fase = signal<DetalheFase | null>(null);
+  readonly carregando = signal(true);
+  readonly erro = signal<string | null>(null);
+
+  readonly etapaPrincipal = computed<EtapaNaFase | null>(() => this.fase()?.etapas[0] ?? null);
+
+  readonly passos = computed(() => passosDaFase1(this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'));
+
+  ngOnInit(): void {
+    const faseId = this.rota.snapshot.paramMap.get('faseId');
+    if (faseId === null) {
+      this.router.navigate(['/aluno/dashboard']);
+      return;
+    }
+    this.faseId = faseId;
+    this.carregar();
+  }
+
+  voltarParaOrientacao(): void {
+    this.router.navigate(['/aluno/fases', this.faseId]);
+  }
+
+  irParaEscrita(): void {
+    const etapa = this.etapaPrincipal();
+    if (etapa === null) {
+      return;
+    }
+    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', etapa.id, 'escrita']);
+  }
+
+  private carregar(): void {
+    this.carregando.set(true);
+    this.erro.set(null);
+
+    this.jornada.obterDetalheDaFase(this.faseId).subscribe({
+      next: (fase) => {
+        this.fase.set(fase);
+        this.carregando.set(false);
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar a missão desta fase.');
+        this.carregando.set(false);
+      },
+    });
+  }
+}

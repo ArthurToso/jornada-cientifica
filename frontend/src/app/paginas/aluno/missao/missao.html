@@ -1,0 +1,58 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando a missão…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (fase(); as faseCarregada) {
+  <div class="jc-stepper-caixa">
+    <jc-stepper [passos]="passos()" />
+  </div>
+
+  <div class="jc-missao">
+    <section class="jc-missao__palco">
+      <h1 class="jc-missao__titulo">Missão Interativa — {{ faseCarregada.nome }}</h1>
+      <p class="jc-missao__subtitulo">Complete a simulação para avançar na sua jornada.</p>
+
+      <!-- Aqui entra o <iframe> do RPG Paper Maker quando a integração for validada.
+           Até lá é um bloco estático: nada é carregado de fora. -->
+      <div class="jc-palco">
+        <img class="jc-palco__medalha" src="medalha-fase1.png" alt="" />
+        <p class="jc-palco__rotulo">Missão interativa — integração em validação</p>
+        <p class="jc-palco__texto">
+          A missão jogável em RPG Paper Maker será exibida nesta área. O carregamento do
+          jogo e o retorno da conclusão para a plataforma ainda estão em validação.
+        </p>
+      </div>
+    </section>
+
+    <aside class="jc-instrucoes">
+      <p class="jc-rotulo">Instruções</p>
+      <div class="jc-instrucoes__caixa">
+        <p class="jc-instrucoes__titulo">
+          <span aria-hidden="true">ⓘ</span>
+          Instruções
+        </p>
+        <p class="jc-instrucoes__texto">
+          Interaja com os elementos no painel central. Suas escolhas afetarão a pontuação
+          final desta etapa.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="jc-barra">
+    <span class="jc-barra__estado">
+      <span class="jc-barra__ponto" aria-hidden="true">●</span>
+      Aguardando conclusão da missão…
+    </span>
+
+    <div class="jc-barra__acoes">
+      <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
+        ← Voltar à orientação
+      </jc-botao>
+      <jc-botao (acionado)="irParaEscrita()">Ir para a escrita do título ▷</jc-botao>
+    </div>
+  </div>
+}

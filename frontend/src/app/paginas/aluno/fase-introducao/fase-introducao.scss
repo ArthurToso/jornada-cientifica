@@ -82,39 +82,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--jc-esp-4);
+}
+
+.jc-cartao-rodape__acoes {
+  display: flex;
+  gap: var(--jc-esp-3);
 }
 
 .jc-meta {
   color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-missao {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--jc-esp-5);
-}
-
-.jc-missao__medalha {
-  flex: 0 0 120px;
-  width: 120px;
-  border-radius: var(--jc-raio-md);
-}
-
-.jc-missao__titulo {
-  margin: 0 0 var(--jc-esp-2);
-  font-size: var(--jc-texto-lg);
-}
-
-.jc-missao__texto {
-  margin: 0 0 var(--jc-esp-2);
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-missao__nota {
-  margin: 0;
-  color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
 }
 

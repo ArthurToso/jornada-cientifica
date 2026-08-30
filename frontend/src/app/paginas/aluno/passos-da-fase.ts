@@ -35,3 +35,24 @@ function passoDeFeedback(estado: EstadoEtapa): PassoStepper['estado'] {
   }
   return 'PENDENTE';
 }
+
+/** Tela correspondente a cada passo da fase. */
+export type DestinoDaFase = 'missao' | 'escrita' | 'resultado';
+
+/**
+ * Para onde o botao de acao da introducao leva o aluno.
+ *
+ * Mora ao lado de passosDaFase1 porque as duas funcoes precisam concordar: o
+ * destino tem de ser a tela do passo que o stepper marca como ATUAL. Quando essa
+ * decisao estava solta dentro do componente, o stepper apontava "Jogar Missao" e
+ * o botao pulava direto para a escrita.
+ */
+export function destinoDaFase1(estado: EstadoEtapa): DestinoDaFase {
+  if (estado === 'NAO_INICIADA') {
+    return 'missao';
+  }
+  if (estado === 'EM_ANDAMENTO' || estado === 'REVISAO_NECESSARIA') {
+    return 'escrita';
+  }
+  return 'resultado';
+}
