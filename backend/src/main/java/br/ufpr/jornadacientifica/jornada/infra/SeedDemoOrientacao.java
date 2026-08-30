@@ -5,7 +5,6 @@ import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.aplicacao.OrientacaoService;
-import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -37,8 +36,14 @@ import java.util.UUID;
 public class SeedDemoOrientacao implements ApplicationRunner {
 
     private static final String EMAIL_PROFESSORA = "profa@ufpr.br";
-    private static final String RECURSO_PDF = "demo/orientacao-fase1.pdf";
-    private static final String NOME_DO_ANEXO = "como-escrever-um-titulo-cientifico.pdf";
+    /**
+     * Dois anexos de proposito: desde a V8 uma orientacao aceita varios, e a
+     * apresentacao precisa mostrar a lista com mais de um item.
+     */
+    private static final String[][] ANEXOS = {
+        {"demo/orientacao-fase1.pdf", "como-escrever-um-titulo-cientifico.pdf"},
+        {"demo/checklist-do-titulo.pdf", "checklist-do-titulo.pdf"},
+    };
 
     private static final String TEXTO_DA_ORIENTACAO = """
             Bem-vindo à primeira fase da sua jornada.
@@ -62,19 +67,16 @@ public class SeedDemoOrientacao implements ApplicationRunner {
             """;
 
     private final OrientacaoService orientacaoService;
-    private final OrientacaoRepository orientacaoRepository;
     private final FaseRepository faseRepository;
     private final ArquivoFacade arquivoFacade;
     private final IdentidadeFacade identidadeFacade;
 
     public SeedDemoOrientacao(
             OrientacaoService orientacaoService,
-            OrientacaoRepository orientacaoRepository,
             FaseRepository faseRepository,
             ArquivoFacade arquivoFacade,
             IdentidadeFacade identidadeFacade) {
         this.orientacaoService = orientacaoService;
-        this.orientacaoRepository = orientacaoRepository;
         this.faseRepository = faseRepository;
         this.arquivoFacade = arquivoFacade;
         this.identidadeFacade = identidadeFacade;
@@ -88,22 +90,21 @@ public class SeedDemoOrientacao implements ApplicationRunner {
             return;
         }
 
-        // Sem esta guarda, cada restart gravaria mais uma copia do PDF no disco e mais
-        // uma linha em arq_arquivo — a orientacao em si e sobrescrita, o anexo nao.
-        if (jaTemAnexo(faseId.get())) {
+        orientacaoService.publicar(faseId.get(), TEXTO_DA_ORIENTACAO.strip());
+
+        // Sem esta guarda, cada restart gravaria mais uma copia dos PDFs no disco e
+        // mais linhas em arq_arquivo. O texto pode ser reescrito a vontade (publicar
+        // sobrescreve no lugar); anexo, nao — cada chamada cria um arquivo novo.
+        if (!orientacaoService.listarAnexos(faseId.get()).isEmpty()) {
             return;
         }
 
-        byte[] pdf = new ClassPathResource(RECURSO_PDF).getContentAsByteArray();
-        ArquivoDTO anexo = arquivoFacade.armazenar(
-                new AnexoEmMemoria(NOME_DO_ANEXO, "application/pdf", pdf), professora.get().id());
-
-        orientacaoService.publicarComAnexo(faseId.get(), TEXTO_DA_ORIENTACAO.strip(), anexo.id());
-    }
-
-    private boolean jaTemAnexo(UUID faseId) {
-        Optional<Orientacao> orientacao = orientacaoRepository.findByFaseId(faseId);
-        return orientacao.isPresent() && orientacao.get().getAnexoArquivoId() != null;
+        for (String[] anexo : ANEXOS) {
+            byte[] conteudo = new ClassPathResource(anexo[0]).getContentAsByteArray();
+            ArquivoDTO arquivo = arquivoFacade.armazenar(
+                    new AnexoEmMemoria(anexo[1], "application/pdf", conteudo), professora.get().id());
+            orientacaoService.anexar(faseId.get(), arquivo.id());
+        }
     }
 
     /**

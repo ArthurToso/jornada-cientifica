@@ -48,19 +48,34 @@
   font-style: italic;
 }
 
+.jc-anexos__rotulo {
+  margin: var(--jc-esp-5) 0 var(--jc-esp-2);
+}
+
+.jc-anexos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .jc-anexo {
   display: flex;
   align-items: center;
   gap: var(--jc-esp-3);
-  margin-top: var(--jc-esp-4);
+  margin-bottom: var(--jc-esp-2);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border: 1px solid var(--jc-borda);
   border-radius: var(--jc-raio-sm);
   background-color: var(--jc-azul-050);
 }
 
+.jc-anexo:last-child {
+  margin-bottom: 0;
+}
+
 .jc-anexo__nome {
   flex: 1 1 auto;
+  min-width: 0;
   font-weight: var(--jc-peso-medio);
   overflow: hidden;
   text-overflow: ellipsis;

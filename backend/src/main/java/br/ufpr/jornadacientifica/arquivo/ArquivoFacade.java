@@ -29,4 +29,9 @@ public class ArquivoFacade {
     public Optional<ArquivoDTO> obterMetadado(UUID arquivoId) {
         return arquivoService.obterMetadado(arquivoId);
     }
+
+    /** Apaga metadado e conteudo. Ver ArquivoService.remover para o alcance disso. */
+    public void remover(UUID arquivoId) {
+        arquivoService.remover(arquivoId);
+    }
 }

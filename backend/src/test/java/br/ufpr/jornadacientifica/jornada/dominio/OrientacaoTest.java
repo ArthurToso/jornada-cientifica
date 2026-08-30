@@ -19,7 +19,6 @@ class OrientacaoTest {
         assertThat(orientacao.getId()).isNotNull();
         assertThat(orientacao.getFaseId()).isEqualTo(faseId);
         assertThat(orientacao.getTexto()).isEqualTo("Texto inicial da orientacao.");
-        assertThat(orientacao.getAnexoArquivoId()).isNull();
         assertThat(orientacao.getPublicadaEm()).isEqualTo(orientacao.getAtualizadaEm());
     }
 
@@ -42,23 +41,20 @@ class OrientacaoTest {
         assertThat(orientacao.getPublicadaEm()).isEqualTo(publicadaEmOriginal);
     }
 
+    /**
+     * Desde a V8 os anexos moram em AnexoDaOrientacao, nao mais numa coluna daqui. O
+     * que sobrou na entidade e so a marca de que os anexos mudaram, para a tela poder
+     * mostrar "ultima atualizacao" mesmo quando o texto nao foi tocado.
+     */
     @Test
-    void anexarDeveGuardarOIdDoArquivo() {
+    void registrarMudancaDeAnexosDeveAtualizarSemMexerNoTexto() {
         Orientacao orientacao = new Orientacao(faseId, "Texto.");
-        UUID arquivoId = UUID.randomUUID();
+        Instant publicadaEmOriginal = orientacao.getPublicadaEm();
 
-        orientacao.anexar(arquivoId);
+        orientacao.registrarMudancaDeAnexos();
 
-        assertThat(orientacao.getAnexoArquivoId()).isEqualTo(arquivoId);
-    }
-
-    @Test
-    void removerAnexoDeveLimparOAnexo() {
-        Orientacao orientacao = new Orientacao(faseId, "Texto.");
-        orientacao.anexar(UUID.randomUUID());
-
-        orientacao.removerAnexo();
-
-        assertThat(orientacao.getAnexoArquivoId()).isNull();
+        assertThat(orientacao.getTexto()).isEqualTo("Texto.");
+        assertThat(orientacao.getPublicadaEm()).isEqualTo(publicadaEmOriginal);
+        assertThat(orientacao.getAtualizadaEm()).isAfterOrEqualTo(publicadaEmOriginal);
     }
 }

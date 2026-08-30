@@ -5,15 +5,20 @@ import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import br.ufpr.jornadacientifica.jornada.aplicacao.CatalogoDeFasesService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.OrientacaoService;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -38,8 +43,8 @@ public class ProfessorOrientacaoController {
     }
 
     /**
-     * As fases do catalogo com a orientacao que o professor ja publicou em cada uma.
-     * E o que a tela de publicacao carrega para saber onde esta escrevendo. RF10, RF13.
+     * As fases do catalogo com a orientacao que o professor ja publicou em cada uma,
+     * incluindo a lista de anexos. RF10, RF13.
      */
     @GetMapping("/fases")
     @PreAuthorize("hasRole('PROFESSOR')")
@@ -48,25 +53,54 @@ public class ProfessorOrientacaoController {
     }
 
     /**
-     * Publica (ou revisa) a orientacao de uma fase, com anexo opcional. RF10, RF13.
+     * Publica ou revisa o TEXTO da orientacao de uma fase. RF10, RF13.
      *
-     * Recebe multipart/form-data em vez de JSON porque o anexo vem junto do texto na
-     * mesma requisicao. Reenviar sem arquivo mantem o anexo que ja estava publicado.
+     * Recebe JSON, e nao multipart: desde a V8 os anexos tem endpoints proprios, entao
+     * este metodo nao mexe em arquivo nenhum. Antes disso ele era multipart e reenviar
+     * o texto com um arquivo novo substituia o anexo anterior — o comportamento que
+     * esta fatia veio corrigir.
      */
-    @PutMapping(path = "/fases/{faseId}/orientacao", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping("/fases/{faseId}/orientacao")
     @PreAuthorize("hasRole('PROFESSOR')")
     public OrientacaoDTO publicarOrientacao(
+            @PathVariable UUID faseId, @Valid @RequestBody NovaOrientacaoRequest requisicao) {
+        return orientacaoService.publicar(faseId, requisicao.texto());
+    }
+
+    /**
+     * Acrescenta um ou mais anexos a orientacao da fase. RF10, RF13.
+     *
+     * ACRESCENTA: os anexos que ja estavam la continuam. O parametro chega como lista
+     * porque o campo de arquivo da tela aceita selecao multipla — o navegador manda
+     * varias partes com o mesmo nome e o Spring as junta numa List.
+     */
+    @PostMapping(path = "/fases/{faseId}/orientacao/anexos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PROFESSOR')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<ArquivoDTO> anexar(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @PathVariable UUID faseId,
-            @RequestParam("texto") @NotBlank String texto,
-            @RequestParam(value = "anexo", required = false) MultipartFile anexo) {
+            @RequestParam("anexos") List<MultipartFile> anexos) {
 
-        UUID arquivoId = null;
-        if (anexo != null && !anexo.isEmpty()) {
-            ArquivoDTO arquivo = arquivoFacade.armazenar(anexo, usuarioAutenticado.id());
-            arquivoId = arquivo.id();
+        for (MultipartFile enviado : anexos) {
+            if (!enviado.isEmpty()) {
+                ArquivoDTO arquivo = arquivoFacade.armazenar(enviado, usuarioAutenticado.id());
+                orientacaoService.anexar(faseId, arquivo.id());
+            }
         }
+        return orientacaoService.listarAnexos(faseId);
+    }
 
-        return orientacaoService.publicarComAnexo(faseId, texto, arquivoId);
+    /**
+     * Exclui um anexo da orientacao. RF10, RF13.
+     *
+     * Apaga de verdade: tira o vinculo, remove o metadado e apaga o conteudo do disco.
+     * Nao ha lixeira — a tela confirma antes de chamar.
+     */
+    @DeleteMapping("/fases/{faseId}/orientacao/anexos/{arquivoId}")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirAnexo(@PathVariable UUID faseId, @PathVariable UUID arquivoId) {
+        orientacaoService.removerAnexo(faseId, arquivoId);
     }
 }

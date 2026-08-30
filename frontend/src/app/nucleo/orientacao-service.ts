@@ -3,9 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { API_BASE } from './api';
-import { FaseParaProfessor, Orientacao } from './modelos';
+import { Arquivo, FaseParaProfessor, Orientacao } from './modelos';
 
-/** Publicacao da orientacao de uma fase pelo professor. RF10, RF13. */
+/** Orientacao de uma fase: texto e anexos. RF10, RF13. */
 @Injectable({ providedIn: 'root' })
 export class OrientacaoService {
   constructor(private readonly http: HttpClient) {}
@@ -14,26 +14,40 @@ export class OrientacaoService {
     return this.http.get<FaseParaProfessor[]>(`${API_BASE}/professor/fases`);
   }
 
+  /** Publica ou revisa o texto. Nao mexe nos anexos — eles tem rotas proprias. */
+  publicarTexto(faseId: string, texto: string): Observable<Orientacao> {
+    return this.http.put<Orientacao>(`${API_BASE}/professor/fases/${faseId}/orientacao`, {
+      texto,
+    });
+  }
+
   /**
-   * Publica (ou revisa) a orientacao, com anexo opcional.
+   * Acrescenta arquivos aos anexos da fase. Nao substitui os que ja estao la.
    *
-   * Vai como FormData e NAO como JSON porque o anexo viaja junto do texto na mesma
-   * requisicao — e o formato multipart/form-data que o endpoint espera. Repare que
-   * nao definimos o header Content-Type: o navegador precisa gera-lo sozinho, porque
-   * ele inclui o "boundary" que separa as partes. Se fixassemos o header a mao, o
-   * boundary sumiria e o servidor nao conseguiria separar o texto do arquivo.
+   * Vai como FormData porque sao arquivos binarios. Todos entram sob o MESMO nome de
+   * campo ("anexos"): e assim que o servidor recebe varias partes e as junta numa
+   * lista. Repare que nao definimos o header Content-Type — o navegador precisa
+   * gera-lo sozinho, porque ele inclui o "boundary" que separa uma parte da outra.
+   * Fixando o header a mao, o boundary sumiria e o servidor nao conseguiria separar
+   * os arquivos.
    *
-   * Reenviar sem arquivo mantem o anexo que ja estava publicado (regra do backend).
+   * Devolve a lista completa de anexos ja atualizada.
    */
-  publicar(faseId: string, texto: string, anexo: File | null): Observable<Orientacao> {
+  anexar(faseId: string, arquivos: File[]): Observable<Arquivo[]> {
     const formulario = new FormData();
-    formulario.append('texto', texto);
-    if (anexo !== null) {
-      formulario.append('anexo', anexo, anexo.name);
+    for (const arquivo of arquivos) {
+      formulario.append('anexos', arquivo, arquivo.name);
     }
-    return this.http.put<Orientacao>(
-      `${API_BASE}/professor/fases/${faseId}/orientacao`,
+    return this.http.post<Arquivo[]>(
+      `${API_BASE}/professor/fases/${faseId}/orientacao/anexos`,
       formulario,
+    );
+  }
+
+  /** Exclui um anexo de vez: vinculo, metadado e o arquivo no disco. */
+  excluirAnexo(faseId: string, arquivoId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${API_BASE}/professor/fases/${faseId}/orientacao/anexos/${arquivoId}`,
     );
   }
 }

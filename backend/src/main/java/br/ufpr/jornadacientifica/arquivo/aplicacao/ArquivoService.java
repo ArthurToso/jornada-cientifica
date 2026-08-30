@@ -62,6 +62,31 @@ public class ArquivoService {
         return arquivoRepository.findById(arquivoId).map(ArquivoDTO::de);
     }
 
+    /**
+     * Apaga o arquivo de vez: a linha do metadado E o conteudo no disco.
+     *
+     * Chamado quando o professor exclui um anexo da orientacao. Hoje isso e seguro
+     * porque a orientacao e a unica coisa que referencia um Arquivo — quando a Fase 2
+     * guardar os PDFs enviados pelo aluno, um mesmo arquivo podera ter mais de um dono
+     * e esta regra precisara de contagem de referencia antes de apagar.
+     *
+     * Silencioso quando o id nao existe: excluir duas vezes seguidas (dois cliques,
+     * duas abas) nao deve virar erro para quem chamou.
+     */
+    @Transactional
+    public void remover(UUID arquivoId) {
+        Optional<Arquivo> arquivo = arquivoRepository.findById(arquivoId);
+        if (arquivo.isEmpty()) {
+            return;
+        }
+
+        // O registro sai primeiro: se apagar o disco falhar, a transacao desfaz o
+        // delete da linha e o sistema continua consistente. A ordem inversa deixaria
+        // uma linha apontando para um arquivo que nao existe mais.
+        arquivoRepository.delete(arquivo.get());
+        apagarDoDisco(Paths.get(arquivo.get().getCaminhoArmazenamento()));
+    }
+
     /** Abre o conteudo do arquivo para download. Quem chama e responsavel por fechar. */
     @Transactional(readOnly = true)
     public InputStream abrirConteudo(UUID arquivoId) {
@@ -73,6 +98,14 @@ public class ArquivoService {
         } catch (IOException e) {
             throw new RecursoNaoEncontradoException(
                     "Conteudo do arquivo nao esta mais disponivel no disco.");
+        }
+    }
+
+    private void apagarDoDisco(Path caminho) {
+        try {
+            Files.deleteIfExists(caminho);
+        } catch (IOException e) {
+            throw new ArquivoInvalidoException("Falha ao apagar o arquivo: " + e.getMessage());
         }
     }
 

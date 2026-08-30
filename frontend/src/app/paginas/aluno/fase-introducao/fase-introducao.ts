@@ -7,7 +7,7 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
+import { Arquivo, DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
 import { destinoDaFase1, passosDaFase1 } from '../passos-da-fase';
 
 /**
@@ -31,7 +31,7 @@ export class FaseIntroducao implements OnInit {
   readonly fase = signal<DetalheFase | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
-  readonly baixandoAnexo = signal(false);
+  readonly baixandoAnexoId = signal<string | null>(null);
 
   /** A Fase 1 tem uma etapa so ("Título do Artigo"); e ela que guia o stepper. */
   readonly etapaPrincipal = computed<EtapaNaFase | null>(() => this.fase()?.etapas[0] ?? null);
@@ -47,17 +47,13 @@ export class FaseIntroducao implements OnInit {
     this.carregar(faseId);
   }
 
-  baixarAnexo(): void {
-    const anexo = this.fase()?.anexo;
-    if (anexo === null || anexo === undefined) {
-      return;
-    }
-    this.baixandoAnexo.set(true);
+  baixarAnexo(anexo: Arquivo): void {
+    this.baixandoAnexoId.set(anexo.id);
     this.arquivos.baixar(anexo.id, anexo.nomeOriginal).subscribe({
-      next: () => this.baixandoAnexo.set(false),
+      next: () => this.baixandoAnexoId.set(null),
       error: () => {
-        this.baixandoAnexo.set(false);
-        this.erro.set('Não foi possível baixar o anexo da orientação.');
+        this.baixandoAnexoId.set(null);
+        this.erro.set(`Não foi possível baixar "${anexo.nomeOriginal}".`);
       },
     });
   }

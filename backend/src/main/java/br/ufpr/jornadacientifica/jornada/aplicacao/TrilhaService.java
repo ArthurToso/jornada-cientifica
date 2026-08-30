@@ -1,6 +1,5 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
-import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.api.DetalheFaseDTO;
@@ -42,7 +41,7 @@ public class TrilhaService {
     private final OrientacaoRepository orientacaoRepository;
     private final ProgressoEtapaRepository progressoEtapaRepository;
     private final JornadaService jornadaService;
-    private final ArquivoFacade arquivoFacade;
+    private final OrientacaoService orientacaoService;
 
     public TrilhaService(
             FaseRepository faseRepository,
@@ -50,13 +49,13 @@ public class TrilhaService {
             OrientacaoRepository orientacaoRepository,
             ProgressoEtapaRepository progressoEtapaRepository,
             JornadaService jornadaService,
-            ArquivoFacade arquivoFacade) {
+            OrientacaoService orientacaoService) {
         this.faseRepository = faseRepository;
         this.etapaRepository = etapaRepository;
         this.orientacaoRepository = orientacaoRepository;
         this.progressoEtapaRepository = progressoEtapaRepository;
         this.jornadaService = jornadaService;
-        this.arquivoFacade = arquivoFacade;
+        this.orientacaoService = orientacaoService;
     }
 
     /** Trilha completa do aluno: as 5 fases, cada uma com estado e progresso. */
@@ -96,7 +95,7 @@ public class TrilhaService {
 
         Optional<Orientacao> orientacao = orientacaoRepository.findByFaseId(faseId);
         String textoOrientacao = orientacao.map(Orientacao::getTexto).orElse(null);
-        ArquivoDTO anexo = buscarAnexo(orientacao);
+        List<ArquivoDTO> anexos = orientacaoService.listarAnexos(faseId);
 
         return new DetalheFaseDTO(
                 fase.getId(),
@@ -107,7 +106,7 @@ public class TrilhaService {
                 fase.getXpConclusao(),
                 estaDesbloqueada(fase),
                 textoOrientacao,
-                anexo,
+                anexos,
                 etapasNaFase,
                 etapas.size(),
                 aprovadas);
@@ -200,10 +199,4 @@ public class TrilhaService {
                 estado.name());
     }
 
-    private ArquivoDTO buscarAnexo(Optional<Orientacao> orientacao) {
-        if (orientacao.isEmpty() || orientacao.get().getAnexoArquivoId() == null) {
-            return null;
-        }
-        return arquivoFacade.obterMetadado(orientacao.get().getAnexoArquivoId()).orElse(null);
-    }
 }

@@ -84,7 +84,7 @@ export interface DetalheFase {
   xpConclusao: number;
   desbloqueada: boolean;
   orientacaoTexto: string | null;
-  anexo: Arquivo | null;
+  anexos: Arquivo[];
   etapas: EtapaNaFase[];
   totalEtapas: number;
   etapasAprovadas: number;
@@ -167,7 +167,7 @@ export interface FaseParaProfessor {
   xpConclusao: number;
   totalEtapas: number;
   orientacaoTexto: string | null;
-  anexo: Arquivo | null;
+  anexos: Arquivo[];
   orientacaoAtualizadaEm: string | null;
 }
 
@@ -176,7 +176,6 @@ export interface Orientacao {
   id: string;
   faseId: string;
   texto: string;
-  anexoArquivoId: string | null;
   publicadaEm: string;
   atualizadaEm: string;
 }

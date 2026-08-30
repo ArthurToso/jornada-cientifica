@@ -9,8 +9,9 @@ import java.util.UUID;
  * Detalhe de uma fase para o aluno: orientacao do professor (com o anexo, se houver),
  * etapas com o estado de cada uma e o progresso agregado.
  *
- * orientacaoTexto e anexo sao nulos quando o professor ainda nao publicou a orientacao.
- * O anexo traz so o metadado — o conteudo vem de GET /api/arquivos/{id}.
+ * orientacaoTexto e nulo quando o professor ainda nao publicou a orientacao, e
+ * anexos vem vazia. Cada anexo traz so o metadado — o conteudo vem de
+ * GET /api/arquivos/{id}.
  */
 public record DetalheFaseDTO(
         UUID id,
@@ -21,7 +22,7 @@ public record DetalheFaseDTO(
         int xpConclusao,
         boolean desbloqueada,
         String orientacaoTexto,
-        ArquivoDTO anexo,
+        List<ArquivoDTO> anexos,
         List<EtapaNaFaseDTO> etapas,
         int totalEtapas,
         int etapasAprovadas) {

@@ -1,7 +1,5 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
-import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
-import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
@@ -29,17 +27,17 @@ public class CatalogoDeFasesService {
     private final FaseRepository faseRepository;
     private final EtapaRepository etapaRepository;
     private final OrientacaoRepository orientacaoRepository;
-    private final ArquivoFacade arquivoFacade;
+    private final OrientacaoService orientacaoService;
 
     public CatalogoDeFasesService(
             FaseRepository faseRepository,
             EtapaRepository etapaRepository,
             OrientacaoRepository orientacaoRepository,
-            ArquivoFacade arquivoFacade) {
+            OrientacaoService orientacaoService) {
         this.faseRepository = faseRepository;
         this.etapaRepository = etapaRepository;
         this.orientacaoRepository = orientacaoRepository;
-        this.arquivoFacade = arquivoFacade;
+        this.orientacaoService = orientacaoService;
     }
 
     /** As 5 fases na ordem, cada uma com a orientacao publicada (se houver). */
@@ -66,19 +64,8 @@ public class CatalogoDeFasesService {
                 fase.getXpConclusao(),
                 totalEtapas,
                 orientacao.map(Orientacao::getTexto).orElse(null),
-                buscarAnexo(orientacao),
+                orientacaoService.listarAnexos(fase.getId()),
                 orientacao.map(Orientacao::getAtualizadaEm).orElse(null));
     }
 
-    /**
-     * O anexo mora no modulo {@code arquivo}; aqui so guardamos o UUID dele. Por isso a
-     * resolucao passa pela Facade, e nao por um join — nao ha foreign key entre tabelas
-     * de modulos diferentes.
-     */
-    private ArquivoDTO buscarAnexo(Optional<Orientacao> orientacao) {
-        if (orientacao.isEmpty() || orientacao.get().getAnexoArquivoId() == null) {
-            return null;
-        }
-        return arquivoFacade.obterMetadado(orientacao.get().getAnexoArquivoId()).orElse(null);
-    }
 }

@@ -1,6 +1,6 @@
 <h1 class="jc-titulo-tela">Orientações das fases</h1>
 <p class="jc-subtitulo-tela">
-  O texto publicado aqui é o que o aluno lê ao abrir a fase, junto com o anexo.
+  O texto publicado aqui é o que o aluno lê ao abrir a fase, junto com os anexos.
 </p>
 
 @if (carregando()) {
@@ -28,7 +28,7 @@
                   <span class="jc-lista-fases__nome">{{ fase.nome }}</span>
                   <span class="jc-lista-fases__estado">
                     @if (fase.orientacaoTexto !== null) {
-                      Orientação publicada
+                      Publicada · {{ fase.anexos.length }} anexo(s)
                     } @else {
                       Sem orientação
                     }
@@ -43,6 +43,14 @@
 
     <div class="jc-coluna-principal">
       @if (faseSelecionada(); as fase) {
+        @if (erro() !== null) {
+          <p class="jc-erro jc-mensagem">{{ erro() }}</p>
+        }
+        @if (sucesso() !== null) {
+          <p class="jc-sucesso jc-mensagem">{{ sucesso() }}</p>
+        }
+
+        <!-- Texto -->
         <jc-cartao [rotulo]="'Fase ' + fase.ordem" [titulo]="fase.nome" [destacado]="true">
           <p class="jc-descricao">{{ fase.descricao }}</p>
 
@@ -58,68 +66,13 @@
             rotulo="Texto da orientação"
             placeholder="Explique ao aluno o que ele precisa saber para começar esta fase…"
             [linhas]="10"
-            [desabilitado]="publicando()"
+            [desabilitado]="salvandoTexto()"
           />
-
-          <div class="jc-anexo">
-            <p class="jc-rotulo">Anexo</p>
-
-            @if (fase.anexo; as anexoAtual) {
-              <div class="jc-anexo__atual">
-                <span aria-hidden="true">📎</span>
-                <span class="jc-anexo__nome">{{ anexoAtual.nomeOriginal }}</span>
-                <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexoAtual.tamanhoBytes) }}</span>
-                <jc-botao
-                  variante="secundario"
-                  [carregando]="baixandoAnexo()"
-                  (acionado)="baixarAnexoAtual()"
-                >
-                  Baixar
-                </jc-botao>
-              </div>
-            } @else {
-              <p class="jc-anexo__vazio">Nenhum anexo publicado nesta fase.</p>
-            }
-
-            <label class="jc-anexo__campo" for="arquivo">
-              {{ fase.anexo === null ? 'Anexar arquivo' : 'Substituir anexo' }}
-            </label>
-            <input
-              id="arquivo"
-              class="jc-anexo__entrada"
-              type="file"
-              accept="application/pdf,image/png,image/jpeg"
-              [disabled]="publicando()"
-              (change)="aoEscolherArquivo($event)"
-            />
-
-            @if (novoAnexo(); as escolhido) {
-              <p class="jc-anexo__escolhido">
-                <span aria-hidden="true">↥</span>
-                {{ escolhido.name }} ({{ tamanhoLegivel(escolhido.size) }}) será enviado.
-                <button class="jc-anexo__remover" type="button" (click)="removerAnexoEscolhido()">
-                  remover
-                </button>
-              </p>
-            } @else if (fase.anexo !== null) {
-              <p class="jc-anexo__nota">
-                Publicar sem escolher arquivo mantém o anexo atual.
-              </p>
-            }
-          </div>
-
-          @if (erro() !== null) {
-            <p class="jc-erro jc-erro--interno">{{ erro() }}</p>
-          }
-          @if (sucesso() !== null) {
-            <p class="jc-sucesso">{{ sucesso() }}</p>
-          }
 
           <div class="jc-rodape">
             @if (jaPublicada()) {
               <span class="jc-rodape__aviso">
-                Esta fase já tem orientação. Salvar substitui o texto atual — a orientação
-                não guarda versões anteriores.
+                Salvar substitui o texto atual — a orientação não guarda versões anteriores.
               </span>
             } @else {
               <span class="jc-rodape__aviso">
@@ -127,15 +80,119 @@
               </span>
             }
             <jc-botao
-              [desabilitado]="!podePublicar()"
-              [carregando]="publicando()"
-              (acionado)="publicar()"
+              [desabilitado]="!podeSalvarTexto()"
+              [carregando]="salvandoTexto()"
+              (acionado)="salvarTexto()"
             >
-              {{ rotuloDoBotao() }}
+              {{ rotuloDoBotaoDeTexto() }}
             </jc-botao>
+          </div>
+        </jc-cartao>
+
+        <!-- Anexos -->
+        <jc-cartao rotulo="Anexos" titulo="Material de apoio">
+          @if (anexos().length === 0) {
+            <p class="jc-anexos__vazio">Nenhum anexo publicado nesta fase.</p>
+          } @else {
+            <ul class="jc-anexos">
+              @for (anexo of anexos(); track anexo.id) {
+                <li class="jc-anexos__item">
+                  <span class="jc-anexos__icone" aria-hidden="true">📎</span>
+                  <span class="jc-anexos__nome" [title]="anexo.nomeOriginal">
+                    {{ anexo.nomeOriginal }}
+                  </span>
+                  <span class="jc-anexos__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
+                  <jc-botao
+                    variante="secundario"
+                    [carregando]="baixandoId() === anexo.id"
+                    (acionado)="baixar(anexo)"
+                  >
+                    Baixar
+                  </jc-botao>
+                  <button
+                    class="jc-anexos__excluir"
+                    type="button"
+                    [disabled]="excluindoId() === anexo.id"
+                    (click)="pedirConfirmacaoDeExclusao(anexo)"
+                  >
+                    @if (excluindoId() === anexo.id) {
+                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    } @else {
+                      Excluir
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          <div class="jc-envio">
+            <label class="jc-envio__rotulo" for="arquivos">Adicionar anexos</label>
+            <p class="jc-envio__ajuda">
+              Pode escolher mais de um arquivo de uma vez. Os anexos que já estão acima
+              continuam onde estão.
+            </p>
+
+            <input
+              #campoArquivo
+              id="arquivos"
+              class="jc-envio__entrada"
+              type="file"
+              multiple
+              accept="application/pdf,image/png,image/jpeg"
+              [disabled]="enviandoAnexos()"
+              (change)="aoEscolherArquivos($event)"
+            />
+
+            @if (arquivosEscolhidos().length > 0) {
+              <ul class="jc-escolhidos">
+                @for (arquivo of arquivosEscolhidos(); track arquivo.name) {
+                  <li class="jc-escolhidos__item">
+                    <span aria-hidden="true">↥</span>
+                    {{ arquivo.name }}
+                    <span class="jc-escolhidos__tamanho">
+                      {{ tamanhoLegivel(arquivo.size) }}
+                    </span>
+                  </li>
+                }
+              </ul>
+
+              <div class="jc-envio__acoes">
+                <jc-botao variante="texto" (acionado)="descartarEscolha(campoArquivo)">
+                  Descartar
+                </jc-botao>
+                <jc-botao
+                  [carregando]="enviandoAnexos()"
+                  (acionado)="enviarAnexos(campoArquivo)"
+                >
+                  Enviar {{ arquivosEscolhidos().length }} arquivo(s)
+                </jc-botao>
+              </div>
+            }
           </div>
         </jc-cartao>
       }
     </div>
   </div>
+
+  <!-- Confirmação de exclusão: não há lixeira, o arquivo some do disco -->
+  @if (anexoParaExcluir(); as anexo) {
+    <div class="jc-modal__fundo" (click)="cancelarExclusao()"></div>
+    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-exclusao">
+      <h2 class="jc-modal__titulo" id="titulo-exclusao">Excluir este anexo?</h2>
+      <p class="jc-modal__arquivo">{{ anexo.nomeOriginal }}</p>
+      <p class="jc-modal__texto">
+        O arquivo será <strong>apagado definitivamente</strong> do sistema, e não só
+        desvinculado desta fase. Não há como desfazer — para voltar atrás, você precisa
+        enviá-lo de novo.
+      </p>
+      <p class="jc-modal__texto jc-modal__texto--calma">
+        Os outros anexos desta orientação não são afetados.
+      </p>
+      <div class="jc-modal__acoes">
+        <jc-botao variante="secundario" (acionado)="cancelarExclusao()">Cancelar</jc-botao>
+        <jc-botao (acionado)="confirmarExclusao()">Excluir definitivamente</jc-botao>
+      </div>
+    </div>
+  }
 }

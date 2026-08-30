@@ -24,19 +24,28 @@
           </p>
         }
 
-        @if (faseCarregada.anexo; as anexo) {
-          <div class="jc-anexo">
-            <span class="jc-anexo__icone" aria-hidden="true">📎</span>
-            <span class="jc-anexo__nome">{{ anexo.nomeOriginal }}</span>
-            <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
-            <jc-botao
-              variante="secundario"
-              [carregando]="baixandoAnexo()"
-              (acionado)="baixarAnexo()"
-            >
-              Baixar anexo
-            </jc-botao>
-          </div>
+        @if (faseCarregada.anexos.length > 0) {
+          <p class="jc-rotulo jc-anexos__rotulo">
+            Material de apoio ({{ faseCarregada.anexos.length }})
+          </p>
+          <ul class="jc-anexos">
+            @for (anexo of faseCarregada.anexos; track anexo.id) {
+              <li class="jc-anexo">
+                <span class="jc-anexo__icone" aria-hidden="true">📎</span>
+                <span class="jc-anexo__nome" [title]="anexo.nomeOriginal">
+                  {{ anexo.nomeOriginal }}
+                </span>
+                <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
+                <jc-botao
+                  variante="secundario"
+                  [carregando]="baixandoAnexoId() === anexo.id"
+                  (acionado)="baixarAnexo(anexo)"
+                >
+                  Baixar
+                </jc-botao>
+              </li>
+            }
+          </ul>
         }
 
         <hr class="jc-divisor" />
