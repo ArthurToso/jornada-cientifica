@@ -8,14 +8,14 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
-import { DetalheAvaliacao } from '../../../nucleo/modelos';
+import { Decisao, DetalheAvaliacao } from '../../../nucleo/modelos';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
  *
- * Comentario e obrigatorio quando o professor pede revisao — o aluno precisa
- * saber o que corrigir. Na aprovacao ele e opcional. A mesma regra e validada de
- * novo no servidor; a checagem aqui so evita a ida ate o backend.
+ * O comentario e obrigatorio para solicitar revisao (o aluno precisa saber o que
+ * corrigir) e opcional para aprovar. A mesma regra e validada de novo no servidor;
+ * a checagem daqui so evita a ida ate o backend e explica o motivo na hora.
  */
 @Component({
   selector: 'jc-avaliar-submissao',
@@ -38,7 +38,21 @@ export class AvaliarSubmissao implements OnInit {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
 
-  readonly podePedirRevisao = computed(() => this.comentario().trim().length > 0);
+  readonly temComentario = computed(() => this.comentario().trim().length > 0);
+
+  /** Aprovar dispensa comentario; solicitar revisao, nao. */
+  readonly podeSolicitarRevisao = computed(() => this.temComentario());
+
+  readonly avaliavel = computed(() => this.detalhe()?.ehAVersaoMaisRecente ?? false);
+
+  /** Tentativas anteriores: o historico sem a versao que esta sendo avaliada. */
+  readonly tentativasAnteriores = computed(() => {
+    const avaliacao = this.detalhe();
+    if (avaliacao === null) {
+      return [];
+    }
+    return avaliacao.historico.filter((submissao) => submissao.id !== avaliacao.submissaoId);
+  });
 
   ngOnInit(): void {
     const submissaoId = this.rota.snapshot.paramMap.get('submissaoId');
@@ -54,9 +68,9 @@ export class AvaliarSubmissao implements OnInit {
     this.avaliar('APROVADO');
   }
 
-  pedirRevisao(): void {
-    if (!this.podePedirRevisao()) {
-      this.erro.set('Escreva o que precisa ser corrigido antes de pedir revisão.');
+  solicitarRevisao(): void {
+    if (!this.podeSolicitarRevisao()) {
+      this.erro.set('Escreva o que precisa ser corrigido antes de solicitar revisão.');
       return;
     }
     this.avaliar('REVISAO_NECESSARIA');
@@ -66,13 +80,15 @@ export class AvaliarSubmissao implements OnInit {
     this.router.navigate(['/professor/avaliacoes']);
   }
 
-  private avaliar(decisao: 'APROVADO' | 'REVISAO_NECESSARIA'): void {
+  private avaliar(decisao: Decisao): void {
     this.enviando.set(true);
     this.erro.set(null);
 
     this.avaliacoes.avaliar(this.submissaoId, decisao, this.comentario().trim()).subscribe({
       next: () => {
         this.enviando.set(false);
+        // Volta para a fila. A fila recarrega em ngOnInit, entao o item recem
+        // avaliado ja nao vem na lista — nao ha estado velho para limpar aqui.
         this.router.navigate(['/professor/avaliacoes']);
       },
       error: (erro: unknown) => {
@@ -100,6 +116,8 @@ export class AvaliarSubmissao implements OnInit {
 }
 
 function mensagemDeErro(erro: unknown): string {
+  // O backend responde RFC 7807 (ProblemDetail): `detail` traz a mensagem de negocio,
+  // por exemplo o 409 de quando o aluno reenviou durante a avaliacao.
   if (erro instanceof HttpErrorResponse && typeof erro.error?.detail === 'string') {
     return erro.error.detail;
   }

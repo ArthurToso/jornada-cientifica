@@ -151,3 +151,32 @@ export interface DetalheAvaliacao {
   submissao: SubmissaoNoHistorico;
   historico: SubmissaoNoHistorico[];
 }
+
+/**
+ * jornada/api/FaseParaProfessorDTO
+ *
+ * A visao do professor sobre uma fase. Nao tem `estado` nem `desbloqueada`: esses
+ * campos so fazem sentido em relacao a um aluno especifico.
+ */
+export interface FaseParaProfessor {
+  id: string;
+  ordem: number;
+  nome: string;
+  descricao: string;
+  tempoEstimadoMinutos: number;
+  xpConclusao: number;
+  totalEtapas: number;
+  orientacaoTexto: string | null;
+  anexo: Arquivo | null;
+  orientacaoAtualizadaEm: string | null;
+}
+
+/** jornada/api/OrientacaoDTO */
+export interface Orientacao {
+  id: string;
+  faseId: string;
+  texto: string;
+  anexoArquivoId: string | null;
+  publicadaEm: string;
+  atualizadaEm: string;
+}

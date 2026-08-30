@@ -1,44 +1,157 @@
+.jc-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--jc-esp-5);
+  max-width: 1100px;
+  margin-bottom: var(--jc-esp-5);
+}
+
 .jc-titulo-tela {
   margin: 0;
   font-size: var(--jc-texto-2xl);
 }
 
 .jc-subtitulo-tela {
-  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
+  margin: var(--jc-esp-2) 0 0;
   color: var(--jc-texto-secundario);
 }
 
-.jc-fila {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jc-esp-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-width: 880px;
-}
-
-.jc-pendente {
+.jc-resumo {
   display: flex;
   align-items: center;
-  gap: var(--jc-esp-5);
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-4);
 }
 
-.jc-pendente__corpo {
-  flex: 1 1 auto;
+.jc-resumo__pilula {
+  padding: var(--jc-esp-1) var(--jc-esp-4);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-700);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
 }
 
-.jc-pendente__aluno {
-  margin: var(--jc-esp-1) 0;
+.jc-resumo__texto {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+jc-cartao {
+  display: block;
+  max-width: 1100px;
+}
+
+.jc-tabela-rolagem {
+  overflow-x: auto;
+}
+
+.jc-tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.jc-tabela th {
+  padding: 0 var(--jc-esp-3) var(--jc-esp-3);
+  border-bottom: 1px solid var(--jc-borda);
+  text-align: left;
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-semi);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+  color: var(--jc-texto-suave);
+  white-space: nowrap;
+}
+
+.jc-tabela td {
+  padding: var(--jc-esp-4) var(--jc-esp-3);
+  border-bottom: 1px solid var(--jc-borda);
+  vertical-align: middle;
+  color: var(--jc-texto-secundario);
+}
+
+.jc-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.jc-tabela tbody tr:hover {
+  background-color: var(--jc-azul-050);
+}
+
+/* Espera longa: a linha inteira ganha um filete à esquerda, para o professor
+   varrer a coluna e achar os atrasados sem ler tempo por tempo. */
+.jc-tabela__linha--atrasada td:first-child {
+  box-shadow: inset 3px 0 0 var(--jc-alerta);
+}
+
+.jc-tabela__aluno {
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto);
+  white-space: nowrap;
+}
+
+.jc-tabela__data {
+  white-space: nowrap;
+  font-size: var(--jc-texto-md);
+  color: var(--jc-texto-suave);
+}
+
+.jc-tabela__acao {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.jc-espera {
+  display: inline-block;
+  padding: var(--jc-esp-1) var(--jc-esp-3);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-neutro-fundo);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  white-space: nowrap;
+}
+
+.jc-espera--longa {
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta);
+}
+
+.jc-vazio {
+  padding: var(--jc-esp-6) 0;
+  text-align: center;
+}
+
+.jc-vazio__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--jc-esp-3);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso);
   font-size: var(--jc-texto-lg);
 }
 
-.jc-pendente__meta {
+.jc-vazio__titulo {
+  margin: 0 0 var(--jc-esp-1);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-vazio__texto {
   margin: 0;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
 }
 
-.jc-vazio {
-  color: var(--jc-texto-suave);
+/* Cabeçalho de coluna que existe só para leitor de tela. */
+.jc-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

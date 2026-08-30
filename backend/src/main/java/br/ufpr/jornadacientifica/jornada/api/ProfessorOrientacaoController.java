@@ -3,11 +3,13 @@ package br.ufpr.jornadacientifica.jornada.api;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
+import br.ufpr.jornadacientifica.jornada.aplicacao.CatalogoDeFasesService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.OrientacaoService;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,11 +25,26 @@ import java.util.UUID;
 public class ProfessorOrientacaoController {
 
     private final OrientacaoService orientacaoService;
+    private final CatalogoDeFasesService catalogoDeFasesService;
     private final ArquivoFacade arquivoFacade;
 
-    public ProfessorOrientacaoController(OrientacaoService orientacaoService, ArquivoFacade arquivoFacade) {
+    public ProfessorOrientacaoController(
+            OrientacaoService orientacaoService,
+            CatalogoDeFasesService catalogoDeFasesService,
+            ArquivoFacade arquivoFacade) {
         this.orientacaoService = orientacaoService;
+        this.catalogoDeFasesService = catalogoDeFasesService;
         this.arquivoFacade = arquivoFacade;
+    }
+
+    /**
+     * As fases do catalogo com a orientacao que o professor ja publicou em cada uma.
+     * E o que a tela de publicacao carrega para saber onde esta escrevendo. RF10, RF13.
+     */
+    @GetMapping("/fases")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<FaseParaProfessorDTO> listarFases() {
+        return catalogoDeFasesService.listar();
     }
 
     /**

@@ -1,0 +1,141 @@
+<h1 class="jc-titulo-tela">Orientações das fases</h1>
+<p class="jc-subtitulo-tela">
+  O texto publicado aqui é o que o aluno lê ao abrir a fase, junto com o anexo.
+</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando as fases…</span>
+  </div>
+} @else if (fases().length === 0) {
+  <p class="jc-erro">{{ erro() ?? 'Nenhuma fase cadastrada.' }}</p>
+} @else {
+  <div class="jc-colunas">
+    <aside class="jc-coluna-lateral">
+      <jc-cartao rotulo="Fases">
+        <ul class="jc-lista-fases">
+          @for (fase of fases(); track fase.id) {
+            <li>
+              <button
+                class="jc-lista-fases__item"
+                type="button"
+                [class.jc-lista-fases__item--ativo]="fase.id === faseSelecionadaId()"
+                (click)="selecionarFase(fase.id)"
+              >
+                <span class="jc-lista-fases__ordem">{{ fase.ordem }}</span>
+                <span class="jc-lista-fases__corpo">
+                  <span class="jc-lista-fases__nome">{{ fase.nome }}</span>
+                  <span class="jc-lista-fases__estado">
+                    @if (fase.orientacaoTexto !== null) {
+                      Orientação publicada
+                    } @else {
+                      Sem orientação
+                    }
+                  </span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </jc-cartao>
+    </aside>
+
+    <div class="jc-coluna-principal">
+      @if (faseSelecionada(); as fase) {
+        <jc-cartao [rotulo]="'Fase ' + fase.ordem" [titulo]="fase.nome" [destacado]="true">
+          <p class="jc-descricao">{{ fase.descricao }}</p>
+
+          @if (fase.orientacaoAtualizadaEm !== null) {
+            <p class="jc-atualizada">
+              Última atualização em
+              {{ fase.orientacaoAtualizadaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          }
+
+          <jc-campo-texto
+            [(valor)]="texto"
+            rotulo="Texto da orientação"
+            placeholder="Explique ao aluno o que ele precisa saber para começar esta fase…"
+            [linhas]="10"
+            [desabilitado]="publicando()"
+          />
+
+          <div class="jc-anexo">
+            <p class="jc-rotulo">Anexo</p>
+
+            @if (fase.anexo; as anexoAtual) {
+              <div class="jc-anexo__atual">
+                <span aria-hidden="true">📎</span>
+                <span class="jc-anexo__nome">{{ anexoAtual.nomeOriginal }}</span>
+                <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexoAtual.tamanhoBytes) }}</span>
+                <jc-botao
+                  variante="secundario"
+                  [carregando]="baixandoAnexo()"
+                  (acionado)="baixarAnexoAtual()"
+                >
+                  Baixar
+                </jc-botao>
+              </div>
+            } @else {
+              <p class="jc-anexo__vazio">Nenhum anexo publicado nesta fase.</p>
+            }
+
+            <label class="jc-anexo__campo" for="arquivo">
+              {{ fase.anexo === null ? 'Anexar arquivo' : 'Substituir anexo' }}
+            </label>
+            <input
+              id="arquivo"
+              class="jc-anexo__entrada"
+              type="file"
+              accept="application/pdf,image/png,image/jpeg"
+              [disabled]="publicando()"
+              (change)="aoEscolherArquivo($event)"
+            />
+
+            @if (novoAnexo(); as escolhido) {
+              <p class="jc-anexo__escolhido">
+                <span aria-hidden="true">↥</span>
+                {{ escolhido.name }} ({{ tamanhoLegivel(escolhido.size) }}) será enviado.
+                <button class="jc-anexo__remover" type="button" (click)="removerAnexoEscolhido()">
+                  remover
+                </button>
+              </p>
+            } @else if (fase.anexo !== null) {
+              <p class="jc-anexo__nota">
+                Publicar sem escolher arquivo mantém o anexo atual.
+              </p>
+            }
+          </div>
+
+          @if (erro() !== null) {
+            <p class="jc-erro jc-erro--interno">{{ erro() }}</p>
+          }
+          @if (sucesso() !== null) {
+            <p class="jc-sucesso">{{ sucesso() }}</p>
+          }
+
+          <div class="jc-rodape">
+            @if (jaPublicada()) {
+              <span class="jc-rodape__aviso">
+                Esta fase já tem orientação. Salvar substitui o texto atual — a orientação
+                não guarda versões anteriores.
+              </span>
+            } @else {
+              <span class="jc-rodape__aviso">
+                Ainda não publicada: o aluno vê a fase sem orientação.
+              </span>
+            }
+            <jc-botao
+              [desabilitado]="!podePublicar()"
+              [carregando]="publicando()"
+              (acionado)="publicar()"
+            >
+              {{ rotuloDoBotao() }}
+            </jc-botao>
+          </div>
+        </jc-cartao>
+      }
+    </div>
+  </div>
+}

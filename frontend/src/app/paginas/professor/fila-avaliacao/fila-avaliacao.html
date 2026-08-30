@@ -1,5 +1,14 @@
-<h1 class="jc-titulo-tela">Fila de avaliação</h1>
-<p class="jc-subtitulo-tela">Quem está esperando há mais tempo aparece primeiro.</p>
+<header class="jc-cabecalho">
+  <div>
+    <h1 class="jc-titulo-tela">Fila de avaliação</h1>
+    <p class="jc-subtitulo-tela">
+      Produções aguardando seu parecer. Quem espera há mais tempo aparece primeiro.
+    </p>
+  </div>
+  <jc-botao variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
+    Atualizar fila
+  </jc-botao>
+</header>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -9,26 +18,64 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else {
-  <ul class="jc-fila">
-    @for (pendente of pendentes(); track pendente.submissaoId) {
-      <li class="jc-fila__item">
-        <jc-cartao>
-          <div class="jc-pendente">
-            <div class="jc-pendente__corpo">
-              <p class="jc-rotulo">{{ pendente.faseNome }} · {{ pendente.etapaNome }}</p>
-              <h2 class="jc-pendente__aluno">{{ pendente.alunoNome }}</h2>
-              <p class="jc-pendente__meta">
-                Versão {{ pendente.numeroVersao }} · enviada em
-                {{ pendente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }} · esperando há
-                {{ esperaLegivel(pendente.esperandoHaMinutos) }}
-              </p>
-            </div>
-            <jc-botao (acionado)="abrir(pendente)">Avaliar</jc-botao>
-          </div>
-        </jc-cartao>
-      </li>
-    } @empty {
-      <li class="jc-vazio">Nenhuma submissão aguardando avaliação.</li>
+  @if (total() > 0) {
+    <div class="jc-resumo">
+      <span class="jc-resumo__pilula">
+        {{ total() }} {{ total() === 1 ? 'produção pendente' : 'produções pendentes' }}
+      </span>
+      <span class="jc-resumo__texto">
+        A mais antiga espera há {{ esperaLegivel(esperaMaisLonga()) }}
+      </span>
+    </div>
+  }
+
+  <jc-cartao>
+    @if (total() === 0) {
+      <div class="jc-vazio">
+        <span class="jc-vazio__icone" aria-hidden="true">✓</span>
+        <p class="jc-vazio__titulo">Nenhuma produção aguardando avaliação.</p>
+        <p class="jc-vazio__texto">Quando um aluno entregar, a submissão aparece aqui.</p>
+      </div>
+    } @else {
+      <div class="jc-tabela-rolagem">
+        <table class="jc-tabela">
+          <thead>
+            <tr>
+              <th scope="col">Aluno</th>
+              <th scope="col">Fase</th>
+              <th scope="col">Etapa</th>
+              <th scope="col">Versão</th>
+              <th scope="col">Enviada em</th>
+              <th scope="col">Tempo de espera</th>
+              <th scope="col"><span class="jc-oculto">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pendente of pendentes(); track pendente.submissaoId) {
+              <tr [class.jc-tabela__linha--atrasada]="esperaLonga(pendente.esperandoHaMinutos)">
+                <td class="jc-tabela__aluno">{{ pendente.alunoNome }}</td>
+                <td>{{ pendente.faseNome }}</td>
+                <td>{{ pendente.etapaNome }}</td>
+                <td>v{{ pendente.numeroVersao }}</td>
+                <td class="jc-tabela__data">
+                  {{ pendente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+                </td>
+                <td>
+                  <span
+                    class="jc-espera"
+                    [class.jc-espera--longa]="esperaLonga(pendente.esperandoHaMinutos)"
+                  >
+                    {{ esperaLegivel(pendente.esperandoHaMinutos) }}
+                  </span>
+                </td>
+                <td class="jc-tabela__acao">
+                  <jc-botao (acionado)="avaliar(pendente)">Avaliar</jc-botao>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
-  </ul>
+  </jc-cartao>
 }

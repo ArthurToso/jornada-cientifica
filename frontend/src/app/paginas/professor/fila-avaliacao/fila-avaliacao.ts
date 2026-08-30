@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 
@@ -7,12 +7,16 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { PendenteDeAvaliacao } from '../../../nucleo/modelos';
 
+/** Espera a partir da qual a linha fica destacada como atrasada. */
+const MINUTOS_DE_ESPERA_LONGA = 60 * 24 * 3;
+
 /**
  * Fila de submissoes aguardando parecer. RF26.
  *
- * Esta tela e a menor possivel: ela existe para fechar o fluxo da Fase 1 ponta a
- * ponta (sem alguem avaliando, o aluno nunca sai de EM_ANALISE). As telas do
- * professor de verdade sao uma fatia propria, ainda a fazer.
+ * A ordem (mais antigas primeiro) vem pronta do backend e nao e reordenada aqui:
+ * "quem esperou mais e atendido primeiro" e regra da fila, nao preferencia de
+ * exibicao. Se a tela ordenasse por conta propria, duas telas do mesmo sistema
+ * poderiam discordar sobre quem e o proximo.
  */
 @Component({
   selector: 'jc-fila-avaliacao',
@@ -29,23 +33,46 @@ export class FilaAvaliacao implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
+  readonly total = computed(() => this.pendentes().length);
+
+  readonly esperaMaisLonga = computed(() => {
+    const fila = this.pendentes();
+    if (fila.length === 0) {
+      return 0;
+    }
+    // A fila ja vem da mais antiga para a mais nova: a primeira e a que mais esperou.
+    return fila[0].esperandoHaMinutos;
+  });
+
   ngOnInit(): void {
     this.carregar();
   }
 
-  abrir(pendente: PendenteDeAvaliacao): void {
+  avaliar(pendente: PendenteDeAvaliacao): void {
     this.router.navigate(['/professor/avaliacoes', pendente.submissaoId]);
+  }
+
+  atualizar(): void {
+    this.carregar();
+  }
+
+  esperaLonga(minutos: number): boolean {
+    return minutos >= MINUTOS_DE_ESPERA_LONGA;
   }
 
   esperaLegivel(minutos: number): string {
     if (minutos < 60) {
-      return minutos + ' min';
+      return `${minutos} min`;
     }
     const horas = Math.floor(minutos / 60);
     if (horas < 24) {
-      return horas + ' h';
+      return `${horas} h`;
     }
-    return Math.floor(horas / 24) + ' dia(s)';
+    const dias = Math.floor(horas / 24);
+    if (dias === 1) {
+      return '1 dia';
+    }
+    return `${dias} dias`;
   }
 
   private carregar(): void {

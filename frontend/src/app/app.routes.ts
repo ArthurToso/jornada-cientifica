@@ -11,6 +11,7 @@ import { ResultadoEtapa } from './paginas/aluno/resultado-etapa/resultado-etapa'
 import { HistoricoEtapa } from './paginas/aluno/historico-etapa/historico-etapa';
 import { FilaAvaliacao } from './paginas/professor/fila-avaliacao/fila-avaliacao';
 import { AvaliarSubmissao } from './paginas/professor/avaliar-submissao/avaliar-submissao';
+import { PublicarOrientacao } from './paginas/professor/publicar-orientacao/publicar-orientacao';
 
 /**
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
@@ -44,6 +45,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'avaliacoes' },
       { path: 'avaliacoes', component: FilaAvaliacao },
       { path: 'avaliacoes/:submissaoId', component: AvaliarSubmissao },
+      { path: 'orientacoes', component: PublicarOrientacao },
     ],
   },
 

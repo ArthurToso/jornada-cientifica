@@ -46,7 +46,10 @@ export class Shell implements OnInit {
     if (this.ehAluno()) {
       return [{ rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: '▦' }];
     }
-    return [{ rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: '✎' }];
+    return [
+      { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: '✎' },
+      { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: '▤' },
+    ];
   });
 
   ngOnInit(): void {
