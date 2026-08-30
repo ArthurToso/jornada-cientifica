@@ -43,6 +43,44 @@ function Escrever-Passo {
 }
 
 # ---------------------------------------------------------------------------
+# Precondicao, ANTES de apagar qualquer coisa.
+#
+# Um backend ja rodando na 8080 produz o pior estado possivel: este script apaga
+# o banco, sobe um limpo, e o backend novo morre com "port already in use". So
+# que ele morre TARDE — o Flyway roda na inicializacao dos beans, antes de o
+# Tomcat pegar a porta, entao as tabelas sao criadas e os seeds, que rodam so
+# depois da aplicacao subir por inteiro, nao. Sobra um banco com todo o schema e
+# zero linhas, e nenhum login funciona.
+#
+# Por isso a checagem vem antes do 'down -v': falhar aqui nao custa nada.
+Escrever-Passo 'Conferindo se a porta 8080 esta livre'
+
+$naPorta = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+if ($null -ne $naPorta) {
+    $pidNaPorta = ($naPorta.OwningProcess | Select-Object -First 1)
+    $processo = Get-Process -Id $pidNaPorta -ErrorAction SilentlyContinue
+
+    Write-Host ''
+    Write-Host 'ERRO: ja existe algo escutando na porta 8080.' -ForegroundColor Red
+    Write-Host ''
+    Write-Host '  Provavelmente e um backend de uma execucao anterior. Derrube antes de'
+    Write-Host '  rodar o reset, senao o banco e apagado e o backend novo nao consegue'
+    Write-Host '  subir para recriar os dados.'
+    Write-Host ''
+    if ($null -ne $processo) {
+        Write-Host "  $($processo.ProcessName), PID $pidNaPorta. Para derrubar:"
+    } else {
+        Write-Host "  PID $pidNaPorta. Para derrubar:"
+    }
+    Write-Host "    Stop-Process -Id $pidNaPorta -Force" -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host '  Nada foi apagado.'
+    Write-Host ''
+    exit 1
+}
+Write-Host '    porta livre'
+
+# ---------------------------------------------------------------------------
 Escrever-Passo '1/5  Derrubando o banco e apagando o volume'
 
 Push-Location $raiz

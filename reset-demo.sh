@@ -20,6 +20,45 @@ if [ "${1:-}" = "--so-banco" ]; then
   SO_BANCO=1
 fi
 
+# ---------------------------------------------------------------------------
+# Precondicao, ANTES de apagar qualquer coisa.
+#
+# Um backend ja rodando na 8080 produz o pior estado possivel: este script apaga
+# o banco, sobe um limpo, e o backend novo morre com "port already in use". So
+# que ele morre TARDE — o Flyway roda na inicializacao dos beans, antes de o
+# Tomcat pegar a porta, entao as tabelas sao criadas e os seeds, que rodam so
+# depois da aplicacao subir por inteiro, nao. Sobra um banco com todo o schema e
+# zero linhas, e nenhum login funciona.
+#
+# Por isso a checagem vem antes do `down -v`: falhar aqui nao custa nada.
+echo "==> Conferindo se a porta 8080 esta livre"
+PORTA_OCUPADA=0
+if (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; then
+  PORTA_OCUPADA=1
+  exec 3>&-
+fi
+
+if [ "$PORTA_OCUPADA" = "1" ]; then
+  PID_NA_PORTA="$(netstat -ano 2>/dev/null | grep -E ':8080[[:space:]]' | grep -i LISTENING | awk '{print $NF}' | head -1)"
+  echo "" >&2
+  echo "ERRO: ja existe algo escutando na porta 8080." >&2
+  echo "" >&2
+  echo "  Provavelmente e um backend de uma execucao anterior. Derrube antes de" >&2
+  echo "  rodar o reset, senao o banco e apagado e o backend novo nao consegue" >&2
+  echo "  subir para recriar os dados." >&2
+  echo "" >&2
+  if [ -n "$PID_NA_PORTA" ]; then
+    echo "  PID $PID_NA_PORTA. Para derrubar:" >&2
+    echo "    powershell -Command \"Stop-Process -Id $PID_NA_PORTA -Force\"" >&2
+  else
+    echo "  Descubra o PID com:  netstat -ano | grep :8080" >&2
+  fi
+  echo "" >&2
+  echo "  Nada foi apagado." >&2
+  exit 1
+fi
+echo "    porta livre"
+
 echo "==> 1/5  Derrubando o banco e apagando o volume"
 docker compose down -v
 
