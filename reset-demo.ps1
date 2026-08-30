@@ -7,8 +7,9 @@
     rodando com o perfil local,demo, o que reaplica a carga de demonstracao no
     start. Use quando quiser repetir a apresentacao sem os rastros da anterior.
 
-    APAGA DADOS: tudo o que voce digitou numa sessao anterior desaparece. E esse
-    o objetivo do script.
+    APAGA DADOS: o volume do Postgres E os anexos gravados em disco. Tudo o que
+    voce digitou ou enviou numa sessao anterior desaparece. E esse o objetivo do
+    script.
 
     O frontend NAO e reiniciado: ele nao guarda estado, entao um ng serve que ja
     esteja rodando continua servindo normalmente.
@@ -42,7 +43,7 @@ function Escrever-Passo {
 }
 
 # ---------------------------------------------------------------------------
-Escrever-Passo '1/4  Derrubando o banco e apagando o volume'
+Escrever-Passo '1/5  Derrubando o banco e apagando o volume'
 
 Push-Location $raiz
 # 'down -v' remove tambem o volume nomeado. Sem o -v o Postgres subiria de novo
@@ -51,14 +52,40 @@ docker compose down -v
 Pop-Location
 
 # ---------------------------------------------------------------------------
-Escrever-Passo '2/4  Subindo um Postgres limpo'
+Escrever-Passo '2/5  Apagando os anexos gravados em disco'
+
+# O conteudo dos anexos NAO fica no banco: arq_arquivo guarda so o metadado e o
+# arquivo vive nesta pasta (ver jornada.arquivos.diretorio no application.yml).
+# Sem apagar aqui, o volume some mas os arquivos ficam orfaos no disco, sem
+# nenhuma linha apontando para eles.
+$pastaArquivos = Join-Path (Join-Path $backend 'dados') 'arquivos'
+
+# Guarda contra apagar a pasta errada caso o caminho acima seja alterado:
+# exige que a pasta se chame 'arquivos' e esteja dentro de uma chamada 'dados'.
+$nomeDaPasta = Split-Path $pastaArquivos -Leaf
+$nomeDoPai = Split-Path (Split-Path $pastaArquivos -Parent) -Leaf
+if ($nomeDaPasta -ne 'arquivos' -or $nomeDoPai -ne 'dados') {
+    Write-Host "ERRO: caminho inesperado para os anexos: $pastaArquivos" -ForegroundColor Red
+    exit 1
+}
+
+if (Test-Path $pastaArquivos) {
+    $quantos = (Get-ChildItem $pastaArquivos -File -Recurse -ErrorAction SilentlyContinue).Count
+    Remove-Item $pastaArquivos -Recurse -Force
+    Write-Host "    $quantos arquivo(s) removido(s)"
+} else {
+    Write-Host '    nada para apagar'
+}
+
+# ---------------------------------------------------------------------------
+Escrever-Passo '3/5  Subindo um Postgres limpo'
 
 Push-Location $raiz
 docker compose up -d
 Pop-Location
 
 # ---------------------------------------------------------------------------
-Escrever-Passo '3/4  Esperando o banco ficar saudavel'
+Escrever-Passo '4/5  Esperando o banco ficar saudavel'
 
 # O healthcheck do compose e quem sabe se o Postgres ja aceita conexao. Sem esta
 # espera o Flyway tenta migrar antes de o banco abrir e o backend morre no start.
@@ -78,7 +105,7 @@ Write-Host '    banco pronto'
 
 # ---------------------------------------------------------------------------
 if ($SoBanco) {
-    Escrever-Passo '4/4  Banco limpo e no ar'
+    Escrever-Passo '5/5  Banco limpo e no ar'
     Write-Host ''
     Write-Host '    Suba a API pela IDE com os perfis:  local,demo'
     Write-Host '    (Active profiles / VM options: spring.profiles.active=local,demo)'
@@ -86,7 +113,7 @@ if ($SoBanco) {
     exit 0
 }
 
-Escrever-Passo '4/4  Subindo a API (o seed roda no start)'
+Escrever-Passo '5/5  Subindo a API (o seed roda no start)'
 Write-Host ''
 Write-Host '    Usuarios da demonstracao, senha123 para todos:'
 Write-Host ''

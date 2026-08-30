@@ -6,8 +6,9 @@
 #   ./reset-demo.sh              apaga, sobe o banco e deixa o backend rodando
 #   ./reset-demo.sh --so-banco   apaga e sobe so o banco (para subir a API pela IDE)
 #
-# ATENCAO: `docker compose down -v` remove o volume do Postgres. Tudo o que voce
-# tiver digitado numa apresentacao anterior desaparece — e esse e o objetivo.
+# ATENCAO: apaga o volume do Postgres E os anexos gravados em disco. Tudo o que
+# voce tiver digitado ou enviado numa apresentacao anterior desaparece — e esse
+# e o objetivo.
 #
 set -euo pipefail
 
@@ -19,13 +20,31 @@ if [ "${1:-}" = "--so-banco" ]; then
   SO_BANCO=1
 fi
 
-echo "==> 1/4  Derrubando o banco e apagando o volume"
+echo "==> 1/5  Derrubando o banco e apagando o volume"
 docker compose down -v
 
-echo "==> 2/4  Subindo o Postgres"
+echo "==> 2/5  Apagando os anexos gravados em disco"
+# O conteudo dos anexos NAO fica no banco: arq_arquivo guarda so o metadado e o
+# arquivo vive nesta pasta (ver jornada.arquivos.diretorio). Sem apagar aqui, o
+# volume some mas os arquivos ficam orfaos, sem nenhuma linha apontando pra eles.
+PASTA_ARQUIVOS="$RAIZ/backend/dados/arquivos"
+# Guarda contra apagar a pasta errada se alguem mexer no caminho acima.
+case "$PASTA_ARQUIVOS" in
+  */backend/dados/arquivos) ;;
+  *) echo "ERRO: caminho inesperado para os anexos: $PASTA_ARQUIVOS" >&2; exit 1 ;;
+esac
+if [ -d "$PASTA_ARQUIVOS" ]; then
+  QUANTOS="$(find "$PASTA_ARQUIVOS" -type f | wc -l | tr -d ' ')"
+  rm -rf "$PASTA_ARQUIVOS"
+  echo "    $QUANTOS arquivo(s) removido(s)"
+else
+  echo "    nada para apagar"
+fi
+
+echo "==> 3/5  Subindo o Postgres"
 docker compose up -d
 
-echo "==> 3/4  Esperando o banco ficar saudavel"
+echo "==> 4/5  Esperando o banco ficar saudavel"
 # O healthcheck do compose e quem sabe se o Postgres ja aceita conexao. Sem esta
 # espera o Flyway tenta migrar antes de o banco abrir e o backend morre no start.
 for _ in $(seq 1 60); do
@@ -45,7 +64,7 @@ fi
 if [ "$SO_BANCO" = "1" ]; then
   cat <<'FIM'
 
-==> 4/4  Banco limpo e no ar.
+==> 5/5  Banco limpo e no ar.
 
 Suba a API pela IDE com os perfis:  local,demo
 (VM options / Active profiles: spring.profiles.active=local,demo)
@@ -53,7 +72,7 @@ FIM
   exit 0
 fi
 
-echo "==> 4/4  Subindo a API com os perfis local,demo (o seed roda no start)"
+echo "==> 5/5  Subindo a API com os perfis local,demo (o seed roda no start)"
 cat <<'FIM'
 
     Usuarios da demonstracao (senha123 para todos):
