@@ -43,8 +43,8 @@ public class SeedDemoUsuarios implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        criarSeNaoExistir("Profa. Dra. Helena Marques", EMAIL_PROFESSORA, Papel.PROFESSOR);
-        criarSeNaoExistir("Bruno Carvalho", EMAIL_ALUNO_3, Papel.ALUNO);
+        criarSeNaoExistir("Prof um", EMAIL_PROFESSORA, Papel.PROFESSOR);
+        criarSeNaoExistir("Aluno tres", EMAIL_ALUNO_3, Papel.ALUNO);
     }
 
     private void criarSeNaoExistir(String nomeCompleto, String email, Papel papel) {

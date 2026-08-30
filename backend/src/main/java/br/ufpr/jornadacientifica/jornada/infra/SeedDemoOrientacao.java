@@ -48,22 +48,7 @@ public class SeedDemoOrientacao implements ApplicationRunner {
     private static final String TEXTO_DA_ORIENTACAO = """
             Bem-vindo à primeira fase da sua jornada.
 
-            O título é a porta de entrada do seu artigo: é a primeira — e muitas vezes \
-            a única — parte que editores, revisores e leitores vão ler. Um trabalho \
-            excelente com um título fraco simplesmente não é encontrado.
-
-            Um bom título científico costuma responder a quatro perguntas, sem \
-            necessariamente responder a todas: o que foi estudado, em que recorte \
-            (população, contexto, período), com que método, e qual a relação central \
-            encontrada. Prefira o termo técnico consagrado na sua área ao termo \
-            coloquial, e desconfie de qualquer título com mais de 20 palavras.
-
-            Leia o material em anexo antes de escrever. Depois, na tarefa desta fase, \
-            envie o título do seu artigo. Eu vou ler cada envio pessoalmente e devolver \
-            com feedback — se eu pedir revisão, você reescreve e envia de novo, quantas \
-            vezes for preciso. O histórico de todas as suas versões fica registrado.
-
-            Profa. Dra. Helena Marques
+            O Professor deve escrever a orientação da fase
             """;
 
     private final OrientacaoService orientacaoService;
