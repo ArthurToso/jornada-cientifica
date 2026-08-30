@@ -39,3 +39,6 @@ logs/
 # Prototipos exportados do Figma: fonte de consulta, nao entram no versionamento.
 # O README.md que mapeia tela -> RF -> arquivo continua versionado.
 docs/prototipos/*.png
+
+# Arquivo com as credencias de usuarios de teste do sistema
+user-tests.txt
