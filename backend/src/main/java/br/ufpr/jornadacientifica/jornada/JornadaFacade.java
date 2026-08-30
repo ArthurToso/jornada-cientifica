@@ -44,6 +44,11 @@ public class JornadaFacade {
         return etapaService.obterEtapa(etapaId);
     }
 
+    /** Etapas de uma fase pela ordem dela (1 a 5) — ver EtapaService.listarEtapasDaFase. */
+    public List<EtapaDTO> listarEtapasDaFase(int ordemDaFase) {
+        return etapaService.listarEtapasDaFase(ordemDaFase);
+    }
+
     public ProgressoEtapaDTO registrarEnvio(UUID jornadaId, UUID etapaId) {
         return progressoEtapaService.registrarEnvio(jornadaId, etapaId);
     }

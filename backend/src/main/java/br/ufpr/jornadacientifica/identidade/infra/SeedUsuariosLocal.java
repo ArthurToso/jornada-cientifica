@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Profile("local")
+// Roda antes de qualquer seed de demonstracao, que conta com estes usuarios.
+@Order(1)
 public class SeedUsuariosLocal implements ApplicationRunner {
 
     private static final String SENHA_PADRAO = "senha123";

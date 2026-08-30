@@ -32,4 +32,10 @@ public class UsuarioService {
     public Optional<UsuarioDTO> buscarPorIdSeExistir(UUID id) {
         return usuarioRepository.findById(id).map(UsuarioDTO::de);
     }
+
+    /** Mesmo contrato de buscarPorIdSeExistir, resolvendo pelo e-mail institucional. */
+    @Transactional(readOnly = true)
+    public Optional<UsuarioDTO> buscarPorEmailSeExistir(String emailInstitucional) {
+        return usuarioRepository.findByEmailInstitucional(emailInstitucional).map(UsuarioDTO::de);
+    }
 }

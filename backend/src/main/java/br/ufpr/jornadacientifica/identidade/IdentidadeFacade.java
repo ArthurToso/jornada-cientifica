@@ -25,4 +25,13 @@ public class IdentidadeFacade {
     public Optional<UsuarioDTO> obterUsuario(UUID id) {
         return usuarioService.buscarPorIdSeExistir(id);
     }
+
+    /**
+     * Resolve um usuario pelo e-mail institucional. Existe porque quem so conhece o
+     * e-mail (a carga de demonstracao, e amanha o convite de aluno para uma turma) nao
+     * tem como chegar ao UUID de outro jeito sem alcancar o repository de identidade.
+     */
+    public Optional<UsuarioDTO> obterUsuarioPorEmail(String emailInstitucional) {
+        return usuarioService.buscarPorEmailSeExistir(emailInstitucional);
+    }
 }

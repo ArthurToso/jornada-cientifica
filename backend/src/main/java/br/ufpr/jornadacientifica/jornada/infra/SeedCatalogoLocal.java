@@ -6,6 +6,7 @@ import br.ufpr.jornadacientifica.jornada.dominio.TipoProducao;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -17,6 +18,8 @@ import java.util.List;
  */
 @Component
 @Profile("local")
+// Roda antes de qualquer seed de demonstracao, que conta com este catalogo.
+@Order(2)
 public class SeedCatalogoLocal implements ApplicationRunner {
 
     private final FaseRepository faseRepository;
@@ -31,24 +34,24 @@ public class SeedCatalogoLocal implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         Fase fase1 = criarFaseSeNaoExistir(
                 1,
-                "Aprendiz de Titulo",
-                "Primeira fase da jornada: o aluno aprende a formular um titulo claro "
-                        + "e especifico para o artigo cientifico.",
+                "Aprendiz de Título",
+                "Primeira fase da jornada: o aluno aprende a formular um título claro "
+                        + "e específico para o artigo científico.",
                 30,
                 50);
         criarEtapaTituloSeNaoExistir(fase1);
 
         criarFaseSeNaoExistir(
                 2,
-                "Especialista em Introducao e Fundamentacao Teorica",
-                "Levantamento de artigos relacionados, escrita da Introducao e da "
-                        + "Fundamentacao Teorica.",
+                "Especialista em Introdução e Fundamentação Teórica",
+                "Levantamento de artigos relacionados, escrita da Introdução e da "
+                        + "Fundamentação Teórica.",
                 180,
                 120);
         criarFaseSeNaoExistir(
                 3,
                 "Mestre em Metodologia",
-                "Descricao do metodo de pesquisa adotado no trabalho.",
+                "Descrição do método de pesquisa adotado no trabalho.",
                 120,
                 100);
         criarFaseSeNaoExistir(
@@ -60,7 +63,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
         criarFaseSeNaoExistir(
                 5,
                 "Boss Fight: O Criador de Artigos",
-                "Escrita do artigo final e exportacao em LaTeX.",
+                "Escrita do artigo final e exportação em LaTeX.",
                 300,
                 200);
     }
@@ -81,9 +84,10 @@ public class SeedCatalogoLocal implements ApplicationRunner {
         Etapa etapa = new Etapa(
                 fase.getId(),
                 1,
-                "Titulo do Artigo",
-                "Escreva o titulo do seu artigo cientifico.",
-                "Seja especifico: evite titulos genericos ou vagos demais.",
+                "Título do Artigo",
+                "Escreva o título do seu artigo científico.",
+                "Seja específico: prefira o termo técnico da sua área ao termo coloquial, "
+                + "e evite títulos genéricos ou longos demais.",
                 TipoProducao.TEXTO_CURTO,
                 10,
                 200,
