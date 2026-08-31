@@ -21,8 +21,7 @@
           <jc-badge-estado estado="EM_ANALISE" />
           <h2 class="jc-aguardando__titulo">Entrega enviada. Aguardando avaliação.</h2>
           <p class="jc-aguardando__texto">
-            Sua produção está na fila do professor. A avaliação é feita por uma pessoa,
-            então pode levar algum tempo — você não precisa ficar nesta tela.
+            Sua produção está na fila do professor.
           </p>
 
           @if (vigente(); as submissaoVigente) {
@@ -37,8 +36,8 @@
           }
 
           <div class="jc-acoes">
-            <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao>
-            <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+            <!-- <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao> -->
+            <jc-botao (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
           </div>
         </div>
       </jc-cartao>

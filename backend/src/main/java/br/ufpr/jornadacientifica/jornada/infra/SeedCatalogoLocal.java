@@ -56,7 +56,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 100);
         criarFaseSeNaoExistir(
                 4,
-                "Arquiteto de Teses",
+                "Arquiteto de Testes",
                 "Montagem da estrutura completa do artigo.",
                 150,
                 150);
@@ -86,8 +86,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 1,
                 "Título do Artigo",
                 "Escreva o título do seu artigo científico.",
-                "Seja específico: prefira o termo técnico da sua área ao termo coloquial, "
-                + "e evite títulos genéricos ou longos demais.",
+                "Adicionar dicas",
                 TipoProducao.TEXTO_CURTO,
                 10,
                 200,

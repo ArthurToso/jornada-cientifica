@@ -1,5 +1,5 @@
 <h1 class="jc-titulo-tela">Minha jornada</h1>
-<p class="jc-subtitulo-tela">Cinco fases até o artigo científico completo.</p>
+<p class="jc-subtitulo-tela">Cinco fases para completar o curso.</p>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -12,7 +12,7 @@
   <div class="jc-xp-resumo">
     <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
     <span class="jc-xp-resumo__valor">{{ trilhaCarregada.xpTotal }} XP</span>
-    <span class="jc-xp-resumo__texto">acumulados nesta jornada</span>
+    <span class="jc-xp-resumo__texto">acumulados durante o curso</span>
   </div>
 
   <ol class="jc-trilha">
@@ -36,9 +36,12 @@
               <p class="jc-rotulo">Fase {{ fase.ordem }} · {{ rotuloDoEstado(fase) }}</p>
               <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
               <p class="jc-fase__descricao">{{ fase.descricao }}</p>
-              <p class="jc-fase__meta">
+              <!-- <p class="jc-fase__meta">
                 ⏱ {{ fase.tempoEstimadoMinutos }} min · ★ {{ fase.xpConclusao }} XP ·
                 {{ fase.etapasAprovadas }}/{{ fase.totalEtapas }} etapas aprovadas
+              </p> -->
+              <p class="jc-fase__meta">
+                ★ {{ fase.xpConclusao }} XP 
               </p>
             </div>
 

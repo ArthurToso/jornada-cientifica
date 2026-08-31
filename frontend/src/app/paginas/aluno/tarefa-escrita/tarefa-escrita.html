@@ -43,7 +43,7 @@
       [desabilitado]="enviando()"
     />
 
-    @if (etapaCarregada.dicas !== null) {
+    <!-- @if (etapaCarregada.dicas !== null) {
       <div class="jc-dicas">
         <button class="jc-dicas__gatilho" type="button" (click)="alternarDicas()">
           <span aria-hidden="true">💡</span>
@@ -54,7 +54,7 @@
           <p class="jc-dicas__texto">{{ etapaCarregada.dicas }}</p>
         }
       </div>
-    }
+    } -->
 
     @if (erro() !== null) {
       <p class="jc-erro jc-tarefa__erro">{{ erro() }}</p>
