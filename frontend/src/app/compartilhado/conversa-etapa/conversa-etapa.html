@@ -3,7 +3,7 @@
     <li class="jc-conversa__troca">
       <article class="jc-conversa__fala jc-conversa__fala--aluno">
         <header class="jc-conversa__cabecalho">
-          <span class="jc-conversa__autor">Você</span>
+          <span class="jc-conversa__autor">{{ autorAluno() }}</span>
           <span class="jc-conversa__versao">Versão {{ submissao.numeroVersao }}</span>
           @if (submissao.valorDoMomento) {
             <span class="jc-conversa__vigente">Vigente</span>
@@ -21,7 +21,7 @@
           [class.jc-conversa__fala--aprovado]="feedback.decisao === 'APROVADO'"
         >
           <header class="jc-conversa__cabecalho">
-            <span class="jc-conversa__autor">Professor</span>
+            <span class="jc-conversa__autor">{{ autorProfessor() }}</span>
             <jc-badge-estado
               [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
             />
@@ -36,7 +36,7 @@
       } @else {
         <p class="jc-conversa__aguardando">
           <span aria-hidden="true">⏳</span>
-          Aguardando a avaliação do professor.
+          {{ avisoSemParecer() }}
         </p>
       }
     </li>
