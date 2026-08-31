@@ -6,9 +6,10 @@ import { forkJoin } from 'rxjs';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { EtapaNaFase } from '../../../nucleo/modelos';
+import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaFase1 } from '../passos-da-fase';
 
@@ -19,10 +20,14 @@ import { passosDaFase1 } from '../passos-da-fase';
  * O campo ja vem preenchido com o valor do momento quando o aluno esta revisando
  * ou editando: e mais facil ajustar um texto existente do que redigitar tudo. O
  * envio NAO altera a submissao anterior — cria a versao seguinte (regra 1).
+ *
+ * A conversa da etapa (versoes enviadas + pareceres) fica aberta na propria
+ * tela, acima do campo: o pedido de revisao do professor e a informacao que o
+ * aluno mais precisa enquanto reescreve, e antes ela exigia abrir outra tela.
  */
 @Component({
   selector: 'jc-tarefa-escrita',
-  imports: [Cartao, Botao, CampoTexto, Stepper],
+  imports: [Cartao, Botao, CampoTexto, Stepper, ConversaEtapa],
   templateUrl: './tarefa-escrita.html',
   styleUrl: './tarefa-escrita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +44,9 @@ export class TarefaEscrita implements OnInit {
   readonly etapa = signal<EtapaNaFase | null>(null);
   readonly versaoAtual = signal<number | null>(null);
 
+  /** Como vem do backend: da versao mais recente para a mais antiga. */
+  readonly historico = signal<SubmissaoNoHistorico[]>([]);
+
   readonly texto = signal('');
   readonly dicasAbertas = signal(false);
 
@@ -52,6 +60,27 @@ export class TarefaEscrita implements OnInit {
 
   readonly proximaVersao = computed(() => (this.versaoAtual() ?? 0) + 1);
 
+  /**
+   * A mesma lista, em ordem cronologica. A conversa se le de cima para baixo e
+   * termina no ultimo parecer do professor, que fica encostado no campo de
+   * escrita — a nova versao e a resposta a ele.
+   */
+  readonly conversa = computed(() => {
+    const doMaisNovoAoMaisAntigo: SubmissaoNoHistorico[] = this.historico();
+    const cronologica: SubmissaoNoHistorico[] = [...doMaisNovoAoMaisAntigo];
+    cronologica.reverse();
+    return cronologica;
+  });
+
+  /** Ha um pedido de revisao ainda sem resposta na versao mais recente. */
+  readonly revisaoPendente = computed(() => {
+    const maisRecente: SubmissaoNoHistorico | undefined = this.historico()[0];
+    if (maisRecente === undefined || maisRecente.feedback === null) {
+      return false;
+    }
+    return maisRecente.feedback.decisao === 'REVISAO_NECESSARIA';
+  });
+
   readonly podeEnviar = computed(() => {
     const etapa = this.etapa();
     if (etapa === null || this.quantidade() === 0) {
@@ -60,6 +89,13 @@ export class TarefaEscrita implements OnInit {
     const abaixoDoMinimo = etapa.tamanhoMinimo !== null && this.quantidade() < etapa.tamanhoMinimo;
     const acimaDoMaximo = etapa.tamanhoMaximo !== null && this.quantidade() > etapa.tamanhoMaximo;
     return !abaixoDoMinimo && !acimaDoMaximo;
+  });
+
+  readonly tituloDaConversa = computed(() => {
+    if (this.revisaoPendente()) {
+      return 'O professor pediu ajustes na sua última versão';
+    }
+    return 'Suas entregas e os pareceres do professor';
   });
 
   /** Rotulo do botao: no reenvio, deixa explicito que vira uma nova versao. */
@@ -88,10 +124,6 @@ export class TarefaEscrita implements OnInit {
 
   voltarParaOrientacao(): void {
     this.router.navigate(['/aluno/fases', this.faseId]);
-  }
-
-  verHistorico(): void {
-    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', this.etapaId, 'historico']);
   }
 
   enviar(): void {
@@ -129,6 +161,8 @@ export class TarefaEscrita implements OnInit {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
         this.etapa.set(etapaDaRota);
+
+        this.historico.set(resultado.historico);
 
         if (resultado.historico.length > 0) {
           this.versaoAtual.set(resultado.historico[0].numeroVersao);

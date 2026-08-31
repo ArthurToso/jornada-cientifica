@@ -1,0 +1,105 @@
+/*
+ * Leitura de conversa: um fio vertical liga as trocas, a fala do aluno vem
+ * recuada com fundo de citacao e a resposta do professor logo abaixo, colorida
+ * pela decisao (verde aprovou, vermelho pediu revisao).
+ */
+.jc-conversa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-5);
+  margin: 0;
+  padding: 0 0 0 var(--jc-esp-5);
+  list-style: none;
+  border-left: 2px solid var(--jc-borda);
+}
+
+.jc-conversa__troca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-2);
+  position: relative;
+}
+
+/* Marcador redondo do fio, alinhado ao topo da fala do aluno. O -1px de recuo
+   cobre a espessura da borda da lista, para o circulo ficar centrado no fio. */
+.jc-conversa__troca::before {
+  content: '';
+  position: absolute;
+  left: calc(-1px - var(--jc-esp-5) - 4px);
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-500);
+}
+
+.jc-conversa__fala {
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+}
+
+.jc-conversa__fala--aluno {
+  background-color: var(--jc-azul-100);
+}
+
+.jc-conversa__fala--professor {
+  border-left: 4px solid var(--jc-erro);
+  background-color: var(--jc-erro-fundo);
+}
+
+.jc-conversa__fala--aprovado {
+  border-left-color: var(--jc-sucesso);
+  background-color: var(--jc-sucesso-fundo);
+}
+
+.jc-conversa__cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jc-esp-2);
+  margin-bottom: var(--jc-esp-2);
+}
+
+.jc-conversa__autor {
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-conversa__versao {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-conversa__vigente {
+  padding: var(--jc-esp-1) var(--jc-esp-3);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-700);
+  color: var(--jc-texto-invertido);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-conversa__data {
+  margin-left: auto;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-conversa__texto {
+  margin: 0;
+  /* O professor escreve em varias linhas; sem isto o parecer vira um paragrafo so. */
+  white-space: pre-wrap;
+}
+
+.jc-conversa__aguardando {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  margin: 0;
+  padding: var(--jc-esp-2) var(--jc-esp-4);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-conversa__vazio {
+  color: var(--jc-texto-suave);
+}

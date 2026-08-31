@@ -17,6 +17,19 @@ jc-cartao {
   max-width: 800px;
 }
 
+/* Respiro entre o cartao da conversa e o da tarefa. O seletor de irmao adjacente
+   funciona mesmo com o @if entre eles: o bloco condicional deixa um comentario
+   no DOM, e comentario nao quebra a adjacencia de elementos em CSS. */
+jc-cartao + jc-cartao {
+  margin-top: var(--jc-esp-5);
+}
+
+.jc-conversa-ajuda {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
 .jc-tarefa__titulo {
   margin: 0 0 var(--jc-esp-2);
   font-size: var(--jc-texto-lg);

@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
 
-import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
-import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 
@@ -14,10 +12,14 @@ import { SubmissaoService } from '../../../nucleo/submissao-service';
  * A lista vem pronta do backend, da mais recente para a mais antiga, e ja marca
  * qual e a vigente (valorDoMomento). O frontend nao recalcula isso: a regra do
  * "valor do momento" mora num unico metodo de dominio no servidor (regra 4).
+ *
+ * O desenho da lista e o mesmo componente de conversa usado na tela de escrita.
+ * Aqui a ordem e a do backend (mais recente primeiro), porque esta tela e
+ * consulta de arquivo, e nao a conversa que o aluno esta continuando.
  */
 @Component({
   selector: 'jc-historico-etapa',
-  imports: [Cartao, Botao, BadgeEstado, DatePipe],
+  imports: [Botao, ConversaEtapa],
   templateUrl: './historico-etapa.html',
   styleUrl: './historico-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

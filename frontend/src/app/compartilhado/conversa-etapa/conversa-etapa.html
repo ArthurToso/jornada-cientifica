@@ -1,0 +1,46 @@
+<ol class="jc-conversa">
+  @for (submissao of submissoes(); track submissao.id) {
+    <li class="jc-conversa__troca">
+      <article class="jc-conversa__fala jc-conversa__fala--aluno">
+        <header class="jc-conversa__cabecalho">
+          <span class="jc-conversa__autor">Você</span>
+          <span class="jc-conversa__versao">Versão {{ submissao.numeroVersao }}</span>
+          @if (submissao.valorDoMomento) {
+            <span class="jc-conversa__vigente">Vigente</span>
+          }
+          <span class="jc-conversa__data">
+            {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+          </span>
+        </header>
+        <p class="jc-conversa__texto">{{ submissao.conteudo }}</p>
+      </article>
+
+      @if (submissao.feedback; as feedback) {
+        <article
+          class="jc-conversa__fala jc-conversa__fala--professor"
+          [class.jc-conversa__fala--aprovado]="feedback.decisao === 'APROVADO'"
+        >
+          <header class="jc-conversa__cabecalho">
+            <span class="jc-conversa__autor">Professor</span>
+            <jc-badge-estado
+              [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
+            />
+            <span class="jc-conversa__data">
+              {{ feedback.avaliadoEm | date: 'dd/MM/yyyy HH:mm' }}
+            </span>
+          </header>
+          <p class="jc-conversa__texto">
+            {{ feedback.comentario ?? 'Aprovado sem comentários.' }}
+          </p>
+        </article>
+      } @else {
+        <p class="jc-conversa__aguardando">
+          <span aria-hidden="true">⏳</span>
+          Aguardando a avaliação do professor.
+        </p>
+      }
+    </li>
+  } @empty {
+    <li class="jc-conversa__vazio">Nenhuma versão enviada ainda.</li>
+  }
+</ol>

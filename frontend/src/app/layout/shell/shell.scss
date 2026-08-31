@@ -118,6 +118,18 @@
 
 .jc-conteudo {
   flex: 1 1 auto;
+  /* min-width: 0 impede que um filho largo (tabela, iframe da missao) estufe
+     este item flex alem da sobra e volte a empurrar o conteudo contra o menu. */
+  min-width: 0;
   padding: var(--jc-esp-6) var(--jc-esp-7);
   background-color: var(--jc-fundo);
+}
+
+/* Centraliza o conteudo roteado na sobra a direita do menu. Sem esta faixa
+   cada tela se alinhava a esquerda, colada no menu, porque os max-width ficam
+   nos blocos internos de cada pagina e nenhum deles tem margem automatica. */
+.jc-conteudo__faixa {
+  width: 100%;
+  max-width: var(--jc-largura-conteudo);
+  margin-inline: auto;
 }
