@@ -11,6 +11,17 @@
     <jc-stepper [passos]="passos()" />
   </div>
 
+  @if (historico().length > 0) {
+    <jc-cartao rotulo="Conversa desta etapa" [titulo]="tituloDaConversa()">
+      <p class="jc-conversa-ajuda">
+        Tudo que você enviou e o que o professor respondeu, da tentativa mais antiga
+        para a mais recente. Sua próxima versão responde ao último parecer.
+      </p>
+
+      <jc-conversa-etapa [submissoes]="conversa()" />
+    </jc-cartao>
+  }
+
   <jc-cartao rotulo="Tarefa prática" [destacado]="true">
     <h2 class="jc-tarefa__titulo">Agora é com você</h2>
     <p class="jc-tarefa__enunciado">{{ etapaCarregada.enunciado }}</p>
@@ -56,9 +67,6 @@
     </jc-botao>
 
     <div class="jc-tarefa__acoes">
-      @if (versaoAtual() !== null) {
-        <jc-botao variante="secundario" (acionado)="verHistorico()">Ver histórico</jc-botao>
-      }
       <jc-botao [desabilitado]="!podeEnviar()" [carregando]="enviando()" (acionado)="enviar()">
         {{ rotuloDoEnvio() }} ▷
       </jc-botao>
