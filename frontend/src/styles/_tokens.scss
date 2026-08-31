@@ -82,4 +82,8 @@
   /* --- Layout --- */
   --jc-largura-menu: 256px;
   --jc-largura-minima: 1280px; /* RNF12: desktop apenas */
+  /* Faixa util de leitura dentro do shell. Casa com o maior bloco das
+     telas (fila de avaliacao e avaliar submissao, 1100px), para que
+     nenhuma tela seja cortada ao ser centralizada. */
+  --jc-largura-conteudo: 1100px;
 }
