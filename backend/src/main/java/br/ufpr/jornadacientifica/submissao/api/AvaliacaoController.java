@@ -43,6 +43,20 @@ public class AvaliacaoController {
     }
 
     /**
+     * Pareceres que o professor autenticado ja registrou, do mais recente para o mais
+     * antigo — a contrapartida da fila de pendentes. RF26.
+     *
+     * O professorId nao vem da URL: sai do principal autenticado, para um professor
+     * nao conseguir listar as avaliacoes de outro trocando um id na requisicao.
+     */
+    @GetMapping("/avaliadas")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<AvaliacaoRealizadaDTO> listarAvaliadas(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return avaliacaoService.listarAvaliadasPor(usuarioAutenticado.id());
+    }
+
+    /**
      * Uma submissao especifica com todo o historico do aluno naquela etapa, para o
      * professor avaliar a evolucao e nao so a tentativa isolada. RF27.
      */
