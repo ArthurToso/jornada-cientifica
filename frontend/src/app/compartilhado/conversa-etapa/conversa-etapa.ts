@@ -13,6 +13,10 @@ import { SubmissaoNoHistorico } from '../../nucleo/modelos';
  * conversa terminar no ultimo parecer logo acima do campo de escrita; a tela de
  * historico passa da mais recente para a mais antiga. O `valorDoMomento` ja vem
  * resolvido pelo backend (regra 4 do CLAUDE.md), aqui ele so e exibido.
+ *
+ * Os tres textos abaixo sao entrada porque a mesma conversa e lida dos dois
+ * lados: para o aluno quem fala e "Você" e quem responde e "Professor"; na tela
+ * de avaliacao os papeis se invertem e quem le e o professor.
  */
 @Component({
   selector: 'jc-conversa-etapa',
@@ -23,4 +27,13 @@ import { SubmissaoNoHistorico } from '../../nucleo/modelos';
 })
 export class ConversaEtapa {
   readonly submissoes = input.required<SubmissaoNoHistorico[]>();
+
+  /** Nome de quem escreveu a submissao, na fala de cima de cada troca. */
+  readonly autorAluno = input('Você');
+
+  /** Nome de quem escreveu o parecer, na fala de baixo de cada troca. */
+  readonly autorProfessor = input('Professor');
+
+  /** Linha exibida na troca em que a submissao ainda nao recebeu parecer. */
+  readonly avisoSemParecer = input('Aguardando a avaliação do professor.');
 }

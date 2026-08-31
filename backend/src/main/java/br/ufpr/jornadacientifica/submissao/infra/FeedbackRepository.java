@@ -15,4 +15,7 @@ public interface FeedbackRepository extends JpaRepository<Feedback, UUID> {
 
     /** Carrega os feedbacks de varias submissoes de uma vez (evita N+1 no historico). */
     List<Feedback> findBySubmissaoIdIn(List<UUID> submissaoIds);
+
+    /** Pareceres que um professor ja registrou, do mais recente para o mais antigo. */
+    List<Feedback> findByProfessorIdOrderByAvaliadoEmDesc(UUID professorId);
 }

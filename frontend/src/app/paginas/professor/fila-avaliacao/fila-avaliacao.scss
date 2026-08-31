@@ -17,6 +17,52 @@
   color: var(--jc-texto-secundario);
 }
 
+/* --- abas --- */
+.jc-abas {
+  display: flex;
+  gap: var(--jc-esp-2);
+  max-width: 1100px;
+  margin-bottom: var(--jc-esp-5);
+  border-bottom: 1px solid var(--jc-borda);
+}
+
+.jc-aba {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border: none;
+  /* A borda de baixo existe sempre, transparente na aba inativa: se ela so
+     aparecesse na ativa, o texto pularia 2px a cada troca de aba. */
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  cursor: pointer;
+}
+
+.jc-aba:hover {
+  color: var(--jc-texto);
+}
+
+.jc-aba--ativa {
+  border-bottom-color: var(--jc-azul-700);
+  color: var(--jc-azul-700);
+}
+
+.jc-aba__contagem {
+  padding: 0 var(--jc-esp-2);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-neutro-fundo);
+  font-size: var(--jc-texto-xs);
+}
+
+.jc-aba--ativa .jc-aba__contagem {
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-700);
+}
+
 .jc-resumo {
   display: flex;
   align-items: center;
@@ -97,6 +143,16 @@ jc-cartao {
   color: var(--jc-texto-suave);
 }
 
+/* Parecer longo nao pode esticar a tabela: corta em uma linha, o texto
+   completo fica no title (tooltip) e na tela de detalhe. */
+.jc-tabela__parecer {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--jc-texto-md);
+}
+
 .jc-tabela__acao {
   text-align: right;
   white-space: nowrap;
@@ -133,6 +189,11 @@ jc-cartao {
   background-color: var(--jc-sucesso-fundo);
   color: var(--jc-sucesso);
   font-size: var(--jc-texto-lg);
+}
+
+.jc-vazio__icone--neutro {
+  background-color: var(--jc-neutro-fundo);
+  color: var(--jc-texto-suave);
 }
 
 .jc-vazio__titulo {

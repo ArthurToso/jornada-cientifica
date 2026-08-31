@@ -3,7 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { API_BASE } from './api';
-import { Decisao, DetalheAvaliacao, Feedback, PendenteDeAvaliacao } from './modelos';
+import {
+  AvaliacaoRealizada,
+  Decisao,
+  DetalheAvaliacao,
+  Feedback,
+  PendenteDeAvaliacao,
+} from './modelos';
 
 /** Fila de avaliacao do professor: o lado que fecha o fluxo da Fase 1. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +18,11 @@ export class AvaliacaoService {
 
   listarPendentes(): Observable<PendenteDeAvaliacao[]> {
     return this.http.get<PendenteDeAvaliacao[]>(`${API_BASE}/avaliacao/pendentes`);
+  }
+
+  /** Pareceres que o professor logado ja deu. Quem e o professor sai do token. */
+  listarAvaliadas(): Observable<AvaliacaoRealizada[]> {
+    return this.http.get<AvaliacaoRealizada[]>(`${API_BASE}/avaliacao/avaliadas`);
   }
 
   obterDetalhe(submissaoId: string): Observable<DetalheAvaliacao> {

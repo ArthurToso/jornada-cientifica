@@ -3,7 +3,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--jc-esp-5);
-  max-width: 1100px;
+  max-width: 800px;
   margin-bottom: var(--jc-esp-5);
 }
 
@@ -18,30 +18,26 @@
 }
 
 .jc-aviso-versao {
-  max-width: 1100px;
+  max-width: 800px;
   margin-bottom: var(--jc-esp-5);
 }
 
-.jc-colunas {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--jc-esp-5);
-  max-width: 1100px;
-}
-
-.jc-coluna-principal {
-  flex: 1 1 auto;
+/* Coluna unica: historico, versao em avaliacao e parecer sao lidos em sequencia,
+   de cima para baixo, como a tela de escrita do aluno. */
+.jc-coluna {
   display: flex;
   flex-direction: column;
   gap: var(--jc-esp-5);
-  min-width: 0;
+  max-width: 800px;
 }
 
-.jc-coluna-lateral {
-  flex: 0 0 360px;
+.jc-conversa-ajuda {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
 }
 
-/* --- conteúdo submetido --- */
+/* --- versão em avaliação --- */
 .jc-submetido {
   margin: 0;
   padding: var(--jc-esp-5);
@@ -58,6 +54,40 @@
   margin: var(--jc-esp-2) 0 0;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
+}
+
+.jc-aviso-avaliada {
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-900);
+  font-size: var(--jc-texto-md);
+}
+
+/* --- parecer ja registrado (modo consulta) --- */
+.jc-parecer-registrado {
+  padding: var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-neutro-fundo);
+}
+
+.jc-parecer-registrado__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-3);
+}
+
+.jc-parecer-registrado__data {
+  margin-left: auto;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-parecer-registrado__texto {
+  margin: 0;
+  /* O professor escreve em varias linhas; sem isto o parecer vira um paragrafo so. */
+  white-space: pre-wrap;
 }
 
 /* --- parecer --- */
@@ -87,66 +117,4 @@
   justify-content: flex-end;
   gap: var(--jc-esp-3);
   margin-top: var(--jc-esp-5);
-}
-
-/* --- histórico ao lado --- */
-.jc-sem-historico {
-  margin: 0;
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-historico__intro {
-  margin: 0 0 var(--jc-esp-4);
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-historico {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.jc-historico__item {
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  margin-bottom: var(--jc-esp-3);
-  border: 1px solid var(--jc-borda);
-  border-radius: var(--jc-raio-sm);
-}
-
-.jc-historico__item:last-child {
-  margin-bottom: 0;
-}
-
-.jc-historico__topo {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-2);
-  margin-bottom: var(--jc-esp-2);
-}
-
-.jc-historico__versao {
-  font-weight: var(--jc-peso-forte);
-}
-
-.jc-historico__data {
-  margin-left: auto;
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-historico__conteudo {
-  margin: 0;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-historico__feedback {
-  margin: var(--jc-esp-2) 0 0;
-  padding-left: var(--jc-esp-3);
-  border-left: 3px solid var(--jc-borda-forte);
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-  font-style: italic;
 }

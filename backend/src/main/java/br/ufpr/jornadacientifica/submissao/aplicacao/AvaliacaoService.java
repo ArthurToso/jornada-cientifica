@@ -6,10 +6,13 @@ import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
+import br.ufpr.jornadacientifica.submissao.api.AvaliacaoRealizadaDTO;
 import br.ufpr.jornadacientifica.submissao.api.DetalheAvaliacaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.PendenteDeAvaliacaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoNoHistoricoDTO;
+import br.ufpr.jornadacientifica.submissao.dominio.Feedback;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
+import br.ufpr.jornadacientifica.submissao.infra.FeedbackRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,16 +39,19 @@ public class AvaliacaoService {
     private static final String ALUNO_DESCONHECIDO = "(aluno nao encontrado)";
 
     private final SubmissaoRepository submissaoRepository;
+    private final FeedbackRepository feedbackRepository;
     private final HistoricoSubmissaoService historicoSubmissaoService;
     private final JornadaFacade jornadaFacade;
     private final IdentidadeFacade identidadeFacade;
 
     public AvaliacaoService(
             SubmissaoRepository submissaoRepository,
+            FeedbackRepository feedbackRepository,
             HistoricoSubmissaoService historicoSubmissaoService,
             JornadaFacade jornadaFacade,
             IdentidadeFacade identidadeFacade) {
         this.submissaoRepository = submissaoRepository;
+        this.feedbackRepository = feedbackRepository;
         this.historicoSubmissaoService = historicoSubmissaoService;
         this.jornadaFacade = jornadaFacade;
         this.identidadeFacade = identidadeFacade;
@@ -75,6 +83,50 @@ public class AvaliacaoService {
         return pendentes;
     }
 
+    /**
+     * Pareceres que este professor ja registrou, do mais recente para o mais antigo.
+     *
+     * Filtra pelo professorId do Feedback, e nao pela turma: e o registro do que ESTE
+     * professor decidiu. Como Feedback e imutavel e nunca deletado (regra 2), a lista
+     * e o historico completo das avaliacoes dele — nao ha paginacao ainda; se a lista
+     * crescer demais, o caminho e paginar aqui, nao filtrar por data na tela.
+     *
+     * As submissoes vem numa consulta so (findAllById) para nao repetir ida ao banco
+     * por parecer. Os nomes de aluno e etapa, que moram em outros modulos, sao
+     * resolvidos pela Facade e memorizados num mapa local: varios pareceres costumam
+     * ser do mesmo aluno e da mesma etapa.
+     */
+    @Transactional(readOnly = true)
+    public List<AvaliacaoRealizadaDTO> listarAvaliadasPor(UUID professorId) {
+        List<Feedback> feedbacks = feedbackRepository.findByProfessorIdOrderByAvaliadoEmDesc(professorId);
+        if (feedbacks.isEmpty()) {
+            return List.of();
+        }
+
+        Map<UUID, Submissao> submissaoPorId = carregarSubmissoes(feedbacks);
+        Map<UUID, String> nomeDeAlunoJaResolvido = new HashMap<>();
+        Map<UUID, String> nomeDeEtapaJaResolvido = new HashMap<>();
+
+        List<AvaliacaoRealizadaDTO> avaliadas = new ArrayList<>();
+        for (Feedback feedback : feedbacks) {
+            Submissao submissao = submissaoPorId.get(feedback.getSubmissaoId());
+            if (submissao == null) {
+                continue;
+            }
+            avaliadas.add(new AvaliacaoRealizadaDTO(
+                    submissao.getId(),
+                    submissao.getEtapaId(),
+                    nomeDeEtapaJaResolvido.computeIfAbsent(submissao.getEtapaId(), this::nomeDaEtapa),
+                    nomeDeAlunoJaResolvido.computeIfAbsent(submissao.getEnviadaPor(), this::nomeDoAluno),
+                    submissao.getNumeroVersao(),
+                    submissao.getEnviadaEm(),
+                    feedback.getDecisao().name(),
+                    feedback.getComentario(),
+                    feedback.getAvaliadoEm()));
+        }
+        return avaliadas;
+    }
+
     /** Submissao especifica + historico do aluno naquela etapa. */
     @Transactional(readOnly = true)
     public DetalheAvaliacaoDTO obterDetalhe(UUID submissaoId) {
@@ -99,6 +151,19 @@ public class AvaliacaoService {
                 ehAVersaoMaisRecente(submissao),
                 estaSubmissao,
                 historico);
+    }
+
+    private Map<UUID, Submissao> carregarSubmissoes(List<Feedback> feedbacks) {
+        List<UUID> ids = new ArrayList<>();
+        for (Feedback feedback : feedbacks) {
+            ids.add(feedback.getSubmissaoId());
+        }
+
+        Map<UUID, Submissao> submissaoPorId = new HashMap<>();
+        for (Submissao submissao : submissaoRepository.findAllById(ids)) {
+            submissaoPorId.put(submissao.getId(), submissao);
+        }
+        return submissaoPorId;
     }
 
     private PendenteDeAvaliacaoDTO montarPendente(

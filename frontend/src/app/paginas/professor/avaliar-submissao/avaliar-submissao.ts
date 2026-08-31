@@ -7,8 +7,9 @@ import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
-import { Decisao, DetalheAvaliacao } from '../../../nucleo/modelos';
+import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
@@ -16,10 +17,15 @@ import { Decisao, DetalheAvaliacao } from '../../../nucleo/modelos';
  * O comentario e obrigatorio para solicitar revisao (o aluno precisa saber o que
  * corrigir) e opcional para aprovar. A mesma regra e validada de novo no servidor;
  * a checagem daqui so evita a ida ate o backend e explica o motivo na hora.
+ *
+ * As tentativas anteriores aparecem como conversa em coluna unica, no mesmo
+ * componente que o aluno ve, e nao mais numa lista comprimida na lateral: o
+ * professor le a evolucao de cima para baixo e termina na versao que precisa
+ * avaliar, logo acima do campo de parecer.
  */
 @Component({
   selector: 'jc-avaliar-submissao',
-  imports: [Cartao, Botao, CampoTexto, BadgeEstado, DatePipe],
+  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe],
   templateUrl: './avaliar-submissao.html',
   styleUrl: './avaliar-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,15 +49,50 @@ export class AvaliarSubmissao implements OnInit {
   /** Aprovar dispensa comentario; solicitar revisao, nao. */
   readonly podeSolicitarRevisao = computed(() => this.temComentario());
 
-  readonly avaliavel = computed(() => this.detalhe()?.ehAVersaoMaisRecente ?? false);
+  /**
+   * Ja existe parecer nesta submissao. Acontece quando o professor chega aqui pela
+   * aba "Ja avaliadas": a tela vira consulta, sem formulario. Feedback e imutavel
+   * (regra 2) — trocar de ideia so pelo caminho do aluno reenviar.
+   */
+  readonly jaAvaliada = computed(() => {
+    const avaliacao = this.detalhe();
+    if (avaliacao === null) {
+      return false;
+    }
+    return avaliacao.submissao.feedback !== null;
+  });
 
-  /** Tentativas anteriores: o historico sem a versao que esta sendo avaliada. */
+  readonly parecerRegistrado = computed(() => this.detalhe()?.submissao.feedback ?? null);
+
+  readonly avaliavel = computed(() => {
+    const avaliacao = this.detalhe();
+    if (avaliacao === null) {
+      return false;
+    }
+    return avaliacao.ehAVersaoMaisRecente && !this.jaAvaliada();
+  });
+
+  /**
+   * Tentativas anteriores: o historico sem a versao que esta sendo avaliada.
+   * Vem do backend na ordem do mais recente para o mais antigo.
+   */
   readonly tentativasAnteriores = computed(() => {
     const avaliacao = this.detalhe();
     if (avaliacao === null) {
       return [];
     }
     return avaliacao.historico.filter((submissao) => submissao.id !== avaliacao.submissaoId);
+  });
+
+  /**
+   * As mesmas tentativas em ordem cronologica, que e como se le uma conversa:
+   * a primeira entrega no topo e o ultimo parecer encostado na versao nova.
+   */
+  readonly conversaAnterior = computed(() => {
+    const doMaisNovoAoMaisAntigo: SubmissaoNoHistorico[] = this.tentativasAnteriores();
+    const cronologica: SubmissaoNoHistorico[] = [...doMaisNovoAoMaisAntigo];
+    cronologica.reverse();
+    return cronologica;
   });
 
   ngOnInit(): void {
