@@ -141,6 +141,25 @@ export interface PendenteDeAvaliacao {
   esperandoHaMinutos: number;
 }
 
+/**
+ * submissao/api/AvaliacaoRealizadaDTO
+ *
+ * Um parecer que o professor logado ja registrou. E a contrapartida de
+ * PendenteDeAvaliacao: a fila mostra o que falta avaliar, esta lista o que ja
+ * foi avaliado.
+ */
+export interface AvaliacaoRealizada {
+  submissaoId: string;
+  etapaId: string;
+  etapaNome: string;
+  alunoNome: string;
+  numeroVersao: number;
+  enviadaEm: string;
+  decisao: Decisao;
+  comentario: string;
+  avaliadoEm: string;
+}
+
 /** submissao/api/DetalheAvaliacaoDTO */
 export interface DetalheAvaliacao {
   submissaoId: string;

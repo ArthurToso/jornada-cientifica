@@ -2,7 +2,7 @@
   <div>
     <h1 class="jc-titulo-tela">Fila de avaliação</h1>
     <p class="jc-subtitulo-tela">
-      Produções aguardando seu parecer. Quem espera há mais tempo aparece primeiro.
+      Produções aguardando seu parecer e o histórico do que você já avaliou.
     </p>
   </div>
   <jc-botao variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
@@ -18,64 +18,147 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else {
-  @if (total() > 0) {
-    <div class="jc-resumo">
-      <span class="jc-resumo__pilula">
-        {{ total() }} {{ total() === 1 ? 'produção pendente' : 'produções pendentes' }}
-      </span>
-      <span class="jc-resumo__texto">
-        A mais antiga espera há {{ esperaLegivel(esperaMaisLonga()) }}
-      </span>
-    </div>
-  }
+  <!-- role=tablist deixa o leitor de tela anunciar "aba 1 de 2"; sem isso os
+       botões seriam lidos como dois botões soltos. -->
+  <div class="jc-abas" role="tablist" aria-label="Listas de avaliação">
+    <button
+      class="jc-aba"
+      type="button"
+      role="tab"
+      [class.jc-aba--ativa]="aba() === 'pendentes'"
+      [attr.aria-selected]="aba() === 'pendentes'"
+      (click)="abrirAba('pendentes')"
+    >
+      Pendentes
+      <span class="jc-aba__contagem">{{ total() }}</span>
+    </button>
+    <button
+      class="jc-aba"
+      type="button"
+      role="tab"
+      [class.jc-aba--ativa]="aba() === 'avaliadas'"
+      [attr.aria-selected]="aba() === 'avaliadas'"
+      (click)="abrirAba('avaliadas')"
+    >
+      Já avaliadas
+      <span class="jc-aba__contagem">{{ totalAvaliadas() }}</span>
+    </button>
+  </div>
 
-  <jc-cartao>
-    @if (total() === 0) {
-      <div class="jc-vazio">
-        <span class="jc-vazio__icone" aria-hidden="true">✓</span>
-        <p class="jc-vazio__titulo">Nenhuma produção aguardando avaliação.</p>
-        <p class="jc-vazio__texto">Quando um aluno entregar, a submissão aparece aqui.</p>
-      </div>
-    } @else {
-      <div class="jc-tabela-rolagem">
-        <table class="jc-tabela">
-          <thead>
-            <tr>
-              <th scope="col">Aluno</th>
-              <th scope="col">Fase</th>
-              <th scope="col">Etapa</th>
-              <th scope="col">Versão</th>
-              <th scope="col">Enviada em</th>
-              <th scope="col">Tempo de espera</th>
-              <th scope="col"><span class="jc-oculto">Ações</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (pendente of pendentes(); track pendente.submissaoId) {
-              <tr [class.jc-tabela__linha--atrasada]="esperaLonga(pendente.esperandoHaMinutos)">
-                <td class="jc-tabela__aluno">{{ pendente.alunoNome }}</td>
-                <td>{{ pendente.faseNome }}</td>
-                <td>{{ pendente.etapaNome }}</td>
-                <td>v{{ pendente.numeroVersao }}</td>
-                <td class="jc-tabela__data">
-                  {{ pendente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
-                </td>
-                <td>
-                  <span
-                    class="jc-espera"
-                    [class.jc-espera--longa]="esperaLonga(pendente.esperandoHaMinutos)"
-                  >
-                    {{ esperaLegivel(pendente.esperandoHaMinutos) }}
-                  </span>
-                </td>
-                <td class="jc-tabela__acao">
-                  <jc-botao (acionado)="avaliar(pendente)">Avaliar</jc-botao>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+  @if (aba() === 'pendentes') {
+    @if (total() > 0) {
+      <div class="jc-resumo">
+        <span class="jc-resumo__pilula">
+          {{ total() }} {{ total() === 1 ? 'produção pendente' : 'produções pendentes' }}
+        </span>
+        <span class="jc-resumo__texto">
+          A mais antiga espera há {{ esperaLegivel(esperaMaisLonga()) }}
+        </span>
       </div>
     }
-  </jc-cartao>
+
+    <jc-cartao>
+      @if (total() === 0) {
+        <div class="jc-vazio">
+          <span class="jc-vazio__icone" aria-hidden="true">✓</span>
+          <p class="jc-vazio__titulo">Nenhuma produção aguardando avaliação.</p>
+          <p class="jc-vazio__texto">Quando um aluno entregar, a submissão aparece aqui.</p>
+        </div>
+      } @else {
+        <div class="jc-tabela-rolagem">
+          <table class="jc-tabela">
+            <thead>
+              <tr>
+                <th scope="col">Aluno</th>
+                <th scope="col">Fase</th>
+                <th scope="col">Etapa</th>
+                <th scope="col">Versão</th>
+                <th scope="col">Enviada em</th>
+                <th scope="col">Tempo de espera</th>
+                <th scope="col"><span class="jc-oculto">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pendente of pendentes(); track pendente.submissaoId) {
+                <tr [class.jc-tabela__linha--atrasada]="esperaLonga(pendente.esperandoHaMinutos)">
+                  <td class="jc-tabela__aluno">{{ pendente.alunoNome }}</td>
+                  <td>{{ pendente.faseNome }}</td>
+                  <td>{{ pendente.etapaNome }}</td>
+                  <td>v{{ pendente.numeroVersao }}</td>
+                  <td class="jc-tabela__data">
+                    {{ pendente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td>
+                    <span
+                      class="jc-espera"
+                      [class.jc-espera--longa]="esperaLonga(pendente.esperandoHaMinutos)"
+                    >
+                      {{ esperaLegivel(pendente.esperandoHaMinutos) }}
+                    </span>
+                  </td>
+                  <td class="jc-tabela__acao">
+                    <jc-botao (acionado)="avaliar(pendente)">Avaliar</jc-botao>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </jc-cartao>
+  } @else {
+    <jc-cartao>
+      @if (totalAvaliadas() === 0) {
+        <div class="jc-vazio">
+          <span class="jc-vazio__icone jc-vazio__icone--neutro" aria-hidden="true">✎</span>
+          <p class="jc-vazio__titulo">Você ainda não avaliou nenhuma produção.</p>
+          <p class="jc-vazio__texto">
+            Os pareceres que você registrar aparecem aqui, do mais recente para o mais antigo.
+          </p>
+        </div>
+      } @else {
+        <div class="jc-tabela-rolagem">
+          <table class="jc-tabela">
+            <thead>
+              <tr>
+                <th scope="col">Aluno</th>
+                <th scope="col">Etapa</th>
+                <th scope="col">Versão</th>
+                <th scope="col">Decisão</th>
+                <th scope="col">Seu parecer</th>
+                <th scope="col">Avaliada em</th>
+                <th scope="col"><span class="jc-oculto">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (avaliada of avaliadas(); track avaliada.submissaoId) {
+                <tr>
+                  <td class="jc-tabela__aluno">{{ avaliada.alunoNome }}</td>
+                  <td>{{ avaliada.etapaNome }}</td>
+                  <td>v{{ avaliada.numeroVersao }}</td>
+                  <td>
+                    <jc-badge-estado
+                      [estado]="
+                        avaliada.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'
+                      "
+                    />
+                  </td>
+                  <!-- title = texto completo no hover; a célula corta em uma linha. -->
+                  <td class="jc-tabela__parecer" [title]="avaliada.comentario">
+                    {{ avaliada.comentario || '—' }}
+                  </td>
+                  <td class="jc-tabela__data">
+                    {{ avaliada.avaliadoEm | date: 'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td class="jc-tabela__acao">
+                    <jc-botao variante="secundario" (acionado)="rever(avaliada)">Rever</jc-botao>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </jc-cartao>
+  }
 }

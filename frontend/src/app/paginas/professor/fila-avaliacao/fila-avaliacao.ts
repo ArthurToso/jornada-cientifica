@@ -1,26 +1,35 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { forkJoin } from 'rxjs';
 
+import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
-import { PendenteDeAvaliacao } from '../../../nucleo/modelos';
+import { AvaliacaoRealizada, PendenteDeAvaliacao } from '../../../nucleo/modelos';
 
 /** Espera a partir da qual a linha fica destacada como atrasada. */
 const MINUTOS_DE_ESPERA_LONGA = 60 * 24 * 3;
 
+/** Qual das duas listas esta aberta. */
+export type AbaDaFila = 'pendentes' | 'avaliadas';
+
 /**
- * Fila de submissoes aguardando parecer. RF26.
+ * Fila de submissoes aguardando parecer e historico do que ja foi avaliado. RF26.
  *
- * A ordem (mais antigas primeiro) vem pronta do backend e nao e reordenada aqui:
- * "quem esperou mais e atendido primeiro" e regra da fila, nao preferencia de
- * exibicao. Se a tela ordenasse por conta propria, duas telas do mesmo sistema
- * poderiam discordar sobre quem e o proximo.
+ * A ordem das duas listas vem pronta do backend e nao e reordenada aqui: nas
+ * pendentes, "quem esperou mais e atendido primeiro" e regra da fila, nao
+ * preferencia de exibicao; nas avaliadas, a mais recente primeiro. Se a tela
+ * ordenasse por conta propria, duas telas do mesmo sistema poderiam discordar
+ * sobre quem e o proximo.
+ *
+ * O historico traz so os pareceres deste professor — o backend filtra pelo id do
+ * token, a tela nao escolhe de quem sao.
  */
 @Component({
   selector: 'jc-fila-avaliacao',
-  imports: [Cartao, Botao, DatePipe],
+  imports: [Cartao, Botao, BadgeEstado, DatePipe],
   templateUrl: './fila-avaliacao.html',
   styleUrl: './fila-avaliacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,10 +39,14 @@ export class FilaAvaliacao implements OnInit {
   private readonly router = inject(Router);
 
   readonly pendentes = signal<PendenteDeAvaliacao[]>([]);
+  readonly avaliadas = signal<AvaliacaoRealizada[]>([]);
+  readonly aba = signal<AbaDaFila>('pendentes');
+
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
   readonly total = computed(() => this.pendentes().length);
+  readonly totalAvaliadas = computed(() => this.avaliadas().length);
 
   readonly esperaMaisLonga = computed(() => {
     const fila = this.pendentes();
@@ -48,8 +61,17 @@ export class FilaAvaliacao implements OnInit {
     this.carregar();
   }
 
+  abrirAba(aba: AbaDaFila): void {
+    this.aba.set(aba);
+  }
+
   avaliar(pendente: PendenteDeAvaliacao): void {
     this.router.navigate(['/professor/avaliacoes', pendente.submissaoId]);
+  }
+
+  /** Reabre uma submissao ja avaliada: a mesma tela, em modo de leitura. */
+  rever(avaliada: AvaliacaoRealizada): void {
+    this.router.navigate(['/professor/avaliacoes', avaliada.submissaoId]);
   }
 
   atualizar(): void {
@@ -79,9 +101,15 @@ export class FilaAvaliacao implements OnInit {
     this.carregando.set(true);
     this.erro.set(null);
 
-    this.avaliacoes.listarPendentes().subscribe({
-      next: (pendentes) => {
-        this.pendentes.set(pendentes);
+    // As duas chamadas sao independentes: forkJoin espera as duas e entrega
+    // juntas, para as abas nunca mostrarem contagens de momentos diferentes.
+    forkJoin({
+      pendentes: this.avaliacoes.listarPendentes(),
+      avaliadas: this.avaliacoes.listarAvaliadas(),
+    }).subscribe({
+      next: (resultado) => {
+        this.pendentes.set(resultado.pendentes);
+        this.avaliadas.set(resultado.avaliadas);
         this.carregando.set(false);
       },
       error: () => {

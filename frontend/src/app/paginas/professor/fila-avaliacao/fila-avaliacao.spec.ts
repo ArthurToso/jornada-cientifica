@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { FilaAvaliacao } from './fila-avaliacao';
+import { AvaliacaoRealizada, Decisao, PendenteDeAvaliacao } from '../../../nucleo/modelos';
 
 describe('FilaAvaliacao', () => {
   let fila: FilaAvaliacao;
@@ -37,4 +38,47 @@ describe('FilaAvaliacao', () => {
     expect(fila.esperaLonga(60 * 24 * 3 - 1)).toBeFalse();
     expect(fila.esperaLonga(60 * 24 * 3)).toBeTrue();
   });
+
+  it('abre na aba de pendentes e troca para a de avaliadas', () => {
+    expect(fila.aba()).toBe('pendentes');
+
+    fila.abrirAba('avaliadas');
+
+    expect(fila.aba()).toBe('avaliadas');
+  });
+
+  it('conta as duas listas separadamente', () => {
+    fila.pendentes.set([pendente('s1'), pendente('s2')]);
+    fila.avaliadas.set([avaliada('s3', 'APROVADO')]);
+
+    expect(fila.total()).toBe(2);
+    expect(fila.totalAvaliadas()).toBe(1);
+  });
 });
+
+function pendente(submissaoId: string): PendenteDeAvaliacao {
+  return {
+    submissaoId,
+    etapaId: 'etapa-1',
+    etapaNome: 'Titulo do Artigo',
+    faseNome: 'Aprendiz de Titulo',
+    alunoNome: 'Aluno Um',
+    numeroVersao: 1,
+    enviadaEm: '2026-08-29T12:00:00Z',
+    esperandoHaMinutos: 30,
+  };
+}
+
+function avaliada(submissaoId: string, decisao: Decisao): AvaliacaoRealizada {
+  return {
+    submissaoId,
+    etapaId: 'etapa-1',
+    etapaNome: 'Titulo do Artigo',
+    alunoNome: 'Aluno Um',
+    numeroVersao: 2,
+    enviadaEm: '2026-08-29T12:00:00Z',
+    decisao,
+    comentario: 'Ficou bom.',
+    avaliadoEm: '2026-08-30T12:00:00Z',
+  };
+}
