@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
@@ -8,7 +8,7 @@ import { Botao } from '../../compartilhado/botao/botao';
 
 @Component({
   selector: 'jc-login',
-  imports: [FormsModule, Botao],
+  imports: [FormsModule, RouterLink, Botao],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

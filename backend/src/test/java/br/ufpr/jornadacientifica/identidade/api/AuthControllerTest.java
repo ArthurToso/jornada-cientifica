@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.identidade.api;
 
 import br.ufpr.jornadacientifica.comum.excecao.CredenciaisInvalidasException;
 import br.ufpr.jornadacientifica.identidade.aplicacao.AuthService;
+import br.ufpr.jornadacientifica.identidade.aplicacao.CadastroService;
+import br.ufpr.jornadacientifica.identidade.dominio.EmailJaCadastradoException;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.JwtService;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.SecurityConfig;
@@ -43,6 +45,9 @@ class AuthControllerTest {
     @MockitoBean
     private AuthService authService;
 
+    @MockitoBean
+    private CadastroService cadastroService;
+
     @Test
     void deveAutenticarComCredenciaisValidasSemExigirToken() throws Exception {
         UsuarioDTO usuarioDTO = new UsuarioDTO(UUID.randomUUID(), "Professor Um", "professor@ufpr.br", Papel.PROFESSOR.name());
@@ -72,6 +77,59 @@ class AuthControllerTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(new LoginRequest("", ""))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveCadastrarAlunoSemExigirTokenEJaDevolverASessao() throws Exception {
+        UsuarioDTO usuarioDTO = new UsuarioDTO(
+                UUID.randomUUID(), "Ana Maria Silva", "ana.silva@ufpr.br", Papel.ALUNO.name());
+        given(cadastroService.cadastrarAluno(any())).willReturn(new LoginResponse("token-jwt-fake", usuarioDTO));
+
+        CadastroRequest requisicao =
+                new CadastroRequest("Ana Maria Silva", "ana.silva@ufpr.br", "senha-bem-forte");
+
+        mockMvc.perform(post("/api/auth/cadastro")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(requisicao)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").value("token-jwt-fake"))
+                .andExpect(jsonPath("$.usuario.emailInstitucional").value("ana.silva@ufpr.br"))
+                // Cadastro publico nunca cria professor, por mais que o corpo insista.
+                .andExpect(jsonPath("$.usuario.papel").value("ALUNO"));
+    }
+
+    @Test
+    void deveResponderQuatroZeroNoveQuandoOEmailJaTemConta() throws Exception {
+        given(cadastroService.cadastrarAluno(any()))
+                .willThrow(new EmailJaCadastradoException("Ja existe uma conta com este e-mail institucional."));
+
+        CadastroRequest requisicao =
+                new CadastroRequest("Ana Maria Silva", "ana.silva@ufpr.br", "senha-bem-forte");
+
+        mockMvc.perform(post("/api/auth/cadastro")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(requisicao)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveRecusarCadastroComSenhaCurtaDemais() throws Exception {
+        CadastroRequest requisicao = new CadastroRequest("Ana Maria Silva", "ana.silva@ufpr.br", "curta");
+
+        mockMvc.perform(post("/api/auth/cadastro")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(requisicao)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRecusarCadastroComEmailMalFormado() throws Exception {
+        CadastroRequest requisicao = new CadastroRequest("Ana Maria Silva", "nao-e-email", "senha-bem-forte");
+
+        mockMvc.perform(post("/api/auth/cadastro")
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsString(requisicao)))
                 .andExpect(status().isBadRequest());
     }
 }

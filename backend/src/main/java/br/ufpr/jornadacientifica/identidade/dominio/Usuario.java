@@ -8,12 +8,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Usuario da plataforma: aluno ou professor. Cadastro e feito apenas via seed
- * nesta etapa do projeto — nao ha cadastro publico, troca de senha ou edicao de perfil.
+ * Usuario da plataforma: aluno ou professor. O cadastro publico cria apenas ALUNO;
+ * conta de professor continua vindo por carga administrativa. Ainda nao ha troca de
+ * senha nem edicao de perfil.
  */
 @Entity
 @Table(name = "idt_usuario")
@@ -43,12 +45,25 @@ public class Usuario {
     }
 
     public Usuario(String nomeCompleto, String emailInstitucional, String senhaHash, Papel papel) {
+        Objects.requireNonNull(emailInstitucional, "emailInstitucional e obrigatorio");
         this.id = UUID.randomUUID();
         this.nomeCompleto = Objects.requireNonNull(nomeCompleto, "nomeCompleto e obrigatorio");
-        this.emailInstitucional = Objects.requireNonNull(emailInstitucional, "emailInstitucional e obrigatorio");
+        this.emailInstitucional = normalizarEmail(emailInstitucional);
         this.senhaHash = Objects.requireNonNull(senhaHash, "senhaHash e obrigatorio");
         this.papel = Objects.requireNonNull(papel, "papel e obrigatorio");
         this.criadoEm = Instant.now();
+    }
+
+    /**
+     * Forma canonica de um e-mail institucional: sem espaco nas pontas e em minusculas.
+     *
+     * Existe porque a unique constraint uk_idt_usuario_email e o findByEmailInstitucional
+     * comparam texto byte a byte. Sem normalizar, "Ana@ufpr.br" e "ana@ufpr.br" seriam
+     * duas contas diferentes, e quem se cadastrasse com maiuscula nao conseguiria entrar
+     * digitando minuscula. Toda entrada de e-mail — cadastro e login — passa por aqui.
+     */
+    public static String normalizarEmail(String emailInstitucional) {
+        return emailInstitucional.trim().toLowerCase(Locale.ROOT);
     }
 
     public UUID getId() {

@@ -32,7 +32,11 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public LoginResponse autenticar(LoginRequest requisicao) {
-        Usuario usuario = usuarioRepository.findByEmailInstitucional(requisicao.email())
+        // O e-mail e guardado na forma canonica (ver Usuario.normalizarEmail), entao a
+        // busca precisa normalizar tambem: sem isso, quem se cadastrou digitando
+        // "Ana@ufpr.br" nao encontraria a propria conta ao entrar com "ana@ufpr.br".
+        String email = Usuario.normalizarEmail(requisicao.email());
+        Usuario usuario = usuarioRepository.findByEmailInstitucional(email)
                 .orElseThrow(() -> new CredenciaisInvalidasException(MENSAGEM_CREDENCIAIS_INVALIDAS));
 
         if (!passwordEncoder.matches(requisicao.senha(), usuario.getSenhaHash())) {

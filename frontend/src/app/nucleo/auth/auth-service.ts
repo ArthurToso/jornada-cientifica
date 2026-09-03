@@ -39,6 +39,18 @@ export class AuthService {
       .pipe(tap((resposta) => this.guardarSessao(resposta)));
   }
 
+  /**
+   * Cria a conta e ja abre a sessao: a API responde com o mesmo corpo do login
+   * (token + usuario), entao o aluno cai direto no dashboard depois de "Criar Conta".
+   * A confirmacao de senha nao vai para a API — ela existe so para o aluno perceber
+   * um erro de digitacao, e quem conhece os dois campos digitados e esta tela.
+   */
+  cadastrar(nomeCompleto: string, email: string, senha: string): Observable<RespostaLogin> {
+    return this.http
+      .post<RespostaLogin>(`${API_BASE}/auth/cadastro`, { nomeCompleto, email, senha })
+      .pipe(tap((resposta) => this.guardarSessao(resposta)));
+  }
+
   sair(): void {
     this.tokenAtual.set(null);
     this.usuarioAtual.set(null);

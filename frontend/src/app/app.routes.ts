@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { exigePapel } from './nucleo/auth/papel-guard';
 import { Shell } from './layout/shell/shell';
 import { Login } from './paginas/login/login';
+import { Cadastro } from './paginas/cadastro/cadastro';
 import { Dashboard } from './paginas/aluno/dashboard/dashboard';
 import { FaseIntroducao } from './paginas/aluno/fase-introducao/fase-introducao';
 import { Missao } from './paginas/aluno/missao/missao';
@@ -21,6 +22,8 @@ import { PublicarOrientacao } from './paginas/professor/publicar-orientacao/publ
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: 'login', component: Login },
+  // Publica, como o login: quem ainda nao tem conta precisa chegar aqui sem token.
+  { path: 'cadastro', component: Cadastro },
 
   {
     path: 'aluno',

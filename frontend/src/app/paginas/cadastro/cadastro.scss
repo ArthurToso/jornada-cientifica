@@ -1,0 +1,224 @@
+/*
+ * Tela de cadastro (docs/prototipos/tela_cadastro.png): duas colunas de mesma largura,
+ * a vitrine ilustrada a esquerda e o formulario a direita. Como a plataforma e
+ * desktop-only (RNF12), o layout nao reorganiza em telas estreitas — a pagina rola.
+ */
+.jc-cadastro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background-color: var(--jc-superficie);
+}
+
+/* --- Coluna da esquerda: ilustracao --- */
+
+.jc-cadastro__vitrine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jc-esp-6);
+  padding: var(--jc-esp-7);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-cadastro__moldura {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--jc-esp-4);
+  background-color: var(--jc-superficie);
+  border-radius: var(--jc-raio-sm);
+  box-shadow: var(--jc-sombra-flutuante);
+}
+
+.jc-cadastro__arte {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.jc-cadastro__legenda {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+  font-weight: var(--jc-peso-forte);
+  line-height: var(--jc-altura-titulo);
+  color: var(--jc-texto);
+}
+
+/* --- Coluna da direita: formulario --- */
+
+.jc-cadastro__painel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--jc-esp-7);
+}
+
+.jc-cadastro__formulario {
+  width: 100%;
+  max-width: 448px;
+}
+
+.jc-cadastro__titulo {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+  color: var(--jc-texto);
+}
+
+.jc-cadastro__subtitulo {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-6);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-base);
+}
+
+.jc-cadastro__rotulo {
+  display: block;
+  margin-bottom: var(--jc-esp-2);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto-secundario);
+}
+
+/*
+ * Campo com icone a esquerda (e o olho a direita, nas senhas). O :focus-within
+ * desenha o anel no container inteiro quando o <input> la dentro recebe o foco —
+ * sem ele o anel ficaria so em volta do texto, e nao da caixa que a pessoa ve.
+ */
+.jc-campo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-4);
+  padding: 0 var(--jc-esp-4);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-fundo);
+}
+
+.jc-campo:focus-within {
+  border-color: var(--jc-azul-700);
+  background-color: var(--jc-superficie);
+  box-shadow: 0 0 0 3px var(--jc-azul-050);
+}
+
+.jc-campo__icone {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--jc-texto-suave);
+}
+
+.jc-campo__icone svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jc-campo__entrada {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-4) 0;
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+  color: var(--jc-texto);
+}
+
+.jc-campo__entrada::placeholder {
+  color: var(--jc-texto-suave);
+}
+
+/* O anel de foco fica no .jc-campo (via :focus-within), entao o input nao desenha o dele. */
+.jc-campo__entrada:focus {
+  outline: none;
+}
+
+.jc-campo__olho {
+  display: flex;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-1);
+  cursor: pointer;
+  color: var(--jc-texto-suave);
+}
+
+.jc-campo__olho:hover {
+  color: var(--jc-texto-secundario);
+}
+
+.jc-campo__olho svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
+.jc-cadastro__erro-campo {
+  margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
+  color: var(--jc-erro);
+  font-size: var(--jc-texto-md);
+}
+
+/* Erro da chamada inteira (e-mail em uso, API fora do ar). */
+.jc-cadastro__erro {
+  margin-bottom: var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-erro-fundo);
+  color: var(--jc-erro);
+  padding: var(--jc-esp-3);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-cadastro__acao {
+  margin-top: var(--jc-esp-5);
+}
+
+.jc-cadastro__rodape {
+  margin: var(--jc-esp-5) 0 0;
+  text-align: center;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-base);
+}
+
+.jc-cadastro__rodape a {
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-cadastro__apoio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-6);
+  padding-top: var(--jc-esp-5);
+  border-top: 1px solid var(--jc-borda);
+}
+
+.jc-cadastro__apoio .jc-rotulo {
+  margin: 0;
+}
+
+.jc-cadastro__apoio-marcas {
+  display: flex;
+  gap: var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-cadastro__apoio-marcas svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
