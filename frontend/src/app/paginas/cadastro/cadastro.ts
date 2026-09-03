@@ -127,6 +127,12 @@ export class Cadastro {
   }
 
   criarConta(): void {
+    // Trava de reentrada: enquanto uma chamada esta em voo, um segundo envio
+    // (duplo clique, Enter repetido) criaria a conta e receberia 409 na sequencia.
+    if (this.enviando()) {
+      return;
+    }
+
     this.tentouEnviar.set(true);
     this.erro.set(null);
 
