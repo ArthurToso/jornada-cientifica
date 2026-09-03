@@ -1,0 +1,229 @@
+<div class="jc-cadastro">
+  <!--
+    Painel da esquerda do prototipo. E decoracao: aria-hidden tira ele da leitura de
+    tela para quem usa leitor cair direto no formulario, que e o conteudo util.
+  -->
+  <section class="jc-cadastro__vitrine" aria-hidden="true">
+    <div class="jc-cadastro__moldura">
+      <svg class="jc-cadastro__arte" viewBox="0 0 320 360" role="presentation">
+        <rect x="0" y="0" width="320" height="360" fill="url(#jc-arte-fundo)" />
+
+        <defs>
+          <linearGradient id="jc-arte-fundo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2efe2" />
+            <stop offset="100%" stop-color="#d9dde4" />
+          </linearGradient>
+        </defs>
+
+        <!-- Pilha de livros da esquerda -->
+        <rect x="34" y="238" width="96" height="16" rx="3" fill="#1e3a8a" />
+        <rect x="42" y="256" width="104" height="16" rx="3" fill="#d8c9a3" />
+        <rect x="30" y="274" width="112" height="16" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="2" />
+
+        <!-- Pilha de livros da direita -->
+        <rect x="196" y="248" width="96" height="16" rx="3" fill="#d8c9a3" />
+        <rect x="188" y="266" width="108" height="16" rx="3" fill="#1e3a8a" />
+        <rect x="196" y="284" width="96" height="16" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="2" />
+
+        <!-- Livro aberto ao centro -->
+        <path
+          d="M62 214 L160 190 L258 214 L258 150 L160 126 L62 150 Z"
+          fill="#ffffff"
+          stroke="#1e3a8a"
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+        <path d="M160 190 L160 126" stroke="#1e3a8a" stroke-width="4" />
+        <path d="M86 160 L138 148 M86 176 L138 164" stroke="#1e3a8a" stroke-width="3" opacity="0.5" />
+        <path d="M182 148 L234 160 M182 164 L234 176" stroke="#1e3a8a" stroke-width="3" opacity="0.5" />
+
+        <!-- Lupa sobre o livro: a "investigacao" do metodo cientifico -->
+        <circle cx="176" cy="132" r="42" fill="#eef3ff" stroke="#1e3a8a" stroke-width="6" />
+        <circle cx="176" cy="132" r="5" fill="#1e3a8a" />
+        <path
+          d="M176 132 L152 112 M176 132 L200 112 M176 132 L152 154 M176 132 L200 154 M176 132 L176 104"
+          stroke="#1e3a8a"
+          stroke-width="2.5"
+        />
+        <path d="M208 166 L246 208" stroke="#1e3a8a" stroke-width="12" stroke-linecap="round" />
+
+        <!-- Acentos geometricos do prototipo -->
+        <path d="M96 96 L110 72 L124 96 Z" fill="#1e3a8a" />
+        <path d="M242 104 L254 84 L266 104 Z" fill="none" stroke="#1e3a8a" stroke-width="2.5" />
+        <circle cx="252" cy="60" r="7" fill="#94a3b8" />
+        <circle cx="70" cy="120" r="5" fill="#d8c9a3" />
+      </svg>
+    </div>
+
+    <p class="jc-cadastro__legenda">Explore o Conhecimento</p>
+  </section>
+
+  <section class="jc-cadastro__painel">
+    <form class="jc-cadastro__formulario" (ngSubmit)="criarConta()">
+      <h1 class="jc-cadastro__titulo">Crie sua conta</h1>
+      <p class="jc-cadastro__subtitulo">Comece sua jornada científica.</p>
+
+      <label class="jc-cadastro__rotulo" for="nome">Nome completo</label>
+      <div class="jc-campo">
+        <span class="jc-campo__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
+          </svg>
+        </span>
+        <input
+          id="nome"
+          class="jc-campo__entrada"
+          type="text"
+          name="nomeCompleto"
+          autocomplete="name"
+          placeholder="Ex: Ana Maria Silva"
+          [ngModel]="nomeCompleto()"
+          (ngModelChange)="nomeCompleto.set($event)"
+        />
+      </div>
+      @if (tentouEnviar() && erroNome() !== null) {
+        <p class="jc-cadastro__erro-campo">{{ erroNome() }}</p>
+      }
+
+      <label class="jc-cadastro__rotulo" for="email">E-mail institucional</label>
+      <div class="jc-campo">
+        <span class="jc-campo__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+            <path d="M3.8 7.2 12 13l8.2-5.8" />
+          </svg>
+        </span>
+        <input
+          id="email"
+          class="jc-campo__entrada"
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="nome@universidade.edu"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+        />
+      </div>
+      @if (tentouEnviar() && erroEmail() !== null) {
+        <p class="jc-cadastro__erro-campo">{{ erroEmail() }}</p>
+      }
+
+      <label class="jc-cadastro__rotulo" for="senha">Senha</label>
+      <div class="jc-campo">
+        <span class="jc-campo__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" />
+            <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
+          </svg>
+        </span>
+        <input
+          id="senha"
+          class="jc-campo__entrada"
+          name="senha"
+          autocomplete="new-password"
+          placeholder="Pelo menos 8 caracteres"
+          [type]="tipoCampoSenha()"
+          [ngModel]="senha()"
+          (ngModelChange)="senha.set($event)"
+        />
+        <button
+          class="jc-campo__olho"
+          type="button"
+          [attr.aria-label]="rotuloOlhoSenha()"
+          [attr.aria-pressed]="senhaVisivel()"
+          (click)="alternarSenha()"
+        >
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="3.2" />
+            @if (!senhaVisivel()) {
+              <path d="M4.5 19.5 19.5 4.5" />
+            }
+          </svg>
+        </button>
+      </div>
+      @if (tentouEnviar() && erroSenha() !== null) {
+        <p class="jc-cadastro__erro-campo">{{ erroSenha() }}</p>
+      }
+
+      <label class="jc-cadastro__rotulo" for="confirmacao">Confirmar senha</label>
+      <div class="jc-campo">
+        <span class="jc-campo__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" />
+            <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
+          </svg>
+        </span>
+        <input
+          id="confirmacao"
+          class="jc-campo__entrada"
+          name="confirmacaoSenha"
+          autocomplete="new-password"
+          placeholder="Repita a senha"
+          [type]="tipoCampoConfirmacao()"
+          [ngModel]="confirmacaoSenha()"
+          (ngModelChange)="confirmacaoSenha.set($event)"
+        />
+        <button
+          class="jc-campo__olho"
+          type="button"
+          [attr.aria-label]="rotuloOlhoConfirmacao()"
+          [attr.aria-pressed]="confirmacaoVisivel()"
+          (click)="alternarConfirmacao()"
+        >
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="3.2" />
+            @if (!confirmacaoVisivel()) {
+              <path d="M4.5 19.5 19.5 4.5" />
+            }
+          </svg>
+        </button>
+      </div>
+      @if (tentouEnviar() && erroConfirmacao() !== null) {
+        <p class="jc-cadastro__erro-campo">{{ erroConfirmacao() }}</p>
+      }
+
+      @if (erro() !== null) {
+        <p class="jc-cadastro__erro" role="alert">{{ erro() }}</p>
+      }
+
+      <!--
+        Sem (acionado) aqui de proposito. O botao e type="submit" dentro do <form>,
+        entao o clique ja dispara o (ngSubmit) la em cima — ligar o output tambem
+        chamaria criarConta() duas vezes por clique, e o segundo POST voltaria 409
+        reclamando da conta que o primeiro acabou de criar.
+      -->
+      <div class="jc-cadastro__acao">
+        <jc-botao tipo="submit" [carregando]="enviando()" [larguraTotal]="true">
+          Criar Conta →
+        </jc-botao>
+      </div>
+
+      <p class="jc-cadastro__rodape">
+        Já tem uma conta?
+        <a routerLink="/login">Entrar</a>
+      </p>
+
+      <div class="jc-cadastro__apoio">
+        <p class="jc-rotulo">Apoiado por</p>
+        <div class="jc-cadastro__apoio-marcas" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="M3 9.5 12 4.5l9 5" />
+            <path d="M5.5 9.5v9M10 9.5v9M14 9.5v9M18.5 9.5v9" />
+            <path d="M3 19.5h18" />
+          </svg>
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="M9.5 3.5v6L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2A1.6 1.6 0 0 0 19.5 19l-5-9.5v-6" />
+            <path d="M8 3.5h8" />
+          </svg>
+          <svg viewBox="0 0 24 24" role="presentation">
+            <rect x="4" y="3.5" width="16" height="17" rx="2.5" />
+            <path d="M8 8.5h8M8 12h8M8 15.5h5" />
+          </svg>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>

@@ -50,7 +50,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
-                        .requestMatchers("/api/auth/login").permitAll()
+                        // Os dois unicos endpoints publicos: quem ainda nao tem conta
+                        // precisa poder criar uma, e quem tem precisa poder entrar.
+                        .requestMatchers("/api/auth/login", "/api/auth/cadastro").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excecao -> excecao
                         .authenticationEntryPoint(this::escreverNaoAutenticado)

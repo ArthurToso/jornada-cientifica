@@ -30,4 +30,19 @@ class UsuarioTest {
         assertThatThrownBy(() -> new Usuario("Aluno Um", null, "hash", Papel.ALUNO))
                 .isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    void deveGuardarOEmailEmMinusculasESemEspacoNasPontas() {
+        Usuario usuario = new Usuario("Ana Maria Silva", "  Ana.Silva@UFPR.br  ", "hash", Papel.ALUNO);
+
+        assertThat(usuario.getEmailInstitucional()).isEqualTo("ana.silva@ufpr.br");
+    }
+
+    @Test
+    void deveNormalizarOMesmoEmailEscritoDeJeitosDiferentesParaOMesmoTexto() {
+        String comMaiusculas = Usuario.normalizarEmail("Ana.Silva@UFPR.br");
+        String comEspacos = Usuario.normalizarEmail(" ana.silva@ufpr.br ");
+
+        assertThat(comMaiusculas).isEqualTo(comEspacos);
+    }
 }

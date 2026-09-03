@@ -64,3 +64,14 @@
   color: var(--jc-erro);
   font-size: var(--jc-texto-md);
 }
+
+.jc-login__rodape {
+  margin: var(--jc-esp-5) 0 0;
+  text-align: center;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-login__rodape a {
+  font-weight: var(--jc-peso-semi);
+}
