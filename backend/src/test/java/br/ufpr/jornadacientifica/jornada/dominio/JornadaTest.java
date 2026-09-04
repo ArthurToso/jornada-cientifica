@@ -7,17 +7,21 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Os testes de acumulo de XP que moravam aqui foram para
+ * {@code gamificacao.dominio.PontuacaoTest}: desde a migration V13 a Jornada nao
+ * guarda XP (ADR-005).
+ */
 class JornadaTest {
 
     @Test
-    void deveCriarJornadaComXpZeradoEDataDeInicioPreenchida() {
+    void deveCriarJornadaComDataDeInicioPreenchida() {
         UUID alunoId = UUID.randomUUID();
 
         Jornada jornada = new Jornada(alunoId);
 
         assertThat(jornada.getId()).isNotNull();
         assertThat(jornada.getAlunoId()).isEqualTo(alunoId);
-        assertThat(jornada.getXpTotal()).isZero();
         assertThat(jornada.getIniciadaEm()).isNotNull();
     }
 
@@ -25,23 +29,5 @@ class JornadaTest {
     void naoDevePermitirCriarJornadaSemAlunoId() {
         assertThatThrownBy(() -> new Jornada(null))
                 .isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    void deveAcumularXpAoCreditarVariasVezes() {
-        Jornada jornada = new Jornada(UUID.randomUUID());
-
-        jornada.creditarXp(20);
-        jornada.creditarXp(30);
-
-        assertThat(jornada.getXpTotal()).isEqualTo(50);
-    }
-
-    @Test
-    void naoDevePermitirCreditarXpNegativo() {
-        Jornada jornada = new Jornada(UUID.randomUUID());
-
-        assertThatThrownBy(() -> jornada.creditarXp(-10))
-                .isInstanceOf(IllegalArgumentException.class);
     }
 }
