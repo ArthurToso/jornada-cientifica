@@ -7,6 +7,7 @@ import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.AvaliacaoRealizadaDTO;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.Feedback;
+import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.FeedbackRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
@@ -51,8 +52,8 @@ class AvaliacaoServiceTest {
 
     @BeforeEach
     void configurarCenario() {
-        versao1 = new Submissao(jornadaId, etapaId, 1, "Primeiro titulo", alunoId);
-        versao2 = new Submissao(jornadaId, etapaId, 2, "Segundo titulo", alunoId);
+        versao1 = Submissao.deTextoCurto(jornadaId, etapaId, 1, "Primeiro titulo", alunoId);
+        versao2 = Submissao.deTextoCurto(jornadaId, etapaId, 2, "Segundo titulo", alunoId);
 
         when(submissaoRepository.findAllById(anyIterable())).thenReturn(List.of(versao1, versao2));
         when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(

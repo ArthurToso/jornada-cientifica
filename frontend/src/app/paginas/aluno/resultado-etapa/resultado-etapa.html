@@ -31,7 +31,13 @@
             </p>
             <blockquote class="jc-citacao">
               <p class="jc-citacao__rotulo">Texto submetido</p>
-              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+              <div class="jc-citacao__texto">
+                <jc-producao-submissao
+                  [formato]="submissaoVigente.formato"
+                  [conteudo]="submissaoVigente.conteudo"
+                  [anexos]="submissaoVigente.arquivos"
+                />
+              </div>
             </blockquote>
           }
 
@@ -63,7 +69,13 @@
           @if (vigente(); as submissaoVigente) {
             <blockquote class="jc-citacao">
               <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
-              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+              <div class="jc-citacao__texto">
+                <jc-producao-submissao
+                  [formato]="submissaoVigente.formato"
+                  [conteudo]="submissaoVigente.conteudo"
+                  [anexos]="submissaoVigente.arquivos"
+                />
+              </div>
             </blockquote>
 
             @if (comentarioDoProfessor() !== null) {
@@ -110,7 +122,13 @@
           @if (vigente(); as submissaoVigente) {
             <blockquote class="jc-citacao">
               <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
-              <p class="jc-citacao__texto">{{ submissaoVigente.conteudo }}</p>
+              <div class="jc-citacao__texto">
+                <jc-producao-submissao
+                  [formato]="submissaoVigente.formato"
+                  [conteudo]="submissaoVigente.conteudo"
+                  [anexos]="submissaoVigente.arquivos"
+                />
+              </div>
             </blockquote>
           }
 
@@ -162,7 +180,13 @@
                 <jc-badge-estado estado="EM_ANALISE" />
               }
             </div>
-            <p class="jc-historico__conteudo">{{ submissao.conteudo }}</p>
+            <div class="jc-historico__conteudo">
+              <jc-producao-submissao
+                [formato]="submissao.formato"
+                [conteudo]="submissao.conteudo"
+                [anexos]="submissao.arquivos"
+              />
+            </div>
             @if (submissao.feedback?.comentario) {
               <p class="jc-historico__feedback">“{{ submissao.feedback!.comentario }}”</p>
             }

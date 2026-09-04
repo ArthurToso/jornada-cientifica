@@ -9,7 +9,9 @@ function submissao(id: string, numeroVersao: number): SubmissaoNoHistorico {
   return {
     id,
     numeroVersao,
+    formato: 'TEXTO_CURTO',
     conteudo: 'conteudo da versao ' + numeroVersao,
+    arquivos: [],
     tamanhoCaracteres: 20,
     enviadaEm: '2026-08-29T12:00:00Z',
     valorDoMomento: false,

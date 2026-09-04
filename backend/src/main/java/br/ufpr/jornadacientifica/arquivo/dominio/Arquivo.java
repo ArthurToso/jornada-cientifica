@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.arquivo.dominio;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -15,6 +17,8 @@ import java.util.UUID;
  * nao sobrevive a um deploy com filesystem efemero, mas atende a demonstracao).
  *
  * enviadoPor e opaco: aponta pro Usuario de identidade, sem FK entre modulos.
+ *
+ * origem decide quem baixa e se pode ser excluido — ver OrigemArquivo.
  */
 @Entity
 @Table(name = "arq_arquivo")
@@ -38,6 +42,11 @@ public class Arquivo {
     @Column(name = "enviado_por", nullable = false)
     private UUID enviadoPor;
 
+    /** STRING e nao ORDINAL: o banco guarda o nome, e o CHECK da V10 espera o nome. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "origem", nullable = false)
+    private OrigemArquivo origem;
+
     @Column(name = "enviado_em", nullable = false)
     private Instant enviadoEm;
 
@@ -56,13 +65,15 @@ public class Arquivo {
             String caminhoArmazenamento,
             String tipoConteudo,
             long tamanhoBytes,
-            UUID enviadoPor) {
+            UUID enviadoPor,
+            OrigemArquivo origem) {
         this.id = Objects.requireNonNull(id, "id e obrigatorio");
         this.nomeOriginal = Objects.requireNonNull(nomeOriginal, "nomeOriginal e obrigatorio");
         this.caminhoArmazenamento = Objects.requireNonNull(caminhoArmazenamento, "caminhoArmazenamento e obrigatorio");
         this.tipoConteudo = Objects.requireNonNull(tipoConteudo, "tipoConteudo e obrigatorio");
         this.tamanhoBytes = tamanhoBytes;
         this.enviadoPor = Objects.requireNonNull(enviadoPor, "enviadoPor e obrigatorio");
+        this.origem = Objects.requireNonNull(origem, "origem e obrigatoria");
         this.enviadoEm = Instant.now();
     }
 
@@ -88,6 +99,37 @@ public class Arquivo {
 
     public UUID getEnviadoPor() {
         return enviadoPor;
+    }
+
+    public OrigemArquivo getOrigem() {
+        return origem;
+    }
+
+    /**
+     * Producao entregue pelo aluno nao se apaga: ela faz parte de uma submissao, e
+     * submissao e historico permanente (regra 2). Anexo de orientacao, sim.
+     */
+    public boolean podeSerExcluido() {
+        return origem == OrigemArquivo.ANEXO_ORIENTACAO;
+    }
+
+    /**
+     * Quem pode baixar. Anexo de orientacao e material de curso, aberto a qualquer
+     * usuario autenticado. Producao de aluno e privada: so o proprio autor e um
+     * professor (regra 6).
+     *
+     * O "qualquer professor" e a mesma simplificacao ja assumida e documentada em
+     * submissao/aplicacao/VerificacaoVinculoProfessorAluno — quando o modulo `turma`
+     * existir, os dois apertam juntos para "professor das turmas deste aluno".
+     */
+    public boolean podeSerBaixadoPor(UUID usuarioId, boolean ehProfessor) {
+        if (origem == OrigemArquivo.ANEXO_ORIENTACAO) {
+            return true;
+        }
+        if (ehProfessor) {
+            return true;
+        }
+        return enviadoPor.equals(usuarioId);
     }
 
     public Instant getEnviadoEm() {

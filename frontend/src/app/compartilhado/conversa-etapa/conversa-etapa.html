@@ -12,7 +12,13 @@
             {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
           </span>
         </header>
-        <p class="jc-conversa__texto">{{ submissao.conteudo }}</p>
+        <div class="jc-conversa__texto">
+          <jc-producao-submissao
+            [formato]="submissao.formato"
+            [conteudo]="submissao.conteudo"
+            [anexos]="submissao.arquivos"
+          />
+        </div>
       </article>
 
       @if (submissao.feedback; as feedback) {

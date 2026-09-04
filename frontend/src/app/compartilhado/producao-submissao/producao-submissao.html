@@ -1,0 +1,33 @@
+@if (ehArquivos()) {
+  <ul class="jc-producao-arquivos">
+    @for (anexo of anexos(); track anexo.id) {
+      <li class="jc-producao-arquivos__item">
+        <span class="jc-producao-arquivos__icone" aria-hidden="true">📄</span>
+        <span class="jc-producao-arquivos__nome">{{ anexo.nomeOriginal }}</span>
+        <span class="jc-producao-arquivos__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
+        <button
+          class="jc-producao-arquivos__baixar"
+          type="button"
+          [disabled]="baixandoId() === anexo.id"
+          (click)="baixar(anexo)"
+        >
+          @if (baixandoId() === anexo.id) {
+            Baixando…
+          } @else {
+            Baixar
+          }
+        </button>
+      </li>
+    } @empty {
+      <li class="jc-producao-arquivos__vazio">Nenhum arquivo nesta versão.</li>
+    }
+  </ul>
+
+  @if (erro() !== null) {
+    <p class="jc-erro">{{ erro() }}</p>
+  }
+} @else if (ehTextoRico()) {
+  <jc-visualizador-rico [conteudo]="conteudo()" />
+} @else {
+  <p class="jc-producao-texto">{{ conteudo() }}</p>
+}

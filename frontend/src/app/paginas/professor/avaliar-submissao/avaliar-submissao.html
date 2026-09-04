@@ -40,10 +40,20 @@
         </p>
       }
 
-      <blockquote class="jc-submetido">{{ avaliacao.submissao.conteudo }}</blockquote>
+      <blockquote class="jc-submetido">
+        <jc-producao-submissao
+          [formato]="avaliacao.submissao.formato"
+          [conteudo]="avaliacao.submissao.conteudo"
+          [anexos]="avaliacao.submissao.arquivos"
+        />
+      </blockquote>
       <p class="jc-submetido__meta">
         Versão {{ avaliacao.submissao.numeroVersao }} ·
-        {{ avaliacao.submissao.tamanhoCaracteres }} caracteres
+        @if (avaliacao.submissao.formato === 'ARQUIVOS') {
+          {{ avaliacao.submissao.arquivos.length }} arquivo(s)
+        } @else {
+          {{ avaliacao.submissao.tamanhoCaracteres }} caracteres
+        }
       </p>
     </jc-cartao>
 

@@ -9,6 +9,7 @@ import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.FeedbackDTO;
 import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoAprovadaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
+import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.FeedbackRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
@@ -51,7 +52,7 @@ class FeedbackServiceTest {
 
     @BeforeEach
     void configurarCenarioFeliz() {
-        submissao = new Submissao(jornadaId, etapaId, 1, "Meu Titulo do Artigo", alunoId);
+        submissao = Submissao.deTextoCurto(jornadaId, etapaId, 1, "Meu Titulo do Artigo", alunoId);
 
         when(submissaoRepository.findById(submissao.getId())).thenReturn(Optional.of(submissao));
         when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
@@ -119,7 +120,7 @@ class FeedbackServiceTest {
 
     @Test
     void deveRejeitarAvaliarUmaVersaoQueDeixouDeSerAMaisRecente() {
-        Submissao versaoMaisNova = new Submissao(jornadaId, etapaId, 2, "Titulo revisado pelo aluno", alunoId);
+        Submissao versaoMaisNova = Submissao.deTextoCurto(jornadaId, etapaId, 2, "Titulo revisado pelo aluno", alunoId);
         when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
                 .thenReturn(Optional.of(versaoMaisNova));
 

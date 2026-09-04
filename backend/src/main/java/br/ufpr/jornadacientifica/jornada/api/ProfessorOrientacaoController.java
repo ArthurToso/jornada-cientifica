@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada.api;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import br.ufpr.jornadacientifica.jornada.aplicacao.CatalogoDeFasesService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.OrientacaoService;
@@ -84,7 +85,8 @@ public class ProfessorOrientacaoController {
 
         for (MultipartFile enviado : anexos) {
             if (!enviado.isEmpty()) {
-                ArquivoDTO arquivo = arquivoFacade.armazenar(enviado, usuarioAutenticado.id());
+                ArquivoDTO arquivo = arquivoFacade.armazenar(
+                        enviado, usuarioAutenticado.id(), OrigemArquivo.ANEXO_ORIENTACAO);
                 orientacaoService.anexar(faseId, arquivo.id());
             }
         }

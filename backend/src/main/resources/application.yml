@@ -15,9 +15,13 @@ spring:
   servlet:
     multipart:
       # O padrao do Spring Boot e 1MB por arquivo, pequeno demais para o PDF de um
-      # artigo cientifico (anexo da orientacao hoje; producao do aluno na Fase 2).
-      max-file-size: 15MB
-      max-request-size: 20MB
+      # artigo cientifico. 50MB e o teto que a RNF06 fixa por arquivo.
+      max-file-size: 50MB
+      # Folga pequena de proposito, e nao 3x o teto: o aluno sobe UM PDF por
+      # requisicao (POST /api/jornada/etapas/{id}/arquivos). Mandar os tres de uma vez
+      # obrigaria o servidor a bufferizar 150MB e faria um erro no terceiro arquivo
+      # perder os tres.
+      max-request-size: 55MB
 
 jornada:
   cors:

@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/producao-submissao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
@@ -26,7 +27,7 @@ import { passosDaFase1 } from '../passos-da-fase';
  */
 @Component({
   selector: 'jc-resultado-etapa',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, DatePipe],
+  imports: [Cartao, Botao, Stepper, BadgeEstado, DatePipe, ProducaoSubmissao],
   templateUrl: './resultado-etapa.html',
   styleUrl: './resultado-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

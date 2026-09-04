@@ -37,7 +37,16 @@ export interface Arquivo {
   nomeOriginal: string;
   tipoConteudo: string;
   tamanhoBytes: number;
+  enviadoPor: string;
 }
+
+/**
+ * submissao/dominio/FormatoConteudo
+ *
+ * Diz qual campo da submissao carrega a producao: TEXTO_CURTO e TEXTO_RICO usam
+ * `conteudo`, ARQUIVOS usa `arquivos`. O outro vem nulo/vazio.
+ */
+export type FormatoConteudo = 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS';
 
 /** jornada/api/FaseNaTrilhaDTO */
 export interface FaseNaTrilha {
@@ -110,8 +119,10 @@ export interface Feedback {
 export interface SubmissaoNoHistorico {
   id: string;
   numeroVersao: number;
-  conteudo: string;
+  formato: FormatoConteudo;
+  conteudo: string | null;
   tamanhoCaracteres: number;
+  arquivos: Arquivo[];
   enviadaEm: string;
   valorDoMomento: boolean;
   feedback: Feedback | null;
@@ -123,8 +134,10 @@ export interface Submissao {
   jornadaId: string;
   etapaId: string;
   numeroVersao: number;
-  conteudo: string;
+  formato: FormatoConteudo;
+  conteudo: string | null;
   tamanhoCaracteres: number;
+  arquivos: Arquivo[];
   enviadaEm: string;
   enviadaPor: string;
 }

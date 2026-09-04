@@ -8,6 +8,7 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
+import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/producao-submissao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 
@@ -25,7 +26,7 @@ import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo
  */
 @Component({
   selector: 'jc-avaliar-submissao',
-  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe],
+  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe, ProducaoSubmissao],
   templateUrl: './avaliar-submissao.html',
   styleUrl: './avaliar-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
