@@ -22,18 +22,19 @@ import java.util.UUID;
  * jornadaId e etapaId sao opacos: apontam para entidades do modulo jornada, sem
  * foreign key entre modulos — resolvidos via JornadaFacade quando necessario.
  *
- * <p><b>Duas formas de producao.</b> A criacao passa por uma das duas fabricas
- * estaticas, e nao por construtor publico, porque as duas formas nao tem os mesmos
- * campos preenchidos:
+ * <p><b>Tres formas de producao.</b> A criacao passa por uma das fabricas estaticas,
+ * e nao por construtor publico, porque as tres nao preenchem os mesmos campos nem
+ * calculam o tamanho do mesmo jeito:
  *
  * <ul>
- *   <li>{@link #deTexto} — a producao e o texto de {@code conteudo};
+ *   <li>{@link #deTextoCurto} e {@link #deTextoRico} — a producao e o texto de
+ *       {@code conteudo};
  *   <li>{@link #deArquivos} — a producao sao os PDFs, gravados em
  *       {@link ArquivoDaSubmissao}, e {@code conteudo} fica nulo.
  * </ul>
  *
  * Com construtores sobrecarregados a diferenca ficaria so na quantidade de parametros,
- * e quem lesse a chamada nao saberia qual dos dois casos estava vendo.
+ * e quem lesse a chamada nao saberia qual dos casos estava vendo.
  */
 @Entity
 @Table(name = "sub_submissao")
@@ -96,23 +97,45 @@ public class Submissao {
         this.enviadaPor = Objects.requireNonNull(enviadaPor, "enviadaPor e obrigatorio");
     }
 
+    /** Submissao cuja producao e texto simples: o conteudo E o que o aluno digitou. */
+    public static Submissao deTextoCurto(
+            UUID jornadaId, UUID etapaId, int numeroVersao, String conteudo, UUID enviadaPor) {
+        Objects.requireNonNull(conteudo, "conteudo e obrigatorio");
+        return new Submissao(
+                jornadaId,
+                etapaId,
+                numeroVersao,
+                FormatoConteudo.TEXTO_CURTO,
+                conteudo,
+                conteudo.length(),
+                enviadaPor);
+    }
+
     /**
-     * Submissao cuja producao e texto. O formato vem de fora porque texto tem mais de
-     * uma forma: TEXTO_CURTO guarda o texto puro, TEXTO_RICO guarda o Delta do Quill.
+     * Submissao cuja producao e texto formatado: o conteudo e o Delta do Quill (JSON).
+     *
+     * tamanhoDoTextoSimples vem de fora, e nao de conteudo.length(), porque o
+     * comprimento do JSON nao tem relacao com o quanto o aluno escreveu — contaria
+     * chaves, aspas e nomes de atributo, e os limites configurados na etapa virariam
+     * ficcao. Quem calcula e ConteudoRico.extrairTextoSimples, chamado pela service;
+     * a entidade nao interpreta Delta.
      */
-    public static Submissao deTexto(
+    public static Submissao deTextoRico(
             UUID jornadaId,
             UUID etapaId,
             int numeroVersao,
-            FormatoConteudo formato,
-            String conteudo,
+            String deltaJson,
+            int tamanhoDoTextoSimples,
             UUID enviadaPor) {
-        Objects.requireNonNull(conteudo, "conteudo e obrigatorio");
-        if (formato == FormatoConteudo.ARQUIVOS) {
-            throw new IllegalArgumentException("Submissao de arquivos usa deArquivos(), nao deTexto().");
-        }
+        Objects.requireNonNull(deltaJson, "conteudo e obrigatorio");
         return new Submissao(
-                jornadaId, etapaId, numeroVersao, formato, conteudo, conteudo.length(), enviadaPor);
+                jornadaId,
+                etapaId,
+                numeroVersao,
+                FormatoConteudo.TEXTO_RICO,
+                deltaJson,
+                tamanhoDoTextoSimples,
+                enviadaPor);
     }
 
     /**

@@ -1,0 +1,32 @@
+@if (rotulo() !== null) {
+  <label class="jc-editor__rotulo">{{ rotulo() }}</label>
+}
+
+<!--
+  format="json" faz o ngx-quill trocar o conteudo com a gente como string JSON de um
+  Delta — exatamente o que o backend guarda. Sem isso, o padrao seria HTML.
+-->
+<quill-editor
+  class="jc-editor__campo"
+  format="json"
+  [modules]="modulos"
+  [ngModel]="conteudoInicial()"
+  [readOnly]="desabilitado()"
+  [placeholder]="placeholder()"
+  (onContentChanged)="aoMudarConteudo($event)"
+/>
+
+<p class="jc-editor__contador" [class.jc-editor__contador--fora]="foraDoLimite()">
+  {{ quantidadeDeCaracteres() }} caracteres
+  @if (minimo() !== null && maximo() !== null) {
+    · entre {{ minimo() }} e {{ maximo() }}
+  } @else if (minimo() !== null) {
+    · mínimo de {{ minimo() }}
+  }
+
+  @if (abaixoDoMinimo()) {
+    <span class="jc-editor__aviso">Ainda falta escrever.</span>
+  } @else if (acimaDoMaximo()) {
+    <span class="jc-editor__aviso">Passou do limite.</span>
+  }
+</p>

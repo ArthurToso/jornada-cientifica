@@ -26,6 +26,8 @@
   @if (erro() !== null) {
     <p class="jc-erro">{{ erro() }}</p>
   }
+} @else if (ehTextoRico()) {
+  <jc-visualizador-rico [conteudo]="conteudo()" />
 } @else {
   <p class="jc-producao-texto">{{ conteudo() }}</p>
 }

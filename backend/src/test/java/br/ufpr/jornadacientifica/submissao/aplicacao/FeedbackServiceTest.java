@@ -52,7 +52,7 @@ class FeedbackServiceTest {
 
     @BeforeEach
     void configurarCenarioFeliz() {
-        submissao = Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.TEXTO_CURTO, "Meu Titulo do Artigo", alunoId);
+        submissao = Submissao.deTextoCurto(jornadaId, etapaId, 1, "Meu Titulo do Artigo", alunoId);
 
         when(submissaoRepository.findById(submissao.getId())).thenReturn(Optional.of(submissao));
         when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
@@ -120,7 +120,7 @@ class FeedbackServiceTest {
 
     @Test
     void deveRejeitarAvaliarUmaVersaoQueDeixouDeSerAMaisRecente() {
-        Submissao versaoMaisNova = Submissao.deTexto(jornadaId, etapaId, 2, FormatoConteudo.TEXTO_CURTO, "Titulo revisado pelo aluno", alunoId);
+        Submissao versaoMaisNova = Submissao.deTextoCurto(jornadaId, etapaId, 2, "Titulo revisado pelo aluno", alunoId);
         when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
                 .thenReturn(Optional.of(versaoMaisNova));
 

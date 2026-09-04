@@ -1,0 +1,77 @@
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { QuillEditorComponent } from 'ngx-quill';
+
+import { MODULOS_DO_EDITOR } from './toolbar-academica';
+
+/** O que o ngx-quill entrega no evento de mudanca de conteudo. */
+interface MudancaDoQuill {
+  editor: { getText(): string };
+  content: unknown;
+}
+
+/**
+ * Editor de texto formatado para as etapas de escrita longa. RF21, RF22.
+ *
+ * <p><b>O valor e um Delta, nao HTML.</b> `valor` carrega o mesmo JSON que o servidor
+ * guarda — a mesma string dos dois lados, sem conversao no meio. Foi escolhido assim
+ * porque na Fase 5 esse conteudo vira LaTeX, e um Delta se converte com uma varredura
+ * linear; HTML exigiria parser, recursao sobre arvore e sanitizacao em todo render.
+ *
+ * <p><b>Por que o contador nao usa o comprimento do valor.</b> `valor().length`
+ * contaria chaves, aspas e nomes de atributo do JSON. O que vale para os limites da
+ * etapa e o texto que o aluno escreveu, e e ele que `quantidadeDeCaracteres` emite —
+ * o mesmo criterio que o backend aplica com ConteudoRico.extrairTextoSimples. Se os
+ * dois discordassem, a tela liberaria o botao e o servidor recusaria o envio.
+ *
+ * <p><b>Por que carregar e emitir sao entradas separadas.</b> `conteudoInicial` so e
+ * lido pelo Quill quando a tela carrega a versao anterior; `valor` so sai daqui. O
+ * `[ngModel]` do template e de MAO UNICA de proposito: com `[(ngModel)]` o componente
+ * reescreveria o conteudo do editor a cada tecla, e o cursor pularia para o comeco do
+ * texto. O quill-editor nao aceita um input `content` — ele e um ControlValueAccessor,
+ * entao carregar conteudo nele passa obrigatoriamente por ngModel ou formControl.
+ */
+@Component({
+  selector: 'jc-editor-rico',
+  imports: [QuillEditorComponent, FormsModule],
+  templateUrl: './editor-rico.html',
+  styleUrl: './editor-rico.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EditorRico {
+  /** Delta ja gravado, para o aluno continuar de onde parou. Nulo numa etapa nova. */
+  readonly conteudoInicial = input<string | null>(null);
+
+  /** O Delta atual, como string JSON. Sai daqui para a tela que vai submeter. */
+  readonly valor = model<string>('');
+
+  /** Caracteres do TEXTO escrito, nunca do JSON. Atualizado a cada digitacao. */
+  readonly quantidadeDeCaracteres = model(0);
+
+  readonly rotulo = input<string | null>(null);
+  readonly placeholder = input('');
+  readonly desabilitado = input(false);
+  readonly minimo = input<number | null>(null);
+  readonly maximo = input<number | null>(null);
+
+  readonly modulos = MODULOS_DO_EDITOR;
+
+  readonly abaixoDoMinimo = computed(() => {
+    const minimo = this.minimo();
+    return minimo !== null && this.quantidadeDeCaracteres() < minimo;
+  });
+
+  readonly acimaDoMaximo = computed(() => {
+    const maximo = this.maximo();
+    return maximo !== null && this.quantidadeDeCaracteres() > maximo;
+  });
+
+  readonly foraDoLimite = computed(() => this.abaixoDoMinimo() || this.acimaDoMaximo());
+
+  aoMudarConteudo(mudanca: MudancaDoQuill): void {
+    // getText() sempre termina com o "\n" que o Quill mantem internamente e que o
+    // aluno nao digitou; sem o trim, um campo vazio contaria 1 caractere.
+    this.quantidadeDeCaracteres.set(mudanca.editor.getText().trim().length);
+    this.valor.set(JSON.stringify(mudanca.content));
+  }
+}

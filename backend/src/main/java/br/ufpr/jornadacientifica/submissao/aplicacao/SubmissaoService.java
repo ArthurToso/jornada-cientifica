@@ -7,11 +7,13 @@ import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
 import br.ufpr.jornadacientifica.submissao.dominio.ArquivoDaSubmissao;
+import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.ArquivoDaSubmissaoRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,7 @@ public class SubmissaoService {
     // importar jornada.dominio (regra de fronteira). Os valores sao conhecidos aqui so
     // como dado do contrato publico (EtapaDTO.tipoProducao()), nao como tipo.
     private static final String TIPO_TEXTO_CURTO = "TEXTO_CURTO";
+    private static final String TIPO_TEXTO_RICO = "TEXTO_RICO";
     private static final String TIPO_ARQUIVOS = "ARQUIVOS";
 
     private static final String TIPO_CONTEUDO_PDF = "application/pdf";
@@ -39,15 +42,24 @@ public class SubmissaoService {
     private final JornadaFacade jornadaFacade;
     private final ArquivoFacade arquivoFacade;
 
+    /**
+     * O mesmo ObjectMapper que o Spring ja usa para ler e escrever JSON nas
+     * requisicoes, injetado em vez de criado com `new`: nao pode haver duas
+     * configuracoes de JSON diferentes no mesmo processo. So ConteudoRico o usa.
+     */
+    private final ObjectMapper objectMapper;
+
     public SubmissaoService(
             SubmissaoRepository submissaoRepository,
             ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository,
             JornadaFacade jornadaFacade,
-            ArquivoFacade arquivoFacade) {
+            ArquivoFacade arquivoFacade,
+            ObjectMapper objectMapper) {
         this.submissaoRepository = submissaoRepository;
         this.arquivoDaSubmissaoRepository = arquivoDaSubmissaoRepository;
         this.jornadaFacade = jornadaFacade;
         this.arquivoFacade = arquivoFacade;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -65,12 +77,10 @@ public class SubmissaoService {
     @Transactional
     public SubmissaoDTO registrarSubmissao(UUID jornadaId, UUID etapaId, UUID alunoId, String conteudo) {
         EtapaDTO etapa = buscarEtapa(etapaId);
-        exigirTipoDeProducao(etapa, TIPO_TEXTO_CURTO);
-        validarTamanhoDoTexto(etapa, conteudo);
 
         int proximaVersao = calcularProximaVersao(jornadaId, etapaId);
-        Submissao submissao = Submissao.deTexto(
-                jornadaId, etapaId, proximaVersao, FormatoConteudo.TEXTO_CURTO, conteudo, alunoId);
+        Submissao submissao =
+                montarSubmissaoDeTexto(etapa, jornadaId, etapaId, alunoId, conteudo, proximaVersao);
         submissaoRepository.save(submissao);
 
         jornadaFacade.registrarEnvio(jornadaId, etapaId);
@@ -184,6 +194,40 @@ public class SubmissaoService {
         return arquivos;
     }
 
+    /**
+     * Decide como o texto enviado deve ser lido, a partir do tipo configurado na etapa.
+     *
+     * Os dois formatos de texto entram pelo mesmo endpoint porque para o aluno e a
+     * mesma acao — escrever e entregar. O que muda e o que ha dentro da string: em
+     * TEXTO_CURTO ela E o texto; em TEXTO_RICO ela e um Delta do Quill, e ai o limite
+     * de tamanho da etapa precisa valer sobre o texto extraido dele, nunca sobre o
+     * JSON (ver o Javadoc de Submissao.deTextoRico).
+     */
+    private Submissao montarSubmissaoDeTexto(
+            EtapaDTO etapa,
+            UUID jornadaId,
+            UUID etapaId,
+            UUID alunoId,
+            String conteudo,
+            int proximaVersao) {
+
+        if (TIPO_TEXTO_CURTO.equals(etapa.tipoProducao())) {
+            validarTamanho(etapa, conteudo.trim().length());
+            return Submissao.deTextoCurto(jornadaId, etapaId, proximaVersao, conteudo, alunoId);
+        }
+
+        if (TIPO_TEXTO_RICO.equals(etapa.tipoProducao())) {
+            ConteudoRico.validar(conteudo, objectMapper);
+            String textoSimples = ConteudoRico.extrairTextoSimples(conteudo, objectMapper);
+            validarTamanho(etapa, textoSimples.trim().length());
+            return Submissao.deTextoRico(
+                    jornadaId, etapaId, proximaVersao, conteudo, textoSimples.length(), alunoId);
+        }
+
+        throw new ConteudoInvalidoException(
+                "Esta etapa espera producao do tipo " + etapa.tipoProducao() + ".");
+    }
+
     private EtapaDTO buscarEtapa(UUID etapaId) {
         return jornadaFacade.obterEtapa(etapaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Etapa nao encontrada."));
@@ -196,8 +240,7 @@ public class SubmissaoService {
         }
     }
 
-    private void validarTamanhoDoTexto(EtapaDTO etapa, String conteudo) {
-        int tamanho = conteudo.length();
+    private void validarTamanho(EtapaDTO etapa, int tamanho) {
         if (etapa.tamanhoMinimo() != null && tamanho < etapa.tamanhoMinimo()) {
             throw new ConteudoInvalidoException(
                     "Conteudo abaixo do tamanho minimo de " + etapa.tamanhoMinimo() + " caracteres.");

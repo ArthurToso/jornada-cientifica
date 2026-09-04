@@ -49,6 +49,28 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 180,
                 120);
         criarEtapaArtigosDeReferenciaSeNaoExistir(fase2);
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase2,
+                2,
+                "Introdução",
+                "Escreva a Introdução do seu artigo: contextualize o tema, delimite o "
+                        + "problema e enuncie o objetivo do trabalho.",
+                "Comece pelo contexto amplo e feche no seu problema específico. O último "
+                        + "parágrafo deve dizer, com todas as letras, qual é o objetivo.",
+                1500,
+                6000,
+                60);
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase2,
+                3,
+                "Fundamentação Teórica",
+                "Apresente os conceitos e os trabalhos relacionados que sustentam a sua "
+                        + "pesquisa, apoiando-se nos artigos que você enviou.",
+                "Organize por tema, e não por artigo. Cada parágrafo deve conectar o que "
+                        + "você leu ao que você vai fazer.",
+                2000,
+                12000,
+                60);
         criarFaseSeNaoExistir(
                 3,
                 "Mestre em Metodologia",
@@ -101,6 +123,38 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 3,
                 10,
                 40);
+        etapaRepository.save(etapa);
+    }
+
+    /**
+     * Etapas de escrita longa da Fase 2. RF21.
+     *
+     * Aqui tamanhoMinimo e tamanhoMaximo voltam a contar CARACTERES — mas os do texto
+     * que o aluno escreveu, nao os do Delta que o carrega. Quem faz essa distincao e
+     * SubmissaoService.montarSubmissaoDeTexto, com ConteudoRico.extrairTextoSimples.
+     */
+    private void criarEtapaDeTextoRicoSeNaoExistir(
+            Fase fase,
+            int ordem,
+            String nome,
+            String enunciado,
+            String dicas,
+            int minimoCaracteres,
+            int maximoCaracteres,
+            int xpConclusao) {
+        if (jaTemEtapaNaOrdem(fase, ordem)) {
+            return;
+        }
+        Etapa etapa = new Etapa(
+                fase.getId(),
+                ordem,
+                nome,
+                enunciado,
+                dicas,
+                TipoProducao.TEXTO_RICO,
+                minimoCaracteres,
+                maximoCaracteres,
+                xpConclusao);
         etapaRepository.save(etapa);
     }
 

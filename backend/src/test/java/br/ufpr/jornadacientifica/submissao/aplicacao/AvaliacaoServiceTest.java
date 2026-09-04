@@ -52,8 +52,8 @@ class AvaliacaoServiceTest {
 
     @BeforeEach
     void configurarCenario() {
-        versao1 = Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.TEXTO_CURTO, "Primeiro titulo", alunoId);
-        versao2 = Submissao.deTexto(jornadaId, etapaId, 2, FormatoConteudo.TEXTO_CURTO, "Segundo titulo", alunoId);
+        versao1 = Submissao.deTextoCurto(jornadaId, etapaId, 1, "Primeiro titulo", alunoId);
+        versao2 = Submissao.deTextoCurto(jornadaId, etapaId, 2, "Segundo titulo", alunoId);
 
         when(submissaoRepository.findAllById(anyIterable())).thenReturn(List.of(versao1, versao2));
         when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(

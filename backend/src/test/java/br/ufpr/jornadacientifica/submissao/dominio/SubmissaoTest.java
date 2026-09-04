@@ -16,7 +16,7 @@ class SubmissaoTest {
     @Test
     void deveCriarSubmissaoDeTextoComTamanhoCaracteresCalculadoAutomaticamente() {
         Submissao submissao =
-                Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.TEXTO_CURTO, "Meu Titulo", alunoId);
+                Submissao.deTextoCurto(jornadaId, etapaId, 1, "Meu Titulo", alunoId);
 
         assertThat(submissao.getId()).isNotNull();
         assertThat(submissao.getJornadaId()).isEqualTo(jornadaId);
@@ -32,16 +32,16 @@ class SubmissaoTest {
     @Test
     void naoDevePermitirCriarSubmissaoDeTextoSemCamposObrigatorios() {
         assertThatThrownBy(() ->
-                Submissao.deTexto(null, etapaId, 1, FormatoConteudo.TEXTO_CURTO, "Titulo", alunoId))
+                Submissao.deTextoCurto(null, etapaId, 1, "Titulo", alunoId))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() ->
-                Submissao.deTexto(jornadaId, null, 1, FormatoConteudo.TEXTO_CURTO, "Titulo", alunoId))
+                Submissao.deTextoCurto(jornadaId, null, 1, "Titulo", alunoId))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() ->
-                Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.TEXTO_CURTO, null, alunoId))
+                Submissao.deTextoCurto(jornadaId, etapaId, 1, null, alunoId))
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() ->
-                Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.TEXTO_CURTO, "Titulo", null))
+                Submissao.deTextoCurto(jornadaId, etapaId, 1, "Titulo", null))
                 .isInstanceOf(NullPointerException.class);
     }
 
@@ -72,13 +72,17 @@ class SubmissaoTest {
     }
 
     /**
-     * Cada formato tem a sua fabrica. Deixar deTexto aceitar ARQUIVOS criaria uma
-     * submissao de arquivos carregando texto, que nenhuma tela saberia exibir.
+     * O tamanho de uma submissao rica e o do TEXTO, nunca o do JSON que o carrega.
+     * Sem isso os limites configurados na etapa nao querem dizer nada.
      */
     @Test
-    void naoDevePermitirCriarSubmissaoDeArquivosPelaFabricaDeTexto() {
-        assertThatThrownBy(() ->
-                Submissao.deTexto(jornadaId, etapaId, 1, FormatoConteudo.ARQUIVOS, "Texto", alunoId))
-                .isInstanceOf(IllegalArgumentException.class);
+    void deveCriarSubmissaoDeTextoRicoComTamanhoDoTextoSimples() {
+        String delta = "{\"ops\":[{\"insert\":\"Ola\"}]}";
+
+        Submissao submissao = Submissao.deTextoRico(jornadaId, etapaId, 1, delta, 3, alunoId);
+
+        assertThat(submissao.getFormato()).isEqualTo(FormatoConteudo.TEXTO_RICO);
+        assertThat(submissao.getConteudo()).isEqualTo(delta);
+        assertThat(submissao.getTamanhoCaracteres()).isEqualTo(3);
     }
 }

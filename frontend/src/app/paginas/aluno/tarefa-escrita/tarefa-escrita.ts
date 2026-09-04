@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 
 import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
+import { EditorRico } from '../../../compartilhado/editor-rico/editor-rico';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
@@ -27,7 +28,7 @@ import { passosDaFase1 } from '../passos-da-fase';
  */
 @Component({
   selector: 'jc-tarefa-escrita',
-  imports: [Cartao, Botao, CampoTexto, Stepper, ConversaEtapa],
+  imports: [Cartao, Botao, CampoTexto, EditorRico, Stepper, ConversaEtapa],
   templateUrl: './tarefa-escrita.html',
   styleUrl: './tarefa-escrita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,13 +51,39 @@ export class TarefaEscrita implements OnInit {
   readonly texto = signal('');
   readonly dicasAbertas = signal(false);
 
+  /**
+   * O Delta ja gravado, entregue ao editor UMA vez quando a tela carrega. Depois
+   * disso o editor e o dono do conteudo — ver o Javadoc de EditorRico sobre por que
+   * carregar e emitir sao entradas separadas.
+   */
+  readonly conteudoInicial = signal<string | null>(null);
+
+  /**
+   * Caracteres do texto que o aluno escreveu no editor rico, emitidos pelo proprio
+   * editor. Nao da para deduzir de texto(), que ali guarda o JSON do Delta.
+   */
+  readonly caracteresDoEditor = signal(0);
+
+  readonly ehTextoRico = computed(() => this.etapa()?.tipoProducao === 'TEXTO_RICO');
+
   readonly carregando = signal(true);
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
 
   readonly passos = computed(() => passosDaFase1(this.etapa()?.estado ?? 'NAO_INICIADA'));
 
-  readonly quantidade = computed(() => this.texto().trim().length);
+  /**
+   * O que os limites da etapa contam. Em TEXTO_CURTO e o proprio campo; em
+   * TEXTO_RICO e o texto extraido do Delta, porque texto() ali e JSON. O servidor
+   * aplica exatamente o mesmo criterio (ConteudoRico.extrairTextoSimples) — se os
+   * dois divergissem, a tela liberaria o botao e o envio seria recusado.
+   */
+  readonly quantidade = computed(() => {
+    if (this.ehTextoRico()) {
+      return this.caracteresDoEditor();
+    }
+    return this.texto().trim().length;
+  });
 
   readonly proximaVersao = computed(() => (this.versaoAtual() ?? 0) + 1);
 
@@ -101,7 +128,7 @@ export class TarefaEscrita implements OnInit {
   /** Rotulo do botao: no reenvio, deixa explicito que vira uma nova versao. */
   readonly rotuloDoEnvio = computed(() => {
     if (this.versaoAtual() === null) {
-      return 'Entregar título';
+      return 'Entregar ' + (this.etapa()?.nome ?? 'produção');
     }
     return 'Enviar versão ' + this.proximaVersao();
   });
@@ -133,7 +160,11 @@ export class TarefaEscrita implements OnInit {
     this.enviando.set(true);
     this.erro.set(null);
 
-    this.submissoes.submeter(this.etapaId, this.texto().trim()).subscribe({
+    // Em TEXTO_RICO o texto ja e o JSON do Delta: trim() nele mexeria no JSON, nao
+    // no que o aluno escreveu.
+    const conteudo = this.ehTextoRico() ? this.texto() : this.texto().trim();
+
+    this.submissoes.submeter(this.etapaId, conteudo).subscribe({
       next: () => {
         this.enviando.set(false);
         // O envio muda o progresso da jornada: a trilha em cache ficou velha.
@@ -172,6 +203,9 @@ export class TarefaEscrita implements OnInit {
           // conteudo e nulo so em submissao de ARQUIVOS, formato que esta tela nao
           // atende — o ?? '' existe para o compilador, nao para um caso real.
           this.texto.set(vigente.conteudo ?? '');
+          if (vigente.formato === 'TEXTO_RICO') {
+            this.conteudoInicial.set(vigente.conteudo);
+          }
         }
 
         this.carregando.set(false);

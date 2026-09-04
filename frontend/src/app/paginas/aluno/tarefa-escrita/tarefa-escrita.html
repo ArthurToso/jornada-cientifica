@@ -4,7 +4,6 @@
     <span>Carregando a tarefa…</span>
   </div>
 } @else if (etapa(); as etapaCarregada) {
-  <p class="jc-rotulo">Fase 1</p>
   <h1 class="jc-titulo-tela">{{ etapaCarregada.nome }}</h1>
 
   <div class="jc-stepper-caixa">
@@ -33,15 +32,28 @@
       </p>
     }
 
-    <jc-campo-texto
-      [(valor)]="texto"
-      rotulo="Sua produção"
-      placeholder="Digite o título do seu artigo…"
-      [linhas]="4"
-      [minimo]="etapaCarregada.tamanhoMinimo"
-      [maximo]="etapaCarregada.tamanhoMaximo"
-      [desabilitado]="enviando()"
-    />
+    @if (ehTextoRico()) {
+      <jc-editor-rico
+        [(valor)]="texto"
+        [(quantidadeDeCaracteres)]="caracteresDoEditor"
+        [conteudoInicial]="conteudoInicial()"
+        rotulo="Sua produção"
+        placeholder="Escreva aqui…"
+        [minimo]="etapaCarregada.tamanhoMinimo"
+        [maximo]="etapaCarregada.tamanhoMaximo"
+        [desabilitado]="enviando()"
+      />
+    } @else {
+      <jc-campo-texto
+        [(valor)]="texto"
+        rotulo="Sua produção"
+        placeholder="Digite o título do seu artigo…"
+        [linhas]="4"
+        [minimo]="etapaCarregada.tamanhoMinimo"
+        [maximo]="etapaCarregada.tamanhoMaximo"
+        [desabilitado]="enviando()"
+      />
+    }
 
     <!-- @if (etapaCarregada.dicas !== null) {
       <div class="jc-dicas">
