@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@a
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
+import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
 
 interface ItemDeMenu {
@@ -14,9 +15,10 @@ interface ItemDeMenu {
  * Moldura de toda tela autenticada: menu lateral fixo a esquerda + conteudo
  * roteado a direita. RF05 (identificacao do usuario e progresso sempre visiveis).
  *
- * O XP vem do signal de JornadaService, alimentado por GET /api/jornada. O shell
- * so garante que a trilha esteja carregada uma vez; quem muda o progresso (envio
- * de submissao) manda recarregar.
+ * O XP e o nivel vem do signal de GamificacaoService (GET /api/gamificacao/conquistas),
+ * e nao mais da trilha: desde a migration V13 o XP e do modulo gamificacao (ADR-005).
+ * O shell so garante que os dois estejam carregados uma vez; quem muda o progresso
+ * (envio de submissao, parecer do professor) manda recarregar.
  */
 @Component({
   selector: 'jc-shell',
@@ -28,6 +30,7 @@ interface ItemDeMenu {
 export class Shell implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly jornada = inject(JornadaService);
+  private readonly gamificacao = inject(GamificacaoService);
   private readonly router = inject(Router);
 
   readonly usuario = this.auth.usuario;
@@ -40,11 +43,15 @@ export class Shell implements OnInit {
     return 'Aluno pesquisador';
   });
 
-  readonly xpTotal = computed(() => this.jornada.trilha()?.xpTotal ?? null);
+  readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
+  readonly nivel = computed(() => this.gamificacao.conquistas()?.nivel ?? null);
 
   readonly itens = computed<ItemDeMenu[]>(() => {
     if (this.ehAluno()) {
-      return [{ rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: '▦' }];
+      return [
+        { rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: '▦' },
+        { rotulo: 'Conquistas', rota: '/aluno/conquistas', icone: '★' },
+      ];
     }
     return [
       { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: '✎' },
@@ -55,12 +62,14 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     if (this.ehAluno()) {
       this.jornada.garantirTrilhaCarregada();
+      this.gamificacao.garantirConquistasCarregadas();
     }
   }
 
   sair(): void {
     this.auth.sair();
     this.jornada.limpar();
+    this.gamificacao.limpar();
     this.router.navigate(['/login']);
   }
 }

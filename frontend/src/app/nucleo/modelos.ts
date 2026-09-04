@@ -62,10 +62,14 @@ export interface FaseNaTrilha {
   etapasAprovadas: number;
 }
 
-/** jornada/api/TrilhaDTO */
+/**
+ * jornada/api/TrilhaDTO
+ *
+ * Sem xpTotal: o XP e do modulo gamificacao (ADR-005). Quem precisa dele usa
+ * GamificacaoService.
+ */
 export interface Trilha {
   jornadaId: string;
-  xpTotal: number;
   fases: FaseNaTrilha[];
 }
 
@@ -210,4 +214,48 @@ export interface Orientacao {
   texto: string;
   publicadaEm: string;
   atualizadaEm: string;
+}
+
+/** gamificacao/api/ProgressoDeNivelDTO — RF06 */
+export interface ProgressoDeNivel {
+  numero: number;
+  nome: string;
+  xpMinimoDoNivelAtual: number;
+  /** Nulo quando o aluno ja esta no ultimo nivel. */
+  xpMinimoDoProximoNivel: number | null;
+  nomeDoProximoNivel: string | null;
+  xpFaltandoParaOProximo: number;
+  percentualParaOProximo: number;
+}
+
+/** gamificacao/api/EmblemaDTO — RF35 */
+export interface EmblemaConquista {
+  codigo: string;
+  nome: string;
+  descricao: string;
+  icone: string;
+  faseOrdem: number;
+  obtido: boolean;
+  /** Nulo enquanto o emblema esta bloqueado. */
+  conquistadoEm: string | null;
+}
+
+/** gamificacao/api/NotificacaoDeNivelDTO — RF36 */
+export interface NotificacaoDeNivel {
+  id: string;
+  nivelNumero: number;
+  nivelNome: string;
+  lida: boolean;
+  criadaEm: string;
+}
+
+/** gamificacao/api/ConquistasDTO — RF07 */
+export interface Conquistas {
+  jornadaId: string;
+  xpTotal: number;
+  nivel: ProgressoDeNivel;
+  emblemas: EmblemaConquista[];
+  emblemasObtidos: number;
+  totalDeEmblemas: number;
+  notificacoesNaoLidas: NotificacaoDeNivel[];
 }

@@ -9,11 +9,13 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else if (trilha(); as trilhaCarregada) {
-  <div class="jc-xp-resumo">
-    <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
-    <span class="jc-xp-resumo__valor">{{ trilhaCarregada.xpTotal }} XP</span>
-    <span class="jc-xp-resumo__texto">acumulados durante o curso</span>
-  </div>
+  @if (xpTotal() !== null) {
+    <div class="jc-xp-resumo">
+      <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
+      <span class="jc-xp-resumo__valor">{{ xpTotal() }} XP</span>
+      <span class="jc-xp-resumo__texto">acumulados durante o curso</span>
+    </div>
+  }
 
   <ol class="jc-trilha">
     @for (fase of trilhaCarregada.fases; track fase.id) {

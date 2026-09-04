@@ -1,12 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 
 /**
  * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF12.
+ *
+ * Duas chamadas, dois modulos: as fases vem de GET /api/jornada e o XP de
+ * GET /api/gamificacao/conquistas (ADR-005). O XP e opcional na tela — se a chamada
+ * de gamificacao falhar, a trilha ainda desenha.
  *
  * Fase bloqueada nao e clicavel: quem decide o desbloqueio e o backend
  * (campo `desbloqueada`), a tela so obedece.
@@ -20,14 +25,17 @@ import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 })
 export class Dashboard implements OnInit {
   private readonly jornada = inject(JornadaService);
+  private readonly gamificacao = inject(GamificacaoService);
   private readonly router = inject(Router);
 
   readonly trilha = signal<Trilha | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
+  readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
 
   ngOnInit(): void {
     this.carregar();
+    this.gamificacao.recarregar();
   }
 
   abrirFase(fase: FaseNaTrilha): void {
