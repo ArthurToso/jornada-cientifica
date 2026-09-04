@@ -8,7 +8,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { Arquivo, DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
-import { destinoDaFase1, passosDaFase1 } from '../passos-da-fase';
+import { destinoDaFase1, passosDaFase1, telaDeProducao } from '../passos-da-fase';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -70,9 +70,16 @@ export class FaseIntroducao implements OnInit {
    * passo marcado como atual e o botao o joga em outro lugar.
    */
   irParaProximoPasso(): void {
-    const destino = destinoDaFase1(this.etapaPrincipal()?.estado ?? 'NAO_INICIADA');
+    const etapa = this.etapaPrincipal();
+    const destino = destinoDaFase1(etapa?.estado ?? 'NAO_INICIADA');
     if (destino === 'missao') {
       this.irParaMissao();
+      return;
+    }
+    // destinoDaFase1 diz "produzir" ou "ver resultado"; qual e a TELA de producao
+    // depende do formato que a etapa pede.
+    if (destino === 'escrita' && etapa !== null) {
+      this.irParaEtapa(telaDeProducao(etapa));
       return;
     }
     this.irParaEtapa(destino);
@@ -103,12 +110,16 @@ export class FaseIntroducao implements OnInit {
       return 'Enviar nova versão';
     }
     if (estado === 'EM_ANDAMENTO') {
+      const etapa = this.etapaPrincipal();
+      if (etapa !== null && etapa.tipoProducao === 'ARQUIVOS') {
+        return 'Enviar os artigos';
+      }
       return 'Escrever o título';
     }
     return 'Iniciar Missão';
   }
 
-  private irParaEtapa(destino: 'escrita' | 'resultado'): void {
+  private irParaEtapa(destino: 'escrita' | 'arquivos' | 'resultado'): void {
     const fase = this.fase();
     const etapa = this.etapaPrincipal();
     if (fase === null || etapa === null) {

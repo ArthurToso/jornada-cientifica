@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 import { BadgeEstado } from '../badge-estado/badge-estado';
+import { ProducaoSubmissao } from '../producao-submissao/producao-submissao';
 import { SubmissaoNoHistorico } from '../../nucleo/modelos';
 
 /**
@@ -20,7 +21,7 @@ import { SubmissaoNoHistorico } from '../../nucleo/modelos';
  */
 @Component({
   selector: 'jc-conversa-etapa',
-  imports: [BadgeEstado, DatePipe],
+  imports: [BadgeEstado, DatePipe, ProducaoSubmissao],
   templateUrl: './conversa-etapa.html',
   styleUrl: './conversa-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

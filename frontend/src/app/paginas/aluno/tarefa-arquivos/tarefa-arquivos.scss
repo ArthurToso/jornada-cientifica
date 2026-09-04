@@ -1,0 +1,157 @@
+.jc-titulo-tela {
+  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-stepper-caixa {
+  max-width: 800px;
+  margin-bottom: var(--jc-esp-5);
+  padding: var(--jc-esp-4) var(--jc-esp-5);
+  background-color: var(--jc-superficie);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-lg);
+}
+
+jc-cartao {
+  display: block;
+  max-width: 800px;
+}
+
+jc-cartao + jc-cartao {
+  margin-top: var(--jc-esp-5);
+}
+
+.jc-tarefa__titulo {
+  margin: 0 0 var(--jc-esp-2);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-tarefa__enunciado {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-tarefa__versao {
+  margin: 0 0 var(--jc-esp-4);
+  padding: var(--jc-esp-3);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-900);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-envio__campo {
+  display: block;
+  padding: var(--jc-esp-4);
+  border: 1px dashed var(--jc-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-envio__ajuda {
+  display: block;
+  margin-top: var(--jc-esp-2);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-sm);
+}
+
+.jc-arquivos {
+  margin: var(--jc-esp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-arquivos__item {
+  padding: var(--jc-esp-3);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-sm);
+}
+
+.jc-arquivos__item + .jc-arquivos__item {
+  margin-top: var(--jc-esp-2);
+}
+
+.jc-arquivos__item--erro {
+  border-color: var(--jc-vermelho-500, #d33);
+}
+
+.jc-arquivos__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-arquivos__nome {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-arquivos__tamanho {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-sm);
+}
+
+.jc-arquivos__remover {
+  border: none;
+  background: none;
+  color: var(--jc-texto-secundario);
+  cursor: pointer;
+  font-size: var(--jc-texto-md);
+  line-height: 1;
+}
+
+.jc-arquivos__remover:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.jc-arquivos__mensagem {
+  margin: var(--jc-esp-2) 0 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-sm);
+}
+
+.jc-arquivos__mensagem--pronto {
+  color: var(--jc-verde-700, #1a7f37);
+}
+
+/* A barra e um div dentro de outro em vez de <progress>: <progress> quase nao
+   aceita estilo consistente entre navegadores, e aqui ela precisa combinar com o
+   resto do sistema. O papel de acessibilidade vem do role/aria no template. */
+.jc-barra {
+  height: 6px;
+  margin-top: var(--jc-esp-2);
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--jc-borda);
+}
+
+.jc-barra__preenchimento {
+  height: 100%;
+  background-color: var(--jc-azul-500, #2f6fed);
+  transition: width 120ms linear;
+}
+
+.jc-contador {
+  margin: var(--jc-esp-4) 0 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-contador--ok {
+  color: var(--jc-verde-700, #1a7f37);
+}
+
+.jc-tarefa__erro {
+  margin-top: var(--jc-esp-3);
+}
+
+.jc-tarefa__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 800px;
+  margin-top: var(--jc-esp-5);
+}

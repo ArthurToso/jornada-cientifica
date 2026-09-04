@@ -1,0 +1,113 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando a tarefa…</span>
+  </div>
+} @else if (etapa(); as etapaCarregada) {
+  <p class="jc-rotulo">Fase 2</p>
+  <h1 class="jc-titulo-tela">{{ etapaCarregada.nome }}</h1>
+
+  <div class="jc-stepper-caixa">
+    <jc-stepper [passos]="passos()" />
+  </div>
+
+  @if (historico().length > 0) {
+    <jc-cartao rotulo="Conversa desta etapa" titulo="Suas entregas e os pareceres do professor">
+      <jc-conversa-etapa [submissoes]="conversa()" />
+    </jc-cartao>
+  }
+
+  <jc-cartao rotulo="Tarefa prática" [destacado]="true">
+    <h2 class="jc-tarefa__titulo">Agora é com você</h2>
+    <p class="jc-tarefa__enunciado">{{ etapaCarregada.enunciado }}</p>
+
+    @if (versaoAtual() !== null) {
+      <p class="jc-tarefa__versao">
+        Você já enviou {{ versaoAtual() }} versão(ões). Enviar de novo cria a versão
+        {{ proximaVersao() }} — nada do que já foi enviado é apagado.
+      </p>
+    }
+
+    <div class="jc-envio">
+      <label class="jc-envio__campo">
+        <input
+          type="file"
+          accept="application/pdf"
+          multiple
+          [disabled]="enviando()"
+          (change)="aoEscolherArquivos($event)"
+        />
+        <span class="jc-envio__ajuda">
+          Somente PDF, até 50 MB cada. Escolher um arquivo já começa o envio — a entrega
+          só acontece no botão abaixo.
+        </span>
+      </label>
+    </div>
+
+    @if (arquivos().length > 0) {
+      <ul class="jc-arquivos">
+        @for (arquivo of arquivos(); track arquivo.nome) {
+          <li class="jc-arquivos__item" [class.jc-arquivos__item--erro]="arquivo.erro !== null">
+            <div class="jc-arquivos__linha">
+              <span class="jc-arquivos__nome">{{ arquivo.nome }}</span>
+              <span class="jc-arquivos__tamanho">{{ tamanhoLegivel(arquivo.tamanhoBytes) }}</span>
+              <button
+                class="jc-arquivos__remover"
+                type="button"
+                [disabled]="enviando()"
+                (click)="removerDaLista(arquivo.nome)"
+                [attr.aria-label]="'Remover ' + arquivo.nome + ' da lista'"
+              >
+                ✕
+              </button>
+            </div>
+
+            @if (arquivo.erro !== null) {
+              <p class="jc-arquivos__mensagem">{{ arquivo.erro }}</p>
+            } @else if (arquivo.id === null) {
+              <div
+                class="jc-barra"
+                role="progressbar"
+                [attr.aria-valuenow]="arquivo.percentual"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div class="jc-barra__preenchimento" [style.width.%]="arquivo.percentual"></div>
+              </div>
+              <p class="jc-arquivos__mensagem">Enviando… {{ arquivo.percentual }}%</p>
+            } @else {
+              <p class="jc-arquivos__mensagem jc-arquivos__mensagem--pronto">
+                <span aria-hidden="true">✓</span> Enviado
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="jc-contador" [class.jc-contador--ok]="faltam() === 0">
+      {{ prontos().length }} de {{ minimo() }} artigos enviados.
+      @if (faltam() > 0) {
+        Faltam {{ faltam() }}.
+      }
+    </p>
+
+    @if (erro() !== null) {
+      <p class="jc-erro jc-tarefa__erro">{{ erro() }}</p>
+    }
+  </jc-cartao>
+
+  <div class="jc-tarefa__rodape">
+    <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
+      ← Voltar à orientação
+    </jc-botao>
+
+    <div class="jc-tarefa__acoes">
+      <jc-botao [desabilitado]="!podeEntregar()" [carregando]="enviando()" (acionado)="entregar()">
+        {{ rotuloDoEnvio() }} ▷
+      </jc-botao>
+    </div>
+  </div>
+} @else {
+  <p class="jc-erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</p>
+}

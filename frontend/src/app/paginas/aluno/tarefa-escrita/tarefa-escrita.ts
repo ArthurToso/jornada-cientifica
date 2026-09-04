@@ -169,7 +169,9 @@ export class TarefaEscrita implements OnInit {
           const vigente =
             resultado.historico.find((submissao) => submissao.valorDoMomento) ??
             resultado.historico[0];
-          this.texto.set(vigente.conteudo);
+          // conteudo e nulo so em submissao de ARQUIVOS, formato que esta tela nao
+          // atende — o ?? '' existe para o compilador, nao para um caso real.
+          this.texto.set(vigente.conteudo ?? '');
         }
 
         this.carregando.set(false);
