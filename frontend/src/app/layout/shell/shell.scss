@@ -66,6 +66,12 @@
   color: var(--jc-xp);
 }
 
+.jc-menu__nivel {
+  margin: var(--jc-esp-1) 0 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-xs);
+}
+
 .jc-menu__navegacao {
   display: flex;
   flex-direction: column;

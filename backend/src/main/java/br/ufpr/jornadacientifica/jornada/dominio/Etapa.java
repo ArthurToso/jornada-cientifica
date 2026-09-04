@@ -56,6 +56,14 @@ public class Etapa {
     @Column(name = "xp_conclusao", nullable = false)
     private int xpConclusao;
 
+    /**
+     * Uma etapa opcional nao entra na conta de "fase concluida" (RF34). Toda etapa
+     * nasce obrigatoria e nao ha, hoje, caminho para marcar uma como opcional — a
+     * coluna existe (migration V12) para quando a tela do professor permitir isso.
+     */
+    @Column(name = "obrigatoria", nullable = false)
+    private boolean obrigatoria;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
@@ -83,6 +91,7 @@ public class Etapa {
         this.tamanhoMinimo = tamanhoMinimo;
         this.tamanhoMaximo = tamanhoMaximo;
         this.xpConclusao = xpConclusao;
+        this.obrigatoria = true;
         this.criadoEm = Instant.now();
     }
 
@@ -124,6 +133,10 @@ public class Etapa {
 
     public int getXpConclusao() {
         return xpConclusao;
+    }
+
+    public boolean isObrigatoria() {
+        return obrigatoria;
     }
 
     public Instant getCriadoEm() {

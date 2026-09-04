@@ -5,9 +5,13 @@ import br.ufpr.jornadacientifica.jornada.dominio.Jornada;
 import java.time.Instant;
 import java.util.UUID;
 
-public record JornadaDTO(UUID id, UUID alunoId, int xpTotal, Instant iniciadaEm) {
+/**
+ * Jornada do aluno sem XP: o XP e do modulo gamificacao desde a migration V13
+ * (ADR-005). Quem quiser o XP chama GET /api/gamificacao/conquistas.
+ */
+public record JornadaDTO(UUID id, UUID alunoId, Instant iniciadaEm) {
 
     public static JornadaDTO de(Jornada jornada) {
-        return new JornadaDTO(jornada.getId(), jornada.getAlunoId(), jornada.getXpTotal(), jornada.getIniciadaEm());
+        return new JornadaDTO(jornada.getId(), jornada.getAlunoId(), jornada.getIniciadaEm());
     }
 }

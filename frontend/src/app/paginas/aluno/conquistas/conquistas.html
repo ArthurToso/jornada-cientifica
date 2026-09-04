@@ -1,0 +1,108 @@
+<h1 class="jc-titulo-tela">Minhas conquistas</h1>
+<p class="jc-subtitulo-tela">Seu progresso, seu nível e os emblemas da jornada.</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando suas conquistas…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (conquistas(); as dados) {
+  @for (aviso of dados.notificacoesNaoLidas; track aviso.id) {
+    <div class="jc-aviso-nivel" role="status">
+      <span class="jc-aviso-nivel__icone" aria-hidden="true">🎉</span>
+      <p class="jc-aviso-nivel__texto">
+        Você subiu para o nível {{ aviso.nivelNumero }} —
+        <strong>{{ aviso.nivelNome }}</strong>!
+      </p>
+      <button
+        class="jc-aviso-nivel__fechar"
+        type="button"
+        aria-label="Dispensar aviso"
+        (click)="dispensarNotificacao(aviso.id)"
+      >
+        ✕
+      </button>
+    </div>
+  }
+
+  <jc-cartao rotulo="NÍVEL ATUAL">
+    <div class="jc-nivel">
+      <div class="jc-nivel__cabecalho">
+        <div>
+          <p class="jc-nivel__numero">Nível {{ dados.nivel.numero }}</p>
+          <h2 class="jc-nivel__nome">{{ dados.nivel.nome }}</h2>
+        </div>
+        <p class="jc-nivel__xp">
+          <span class="jc-nivel__estrela" aria-hidden="true">★</span>
+          {{ dados.xpTotal }} XP
+        </p>
+      </div>
+
+      @if (dados.nivel.nomeDoProximoNivel !== null) {
+        <div
+          class="jc-barra"
+          role="progressbar"
+          [attr.aria-valuenow]="dados.nivel.percentualParaOProximo"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="'Progresso para o nível ' + dados.nivel.nomeDoProximoNivel"
+        >
+          <div
+            class="jc-barra__preenchimento"
+            [style.width.%]="dados.nivel.percentualParaOProximo"
+          ></div>
+        </div>
+        <p class="jc-nivel__falta">
+          Faltam <strong>{{ dados.nivel.xpFaltandoParaOProximo }} XP</strong> para
+          {{ dados.nivel.nomeDoProximoNivel }}
+        </p>
+      } @else {
+        <div class="jc-barra">
+          <div class="jc-barra__preenchimento" style="width: 100%"></div>
+        </div>
+        <p class="jc-nivel__falta">Você chegou ao último nível da jornada.</p>
+      }
+    </div>
+  </jc-cartao>
+
+  <section class="jc-secao">
+    <h2 class="jc-secao__titulo">
+      Emblemas
+      <span class="jc-secao__contagem">
+        {{ dados.emblemasObtidos }} de {{ dados.totalDeEmblemas }}
+      </span>
+    </h2>
+
+    @if (obtidos().length > 0) {
+      <p class="jc-rotulo">CONQUISTADOS</p>
+      <ul class="jc-emblemas">
+        @for (emblema of obtidos(); track emblema.codigo) {
+          <li class="jc-emblema">
+            <span class="jc-emblema__icone" aria-hidden="true">{{ emblema.icone }}</span>
+            <div class="jc-emblema__corpo">
+              <p class="jc-emblema__nome">{{ emblema.nome }}</p>
+              <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (bloqueados().length > 0) {
+      <p class="jc-rotulo">AINDA BLOQUEADOS</p>
+      <ul class="jc-emblemas">
+        @for (emblema of bloqueados(); track emblema.codigo) {
+          <li class="jc-emblema jc-emblema--bloqueado">
+            <span class="jc-emblema__icone" aria-hidden="true">🔒</span>
+            <div class="jc-emblema__corpo">
+              <p class="jc-emblema__nome">{{ emblema.nome }}</p>
+              <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

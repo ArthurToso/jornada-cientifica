@@ -11,10 +11,13 @@ import java.util.UUID;
  * pode importar o dominio de outro (ver secao 5 do CLAUDE.md). O evento e um contrato
  * publico, como um DTO.
  *
- * Ninguem escuta este evento hoje — o credito de XP acontece sincronamente dentro de
- * JornadaFacade.registrarAvaliacao, porque xpTotal e dado do proprio modulo jornada.
- * Este evento existe como ponto de extensao para o futuro modulo gamificacao (niveis,
- * emblemas) plugar sem que submissao precise conhece-lo.
+ * Quem escuta e o modulo gamificacao (OuvinteDeSubmissaoAprovada), que converte a
+ * aprovacao em XP. A seta aponta num sentido so: gamificacao importa este record;
+ * submissao nao sabe que gamificacao existe.
+ *
+ * A guarda de "so na primeira aprovacao" que este publicador aplica NAO e o que
+ * impede o XP em dobro — quem impede e o livro-razao do lado de quem escuta. Aqui ela
+ * so evita trafego inutil.
  */
 public record SubmissaoAprovadaEvent(
         UUID submissaoId, UUID jornadaId, UUID etapaId, int xpConclusaoEtapa, Instant avaliadoEm) {

@@ -70,7 +70,7 @@ public class TrilhaService {
             fasesNaTrilha.add(montarFaseNaTrilha(fase, estadoPorEtapa));
         }
 
-        return new TrilhaDTO(jornada.id(), jornada.xpTotal(), fasesNaTrilha);
+        return new TrilhaDTO(jornada.id(), fasesNaTrilha);
     }
 
     /** Detalhe de uma fase: orientacao do professor, etapas com estado e progresso. */

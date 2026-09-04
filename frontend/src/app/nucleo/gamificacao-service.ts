@@ -1,0 +1,69 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+
+import { API_BASE } from './api';
+import { Conquistas } from './modelos';
+
+/**
+ * XP, nivel e emblemas do aluno. RF06, RF07, RF35, RF36.
+ *
+ * Espelha o JornadaService de proposito: guarda a resposta num signal porque duas
+ * telas leem o mesmo dado ao mesmo tempo — o menu lateral (XP e nivel, em toda tela)
+ * e a tela de conquistas. Sem esse cache o menu refaria a chamada a cada navegacao.
+ *
+ * Sao dois servicos, e nao um, porque sao dois modulos do backend: GET /api/jornada
+ * devolve as fases e GET /api/gamificacao/conquistas devolve a gamificacao. Ate a
+ * migration V13 o XP vinha junto da trilha; agora ele tem dono proprio, e a
+ * composicao dos dois acontece aqui no navegador — que e o que permite ao backend
+ * manter gamificacao sem nenhum modulo importando-o.
+ */
+@Injectable({ providedIn: 'root' })
+export class GamificacaoService {
+  private readonly http = inject(HttpClient);
+
+  private readonly conquistasAtuais = signal<Conquistas | null>(null);
+  private readonly carregandoConquistas = signal(false);
+
+  readonly conquistas = this.conquistasAtuais.asReadonly();
+  readonly carregando = this.carregandoConquistas.asReadonly();
+
+  /** Busca so se ainda nao houver nada em memoria. */
+  garantirConquistasCarregadas(): void {
+    if (this.conquistasAtuais() === null && !this.carregandoConquistas()) {
+      this.recarregar();
+    }
+  }
+
+  /** Forca uma nova busca. Chame depois de qualquer acao que possa render XP. */
+  recarregar(): void {
+    this.carregandoConquistas.set(true);
+    this.http.get<Conquistas>(`${API_BASE}/gamificacao/conquistas`).subscribe({
+      next: (conquistas) => {
+        this.conquistasAtuais.set(conquistas);
+        this.carregandoConquistas.set(false);
+      },
+      error: () => {
+        this.carregandoConquistas.set(false);
+      },
+    });
+  }
+
+  limpar(): void {
+    this.conquistasAtuais.set(null);
+  }
+
+  /** Versao observavel, para a tela que precisa saber quando terminou. */
+  buscarConquistas(): Observable<Conquistas> {
+    return this.http
+      .get<Conquistas>(`${API_BASE}/gamificacao/conquistas`)
+      .pipe(tap((conquistas) => this.conquistasAtuais.set(conquistas)));
+  }
+
+  marcarNotificacaoComoLida(notificacaoId: string): Observable<void> {
+    return this.http.post<void>(
+      `${API_BASE}/gamificacao/notificacoes/${notificacaoId}/lida`,
+      null,
+    );
+  }
+}

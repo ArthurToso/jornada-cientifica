@@ -4,6 +4,7 @@ import { exigePapel } from './nucleo/auth/papel-guard';
 import { Shell } from './layout/shell/shell';
 import { Login } from './paginas/login/login';
 import { Cadastro } from './paginas/cadastro/cadastro';
+import { Conquistas } from './paginas/aluno/conquistas/conquistas';
 import { Dashboard } from './paginas/aluno/dashboard/dashboard';
 import { FaseIntroducao } from './paginas/aluno/fase-introducao/fase-introducao';
 import { Missao } from './paginas/aluno/missao/missao';
@@ -33,6 +34,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: Dashboard },
+      { path: 'conquistas', component: Conquistas },
       { path: 'fases/:faseId', component: FaseIntroducao },
       { path: 'fases/:faseId/missao', component: Missao },
       { path: 'fases/:faseId/etapas/:etapaId/escrita', component: TarefaEscrita },

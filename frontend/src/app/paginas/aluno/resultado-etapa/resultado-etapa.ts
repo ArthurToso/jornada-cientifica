@@ -8,6 +8,7 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/producao-submissao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
+import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
@@ -36,6 +37,7 @@ export class ResultadoEtapa implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly jornada = inject(JornadaService);
+  private readonly gamificacao = inject(GamificacaoService);
   private readonly submissoes = inject(SubmissaoService);
 
   private faseId = '';
@@ -119,17 +121,20 @@ export class ResultadoEtapa implements OnInit {
     this.carregando.set(true);
     this.erro.set(null);
 
+    // A gamificacao entra no forkJoin porque esta tela mostra o XP logo depois de uma
+    // aprovacao: buscar as conquistas aqui garante o numero ja atualizado.
     forkJoin({
       fase: this.jornada.obterDetalheDaFase(this.faseId),
       historico: this.submissoes.listarHistorico(this.etapaId),
       trilha: this.jornada.buscarTrilha(),
+      conquistas: this.gamificacao.buscarConquistas(),
     }).subscribe({
       next: (resultado) => {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
         this.etapa.set(etapaDaRota);
         this.historico.set(resultado.historico);
-        this.xpTotal.set(resultado.trilha.xpTotal);
+        this.xpTotal.set(resultado.conquistas.xpTotal);
         this.carregando.set(false);
       },
       error: () => {

@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
 import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
 import br.ufpr.jornadacientifica.jornada.api.ProgressoEtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
+import br.ufpr.jornadacientifica.jornada.api.evento.FaseConcluidaEvent;
 import br.ufpr.jornadacientifica.jornada.dominio.EstadoProgressoEtapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
@@ -14,9 +15,11 @@ import br.ufpr.jornadacientifica.jornada.infra.EtapaRepository;
 import br.ufpr.jornadacientifica.jornada.infra.FaseRepository;
 import br.ufpr.jornadacientifica.jornada.infra.JornadaRepository;
 import br.ufpr.jornadacientifica.jornada.infra.ProgressoEtapaRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,16 +32,19 @@ public class ProgressoEtapaService {
     private final JornadaRepository jornadaRepository;
     private final EtapaRepository etapaRepository;
     private final FaseRepository faseRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ProgressoEtapaService(
             ProgressoEtapaRepository progressoEtapaRepository,
             JornadaRepository jornadaRepository,
             EtapaRepository etapaRepository,
-            FaseRepository faseRepository) {
+            FaseRepository faseRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.progressoEtapaRepository = progressoEtapaRepository;
         this.jornadaRepository = jornadaRepository;
         this.etapaRepository = etapaRepository;
         this.faseRepository = faseRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -97,9 +103,12 @@ public class ProgressoEtapaService {
     /**
      * Registra a avaliacao do professor sobre uma etapa. Mesma propagacao REQUIRED do
      * registrarEnvio, pelo mesmo motivo (atomicidade com quem chamou via Facade).
-     * O credito de XP acontece AQUI, sincrono, na primeira aprovacao — nao existe
-     * listener de evento pra isso: xpTotal e coluna de Jornada, que este metodo ja
-     * tem em maos, sem fronteira de modulo a atravessar.
+     *
+     * Este metodo NAO credita XP. Ate a migration V13 ele somava XP em jrn_jornada;
+     * o XP passou a ser do modulo gamificacao (ADR-005), que reage a eventos. Aqui so
+     * fica a mudanca de estado e, quando a aprovacao fecha a fase, a publicacao do
+     * FaseConcluidaEvent. O parametro xpConclusaoEtapa continua na assinatura porque
+     * ele viaja no SubmissaoAprovadaEvent que {@code submissao} publica.
      */
     @Transactional
     public ResultadoAvaliacaoDTO registrarAvaliacao(
@@ -111,21 +120,74 @@ public class ProgressoEtapaService {
         boolean primeiraAprovacao = false;
         if (decisao == DecisaoAvaliacao.APROVADO) {
             primeiraAprovacao = progressoEtapa.aprovar();
-            if (primeiraAprovacao) {
-                creditarXpNaJornada(jornadaId, xpConclusaoEtapa);
-            }
         } else {
             progressoEtapa.solicitarRevisao();
         }
 
         progressoEtapaRepository.save(progressoEtapa);
+
+        if (decisao == DecisaoAvaliacao.APROVADO) {
+            publicarSeAFaseFechou(jornadaId, etapaId);
+        }
         return new ResultadoAvaliacaoDTO(progressoEtapa.getEstado().name(), primeiraAprovacao);
     }
 
-    private void creditarXpNaJornada(UUID jornadaId, int xp) {
-        Jornada jornada = jornadaRepository.findById(jornadaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Jornada nao encontrada."));
-        jornada.creditarXp(xp);
-        jornadaRepository.save(jornada);
+    /**
+     * Publica FaseConcluidaEvent se, depois desta aprovacao, todas as etapas
+     * obrigatorias da fase estiverem APROVADA.
+     *
+     * Nao ha guarda de "primeira vez": pela regra 3 o aluno reabre uma etapa aprovada,
+     * a fase deixa de estar completa e volta a ficar, e o evento sai de novo. Quem
+     * escuta e que garante nao conceder XP nem emblema duas vezes — este modulo nao
+     * sabe o que ja foi concedido do outro lado.
+     */
+    private void publicarSeAFaseFechou(UUID jornadaId, UUID etapaId) {
+        Optional<Etapa> etapaAprovada = etapaRepository.findById(etapaId);
+        if (etapaAprovada.isEmpty()) {
+            return;
+        }
+        Optional<Fase> fase = faseRepository.findById(etapaAprovada.get().getFaseId());
+        if (fase.isEmpty()) {
+            return;
+        }
+        if (!todasAsEtapasObrigatoriasAprovadas(jornadaId, fase.get().getId())) {
+            return;
+        }
+
+        FaseConcluidaEvent evento = new FaseConcluidaEvent(
+                jornadaId,
+                fase.get().getId(),
+                fase.get().getOrdem(),
+                fase.get().getNome(),
+                fase.get().getXpConclusao(),
+                Instant.now());
+        eventPublisher.publishEvent(evento);
+    }
+
+    /**
+     * Uma fase sem nenhuma etapa obrigatoria nao conta como concluida — senao as fases
+     * 3 a 5, que ainda nao tem etapa cadastrada, nasceriam completas e dariam emblema
+     * de graca.
+     */
+    private boolean todasAsEtapasObrigatoriasAprovadas(UUID jornadaId, UUID faseId) {
+        List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(faseId);
+
+        int obrigatorias = 0;
+        for (Etapa etapa : etapasDaFase) {
+            if (!etapa.isObrigatoria()) {
+                continue;
+            }
+            obrigatorias++;
+            if (!estaAprovada(jornadaId, etapa.getId())) {
+                return false;
+            }
+        }
+        return obrigatorias > 0;
+    }
+
+    private boolean estaAprovada(UUID jornadaId, UUID etapaId) {
+        Optional<ProgressoEtapa> progresso =
+                progressoEtapaRepository.findByJornadaIdAndEtapaId(jornadaId, etapaId);
+        return progresso.isPresent() && progresso.get().getEstado() == EstadoProgressoEtapa.APROVADA;
     }
 }

@@ -17,6 +17,10 @@
             <span>{{ xpTotal() }} XP</span>
           }
         </p>
+
+        @if (nivel(); as nivelAtual) {
+          <p class="jc-menu__nivel">Nível {{ nivelAtual.numero }} · {{ nivelAtual.nome }}</p>
+        }
       }
     </div>
 
