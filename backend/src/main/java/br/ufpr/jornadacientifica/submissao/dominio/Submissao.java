@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.submissao.dominio;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -19,6 +21,19 @@ import java.util.UUID;
  *
  * jornadaId e etapaId sao opacos: apontam para entidades do modulo jornada, sem
  * foreign key entre modulos — resolvidos via JornadaFacade quando necessario.
+ *
+ * <p><b>Duas formas de producao.</b> A criacao passa por uma das duas fabricas
+ * estaticas, e nao por construtor publico, porque as duas formas nao tem os mesmos
+ * campos preenchidos:
+ *
+ * <ul>
+ *   <li>{@link #deTexto} — a producao e o texto de {@code conteudo};
+ *   <li>{@link #deArquivos} — a producao sao os PDFs, gravados em
+ *       {@link ArquivoDaSubmissao}, e {@code conteudo} fica nulo.
+ * </ul>
+ *
+ * Com construtores sobrecarregados a diferenca ficaria so na quantidade de parametros,
+ * e quem lesse a chamada nao saberia qual dos dois casos estava vendo.
  */
 @Entity
 @Table(name = "sub_submissao")
@@ -36,7 +51,17 @@ public class Submissao {
     @Column(name = "numero_versao", nullable = false)
     private int numeroVersao;
 
-    @Column(name = "conteudo", nullable = false)
+    /**
+     * STRING e nao ORDINAL: o banco guarda 'TEXTO_CURTO', nao 0. Com ORDINAL,
+     * reordenar as constantes do enum reinterpretaria silenciosamente todas as linhas
+     * ja gravadas — e o CHECK da migration tambem espera o nome.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "formato", nullable = false)
+    private FormatoConteudo formato;
+
+    /** Nulo quando o formato e ARQUIVOS: ali a producao sao os arquivos. */
+    @Column(name = "conteudo")
     private String conteudo;
 
     @Column(name = "tamanho_caracteres", nullable = false)
@@ -52,15 +77,56 @@ public class Submissao {
         // exigido pelo JPA
     }
 
-    public Submissao(UUID jornadaId, UUID etapaId, int numeroVersao, String conteudo, UUID enviadaPor) {
+    private Submissao(
+            UUID jornadaId,
+            UUID etapaId,
+            int numeroVersao,
+            FormatoConteudo formato,
+            String conteudo,
+            int tamanhoCaracteres,
+            UUID enviadaPor) {
         this.id = UUID.randomUUID();
         this.jornadaId = Objects.requireNonNull(jornadaId, "jornadaId e obrigatorio");
         this.etapaId = Objects.requireNonNull(etapaId, "etapaId e obrigatorio");
         this.numeroVersao = numeroVersao;
-        this.conteudo = Objects.requireNonNull(conteudo, "conteudo e obrigatorio");
-        this.tamanhoCaracteres = conteudo.length();
+        this.formato = Objects.requireNonNull(formato, "formato e obrigatorio");
+        this.conteudo = conteudo;
+        this.tamanhoCaracteres = tamanhoCaracteres;
         this.enviadaEm = Instant.now();
         this.enviadaPor = Objects.requireNonNull(enviadaPor, "enviadaPor e obrigatorio");
+    }
+
+    /**
+     * Submissao cuja producao e texto. O formato vem de fora porque texto tem mais de
+     * uma forma: TEXTO_CURTO guarda o texto puro, TEXTO_RICO guarda o Delta do Quill.
+     */
+    public static Submissao deTexto(
+            UUID jornadaId,
+            UUID etapaId,
+            int numeroVersao,
+            FormatoConteudo formato,
+            String conteudo,
+            UUID enviadaPor) {
+        Objects.requireNonNull(conteudo, "conteudo e obrigatorio");
+        if (formato == FormatoConteudo.ARQUIVOS) {
+            throw new IllegalArgumentException("Submissao de arquivos usa deArquivos(), nao deTexto().");
+        }
+        return new Submissao(
+                jornadaId, etapaId, numeroVersao, formato, conteudo, conteudo.length(), enviadaPor);
+    }
+
+    /**
+     * Submissao cuja producao sao arquivos. Nasce sem conteudo e com tamanho zero — os
+     * PDFs sao gravados logo em seguida, como linhas de ArquivoDaSubmissao apontando
+     * para o id desta submissao.
+     *
+     * Ela existe por um instante sem nenhum arquivo associado, mas nunca e observada
+     * assim: a submissao e os arquivos dela sao gravados na mesma transacao
+     * (SubmissaoService.registrarSubmissaoDeArquivos).
+     */
+    public static Submissao deArquivos(UUID jornadaId, UUID etapaId, int numeroVersao, UUID enviadaPor) {
+        return new Submissao(
+                jornadaId, etapaId, numeroVersao, FormatoConteudo.ARQUIVOS, null, 0, enviadaPor);
     }
 
     public UUID getId() {
@@ -79,6 +145,11 @@ public class Submissao {
         return numeroVersao;
     }
 
+    public FormatoConteudo getFormato() {
+        return formato;
+    }
+
+    /** Nulo quando o formato e ARQUIVOS. */
     public String getConteudo() {
         return conteudo;
     }

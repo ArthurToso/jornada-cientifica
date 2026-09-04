@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.arquivo.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.arquivo.dominio.Arquivo;
+import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +40,7 @@ public class ArquivoService {
      * (um nome como "../../senha.txt" nao teria como escapar do diretorio base).
      */
     @Transactional
-    public ArquivoDTO armazenar(MultipartFile arquivoEnviado, UUID enviadoPor) {
+    public ArquivoDTO armazenar(MultipartFile arquivoEnviado, UUID enviadoPor, OrigemArquivo origem) {
         if (arquivoEnviado.isEmpty()) {
             throw new ArquivoInvalidoException("Arquivo vazio.");
         }
@@ -52,7 +53,13 @@ public class ArquivoService {
         gravarNoDisco(arquivoEnviado, destino);
 
         Arquivo arquivo = new Arquivo(
-                id, nomeOriginal, destino.toString(), tipoConteudo, arquivoEnviado.getSize(), enviadoPor);
+                id,
+                nomeOriginal,
+                destino.toString(),
+                tipoConteudo,
+                arquivoEnviado.getSize(),
+                enviadoPor,
+                origem);
         arquivoRepository.save(arquivo);
         return ArquivoDTO.de(arquivo);
     }
@@ -63,12 +70,24 @@ public class ArquivoService {
     }
 
     /**
+     * Autorizacao de download. A regra em si mora na entidade
+     * (Arquivo.podeSerBaixadoPor) — aqui so carregamos o registro para perguntar.
+     */
+    @Transactional(readOnly = true)
+    public boolean podeSerBaixadoPor(UUID arquivoId, UUID usuarioId, boolean ehProfessor) {
+        Optional<Arquivo> arquivo = arquivoRepository.findById(arquivoId);
+        if (arquivo.isEmpty()) {
+            return false;
+        }
+        return arquivo.get().podeSerBaixadoPor(usuarioId, ehProfessor);
+    }
+
+    /**
      * Apaga o arquivo de vez: a linha do metadado E o conteudo no disco.
      *
-     * Chamado quando o professor exclui um anexo da orientacao. Hoje isso e seguro
-     * porque a orientacao e a unica coisa que referencia um Arquivo — quando a Fase 2
-     * guardar os PDFs enviados pelo aluno, um mesmo arquivo podera ter mais de um dono
-     * e esta regra precisara de contagem de referencia antes de apagar.
+     * Chamado quando o professor exclui um anexo da orientacao. So anexo de orientacao
+     * pode ser apagado: producao entregue pelo aluno faz parte de uma submissao, e o
+     * historico e permanente (regra 2). Quem decide isso e Arquivo.podeSerExcluido().
      *
      * Silencioso quando o id nao existe: excluir duas vezes seguidas (dois cliques,
      * duas abas) nao deve virar erro para quem chamou.
@@ -78,6 +97,10 @@ public class ArquivoService {
         Optional<Arquivo> arquivo = arquivoRepository.findById(arquivoId);
         if (arquivo.isEmpty()) {
             return;
+        }
+        if (!arquivo.get().podeSerExcluido()) {
+            throw new ArquivoInvalidoException(
+                    "Este arquivo faz parte de uma submissao e nao pode ser excluido.");
         }
 
         // O registro sai primeiro: se apagar o disco falhar, a transacao desfaz o

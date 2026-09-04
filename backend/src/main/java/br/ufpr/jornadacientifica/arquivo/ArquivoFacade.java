@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.arquivo;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.arquivo.aplicacao.ArquivoService;
+import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,15 +23,20 @@ public class ArquivoFacade {
         this.arquivoService = arquivoService;
     }
 
-    public ArquivoDTO armazenar(MultipartFile arquivo, UUID enviadoPor) {
-        return arquivoService.armazenar(arquivo, enviadoPor);
+    /**
+     * origem e obrigatoria e nao tem valor padrao de proposito: quem sobe o arquivo e
+     * o unico que sabe se aquilo e material do professor ou producao do aluno, e as
+     * duas coisas tem regras opostas de download e de exclusao (ver OrigemArquivo).
+     */
+    public ArquivoDTO armazenar(MultipartFile arquivo, UUID enviadoPor, OrigemArquivo origem) {
+        return arquivoService.armazenar(arquivo, enviadoPor, origem);
     }
 
     public Optional<ArquivoDTO> obterMetadado(UUID arquivoId) {
         return arquivoService.obterMetadado(arquivoId);
     }
 
-    /** Apaga metadado e conteudo. Ver ArquivoService.remover para o alcance disso. */
+    /** Apaga metadado e conteudo. So anexo de orientacao — ver ArquivoService.remover. */
     public void remover(UUID arquivoId) {
         arquivoService.remover(arquivoId);
     }

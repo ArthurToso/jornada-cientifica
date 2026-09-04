@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
- * semeadas porque a trilha (GET /api/jornada) mostra todas — mas so a Fase 1 tem
- * etapa cadastrada: o conteudo das fases 2 a 5 ainda nao foi definido.
+ * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 e 2 ja tem
+ * etapa cadastrada; o conteudo das fases 3 a 5 ainda nao foi definido.
  */
 @Component
 @Profile("local")
@@ -41,13 +41,14 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 50);
         criarEtapaTituloSeNaoExistir(fase1);
 
-        criarFaseSeNaoExistir(
+        Fase fase2 = criarFaseSeNaoExistir(
                 2,
                 "Especialista em Introdução e Fundamentação Teórica",
                 "Levantamento de artigos relacionados, escrita da Introdução e da "
                         + "Fundamentação Teórica.",
                 180,
                 120);
+        criarEtapaArtigosDeReferenciaSeNaoExistir(fase2);
         criarFaseSeNaoExistir(
                 3,
                 "Mestre em Metodologia",
@@ -74,12 +75,48 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 faseRepository.save(new Fase(ordem, nome, descricao, tempoEstimadoMinutos, xpConclusao)));
     }
 
-    private void criarEtapaTituloSeNaoExistir(Fase fase) {
+    /**
+     * Etapa 1 da Fase 2: os PDFs de artigos relacionados. RF20.
+     *
+     * ATENCAO ao significado dos dois numeros no fim: numa etapa do tipo ARQUIVOS,
+     * tamanhoMinimo e tamanhoMaximo contam ARQUIVOS, e nao caracteres. Sao as mesmas
+     * colunas de jrn_etapa reaproveitadas — o "3 ou mais PDFs" da RF20 fica cadastrado
+     * como minimo 3. O maximo de 10 e um limite pratico, para o aluno nao subir a
+     * biblioteca inteira. Quem le esses campos com esse sentido e
+     * SubmissaoService.validarArquivos.
+     */
+    private void criarEtapaArtigosDeReferenciaSeNaoExistir(Fase fase) {
+        if (jaTemEtapaNaOrdem(fase, 1)) {
+            return;
+        }
+        Etapa etapa = new Etapa(
+                fase.getId(),
+                1,
+                "Artigos de Referência",
+                "Envie ao menos 3 artigos científicos em PDF que servirão de base "
+                        + "para a sua Introdução e Fundamentação Teórica.",
+                "Prefira artigos publicados em periódicos ou conferências, dos últimos "
+                        + "cinco anos, e que tratem do mesmo problema que o seu.",
+                TipoProducao.ARQUIVOS,
+                3,
+                10,
+                40);
+        etapaRepository.save(etapa);
+    }
+
+    private boolean jaTemEtapaNaOrdem(Fase fase, int ordem) {
         List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
         for (Etapa etapaExistente : etapasDaFase) {
-            if (etapaExistente.getOrdem() == 1) {
-                return;
+            if (etapaExistente.getOrdem() == ordem) {
+                return true;
             }
+        }
+        return false;
+    }
+
+    private void criarEtapaTituloSeNaoExistir(Fase fase) {
+        if (jaTemEtapaNaOrdem(fase, 1)) {
+            return;
         }
         Etapa etapa = new Etapa(
                 fase.getId(),

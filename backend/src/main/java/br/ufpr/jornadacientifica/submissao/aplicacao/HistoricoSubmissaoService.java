@@ -58,8 +58,10 @@ public class HistoricoSubmissaoService {
             historico.add(new SubmissaoNoHistoricoDTO(
                     submissao.getId(),
                     submissao.getNumeroVersao(),
+                    submissao.getFormato().name(),
                     submissao.getConteudo(),
                     submissao.getTamanhoCaracteres(),
+                    submissaoService.listarArquivosDe(submissao),
                     submissao.getEnviadaEm(),
                     submissao.getId().equals(idDoValorDoMomento),
                     feedbackPorSubmissao.get(submissao.getId())));

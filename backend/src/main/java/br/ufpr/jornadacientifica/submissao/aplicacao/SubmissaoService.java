@@ -1,39 +1,57 @@
 package br.ufpr.jornadacientifica.submissao.aplicacao;
 
+import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
+import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.dominio.ArquivoDaSubmissao;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
+import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
+import br.ufpr.jornadacientifica.submissao.infra.ArquivoDaSubmissaoRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class SubmissaoService {
 
-    // Comparado como String literal, nao como o enum TipoProducao — submissao nao pode
-    // importar jornada.dominio (regra de fronteira). O valor "TEXTO_CURTO" e conhecido
-    // aqui so como dado do contrato publico (EtapaDTO.tipoProducao()), nao como tipo.
-    private static final String TIPO_PRODUCAO_SUPORTADO = "TEXTO_CURTO";
+    // Comparados como String literal, nao como o enum TipoProducao — submissao nao pode
+    // importar jornada.dominio (regra de fronteira). Os valores sao conhecidos aqui so
+    // como dado do contrato publico (EtapaDTO.tipoProducao()), nao como tipo.
+    private static final String TIPO_TEXTO_CURTO = "TEXTO_CURTO";
+    private static final String TIPO_ARQUIVOS = "ARQUIVOS";
+
+    private static final String TIPO_CONTEUDO_PDF = "application/pdf";
 
     private final SubmissaoRepository submissaoRepository;
+    private final ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository;
     private final JornadaFacade jornadaFacade;
+    private final ArquivoFacade arquivoFacade;
 
-    public SubmissaoService(SubmissaoRepository submissaoRepository, JornadaFacade jornadaFacade) {
+    public SubmissaoService(
+            SubmissaoRepository submissaoRepository,
+            ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository,
+            JornadaFacade jornadaFacade,
+            ArquivoFacade arquivoFacade) {
         this.submissaoRepository = submissaoRepository;
+        this.arquivoDaSubmissaoRepository = arquivoDaSubmissaoRepository;
         this.jornadaFacade = jornadaFacade;
+        this.arquivoFacade = arquivoFacade;
     }
 
     /**
-     * Registra uma nova tentativa de producao do aluno para uma etapa. Chama
+     * Registra uma nova tentativa de producao ESCRITA do aluno para uma etapa. Chama
      * JornadaFacade.registrarEnvio ao final, DENTRO desta mesma transacao (propagacao
      * REQUIRED, padrao do Spring) — a Submissao e o novo estado EM_ANALISE da etapa
      * commitam juntos, ou nenhum dos dois commita.
@@ -46,18 +64,54 @@ public class SubmissaoService {
      */
     @Transactional
     public SubmissaoDTO registrarSubmissao(UUID jornadaId, UUID etapaId, UUID alunoId, String conteudo) {
-        EtapaDTO etapa = jornadaFacade.obterEtapa(etapaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Etapa nao encontrada."));
-
-        validarConteudo(etapa, conteudo);
+        EtapaDTO etapa = buscarEtapa(etapaId);
+        exigirTipoDeProducao(etapa, TIPO_TEXTO_CURTO);
+        validarTamanhoDoTexto(etapa, conteudo);
 
         int proximaVersao = calcularProximaVersao(jornadaId, etapaId);
-        Submissao submissao = new Submissao(jornadaId, etapaId, proximaVersao, conteudo, alunoId);
+        Submissao submissao = Submissao.deTexto(
+                jornadaId, etapaId, proximaVersao, FormatoConteudo.TEXTO_CURTO, conteudo, alunoId);
         submissaoRepository.save(submissao);
 
         jornadaFacade.registrarEnvio(jornadaId, etapaId);
 
         return SubmissaoDTO.de(submissao);
+    }
+
+    /**
+     * Registra uma nova tentativa cuja producao sao ARQUIVOS (os PDFs de artigos de
+     * referencia da Fase 2). RF20.
+     *
+     * Os arquivos ja foram gravados antes, um por requisicao, e chegam aqui so como
+     * ids. A submissao e as linhas de ArquivoDaSubmissao sao salvas na mesma transacao
+     * que leva a etapa para EM_ANALISE — as tres coisas commitam juntas ou nenhuma.
+     *
+     * Vale para arquivos tudo o que vale para texto: nova tentativa e sempre uma nova
+     * versao (regra 1), e reenviar uma etapa ja APROVADA a devolve para EM_ANALISE
+     * (regra 3) — quem faz isso e o mesmo jornadaFacade.registrarEnvio do metodo acima.
+     */
+    @Transactional
+    public SubmissaoDTO registrarSubmissaoDeArquivos(
+            UUID jornadaId, UUID etapaId, UUID alunoId, List<UUID> arquivoIds) {
+
+        EtapaDTO etapa = buscarEtapa(etapaId);
+        exigirTipoDeProducao(etapa, TIPO_ARQUIVOS);
+
+        List<ArquivoDTO> arquivos = validarArquivos(etapa, arquivoIds, alunoId);
+
+        int proximaVersao = calcularProximaVersao(jornadaId, etapaId);
+        Submissao submissao = Submissao.deArquivos(jornadaId, etapaId, proximaVersao, alunoId);
+        submissaoRepository.save(submissao);
+
+        int ordem = 1;
+        for (ArquivoDTO arquivo : arquivos) {
+            arquivoDaSubmissaoRepository.save(new ArquivoDaSubmissao(submissao.getId(), arquivo.id(), ordem));
+            ordem = ordem + 1;
+        }
+
+        jornadaFacade.registrarEnvio(jornadaId, etapaId);
+
+        return SubmissaoDTO.de(submissao, arquivos);
     }
 
     /** Regra 5: historico completo sempre consultavel. Mais recente primeiro. */
@@ -67,7 +121,7 @@ public class SubmissaoService {
                 submissaoRepository.findByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId);
         List<SubmissaoDTO> dtos = new ArrayList<>();
         for (Submissao submissao : submissoes) {
-            dtos.add(SubmissaoDTO.de(submissao));
+            dtos.add(SubmissaoDTO.de(submissao, listarArquivosDe(submissao)));
         }
         return dtos;
     }
@@ -75,7 +129,11 @@ public class SubmissaoService {
     /** Usado pela SubmissaoFacade. */
     @Transactional(readOnly = true)
     public Optional<SubmissaoDTO> buscarPorIdSeExistir(UUID submissaoId) {
-        return submissaoRepository.findById(submissaoId).map(SubmissaoDTO::de);
+        Optional<Submissao> submissao = submissaoRepository.findById(submissaoId);
+        if (submissao.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(SubmissaoDTO.de(submissao.get(), listarArquivosDe(submissao.get())));
     }
 
     /**
@@ -84,26 +142,61 @@ public class SubmissaoService {
      *
      * Este e o UNICO lugar onde essa decisao de dois passos existe. Nenhum controller,
      * nenhuma outra service e nenhuma tela pode recalcular isso — quem precisar do
-     * valor atual de uma etapa chama aqui.
+     * valor atual de uma etapa chama aqui. Vale igual para os dois formatos: numa etapa
+     * de arquivos, o "valor do momento" e o conjunto de PDFs daquela submissao.
      */
     @Transactional(readOnly = true)
     public Optional<SubmissaoDTO> valorDoMomento(UUID jornadaId, UUID etapaId) {
         List<Submissao> aprovadas = submissaoRepository.buscarComDecisaoMaisRecentesPrimeiro(
                 jornadaId, etapaId, Decisao.APROVADO, Limit.of(1));
         if (!aprovadas.isEmpty()) {
-            return Optional.of(SubmissaoDTO.de(aprovadas.get(0)));
+            Submissao aprovada = aprovadas.get(0);
+            return Optional.of(SubmissaoDTO.de(aprovada, listarArquivosDe(aprovada)));
         }
-        return submissaoRepository
-                .findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId)
-                .map(SubmissaoDTO::de);
+        Optional<Submissao> maisRecente =
+                submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId);
+        if (maisRecente.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(SubmissaoDTO.de(maisRecente.get(), listarArquivosDe(maisRecente.get())));
     }
 
-    private void validarConteudo(EtapaDTO etapa, String conteudo) {
-        if (!TIPO_PRODUCAO_SUPORTADO.equals(etapa.tipoProducao())) {
-            throw new ConteudoInvalidoException(
-                    "Tipo de producao ainda nao suportado: " + etapa.tipoProducao());
+    /** Metadados dos PDFs de uma submissao, na ordem em que o aluno os enviou. */
+    @Transactional(readOnly = true)
+    public List<ArquivoDTO> listarArquivosDe(Submissao submissao) {
+        if (submissao.getFormato() != FormatoConteudo.ARQUIVOS) {
+            return List.of();
         }
 
+        List<ArquivoDaSubmissao> vinculos =
+                arquivoDaSubmissaoRepository.findBySubmissaoIdOrderByOrdem(submissao.getId());
+
+        List<ArquivoDTO> arquivos = new ArrayList<>();
+        for (ArquivoDaSubmissao vinculo : vinculos) {
+            Optional<ArquivoDTO> metadado = arquivoFacade.obterMetadado(vinculo.getArquivoId());
+            // Ausente nao deveria acontecer: producao de aluno nao pode ser excluida
+            // (Arquivo.podeSerExcluido). Se acontecer, o historico continua listando as
+            // demais em vez de derrubar a tela inteira.
+            if (metadado.isPresent()) {
+                arquivos.add(metadado.get());
+            }
+        }
+        return arquivos;
+    }
+
+    private EtapaDTO buscarEtapa(UUID etapaId) {
+        return jornadaFacade.obterEtapa(etapaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Etapa nao encontrada."));
+    }
+
+    private void exigirTipoDeProducao(EtapaDTO etapa, String tipoEsperado) {
+        if (!tipoEsperado.equals(etapa.tipoProducao())) {
+            throw new ConteudoInvalidoException(
+                    "Esta etapa espera producao do tipo " + etapa.tipoProducao() + ".");
+        }
+    }
+
+    private void validarTamanhoDoTexto(EtapaDTO etapa, String conteudo) {
         int tamanho = conteudo.length();
         if (etapa.tamanhoMinimo() != null && tamanho < etapa.tamanhoMinimo()) {
             throw new ConteudoInvalidoException(
@@ -113,6 +206,59 @@ public class SubmissaoService {
             throw new ConteudoInvalidoException(
                     "Conteudo acima do tamanho maximo de " + etapa.tamanhoMaximo() + " caracteres.");
         }
+    }
+
+    /**
+     * Devolve os metadados na mesma ordem em que os ids chegaram, ja validados.
+     *
+     * ATENCAO ao significado de tamanhoMinimo/tamanhoMaximo aqui: numa etapa do tipo
+     * ARQUIVOS eles contam ARQUIVOS, nao caracteres. E o mesmo par de colunas de
+     * jrn_etapa reaproveitado — a Fase 2 pede "3 ou mais PDFs" (RF20), que fica
+     * cadastrado como tamanhoMinimo = 3 no SeedCatalogoLocal.
+     */
+    private List<ArquivoDTO> validarArquivos(EtapaDTO etapa, List<UUID> arquivoIds, UUID alunoId) {
+        if (arquivoIds == null || arquivoIds.isEmpty()) {
+            throw new ConteudoInvalidoException("Envie ao menos um arquivo.");
+        }
+
+        Set<UUID> semRepetidos = new HashSet<>(arquivoIds);
+        if (semRepetidos.size() != arquivoIds.size()) {
+            throw new ConteudoInvalidoException("O mesmo arquivo foi enviado mais de uma vez.");
+        }
+
+        int quantidade = arquivoIds.size();
+        if (etapa.tamanhoMinimo() != null && quantidade < etapa.tamanhoMinimo()) {
+            throw new ConteudoInvalidoException(
+                    "Esta etapa exige ao menos " + etapa.tamanhoMinimo() + " arquivos.");
+        }
+        if (etapa.tamanhoMaximo() != null && quantidade > etapa.tamanhoMaximo()) {
+            throw new ConteudoInvalidoException(
+                    "Esta etapa aceita no maximo " + etapa.tamanhoMaximo() + " arquivos.");
+        }
+
+        List<ArquivoDTO> arquivos = new ArrayList<>();
+        for (UUID arquivoId : arquivoIds) {
+            arquivos.add(validarUmArquivo(arquivoId, alunoId));
+        }
+        return arquivos;
+    }
+
+    private ArquivoDTO validarUmArquivo(UUID arquivoId, UUID alunoId) {
+        ArquivoDTO arquivo = arquivoFacade.obterMetadado(arquivoId)
+                .orElseThrow(() -> new ConteudoInvalidoException("Arquivo nao encontrado: " + arquivoId));
+
+        // Sem esta checagem, um aluno anexaria o PDF de outro a propria submissao so
+        // adivinhando o UUID, e passaria a ve-lo pelo historico da etapa dele (regra 6).
+        if (!arquivo.enviadoPor().equals(alunoId)) {
+            throw new ConteudoInvalidoException("Um dos arquivos nao foi enviado por voce.");
+        }
+
+        if (!TIPO_CONTEUDO_PDF.equals(arquivo.tipoConteudo())) {
+            throw new ConteudoInvalidoException(
+                    "\"" + arquivo.nomeOriginal() + "\" nao e um PDF. Envie apenas arquivos PDF.");
+        }
+
+        return arquivo;
     }
 
     private int calcularProximaVersao(UUID jornadaId, UUID etapaId) {

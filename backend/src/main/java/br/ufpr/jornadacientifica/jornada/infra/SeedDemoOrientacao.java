@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada.infra;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.aplicacao.OrientacaoService;
@@ -87,7 +88,9 @@ public class SeedDemoOrientacao implements ApplicationRunner {
         for (String[] anexo : ANEXOS) {
             byte[] conteudo = new ClassPathResource(anexo[0]).getContentAsByteArray();
             ArquivoDTO arquivo = arquivoFacade.armazenar(
-                    new AnexoEmMemoria(anexo[1], "application/pdf", conteudo), professora.get().id());
+                    new AnexoEmMemoria(anexo[1], "application/pdf", conteudo),
+                    professora.get().id(),
+                    OrigemArquivo.ANEXO_ORIENTACAO);
             orientacaoService.anexar(faseId.get(), arquivo.id());
         }
     }
