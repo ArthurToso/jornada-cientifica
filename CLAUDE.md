@@ -212,6 +212,10 @@ Backend em `http://localhost:8080`, frontend em `http://localhost:4200`.
 6. **Rode os testes** antes de dizer que terminou.
 7. Ao terminar uma fatia, liste em duas linhas o que mudou e qual o próximo passo natural.
 8. Commits: `feat(submissao): registra versão de submissão`. Mensagem em português.
+9. **Antes de propor mudança de formato de armazenamento, de biblioteca de conversão, ou
+   de fronteira entre módulos, verifique se já existe ADR sobre o assunto** (seção 12,
+   `docs/decisoes/`) e cite-o. Se a proposta contraria um ADR aceito, diga isso
+   explicitamente e apresente o motivo — não reabra a decisão em silêncio.
 
 ---
 
@@ -289,3 +293,18 @@ Feche com:
 ### Commits
 Um commit por fatia vertical, pequeno o suficiente para eu ler o diff inteiro.
 Nunca um commit gigante no fim da sessão.
+
+---
+
+## 12. Decisões registradas
+
+Os ADRs em `docs/decisoes/` fixam decisões já tomadas. Leia o ADR antes de propor
+alternativa em qualquer um destes assuntos.
+
+| ADR | Assunto | Status | Alternativa descartada |
+|---|---|---|---|
+| [001](docs/decisoes/ADR-001-geracao-latex.md) | Geração do artigo final em LaTeX no padrão SBC (Fase 5) | proposto | Pandoc como processo externo e biblioteca Java de conversão — nenhuma lê Delta; e compilar o PDF no servidor, em vez de entregar o `.zip` para o Overleaf |
+| [002](docs/decisoes/ADR-002-integracao-rpg-paper-maker.md) | RPG Paper Maker embutido em `<iframe>`, comunicação por `postMessage` | aceito, com ressalva de desempenho (RNF04) | Trocar o motor de jogo; embutir o jogo na mesma origem sem iframe; `sandbox="allow-scripts"` sem `allow-same-origin` |
+| [003](docs/decisoes/ADR-003-armazenamento-de-arquivos.md) | PDFs e anexos no filesystem local, banco guarda só o caminho | aceito, com obrigação de backup duplo | Guardar os bytes em `bytea` no Postgres |
+| [004](docs/decisoes/ADR-004-delta-como-formato-do-texto-rico.md) | Delta do Quill como formato único do `TEXTO_RICO` | aceito | Guardar HTML (ou Delta e HTML em paralelo, sem regra de qual manda) |
+| [005](docs/decisoes/ADR-005-gamificacao-como-dona-do-xp.md) | `gamificacao` é dona do XP e reage a eventos; nenhum módulo a importa | aceito | Manter `jrn_jornada.xp_total` em paralelo; e confiar na idempotência de quem publica o evento, em vez de guardar o livro-razão do lado de quem concede |
