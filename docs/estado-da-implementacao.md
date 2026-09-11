@@ -18,7 +18,7 @@ Levantamento do que já existe no repositório, gerado a partir do código em
 | `arquivo` | ✅ | ✅ | Upload/download em filesystem, com origem |
 | `gamificacao` | ✅ | ✅ | XP, níveis, emblemas, notificação de nível |
 | `comum` | ✅ | — | Exceções, `ProblemDetail`, CORS |
-| `turma` | ⛔ | ⛔ | Só `package-info.java` — não implementado |
+| `turma` | ✅ | ⛔ | Turma, matrícula com estado, vínculo professor-aluno |
 | `artigo` | ⛔ | ⛔ | Só `package-info.java` — LaTeX investigado no ADR-001 |
 | `biblioteca` | ⛔ | ⛔ | Só `package-info.java` |
 | `comunidade` | ⛔ | ⛔ | Só `package-info.java` |
@@ -99,8 +99,10 @@ existem no catálogo e aparecem na trilha, mas **sem etapas cadastradas**.
   marca `valorDoMomento = true` em exatamente uma submissão.
 - A aprovação publica `SubmissaoAprovadaEvent`, também em `api/evento/`.
 - `VerificacaoVinculoProfessorAluno` é o ponto único da regra "este professor pode
-  avaliar este aluno". **Hoje sempre retorna `true`**; passa a consultar
-  `TurmaFacade` quando o módulo `turma` existir.
+  avaliar este aluno", e consulta a `TurmaFacade` (ADR-006). É o único arquivo de
+  `submissao` que conhece `turma`. A fila de pendentes e o detalhe de uma
+  submissão passam pela mesma regra — sem isso, o id na URL abriria o trabalho de
+  aluno de outra turma.
 
 **Endpoints**
 
@@ -120,6 +122,8 @@ existem no catálogo e aparecem na trilha, mas **sem etapas cadastradas**.
 - Armazenamento em filesystem local (ADR-003), metadado em `arq_arquivo`.
 - `OrigemArquivo` distingue `ANEXO_ORIENTACAO` (material do professor, pode ser
   excluído) de `PRODUCAO_ALUNO` (parte de submissão, **nunca** excluído).
+- Download de produção de aluno exige professor **da turma dele**: a entidade
+  decide (`podeSerBaixadoPor`) e o service resolve o vínculo pela `TurmaFacade`.
 - `ArquivoService.remover` recusa apagar arquivo citado em alguma submissão.
 - 50 MB por arquivo, um arquivo por requisição (`max-request-size: 55MB`).
 
@@ -148,7 +152,32 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 | GET | `/api/gamificacao/conquistas` | ALUNO | RF06, RF07, RF35, RF36 |
 | POST | `/api/gamificacao/notificacoes/{id}/lida` | ALUNO | RF36 |
 
-### 2.6 `comum`
+### 2.6 `turma` — vínculo professor-aluno
+
+Dono da regra 6 desde o ADR-006. Depende **só** de `identidade`; nenhum outro
+módulo pode ser importado daqui, e `TurmaSemDependenciasTest` falha se for.
+
+- `Turma` (nome, código único, período, professor responsável) e `Matricula`, com
+  `EstadoMatricula` (`ATIVA`/`INATIVA`). Desmatricular não apaga a linha.
+- Um aluno tem no máximo **uma** matrícula ativa, garantido por índice único
+  parcial no Postgres (`WHERE estado = 'ATIVA'`). Um professor tem N turmas.
+- Matricular é pelo e-mail institucional, resolvido via `IdentidadeFacade`; só
+  usuário com papel `ALUNO` entra.
+- `TurmaFacade` expõe três respostas de vínculo — `professorEnsinaAluno`,
+  `listarAlunosDoProfessor`, `alunoTemTurmaAtiva` — e nenhum DTO de turma.
+- **Sem turma não há jornada:** `JornadaService` exige matrícula ativa, e os
+  endpoints do aluno respondem 409 até um professor matriculá-lo.
+
+| Método | Rota | Papel | RF |
+|---|---|---|---|
+| POST | `/api/professor/turmas` | PROFESSOR | RF03 |
+| GET | `/api/professor/turmas` | PROFESSOR | RF03 |
+| GET | `/api/professor/turmas/{turmaId}` | PROFESSOR (dono) | RF03 |
+| POST | `/api/professor/turmas/{turmaId}/matriculas` | PROFESSOR (dono) | RF03 |
+| DELETE | `/api/professor/turmas/{turmaId}/matriculas/{alunoId}` | PROFESSOR (dono) | RF03 |
+| GET | `/api/aluno/turmas` | ALUNO | RF03 |
+
+### 2.7 `comum`
 
 - `GlobalExceptionHandler` (`@RestControllerAdvice`) devolvendo RFC 7807
   (`ProblemDetail`).
@@ -160,7 +189,7 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 
 ## 3. Banco de dados
 
-`ddl-auto: validate`, 13 migrations Flyway.
+`ddl-auto: validate`, 14 migrations Flyway.
 
 | Migration | O que faz |
 |---|---|
@@ -177,6 +206,7 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 | V11 | tabelas de gamificação + carga de níveis e emblemas |
 | V12 | `jrn_etapa.obrigatoria` |
 | V13 | derruba `jrn_jornada.xp_total`, migrando o XP para o livro-razão |
+| V14 | `trm_turma`, `trm_matricula` + índice único parcial de matrícula ativa |
 
 Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 `aluno_id` são UUIDs opacos, resolvidos por Facade.
@@ -217,7 +247,7 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 
 ## 5. Testes
 
-- **Backend:** 154 `@Test` em 26 classes. Domínio testado puro (sem Spring),
+- **Backend:** 194 `@Test` em 34 classes. Domínio testado puro (sem Spring),
   controllers com `@WebMvcTest`. Maior concentração em `SubmissaoServiceTest` (23),
   `ProgressoEtapaTest` (11) e `ConteudoRicoTest` (11).
 - **Frontend:** 38 `it()` em 7 specs (cadastro, tarefa-escrita, fila de avaliação,
@@ -227,9 +257,10 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 
 ## 6. O que ainda não existe
 
-1. **Módulo `turma`** — não há vínculo professor-aluno. Qualquer professor avalia
-   qualquer aluno, porque `VerificacaoVinculoProfessorAluno` sempre permite. A
-   regra 6 da seção 2 do CLAUDE.md está cumprida só na parte do papel.
+1. **Telas de turma** — o backend de `turma` está pronto, o frontend não. O
+   professor não tem tela para criar turma nem matricular aluno, e o aluno sem
+   turma vê o erro genérico do interceptor em vez de "procure seu professor".
+   Enquanto isso, só os alunos das seeds funcionam (ADR-006, seção 6).
 2. **Missão em RPG Paper Maker** — a tela existe e a navegação
    (introdução → missão → escrita) está pronta, mas o `<iframe>` e o `postMessage`
    ainda não entraram. Avançar para a escrita não depende de concluir a missão.
@@ -252,6 +283,7 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 | ADR-003 | Armazenamento de arquivos em filesystem local | aceito |
 | ADR-004 | Delta como formato do texto rico | aceito |
 | ADR-005 | `gamificacao` como dona do XP, alimentada por eventos | aceito |
+| ADR-006 | `turma` como dona do vínculo professor-aluno | aceito, com dívida de tela |
 
 ---
 

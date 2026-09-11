@@ -85,6 +85,14 @@ A regra passou para `Arquivo.podeSerBaixadoPor`. O "qualquer professor" é a mes
 simplificação já documentada em `VerificacaoVinculoProfessorAluno` — quando o módulo
 `turma` existir, os dois apertam juntos para "professor das turmas deste aluno".
 
+> **Fechado em 10/09/2026 (ADR-006).** O módulo `turma` existe, e os dois apertaram
+> juntos. O segundo parâmetro de `Arquivo.podeSerBaixadoPor` deixou de ser
+> `ehProfessor` e passou a ser `ehProfessorDoAutor`; quem resolve o vínculo é
+> `ArquivoService`, consultando a `TurmaFacade` — entidade JPA não recebe injeção de
+> dependência, então a decisão continua sendo função pura e a consulta sobe um nível.
+> A direção `arquivo → turma` não reabre o ciclo da seção 3.a: `turma` depende só de
+> `identidade`, e `TurmaSemDependenciasTest` falha se isso mudar.
+
 ## 4. Limitação conhecida e aceita
 
 O upload acontece em duas etapas: o aluno sobe os PDFs um a um

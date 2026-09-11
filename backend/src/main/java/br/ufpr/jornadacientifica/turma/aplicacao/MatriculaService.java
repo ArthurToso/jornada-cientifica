@@ -164,12 +164,12 @@ public class MatriculaService {
         }
 
         Optional<Turma> outraTurma = turmaRepository.findById(ativa.get().getTurmaId());
-        String onde = "outra turma";
+        String onde = "em outra turma";
         if (outraTurma.isPresent()) {
-            onde = "a turma " + outraTurma.get().getCodigo();
+            onde = "na turma " + outraTurma.get().getCodigo();
         }
         throw new ConflitoDeEstadoException(
-                "Este aluno ja esta matriculado em " + onde + ". Desmatricule-o de la primeiro.");
+                "Este aluno ja esta matriculado " + onde + ". Desmatricule-o de la primeiro.");
     }
 
     private MatriculaDTO montar(Matricula matricula, UsuarioDTO aluno) {
