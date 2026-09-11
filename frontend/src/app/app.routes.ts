@@ -12,9 +12,12 @@ import { TarefaArquivos } from './paginas/aluno/tarefa-arquivos/tarefa-arquivos'
 import { TarefaEscrita } from './paginas/aluno/tarefa-escrita/tarefa-escrita';
 import { ResultadoEtapa } from './paginas/aluno/resultado-etapa/resultado-etapa';
 import { HistoricoEtapa } from './paginas/aluno/historico-etapa/historico-etapa';
+import { MinhaTurma } from './paginas/aluno/minha-turma/minha-turma';
+import { SemTurma } from './paginas/aluno/sem-turma/sem-turma';
 import { FilaAvaliacao } from './paginas/professor/fila-avaliacao/fila-avaliacao';
 import { AvaliarSubmissao } from './paginas/professor/avaliar-submissao/avaliar-submissao';
 import { PublicarOrientacao } from './paginas/professor/publicar-orientacao/publicar-orientacao';
+import { Turmas } from './paginas/professor/turmas/turmas';
 
 /**
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
@@ -27,6 +30,14 @@ export const routes: Routes = [
   // Publica, como o login: quem ainda nao tem conta precisa chegar aqui sem token.
   { path: 'cadastro', component: Cadastro },
 
+  /*
+   * Fora do Shell de propósito, e não por descuido: o Shell do aluno carrega a
+   * trilha e as conquistas ao abrir, e as duas respondem 409 para quem está sem
+   * turma. Aqui dentro, esta tela dispararia o mesmo erro que veio explicar.
+   * Continua exigindo papel ALUNO — só não ganha o menu lateral.
+   */
+  { path: 'sem-turma', component: SemTurma, canActivate: [exigePapel('ALUNO')] },
+
   {
     path: 'aluno',
     component: Shell,
@@ -35,6 +46,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: Dashboard },
       { path: 'conquistas', component: Conquistas },
+      { path: 'turma', component: MinhaTurma },
       { path: 'fases/:faseId', component: FaseIntroducao },
       { path: 'fases/:faseId/missao', component: Missao },
       { path: 'fases/:faseId/etapas/:etapaId/escrita', component: TarefaEscrita },
@@ -53,6 +65,7 @@ export const routes: Routes = [
       { path: 'avaliacoes', component: FilaAvaliacao },
       { path: 'avaliacoes/:submissaoId', component: AvaliarSubmissao },
       { path: 'orientacoes', component: PublicarOrientacao },
+      { path: 'turmas', component: Turmas },
     ],
   },
 

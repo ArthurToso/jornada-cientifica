@@ -4,7 +4,9 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
+import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
 import br.ufpr.jornadacientifica.submissao.api.AvaliacaoRealizadaDTO;
+import br.ufpr.jornadacientifica.submissao.api.PendenteDeAvaliacaoDTO;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.Feedback;
 import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
@@ -13,19 +15,25 @@ import br.ufpr.jornadacientifica.submissao.infra.FeedbackRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.access.AccessDeniedException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Cobre a aba "ja avaliadas" da fila do professor. */
+/**
+ * Cobre as duas abas da fila do professor e o filtro por turma que a regra 6 exige
+ * nas duas rotas de leitura: a lista de pendentes e o detalhe de uma submissao.
+ */
 class AvaliacaoServiceTest {
 
     private final SubmissaoRepository submissaoRepository = mock(SubmissaoRepository.class);
@@ -34,13 +42,16 @@ class AvaliacaoServiceTest {
             mock(HistoricoSubmissaoService.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+    private final VerificacaoVinculoProfessorAluno verificacaoVinculo =
+            mock(VerificacaoVinculoProfessorAluno.class);
 
     private final AvaliacaoService avaliacaoService = new AvaliacaoService(
             submissaoRepository,
             feedbackRepository,
             historicoSubmissaoService,
             jornadaFacade,
-            identidadeFacade);
+            identidadeFacade,
+            verificacaoVinculo);
 
     private final UUID jornadaId = UUID.randomUUID();
     private final UUID etapaId = UUID.randomUUID();
@@ -107,5 +118,52 @@ class AvaliacaoServiceTest {
 
         verify(identidadeFacade).obterUsuario(alunoId);
         verify(jornadaFacade).obterEtapa(etapaId);
+    }
+
+    /**
+     * Regra 6 na fila: a etapa em analise de um aluno de outro professor nao pode
+     * aparecer. Sem este filtro, o nome do aluno e o titulo da etapa ja teriam
+     * vazado antes de o clique morrer em 403.
+     */
+    @Test
+    void filaDePendentesSoTrazAlunosDasTurmasDoProfessor() {
+        UUID jornadaDeOutroAluno = UUID.randomUUID();
+        UUID outroAlunoId = UUID.randomUUID();
+        when(verificacaoVinculo.alunosQueEsteProfessorAvalia(professorId)).thenReturn(List.of(alunoId));
+        when(jornadaFacade.listarEtapasEmAnalise()).thenReturn(List.of(
+                new EtapaEmAnaliseDTO(jornadaId, alunoId, etapaId, "Titulo do Artigo", "Fase 1", Instant.now()),
+                new EtapaEmAnaliseDTO(
+                        jornadaDeOutroAluno, outroAlunoId, etapaId, "Titulo do Artigo", "Fase 1", Instant.now())));
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.of(versao2));
+
+        List<PendenteDeAvaliacaoDTO> pendentes = avaliacaoService.listarPendentes(professorId);
+
+        assertThat(pendentes).hasSize(1);
+        assertThat(pendentes.get(0).submissaoId()).isEqualTo(versao2.getId());
+        verify(submissaoRepository, never())
+                .findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaDeOutroAluno, etapaId);
+    }
+
+    /** Professor sem turma nenhuma nao tem fila — e nem vai ao banco atras dela. */
+    @Test
+    void professorSemAlunosRecebeFilaVazia() {
+        when(verificacaoVinculo.alunosQueEsteProfessorAvalia(professorId)).thenReturn(List.of());
+
+        assertThat(avaliacaoService.listarPendentes(professorId)).isEmpty();
+        verify(jornadaFacade, never()).listarEtapasEmAnalise();
+    }
+
+    /**
+     * Filtrar a fila nao basta: esta rota recebe o id da submissao na URL, entao um
+     * professor chegaria ao trabalho de aluno de outra turma digitando o UUID.
+     */
+    @Test
+    void detalheRecusaSubmissaoDeAlunoDeOutraTurma() {
+        when(submissaoRepository.findById(versao2.getId())).thenReturn(Optional.of(versao2));
+        when(verificacaoVinculo.professorPodeAvaliarAluno(professorId, alunoId)).thenReturn(false);
+
+        assertThatThrownBy(() -> avaliacaoService.obterDetalhe(versao2.getId(), professorId))
+                .isInstanceOf(AccessDeniedException.class);
     }
 }

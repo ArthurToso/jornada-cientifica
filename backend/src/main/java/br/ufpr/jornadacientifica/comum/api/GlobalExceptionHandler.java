@@ -31,9 +31,18 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    /**
+     * O {@code codigo} so entra na resposta quando a excecao traz um. E o que permite
+     * a tela reagir de forma especifica a UM conflito (hoje, ALUNO_SEM_TURMA) sem
+     * casar o texto da mensagem, que e escrito para humanos e pode mudar.
+     */
     @ExceptionHandler(ConflitoDeEstadoException.class)
     public ProblemDetail tratarConflitoDeEstado(ConflitoDeEstadoException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        if (ex.getCodigo() != null) {
+            problema.setProperty("codigo", ex.getCodigo());
+        }
+        return problema;
     }
 
     /**

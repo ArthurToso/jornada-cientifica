@@ -51,11 +51,13 @@ export class Shell implements OnInit {
       return [
         { rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: '▦' },
         { rotulo: 'Conquistas', rota: '/aluno/conquistas', icone: '★' },
+        { rotulo: 'Minha turma', rota: '/aluno/turma', icone: '🎓' },
       ];
     }
     return [
       { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: '✎' },
       { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: '▤' },
+      { rotulo: 'Turmas', rota: '/professor/turmas', icone: '🎓' },
     ];
   });
 

@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.arquivo.dominio.Arquivo;
 import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +25,15 @@ public class ArquivoService {
     private static final String TIPO_CONTEUDO_PADRAO = "application/octet-stream";
 
     private final ArquivoRepository arquivoRepository;
+    private final TurmaFacade turmaFacade;
     private final Path diretorioBase;
 
     public ArquivoService(
-            ArquivoRepository arquivoRepository, @Value("${jornada.arquivos.diretorio}") String diretorio) {
+            ArquivoRepository arquivoRepository,
+            TurmaFacade turmaFacade,
+            @Value("${jornada.arquivos.diretorio}") String diretorio) {
         this.arquivoRepository = arquivoRepository;
+        this.turmaFacade = turmaFacade;
         this.diretorioBase = Paths.get(diretorio).toAbsolutePath().normalize();
     }
 
@@ -71,7 +76,16 @@ public class ArquivoService {
 
     /**
      * Autorizacao de download. A regra em si mora na entidade
-     * (Arquivo.podeSerBaixadoPor) — aqui so carregamos o registro para perguntar.
+     * (Arquivo.podeSerBaixadoPor) — aqui carregamos o registro e resolvemos o vinculo
+     * que a entidade nao tem como resolver sozinha.
+     *
+     * "Professor" nao basta desde que o modulo {@code turma} existe: tem que ser
+     * professor de uma turma do AUTOR do arquivo, que e quem enviou (regra 6, e o
+     * fechamento da simplificacao do ADR-003, 3.b).
+     *
+     * A TurmaFacade e chamada aqui, e nao dentro da entidade, porque entidade JPA nao
+     * recebe injecao de dependencia. A direcao arquivo -> turma nao fecha ciclo:
+     * {@code turma} nao conhece {@code arquivo}.
      */
     @Transactional(readOnly = true)
     public boolean podeSerBaixadoPor(UUID arquivoId, UUID usuarioId, boolean ehProfessor) {
@@ -79,7 +93,11 @@ public class ArquivoService {
         if (arquivo.isEmpty()) {
             return false;
         }
-        return arquivo.get().podeSerBaixadoPor(usuarioId, ehProfessor);
+
+        boolean ehProfessorDoAutor = ehProfessor
+                && turmaFacade.professorEnsinaAluno(usuarioId, arquivo.get().getEnviadoPor());
+
+        return arquivo.get().podeSerBaixadoPor(usuarioId, ehProfessorDoAutor);
     }
 
     /**

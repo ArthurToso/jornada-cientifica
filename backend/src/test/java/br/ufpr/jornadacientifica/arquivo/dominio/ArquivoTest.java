@@ -42,11 +42,23 @@ class ArquivoTest {
 
     /** Regra 6: o aluno so enxerga a propria jornada — inclusive os proprios PDFs. */
     @Test
-    void producaoDeAlunoSoPodeSerBaixadaPeloAutorOuPorProfessor() {
+    void producaoDeAlunoSoPodeSerBaixadaPeloAutorOuPorProfessorDele() {
         Arquivo producao = arquivoCom(OrigemArquivo.PRODUCAO_ALUNO);
 
         assertThat(producao.podeSerBaixadoPor(autor, false)).isTrue();
         assertThat(producao.podeSerBaixadoPor(outroUsuario, true)).isTrue();
+        assertThat(producao.podeSerBaixadoPor(outroUsuario, false)).isFalse();
+    }
+
+    /**
+     * O caso que a Fase 2 deixou aberto e o modulo `turma` fechou: professor SEM
+     * vinculo com o autor nao baixa. Aqui o segundo parametro ja chega resolvido —
+     * quem pergunta a TurmaFacade e o ArquivoService, nao a entidade.
+     */
+    @Test
+    void professorDeOutraTurmaNaoBaixaProducaoDeAluno() {
+        Arquivo producao = arquivoCom(OrigemArquivo.PRODUCAO_ALUNO);
+
         assertThat(producao.podeSerBaixadoPor(outroUsuario, false)).isFalse();
     }
 }

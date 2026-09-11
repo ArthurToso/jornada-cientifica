@@ -1,0 +1,39 @@
+<h1 class="jc-titulo-tela">Minha turma</h1>
+<p class="jc-subtitulo-tela">
+  É o professor desta turma que lê e avalia tudo o que você entrega.
+</p>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando…</span>
+  </div>
+} @else if (erro() !== null) {
+  <p class="jc-erro">{{ erro() }}</p>
+} @else if (lista().length === 0) {
+  <jc-cartao titulo="Você ainda não está em uma turma">
+    <p class="jc-descricao">
+      Procure seu professor e peça para ser matriculado com o e-mail institucional
+      que você usou no cadastro. Enquanto isso, a trilha fica fechada.
+    </p>
+  </jc-cartao>
+} @else {
+  @for (turma of lista(); track turma.id) {
+    <jc-cartao [rotulo]="turma.codigo" [titulo]="turma.nome" [destacado]="true">
+      <dl class="jc-dados">
+        <div class="jc-dados__linha">
+          <dt>Professor responsável</dt>
+          <dd>{{ turma.nomeDoProfessor }}</dd>
+        </div>
+        <div class="jc-dados__linha">
+          <dt>Período</dt>
+          <dd>{{ turma.periodo }}</dd>
+        </div>
+        <div class="jc-dados__linha">
+          <dt>Matriculado desde</dt>
+          <dd>{{ turma.matriculadoEm | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+      </dl>
+    </jc-cartao>
+  }
+}

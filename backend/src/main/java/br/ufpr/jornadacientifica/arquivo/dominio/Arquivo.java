@@ -116,17 +116,21 @@ public class Arquivo {
     /**
      * Quem pode baixar. Anexo de orientacao e material de curso, aberto a qualquer
      * usuario autenticado. Producao de aluno e privada: so o proprio autor e um
-     * professor (regra 6).
+     * professor que tenha esse aluno em alguma turma dele (regra 6).
      *
-     * O "qualquer professor" e a mesma simplificacao ja assumida e documentada em
-     * submissao/aplicacao/VerificacaoVinculoProfessorAluno — quando o modulo `turma`
-     * existir, os dois apertam juntos para "professor das turmas deste aluno".
+     * Ate a Fase 2 o segundo parametro era so {@code ehProfessor} — qualquer professor
+     * baixava qualquer PDF, simplificacao documentada no ADR-003, 3.b. Agora ele exige
+     * o vinculo ja resolvido.
+     *
+     * Quem resolve o vinculo e ArquivoService, e nao este metodo: entidade nao chama
+     * Facade. Manter a decisao aqui como funcao pura e o que deixa a regra testavel
+     * sem subir o Spring.
      */
-    public boolean podeSerBaixadoPor(UUID usuarioId, boolean ehProfessor) {
+    public boolean podeSerBaixadoPor(UUID usuarioId, boolean ehProfessorDoAutor) {
         if (origem == OrigemArquivo.ANEXO_ORIENTACAO) {
             return true;
         }
-        if (ehProfessor) {
+        if (ehProfessorDoAutor) {
             return true;
         }
         return enviadoPor.equals(usuarioId);
