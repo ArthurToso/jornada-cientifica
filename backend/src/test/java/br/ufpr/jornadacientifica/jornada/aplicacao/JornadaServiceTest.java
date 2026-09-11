@@ -1,6 +1,5 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
-import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.dominio.Jornada;
 import br.ufpr.jornadacientifica.jornada.infra.JornadaRepository;
@@ -61,7 +60,7 @@ class JornadaServiceTest {
         when(turmaFacade.alunoTemTurmaAtiva(alunoId)).thenReturn(false);
 
         assertThatThrownBy(() -> jornadaService.obterOuIniciarJornada(alunoId))
-                .isInstanceOf(ConflitoDeEstadoException.class)
+                .isInstanceOf(AlunoSemTurmaException.class)
                 .hasMessageContaining("turma");
 
         verify(jornadaRepository, never()).save(any(Jornada.class));
@@ -77,6 +76,21 @@ class JornadaServiceTest {
         when(jornadaRepository.findByAlunoId(alunoId)).thenReturn(Optional.of(new Jornada(alunoId)));
 
         assertThatThrownBy(() -> jornadaService.obterOuIniciarJornada(alunoId))
-                .isInstanceOf(ConflitoDeEstadoException.class);
+                .isInstanceOf(AlunoSemTurmaException.class);
+    }
+
+    /**
+     * O codigo e o que a tela usa para reconhecer ESTE 409 entre os outros e levar o
+     * aluno para a pagina que explica o que fazer. A mensagem e texto para humanos e
+     * pode ser reescrita; o codigo e contrato, e por isso tem teste.
+     */
+    @Test
+    void o409DeSemTurmaViajaComOCodigoQueATelaReconhece() {
+        when(turmaFacade.alunoTemTurmaAtiva(alunoId)).thenReturn(false);
+
+        assertThatThrownBy(() -> jornadaService.obterOuIniciarJornada(alunoId))
+                .isInstanceOf(AlunoSemTurmaException.class)
+                .extracting(erro -> ((AlunoSemTurmaException) erro).getCodigo())
+                .isEqualTo("ALUNO_SEM_TURMA");
     }
 }

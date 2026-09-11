@@ -1,6 +1,5 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
-import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.dominio.Jornada;
 import br.ufpr.jornadacientifica.jornada.infra.JornadaRepository;
@@ -42,7 +41,7 @@ public class JornadaService {
     @Transactional
     public JornadaDTO obterOuIniciarJornada(UUID alunoId) {
         if (!turmaFacade.alunoTemTurmaAtiva(alunoId)) {
-            throw new ConflitoDeEstadoException(
+            throw new AlunoSemTurmaException(
                     "Voce ainda nao esta matriculado em uma turma. Procure seu professor.");
         }
 
