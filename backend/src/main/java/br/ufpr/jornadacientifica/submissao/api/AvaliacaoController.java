@@ -35,11 +35,15 @@ public class AvaliacaoController {
     /**
      * Submissoes aguardando parecer, as que esperam ha mais tempo primeiro, com o nome
      * do aluno e o tempo de espera. RF26.
+     *
+     * So os alunos das turmas deste professor (regra 6). O professorId nao vem da URL:
+     * sai do principal autenticado, pelo mesmo motivo de listarAvaliadas.
      */
     @GetMapping("/pendentes")
     @PreAuthorize("hasRole('PROFESSOR')")
-    public List<PendenteDeAvaliacaoDTO> listarPendentes() {
-        return avaliacaoService.listarPendentes();
+    public List<PendenteDeAvaliacaoDTO> listarPendentes(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return avaliacaoService.listarPendentes(usuarioAutenticado.id());
     }
 
     /**
@@ -59,11 +63,15 @@ public class AvaliacaoController {
     /**
      * Uma submissao especifica com todo o historico do aluno naquela etapa, para o
      * professor avaliar a evolucao e nao so a tentativa isolada. RF27.
+     *
+     * O {@code @PreAuthorize} garante o papel; que o aluno seja de uma turma DESTE
+     * professor e checado no service, porque o id da submissao vem na URL.
      */
     @GetMapping("/submissoes/{submissaoId}")
     @PreAuthorize("hasRole('PROFESSOR')")
-    public DetalheAvaliacaoDTO obterDetalhe(@PathVariable UUID submissaoId) {
-        return avaliacaoService.obterDetalhe(submissaoId);
+    public DetalheAvaliacaoDTO obterDetalhe(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado, @PathVariable UUID submissaoId) {
+        return avaliacaoService.obterDetalhe(submissaoId, usuarioAutenticado.id());
     }
 
     /**

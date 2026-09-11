@@ -34,13 +34,16 @@ class AvaliacaoServiceTest {
             mock(HistoricoSubmissaoService.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+    private final VerificacaoVinculoProfessorAluno verificacaoVinculo =
+            mock(VerificacaoVinculoProfessorAluno.class);
 
     private final AvaliacaoService avaliacaoService = new AvaliacaoService(
             submissaoRepository,
             feedbackRepository,
             historicoSubmissaoService,
             jornadaFacade,
-            identidadeFacade);
+            identidadeFacade,
+            verificacaoVinculo);
 
     private final UUID jornadaId = UUID.randomUUID();
     private final UUID etapaId = UUID.randomUUID();
