@@ -1,6 +1,6 @@
 # ADR-006 — `turma` como dona do vínculo professor-aluno
 
-- **Status:** aceito, com uma dívida de interface (seção 6)
+- **Status:** aceito
 - **Data:** 2026-09-10
 - **Contexto:** a regra 6 da seção 2 do CLAUDE.md — "todo endpoint verifica o papel do
   usuário; professor só avalia alunos das turmas dele" — estava cumprida só na metade
@@ -133,8 +133,8 @@ tudo do lado do aluno, e todos estes passam a responder 409 para aluno sem turma
 - `GET /api/gamificacao/conquistas` (via `ConquistasService`)
 
 **Consequência que precisa estar escrita:** o cadastro público de aluno continua
-funcionando, mas o aluno recém-cadastrado cai numa tela de erro até um professor
-matriculá-lo. É intencional — e é o que a seção 6 cobra.
+funcionando, mas o aluno recém-cadastrado não anda até um professor matriculá-lo. É
+intencional. A tela que explica isso para ele está na seção 6.
 
 ### Desmatricular não apaga
 
@@ -143,15 +143,43 @@ Vai para `INATIVA`. Submissões e feedbacks não são tocados: são histórico p
 Rematricular devolve tudo como estava — inclusive a data da primeira entrada na turma,
 que `reativar()` não reescreve.
 
-## 6. A dívida que esta decisão cobra
+## 6. A dívida que esta decisão cobrou — paga em 10/09/2026
 
-A regra da seção 5 é boa no backend e ruim na tela: hoje o aluno sem turma vê o erro
-genérico do `erro-http-interceptor`, não uma mensagem que explique o que fazer.
+A regra da seção 5 era boa no backend e ruim na tela: o aluno sem turma via o erro
+genérico do `erro-http-interceptor`, e não havia tela para o professor matricular
+ninguém. Na prática, só os alunos das seeds entravam.
 
-**Enquanto essa tela não existir, matricular é a única coisa que faz um aluno novo
-funcionar** — e não há tela de turma para o professor fazer isso. Na prática, hoje só
-os alunos das seeds entram. A fatia seguinte é: tela de gestão de turmas do professor,
-tela de turmas do aluno, e o 409 de "sem turma" traduzido numa mensagem própria.
+As três telas existem:
+
+| Tela | Rota | O que faz |
+|---|---|---|
+| Turmas (professor) | `/professor/turmas` | criar, ver matriculados, matricular por e-mail, desmatricular |
+| Minha turma (aluno) | `/aluno/turma` | a turma e quem a avalia, sem a lista de colegas (regra 6) |
+| Sem turma | `/sem-turma` | a tradução do 409, com o e-mail que o aluno deve informar |
+
+### O 409 virou contrato, não texto
+
+`ConflitoDeEstadoException` ganhou um `codigo` opcional que o
+`GlobalExceptionHandler` publica como propriedade do `ProblemDetail`, e
+`jornada.aplicacao.AlunoSemTurmaException` o preenche com `ALUNO_SEM_TURMA`.
+
+Foi preciso porque a tela precisa distinguir ESTE 409 dos outros do sistema (avaliar
+versão superada, código de turma duplicado, aluno já matriculado em outra turma). A
+alternativa era casar a string da mensagem — que é escrita para humanos e muda sem
+aviso. Código é contrato; mensagem não.
+
+### E o tratamento mora no interceptor
+
+Pelo mesmo motivo do 401 que já estava lá: o 409 de sem-turma pode vir de qualquer
+rota do aluno, porque todas passam por `obterOuIniciarJornada`. Tratar tela a tela
+seria repetir a checagem em seis lugares e esquecer no sétimo.
+
+### Uma consequência de layout que não é detalhe
+
+`/sem-turma` fica **fora** do Shell do aluno. O Shell carrega trilha e conquistas ao
+abrir, e as duas respondem 409 para quem está sem turma — dentro dele, a página
+dispararia o mesmo erro que veio explicar, e o menu ficaria preso em "carregando XP…".
+É rota de página inteira, como o login, ainda protegida por `exigePapel('ALUNO')`.
 
 ## 7. Os dados que já existiam
 

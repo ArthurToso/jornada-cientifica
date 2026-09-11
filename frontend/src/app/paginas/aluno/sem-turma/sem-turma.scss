@@ -1,0 +1,59 @@
+.jc-pagina {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--jc-esp-6);
+  background-color: var(--jc-fundo);
+}
+
+.jc-painel {
+  width: 520px;
+  padding: var(--jc-esp-7) var(--jc-esp-6);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-superficie);
+  box-shadow: var(--jc-sombra-card);
+  text-align: center;
+}
+
+.jc-marca {
+  margin: 0 0 var(--jc-esp-6);
+  color: var(--jc-azul-900);
+  font-size: var(--jc-texto-xl);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-icone {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.jc-titulo {
+  margin: var(--jc-esp-4) 0 var(--jc-esp-3);
+  font-size: var(--jc-texto-xl);
+}
+
+.jc-texto {
+  margin: 0 0 var(--jc-esp-3);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-texto--calma {
+  font-size: var(--jc-texto-md);
+  color: var(--jc-texto-suave);
+}
+
+.jc-email {
+  margin: var(--jc-esp-4) 0 0;
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-neutro-fundo);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-6);
+}

@@ -1,0 +1,28 @@
+<main class="jc-pagina">
+  <section class="jc-painel">
+    <p class="jc-marca">Jornada Científica</p>
+
+    <div class="jc-icone" aria-hidden="true">🎓</div>
+
+    <h1 class="jc-titulo">Falta você entrar em uma turma</h1>
+
+    <p class="jc-texto">
+      Sua conta está criada{{ usuario() ? ', ' + usuario()!.nomeCompleto : '' }}, mas a
+      jornada só começa depois que um professor matricula você.
+    </p>
+
+    <p class="jc-texto jc-texto--calma">
+      É a turma que define quem lê e avalia o que você escreve — por isso não dá para
+      seguir sem uma. Procure seu professor e informe o e-mail do seu cadastro:
+    </p>
+
+    @if (usuario(); as eu) {
+      <p class="jc-email">{{ eu.emailInstitucional }}</p>
+    }
+
+    <div class="jc-acoes">
+      <jc-botao (acionado)="tentarDeNovo()">Já fui matriculado, entrar</jc-botao>
+      <jc-botao variante="texto" (acionado)="sair()">Sair</jc-botao>
+    </div>
+  </section>
+</main>

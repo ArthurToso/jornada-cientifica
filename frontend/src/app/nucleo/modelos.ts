@@ -259,3 +259,60 @@ export interface Conquistas {
   totalDeEmblemas: number;
   notificacoesNaoLidas: NotificacaoDeNivel[];
 }
+
+/** turma/api/TurmaDTO — a turma na lista do professor. RF03 */
+export interface Turma {
+  id: string;
+  nome: string;
+  codigo: string;
+  periodo: string;
+  quantidadeDeAlunos: number;
+  criadaEm: string;
+}
+
+/** turma/api/AlunoNaTurmaDTO — RF03 */
+export interface AlunoNaTurma {
+  alunoId: string;
+  nomeCompleto: string;
+  emailInstitucional: string;
+  matriculadoEm: string;
+}
+
+/** turma/api/DetalheTurmaDTO — a turma com os alunos ativos. RF03 */
+export interface DetalheTurma {
+  id: string;
+  nome: string;
+  codigo: string;
+  periodo: string;
+  criadaEm: string;
+  alunos: AlunoNaTurma[];
+}
+
+/**
+ * turma/api/TurmaDoAlunoDTO — a mesma turma vista pelo ALUNO. RF03
+ *
+ * Sem a lista de colegas e com o nome do professor: o que o aluno precisa saber e
+ * quem o avalia, nao quem mais esta na turma.
+ */
+export interface TurmaDoAluno {
+  id: string;
+  nome: string;
+  codigo: string;
+  periodo: string;
+  nomeDoProfessor: string;
+  matriculadoEm: string;
+}
+
+/** turma/dominio/EstadoMatricula */
+export type EstadoMatricula = 'ATIVA' | 'INATIVA';
+
+/** turma/api/MatriculaDTO — resultado de matricular ou desmatricular. RF03 */
+export interface Matricula {
+  id: string;
+  turmaId: string;
+  alunoId: string;
+  nomeDoAluno: string;
+  emailDoAluno: string;
+  estado: EstadoMatricula;
+  matriculadoEm: string;
+}

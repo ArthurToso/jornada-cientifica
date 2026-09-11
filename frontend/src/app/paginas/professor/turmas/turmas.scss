@@ -1,0 +1,300 @@
+.jc-titulo-tela {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+}
+
+.jc-subtitulo-tela {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-colunas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--jc-esp-5);
+  max-width: 1100px;
+}
+
+.jc-coluna-lateral {
+  flex: 0 0 300px;
+}
+
+.jc-coluna-lateral jc-cartao + jc-cartao {
+  display: block;
+  margin-top: var(--jc-esp-4);
+}
+
+.jc-coluna-principal {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* --- seletor de turma --- */
+.jc-lista-turmas {
+  margin: 0 0 var(--jc-esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.jc-lista-turmas__item {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  width: 100%;
+  margin-bottom: var(--jc-esp-2);
+  padding: var(--jc-esp-3);
+  border: 1px solid transparent;
+  border-radius: var(--jc-raio-md);
+  background: none;
+  text-align: left;
+  font-family: var(--jc-fonte);
+  cursor: pointer;
+}
+
+.jc-lista-turmas__item:hover {
+  background-color: var(--jc-azul-050);
+}
+
+.jc-lista-turmas__item--ativo {
+  border-color: var(--jc-azul-700);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-lista-turmas__codigo {
+  flex: 0 0 auto;
+  padding: var(--jc-esp-1) var(--jc-esp-2);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-azul-900);
+  color: var(--jc-texto-invertido);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-lista-turmas__corpo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jc-lista-turmas__nome {
+  font-weight: var(--jc-peso-semi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-lista-turmas__meta {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+/* --- formulario --- */
+.jc-campo {
+  display: block;
+  margin-top: var(--jc-esp-4);
+  margin-bottom: var(--jc-esp-1);
+  font-weight: var(--jc-peso-semi);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-campo__ajuda {
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-entrada {
+  width: 100%;
+  padding: var(--jc-esp-3);
+  border: 1px solid var(--jc-borda-forte);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-superficie);
+  color: var(--jc-texto);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+}
+
+.jc-entrada:focus {
+  outline: 2px solid var(--jc-azul-500);
+  outline-offset: 1px;
+}
+
+.jc-formulario__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-5);
+}
+
+/* --- detalhe da turma --- */
+.jc-detalhe__meta {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-matricula {
+  margin-top: var(--jc-esp-5);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-borda);
+}
+
+.jc-matricula__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-matricula__linha .jc-entrada {
+  flex: 1 1 auto;
+}
+
+.jc-descricao {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+}
+
+.jc-vazio {
+  margin: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+/* --- lista de alunos --- */
+.jc-alunos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-alunos__item {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  padding: var(--jc-esp-3) 0;
+  border-bottom: 1px solid var(--jc-borda);
+}
+
+.jc-alunos__item:last-child {
+  border-bottom: none;
+}
+
+.jc-alunos__avatar {
+  flex: 0 0 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-neutro-fundo);
+}
+
+.jc-alunos__corpo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jc-alunos__nome {
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-alunos__email {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-alunos__desde {
+  flex: 0 0 auto;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-alunos__sair {
+  flex: 0 0 auto;
+  padding: var(--jc-esp-2) var(--jc-esp-3);
+  border: 1px solid var(--jc-borda-forte);
+  border-radius: var(--jc-raio-md);
+  background: none;
+  color: var(--jc-erro);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+  cursor: pointer;
+}
+
+.jc-alunos__sair:hover:not(:disabled) {
+  border-color: var(--jc-erro);
+  background-color: var(--jc-erro-fundo);
+}
+
+.jc-alunos__sair:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* --- mensagens --- */
+.jc-mensagem {
+  margin-bottom: var(--jc-esp-4);
+}
+
+.jc-sucesso {
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso);
+  font-size: var(--jc-texto-md);
+}
+
+/* --- confirmacao de desmatricula --- */
+.jc-modal__fundo {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.45);
+  z-index: 10;
+}
+
+.jc-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 520px;
+  z-index: 11;
+  background-color: var(--jc-superficie);
+  border-radius: var(--jc-raio-lg);
+  box-shadow: var(--jc-sombra-flutuante);
+  padding: var(--jc-esp-6);
+}
+
+.jc-modal__titulo {
+  margin: 0 0 var(--jc-esp-3);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-modal__arquivo {
+  margin: 0 0 var(--jc-esp-4);
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-neutro-fundo);
+  font-weight: var(--jc-peso-semi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-modal__texto {
+  margin: 0 0 var(--jc-esp-3);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-modal__texto--calma {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-modal__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-5);
+}

@@ -18,7 +18,7 @@ Levantamento do que já existe no repositório, gerado a partir do código em
 | `arquivo` | ✅ | ✅ | Upload/download em filesystem, com origem |
 | `gamificacao` | ✅ | ✅ | XP, níveis, emblemas, notificação de nível |
 | `comum` | ✅ | — | Exceções, `ProblemDetail`, CORS |
-| `turma` | ✅ | ⛔ | Turma, matrícula com estado, vínculo professor-aluno |
+| `turma` | ✅ | ✅ | Turma, matrícula com estado, vínculo professor-aluno |
 | `artigo` | ⛔ | ⛔ | Só `package-info.java` — LaTeX investigado no ADR-001 |
 | `biblioteca` | ⛔ | ⛔ | Só `package-info.java` |
 | `comunidade` | ⛔ | ⛔ | Só `package-info.java` |
@@ -218,6 +218,8 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 ### Telas do aluno
 - `dashboard` — trilha com as cinco fases
 - `conquistas` — barra de nível, XP e grade de emblemas
+- `minha-turma` — turma, professor responsável e data da matrícula
+- `sem-turma` — a tradução do 409 para quem ainda não foi matriculado (fora do Shell)
 - `fase-introducao` — orientação do professor e anexos
 - `missao` — passo da missão interativa (**placeholder**, ver seção 6)
 - `tarefa-escrita` — editor rico (Quill/Delta) com a conversa da etapa ao lado
@@ -229,13 +231,17 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 - `fila-avaliacao` — pendentes e já avaliadas, em abas
 - `avaliar-submissao` — parecer com o histórico do aluno em thread
 - `publicar-orientacao` — texto da orientação e gestão de anexos
+- `turmas` — criar turma, ver matriculados, matricular por e-mail e desmatricular
 
 ### Núcleo
 - `api.ts` e um serviço por módulo (`jornada`, `submissao`, `avaliacao`, `arquivo`,
   `orientacao`, `gamificacao`)
 - `auth-service`, `token-interceptor`, `erro-http-interceptor`
 - `papel-guard` (`exigePapel`) aplicado na rota-mãe: `/aluno/**` exige ALUNO,
-  `/professor/**` exige PROFESSOR
+  `/professor/**` exige PROFESSOR. `/sem-turma` fica fora do Shell e exige ALUNO
+- `erro-http-interceptor` trata 401 e o 409 de `ALUNO_SEM_TURMA`, que pode vir de
+  qualquer rota do aluno — a checagem é pelo campo `codigo` do ProblemDetail,
+  nunca pelo texto da mensagem
 - `modelos.ts` — espelho TypeScript de cada DTO do backend
 
 ### Componentes compartilhados
@@ -247,29 +253,26 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 
 ## 5. Testes
 
-- **Backend:** 194 `@Test` em 34 classes. Domínio testado puro (sem Spring),
+- **Backend:** 195 `@Test` em 34 classes. Domínio testado puro (sem Spring),
   controllers com `@WebMvcTest`. Maior concentração em `SubmissaoServiceTest` (23),
   `ProgressoEtapaTest` (11) e `ConteudoRicoTest` (11).
-- **Frontend:** 38 `it()` em 7 specs (cadastro, tarefa-escrita, fila de avaliação,
-  avaliar submissão, passos da fase, campo-texto, app).
+- **Frontend:** 53 `it()` em 9 specs (cadastro, tarefa-escrita, fila de avaliação,
+  avaliar submissão, passos da fase, campo-texto, app, turmas e o
+  erro-http-interceptor, que prende a tradução do 409).
 
 ---
 
 ## 6. O que ainda não existe
 
-1. **Telas de turma** — o backend de `turma` está pronto, o frontend não. O
-   professor não tem tela para criar turma nem matricular aluno, e o aluno sem
-   turma vê o erro genérico do interceptor em vez de "procure seu professor".
-   Enquanto isso, só os alunos das seeds funcionam (ADR-006, seção 6).
-2. **Missão em RPG Paper Maker** — a tela existe e a navegação
+1. **Missão em RPG Paper Maker** — a tela existe e a navegação
    (introdução → missão → escrita) está pronta, mas o `<iframe>` e o `postMessage`
    ainda não entraram. Avançar para a escrita não depende de concluir a missão.
-3. **Fases 3, 4 e 5** — cadastradas no catálogo, sem etapas. Aparecem na trilha,
+2. **Fases 3, 4 e 5** — cadastradas no catálogo, sem etapas. Aparecem na trilha,
    mas não têm nada a submeter.
-4. **Módulo `artigo` / exportação LaTeX** — investigado no ADR-001 (status
+3. **Módulo `artigo` / exportação LaTeX** — investigado no ADR-001 (status
    *proposto*), sem código de produção.
-5. **Módulos `biblioteca` e `comunidade`** — apenas `package-info.java`.
-6. **`docs/requisitos.md`** — citado no CLAUDE.md, mas ausente do repositório. Os
+4. **Módulos `biblioteca` e `comunidade`** — apenas `package-info.java`.
+5. **`docs/requisitos.md`** — citado no CLAUDE.md, mas ausente do repositório. Os
    códigos RF vivem hoje só no Javadoc dos controllers.
 
 ---
@@ -283,7 +286,7 @@ Nenhuma foreign key cruza fronteira de módulo: `arquivo_id`, `jornada_id` e
 | ADR-003 | Armazenamento de arquivos em filesystem local | aceito |
 | ADR-004 | Delta como formato do texto rico | aceito |
 | ADR-005 | `gamificacao` como dona do XP, alimentada por eventos | aceito |
-| ADR-006 | `turma` como dona do vínculo professor-aluno | aceito, com dívida de tela |
+| ADR-006 | `turma` como dona do vínculo professor-aluno | aceito |
 
 ---
 
