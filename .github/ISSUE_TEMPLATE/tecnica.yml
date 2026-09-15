@@ -1,7 +1,13 @@
 name: Tarefa técnica
 description: Arquitetura, infraestrutura, refatoração, testes ou trabalho sem ator funcional direto
-title: "[Técnica] "
+title: "JC____ — "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        O título deve seguir `JC0001 — Nome da entrega`, usando o próximo identificador disponível.
+        Nomeie o resultado/capacidade técnica em linguagem de backlog. Não use prefixos de commit como `feat(...)`, `fix(...)`, `docs:` ou `chore:`.
+
   - type: dropdown
     id: situacao
     attributes:
