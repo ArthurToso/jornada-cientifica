@@ -109,6 +109,9 @@ Uma divergência entre fontes deve ser registrada como evolução do projeto, n�
 | JC0067 | #67 | PENDENTE | Conversão segura do texto rico para LaTeX |
 | JC0068 | #68 | PENDENTE | Exportação do artigo em pacote compatível com Overleaf |
 | JC0069 | #69 | PENDENTE | Submissão, avaliação e conclusão do artigo final |
+| JC0070 | #70 | DOCUMENTACAO | Documentação de entrada e mapa do repositório |
+| JC0071 | #71 | PARCIAL | Consistência visual e componentes compartilhados da interface |
+| JC0072 | #72 | PENDENTE | Registro das escolhas e resultado das missões interativas |
 
 ## 3. Blocos históricos
 
@@ -172,13 +175,14 @@ O vínculo professor-aluno deixa de ser apenas uma suposição e passa a ser dom
 - bloqueio da jornada sem turma;
 - telas de gestão e estado `ALUNO_SEM_TURMA`.
 
-### 3.6 Governança do repositório — JC0033 a JC0035
+### 3.6 Governança do repositório — JC0033 a JC0035 e JC0070
 
 Esse bloco não adiciona funcionalidade de negócio. Ele torna o projeto sustentável e revisável:
 
 - `AGENTS.md`;
 - backlog histórico canônico;
-- templates de issues.
+- templates de issues;
+- README principal e índice da documentação.
 
 ### 3.7 Próximas funcionalidades macro — JC0036 a JC0042
 
@@ -192,7 +196,7 @@ São as iniciativas maiores ainda pendentes:
 
 As iniciativas grandes foram decompostas em tarefas menores mais adiante no backlog.
 
-### 3.8 Lacunas funcionais e requisitos não funcionais — JC0043 a JC0051
+### 3.8 Lacunas funcionais e requisitos não funcionais — JC0043 a JC0051, JC0071 e JC0072
 
 Aqui ficam comportamentos já previstos, mas ainda não comprovados ou concluídos:
 
@@ -204,7 +208,9 @@ Aqui ficam comportamentos já previstos, mas ainda não comprovados ou concluíd
 - HTTPS;
 - 100 usuários simultâneos;
 - disponibilidade;
-- backup/restore de banco + filesystem.
+- backup/restore de banco + filesystem;
+- consistência visual em todas as telas;
+- persistência segura das escolhas/resultados das missões.
 
 ### 3.9 Biblioteca — JC0052 a JC0057
 
@@ -249,16 +255,38 @@ Aqui ficam comportamentos já previstos, mas ainda não comprovados ou concluíd
 | ADR | Decisão | Issue principal |
 |---|---|---|
 | ADR-001 | Estratégia de geração/exportação LaTeX | JC0027 / JC0039 / JC0066–JC0069 |
-| ADR-002 | Integração do RPG Paper Maker por iframe/postMessage | JC0021 / JC0036 |
+| ADR-002 | Integração do RPG Paper Maker por iframe/postMessage | JC0021 / JC0036 / JC0072 |
 | ADR-003 | Armazenamento de arquivos em filesystem local | JC0014 / JC0051 |
 | ADR-004 | Delta como formato canônico do texto rico | JC0025 / JC0067 |
-| ADR-005 | Gamificação como dona do XP | JC0026 |
+| ADR-005 | Gamificação como dona do XP | JC0026 / JC0072 |
 | ADR-006 | Turma como dona do vínculo professor-aluno | JC0029–JC0032 |
 | ADR-007 | Monólito modular | JC0005 |
 
 Nem toda issue arquitetural precisa gerar um ADR. Um novo ADR só deve ser criado quando a decisão for duradoura, possuir alternativas relevantes e afetar a evolução do sistema.
 
-## 5. Critério para considerar o histórico concluído
+## 5. Cobertura dos requisitos originais
+
+O backlog foi revisado para que todos os RF01–RF65 e RNF01–RNF16 tenham uma issue funcional, documental ou de validação relacionada.
+
+Alguns requisitos são atendidos por uma fatia maior em vez de uma issue exclusiva. Exemplos:
+
+- RF09–RF15 → jornada/Fases 1–5;
+- RF20–RF32 → submissão, texto rico, arquivos e avaliação;
+- RF33–RF36 → gamificação;
+- RF37–RF56 → Biblioteca;
+- RF42–RF47 e RF61–RF65 → Comunidade;
+- RNF01 → JC0071;
+- RNF04 → JC0036;
+- RNF05 → JC0047;
+- RNF09 → JC0048;
+- RNF11 → JC0045;
+- RNF12 → JC0046;
+- RNF15 → JC0050;
+- RNF16 → JC0049.
+
+A rastreabilidade detalhada deve continuar nos corpos das issues e nos documentos de requisitos.
+
+## 6. Critério para considerar o histórico concluído
 
 Uma issue retroativa pode ficar fechada como `completed` quando existir evidência suficiente para sustentar seus critérios, por exemplo:
 
@@ -270,7 +298,7 @@ Uma issue retroativa pode ficar fechada como `completed` quando existir evidênc
 
 Uma issue não deve ser fechada apenas porque a tela aparece no protótipo ou porque o requisito existe.
 
-## 6. Convenção para novas issues
+## 7. Convenção para novas issues
 
 Novas issues devem continuar a sequência após o maior `JCxxxx` existente.
 
@@ -287,7 +315,7 @@ Toda issue deve conter, quando aplicável:
 - dependências;
 - referências a protótipos, ADRs, código, migrations ou commits.
 
-## 7. Próxima atualização
+## 8. Atualização do documento
 
 Este arquivo deve ser atualizado quando:
 
