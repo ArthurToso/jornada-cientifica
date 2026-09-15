@@ -124,6 +124,42 @@ Para backlog retroativo, classifique cada item como uma destas situações:
 
 ## 9. Issues
 
+### 9.1 Identificador e título
+
+Toda issue do backlog da Jornada Científica deve possuir um identificador estável e sequencial no formato:
+
+```text
+JC0001 — Nome da funcionalidade ou entrega
+JC0002 — Próxima funcionalidade ou entrega
+```
+
+Regras:
+
+- usar exatamente `JC` + quatro dígitos, sem hífen entre `JC` e o número;
+- o identificador `JCxxxx` é independente do número `#` interno do GitHub;
+- a sequência representa a ordem histórica/lógica do backlog e não precisa coincidir com a ordem em que as issues foram criadas no GitHub;
+- nunca reutilizar um identificador já atribuído;
+- o título deve descrever **a funcionalidade, capacidade, decisão ou entrega que será compreendida pelo leitor do backlog**;
+- não usar no título de issue convenções de commit como `feat(...)`, `fix(...)`, `docs:`, `chore:` ou `refactor:`;
+- detalhes de implementação, módulo e commits de evidência pertencem ao corpo da issue.
+
+Exemplos preferidos:
+
+```text
+JC0012 — Submissões versionadas e histórico de produções
+JC0026 — XP, níveis, emblemas e conquistas do aluno
+JC0048 — Comunicação segura via HTTPS no ambiente implantado
+```
+
+Evite:
+
+```text
+JC0012 — feat(submissao): implementar submissões
+JC0026 — feat(gamificacao): adicionar XP
+```
+
+### 9.2 Conteúdo
+
 Histórias funcionais devem, quando fizer sentido, usar:
 
 > **Como** [ator]\
@@ -142,6 +178,8 @@ E conter:
 - situação histórica (`CONCLUIDO`, `PARCIAL`, `PENDENTE`, `DOCUMENTACAO` ou `DECISAO`).
 
 Tarefas técnicas, modelagens e ADRs não precisam ser forçadas ao formato Como/Quero/Para; use objetivo, contexto, entregáveis e critérios de validação.
+
+Quando uma iniciativa for ampla (por exemplo Biblioteca, Comunidade ou Artigo Final), mantenha uma issue de visão macro e decomponha a implementação em issues menores, rastreáveis e testáveis.
 
 ## 10. Branches, commits e PRs
 
@@ -162,6 +200,8 @@ feat(submissao): registra nova versao da producao
 docs(arquitetura): registra monolito modular em ADR
 test(jornada): cobre reabertura de etapa aprovada
 ```
+
+As convenções de commit acima são válidas para **commits e branches**, não para títulos de issue.
 
 Evite PRs que misturem documentação histórica, refatoração e feature nova sem necessidade.
 
