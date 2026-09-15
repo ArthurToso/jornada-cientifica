@@ -1,0 +1,74 @@
+name: Tarefa técnica
+description: Arquitetura, infraestrutura, refatoração, testes ou trabalho sem ator funcional direto
+title: "[Técnica] "
+body:
+  - type: dropdown
+    id: situacao
+    attributes:
+      label: Situação
+      options:
+        - PENDENTE
+        - PARCIAL
+        - CONCLUIDO (histórico)
+        - DECISAO
+    validations:
+      required: true
+
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Descreva o resultado técnico esperado.
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Explique o problema, a restrição arquitetural e por que esta tarefa existe.
+    validations:
+      required: true
+
+  - type: textarea
+    id: entregaveis
+    attributes:
+      label: Entregáveis
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceitação
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: validacao
+    attributes:
+      label: Critérios de validação/teste
+      placeholder: |
+        - [ ] Testes automatizados...
+        - [ ] Build...
+        - [ ] Verificação manual...
+    validations:
+      required: true
+
+  - type: textarea
+    id: decisoes
+    attributes:
+      label: ADRs e decisões relacionadas
+      description: Liste ADRs que devem ser respeitados ou criados antes da implementação.
+
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Código, diagramas, documentação, commits ou requisitos relacionados.
