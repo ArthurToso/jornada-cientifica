@@ -1,7 +1,13 @@
 name: História funcional
 description: Nova capacidade ou fatia vertical ligada a um fluxo de usuário
-title: "[Funcional] "
+title: "JC____ — "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        O título deve seguir `JC0001 — Nome da funcionalidade`, usando o próximo identificador disponível.
+        Descreva a capacidade em linguagem de backlog. Não use prefixos de commit como `feat(...)`, `fix(...)`, `docs:` ou `chore:`.
+
   - type: dropdown
     id: situacao
     attributes:
