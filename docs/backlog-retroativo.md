@@ -1,536 +1,300 @@
 # Backlog retroativo — Jornada Científica
 
-Este documento reconstrói o trabalho realizado e o trabalho ainda pendente da Jornada Científica a partir de quatro fontes: requisitos originais, diagramas/modelagem, protótipos e o estado real do repositório. O objetivo é criar um histórico coerente para geração de issues e PRs, sem apagar mudanças de direção ocorridas durante o projeto.
+Este documento reconstrói a evolução da Jornada Científica a partir de cinco tipos de evidência: requisitos originais, diagramas/modelagem, protótipos, ADRs e implementação real no repositório.
+
+O objetivo não é fingir que o backlog existia exatamente desta forma desde o primeiro commit. O objetivo é produzir uma sequência rastreável e defensável do trabalho realizado, das decisões tomadas e das capacidades ainda pendentes.
+
+## 1. Regras de leitura
+
+### Identificador canônico
+
+Todas as tarefas usam o formato `JC0001`, `JC0002`, ...
+
+O número do GitHub (`#24`, `#1`, etc.) é apenas o identificador interno da plataforma e não representa a ordem histórica do trabalho. O identificador `JCxxxx` é a referência funcional oficial do projeto.
+
+### Títulos
+
+O título descreve uma **funcionalidade, capacidade, decisão ou entrega**, nunca um nome de commit. Prefixos como `feat:`, `fix:`, `docs:` e `chore:` ficam restritos a commits e branches.
+
+### Situações
+
+- `CONCLUIDO`: há evidência suficiente no código, documentação ou histórico do repositório.
+- `DECISAO`: decisão arquitetural/modelagem já tomada e sustentada por ADR ou implementação.
+- `DOCUMENTACAO`: artefato de documentação histórica em preparação/revisão.
+- `PARCIAL`: parte relevante existe, mas falta concluir o comportamento ou comprovar o requisito.
+- `PENDENTE`: trabalho ainda não implementado.
+
+### Hierarquia das fontes
+
+As fontes respondem perguntas diferentes:
+
+1. **Requisitos originais** — o que foi especificado inicialmente.
+2. **Diagramas e protótipos** — como o produto e os fluxos foram concebidos.
+3. **ADRs** — decisões técnicas/arquiteturais adotadas durante a evolução.
+4. **Código, testes e migrations** — comportamento efetivamente implementado.
+5. **Estado da implementação** — retrato documental de um ponto específico no tempo.
+
+Uma divergência entre fontes deve ser registrada como evolução do projeto, não corrigida silenciosamente.
+
+## 2. Sequência canônica das issues
+
+| ID | GitHub | Situação | Entrega |
+|---|---:|---|---|
+| JC0001 | #24 | CONCLUIDO | Visão do produto, atores e objetivos da Jornada Científica |
+| JC0002 | #1 | DOCUMENTACAO | Requisitos funcionais e não funcionais da versão inicial |
+| JC0003 | #2 | DOCUMENTACAO | Modelagem inicial e diagramas do sistema |
+| JC0004 | #3 | DOCUMENTACAO | Protótipos e fluxos de experiência do usuário |
+| JC0005 | #5 | DECISAO / revisão | Arquitetura do backend em monólito modular |
+| JC0006 | #6 | CONCLUIDO | Estrutura base do projeto e ambiente local |
+| JC0007 | #7 | CONCLUIDO | Autenticação, sessão e controle de acesso por perfil |
+| JC0008 | #25 | CONCLUIDO | Contratos públicos e comunicação entre módulos |
+| JC0009 | #26 | CONCLUIDO | Catálogo configurável de fases e etapas |
+| JC0010 | #8 | CONCLUIDO | Trilha de aprendizagem e progressão do aluno |
+| JC0011 | #27 | CONCLUIDO | Orientações do professor por fase |
+| JC0012 | #9 | CONCLUIDO | Submissões versionadas e histórico de produções |
+| JC0013 | #28 | CONCLUIDO | Avaliação do professor e regra de valor do momento |
+| JC0014 | #10 | CONCLUIDO | Gestão e proteção de arquivos acadêmicos |
+| JC0015 | #29 | CONCLUIDO | Fluxo da Fase 1 para aluno e professor |
+| JC0016 | #30 | CONCLUIDO | Experiência completa da Fase 1 no frontend |
+| JC0017 | #31 | CONCLUIDO | Ambiente de demonstração e reset reproduzível |
+| JC0018 | #32 | CONCLUIDO | Múltiplos anexos nas orientações das fases |
+| JC0019 | #13 | CONCLUIDO | Fase 1 — Aprendiz de Título |
+| JC0020 | #33 | CONCLUIDO | Histórico de avaliações em formato de conversa |
+| JC0021 | #34 | DECISAO | Estratégia de integração das missões com RPG Paper Maker |
+| JC0022 | #35 | CONCLUIDO | Cadastro público de alunos |
+| JC0023 | #36 | CONCLUIDO | Artigos de referência em PDF na Fase 2 |
+| JC0024 | #14 | CONCLUIDO | Fase 2 — Introdução e Fundamentação Teórica |
+| JC0025 | #37 | CONCLUIDO / DECISAO | Produção de texto rico para Introdução e Fundamentação Teórica |
+| JC0026 | #11 | CONCLUIDO / DECISAO | XP, níveis, emblemas e conquistas do aluno |
+| JC0027 | #38 | DECISAO | Estratégia de geração e exportação do artigo final |
+| JC0028 | #39 | CONCLUIDO | Rastreabilidade entre requisitos e funcionalidades implementadas |
+| JC0029 | #40 | DECISAO | Regras de matrícula e responsabilidade de avaliação |
+| JC0030 | #12 | CONCLUIDO | Turmas, matrículas e vínculo entre professor e aluno |
+| JC0031 | #41 | CONCLUIDO | Proteção de avaliações e arquivos pelo vínculo professor-aluno |
+| JC0032 | #42 | CONCLUIDO | Gestão de turmas e experiência do aluno sem turma |
+| JC0033 | #4 | DOCUMENTACAO | Guia operacional para agentes e automações do repositório |
+| JC0034 | #22 | DOCUMENTACAO | Backlog histórico e rastreabilidade do projeto |
+| JC0035 | #23 | DOCUMENTACAO | Padrão de criação e descrição das issues |
+| JC0036 | #15 | PENDENTE | Missões interativas com RPG Paper Maker |
+| JC0037 | #16 | PENDENTE | Fase 3 — Mestre em Metodologia |
+| JC0038 | #17 | PENDENTE | Fase 4 — Arquiteto de Teses |
+| JC0039 | #18 | PENDENTE | Fase 5 — Criador de Artigos e exportação final |
+| JC0040 | #19 | PENDENTE | Biblioteca de materiais de apoio |
+| JC0041 | #20 | PENDENTE | Comunidade e fórum de discussões |
+| JC0042 | #21 | PENDENTE | Recuperação de senha e configurações da conta |
+| JC0043 | #43 | PENDENTE | Notificação ao aluno após avaliação da submissão |
+| JC0044 | #44 | PARCIAL | Revisita de fases concluídas sem perda de progresso |
+| JC0045 | #45 | PENDENTE | Compatibilidade com navegadores modernos |
+| JC0046 | #46 | PARCIAL | Responsividade e uso em telas desktop a partir de 1280px |
+| JC0047 | #47 | PENDENTE | Desempenho das transições entre telas e etapas |
+| JC0048 | #48 | PENDENTE | Comunicação segura via HTTPS no ambiente implantado |
+| JC0049 | #49 | PENDENTE | Capacidade para 100 usuários simultâneos |
+| JC0050 | #50 | PENDENTE | Disponibilidade e monitoramento durante o período letivo |
+| JC0051 | #51 | PENDENTE | Backup e restauração consistentes de banco e arquivos |
+| JC0052 | #52 | PENDENTE | Publicação e organização de materiais na Biblioteca |
+| JC0053 | #53 | PENDENTE | Edição, visibilidade e remoção de materiais da Biblioteca |
+| JC0054 | #54 | PENDENTE | Catálogo, busca e download de materiais para o aluno |
+| JC0055 | #55 | PENDENTE | Materiais recomendados de acordo com a fase atual |
+| JC0056 | #56 | PENDENTE | Visualização de vídeos diretamente na Biblioteca |
+| JC0057 | #57 | PENDENTE | Estatísticas de acesso aos materiais da Biblioteca |
+| JC0058 | #58 | PENDENTE | Criação, listagem e leitura de postagens da Comunidade |
+| JC0059 | #59 | PENDENTE | Comentários nas postagens da Comunidade |
+| JC0060 | #60 | PENDENTE | Exclusão e moderação de conteúdo da Comunidade |
+| JC0061 | #61 | PENDENTE | Editor, limite de conteúdo e postagens fixadas na Comunidade |
+| JC0062 | #62 | PENDENTE | Recuperação de senha por e-mail |
+| JC0063 | #63 | PENDENTE | Edição dos dados de perfil do usuário |
+| JC0064 | #64 | PENDENTE | Foto de perfil do usuário |
+| JC0065 | #65 | PENDENTE | Alteração de senha pelo usuário autenticado |
+| JC0066 | #66 | PENDENTE | Montagem do artigo final a partir das produções da jornada |
+| JC0067 | #67 | PENDENTE | Conversão segura do texto rico para LaTeX |
+| JC0068 | #68 | PENDENTE | Exportação do artigo em pacote compatível com Overleaf |
+| JC0069 | #69 | PENDENTE | Submissão, avaliação e conclusão do artigo final |
 
-## 1. Como ler este backlog
+## 3. Blocos históricos
 
-Cada item deve ser classificado em uma das situações:
+### 3.1 Descoberta e definição do produto — JC0001 a JC0004
 
-- `DOCUMENTACAO`: levantamento, especificação, modelagem ou prototipação histórica;
-- `DECISAO`: escolha arquitetural ou de modelagem;
-- `CONCLUIDO`: há implementação identificável no repositório;
-- `PARCIAL`: existe parte da capacidade, mas ainda falta comportamento relevante;
-- `PENDENTE`: não há implementação suficiente.
+Esse bloco preserva o trabalho anterior à implementação: objetivo educacional, atores, RF/RNF, modelagem inicial, casos de uso, sequências, banco conceitual e protótipos.
 
-A ordem abaixo representa uma sequência plausível de evolução do projeto, e não a data exata de cada commit.
+O material original é preservado como histórico. A implementação atual não deve ser retroativamente projetada sobre esses artefatos.
 
-## 2. Epic 0 — Descoberta, requisitos e modelagem
+### 3.2 Fundação arquitetural e técnica — JC0005 a JC0008
 
-### JC-0001 — Levantar atores e objetivos da plataforma
-**Tipo:** DOCUMENTACAO
+A aplicação passa a existir como backend Spring Boot, frontend Angular, PostgreSQL/Flyway e monólito modular.
 
-**Objetivo:** registrar aluno, professor e usuário autenticado como atores, além do objetivo central de ensinar escrita científica por uma jornada gamificada com avaliação humana.
+As fronteiras passam a ser explícitas:
 
-**Critérios de aceitação**
-- atores principais descritos;
-- responsabilidades de aluno e professor diferenciadas;
-- jornada acadêmica e avaliação humana registradas como contexto do sistema.
+- contratos públicos por Facade/DTO;
+- eventos Spring para comunicação assíncrona;
+- proibição de importação de camadas internas de outros módulos;
+- ausência de foreign keys cruzando módulos;
+- UUIDs opacos como referências externas.
 
-**Critérios de validação**
-- conferir contra o diagrama de casos de uso e os requisitos originais.
+A decisão formal pelo monólito modular é registrada retroativamente no ADR-007.
 
-### JC-0002 — Elaborar requisitos funcionais v1.1
-**Tipo:** DOCUMENTACAO
+### 3.3 Jornada, submissão e primeira fatia vertical — JC0009 a JC0020
 
-**Objetivo:** consolidar RF01–RF65 da especificação original.
+Esse bloco constrói a primeira jornada utilizável:
 
-**Critérios de aceitação**
-- todos os requisitos funcionais registrados com código e descrição;
-- requisitos agrupáveis por fluxo/tela identificados;
-- requisitos não implementados preservados como histórico, sem remoção silenciosa.
+- catálogo configurável;
+- trilha e estados de progressão;
+- orientação do professor;
+- submissão imutável/versionada;
+- avaliação humana;
+- arquivos;
+- API e frontend da Fase 1;
+- ambiente de demonstração;
+- histórico em formato de conversa.
 
-### JC-0003 — Elaborar requisitos não funcionais v1.1
-**Tipo:** DOCUMENTACAO
+A Fase 1 (`JC0019`) representa a consolidação ponta a ponta dessas capacidades.
 
-**Objetivo:** consolidar RNF01–RNF16 da especificação original.
+### 3.4 Evolução para Fase 2 e decisões de integração — JC0021 a JC0029
 
-**Critérios de aceitação**
-- usabilidade, desempenho, segurança, compatibilidade, manutenibilidade, disponibilidade e escalabilidade documentados;
-- requisitos com impacto arquitetural marcados para decisão técnica posterior.
+Entram capacidades mais ricas e decisões necessárias para o restante do TCC:
 
-### JC-0004 — Mapear requisitos funcionais por tela
-**Tipo:** DOCUMENTACAO
+- spike/ADR de integração do RPG Paper Maker;
+- cadastro público;
+- múltiplos PDFs como produção de etapa;
+- Fase 2 completa;
+- Quill Delta como representação de texto rico;
+- gamificação como dona do XP;
+- estratégia de geração/exportação do artigo;
+- rastreabilidade entre requisitos e implementação;
+- decisão de turma como dona do vínculo professor-aluno.
 
-**Objetivo:** relacionar RFs às telas de login, cadastro, recuperação de senha, dashboard, módulos, conquistas, fases, tarefa, feedback, professor, biblioteca, comunidade e configurações.
+### 3.5 Turmas e autorização real — JC0030 a JC0032
 
-**Critérios de aceitação**
-- cada tela prototipada possui RFs relacionados;
-- lacunas entre protótipo e requisito ficam explícitas.
+O vínculo professor-aluno deixa de ser apenas uma suposição e passa a ser domínio explícito:
 
-### JC-0005 — Elaborar casos de uso de autenticação e jornada
-**Tipo:** DOCUMENTACAO
+- turma e matrícula;
+- uma matrícula ativa por aluno;
+- proteção da fila, avaliação e download;
+- bloqueio da jornada sem turma;
+- telas de gestão e estado `ALUNO_SEM_TURMA`.
 
-**Objetivo:** documentar os casos de uso iniciais para autenticação, trilha, submissão, missão, gamificação, biblioteca e comunidade.
+### 3.6 Governança do repositório — JC0033 a JC0035
 
-### JC-0006 — Elaborar modelo de dados inicial
-**Tipo:** DOCUMENTACAO
+Esse bloco não adiciona funcionalidade de negócio. Ele torna o projeto sustentável e revisável:
 
-**Objetivo:** registrar a modelagem relacional inicial como artefato histórico, mesmo que tenha sido substituída pela arquitetura atual.
+- `AGENTS.md`;
+- backlog histórico canônico;
+- templates de issues.
 
-### JC-0007 — Elaborar diagrama de classes inicial
-**Tipo:** DOCUMENTACAO
+### 3.7 Próximas funcionalidades macro — JC0036 a JC0042
 
-**Objetivo:** documentar a primeira separação entre controllers, services e entidades para autenticação, avaliação, gamificação, fórum e biblioteca.
+São as iniciativas maiores ainda pendentes:
 
-### JC-0008 — Elaborar diagramas de sequência iniciais
-**Tipo:** DOCUMENTACAO
+- integração real das missões;
+- Fases 3, 4 e 5;
+- Biblioteca;
+- Comunidade;
+- Conta/configurações.
 
-**Objetivo:** registrar os fluxos de login, missão interativa e submissão/avaliação como concebidos inicialmente.
+As iniciativas grandes foram decompostas em tarefas menores mais adiante no backlog.
 
-## 3. Epic 1 — Prototipação e experiência do usuário
+### 3.8 Lacunas funcionais e requisitos não funcionais — JC0043 a JC0051
 
-### JC-0101 — Definir identidade visual base
-**Tipo:** DOCUMENTACAO
+Aqui ficam comportamentos já previstos, mas ainda não comprovados ou concluídos:
 
-**Critérios de aceitação**
-- paleta, tipografia e componentes recorrentes identificados;
-- navegação lateral, cartões, barras de progresso e badges tratados como padrões visuais.
+- notificação após avaliação;
+- revisita de fase;
+- compatibilidade entre navegadores;
+- responsividade mínima;
+- desempenho de transição;
+- HTTPS;
+- 100 usuários simultâneos;
+- disponibilidade;
+- backup/restore de banco + filesystem.
 
-### JC-0102 — Prototipar login e cadastro
-**Tipo:** DOCUMENTACAO
+### 3.9 Biblioteca — JC0052 a JC0057
 
-### JC-0103 — Prototipar recuperação de senha
-**Tipo:** DOCUMENTACAO
+`JC0040` funciona como iniciativa macro. A implementação foi decomposta em:
 
-### JC-0104 — Prototipar Hub Central
-**Tipo:** DOCUMENTACAO
+- publicação/organização;
+- edição/visibilidade/remoção;
+- catálogo/busca/download;
+- recomendações;
+- vídeo embutido;
+- estatísticas.
 
-**Critérios de aceitação**
-- trilha das fases;
-- estado concluído/em progresso/bloqueado;
-- nível, XP e medalhas;
-- ação de continuar a fase atual.
+### 3.10 Comunidade — JC0058 a JC0061
 
-### JC-0105 — Prototipar tela de módulos
-**Tipo:** DOCUMENTACAO
+`JC0041` funciona como iniciativa macro. A implementação foi decomposta em:
 
-### JC-0106 — Prototipar conquistas e medalhas
-**Tipo:** DOCUMENTACAO
+- postagem/listagem/detalhe;
+- comentários;
+- exclusão/moderação;
+- editor, limite e fixação.
 
-### JC-0107 — Prototipar Fase 1 — Aprendiz de Título
-**Tipo:** DOCUMENTACAO
+### 3.11 Conta do usuário — JC0062 a JC0065
 
-**Escopo:** introdução, missão, tarefa e feedback.
+`JC0042` funciona como iniciativa macro. A implementação foi decomposta em:
 
-### JC-0108 — Prototipar Fase 2 — Especialista em Introdução e Fundamentação Teórica
-**Tipo:** DOCUMENTACAO
+- recuperação de senha;
+- dados de perfil;
+- foto;
+- alteração de senha autenticada.
 
-### JC-0109 — Prototipar Fase 3 — Mestre em Metodologia
-**Tipo:** DOCUMENTACAO
+### 3.12 Artigo final — JC0066 a JC0069
 
-### JC-0110 — Prototipar Fase 4 — Arquiteto de Teses
-**Tipo:** DOCUMENTACAO
+`JC0039` funciona como iniciativa macro. A implementação foi decomposta em:
 
-### JC-0111 — Prototipar Fase 5 — O Criador de Artigos
-**Tipo:** DOCUMENTACAO
+- montagem do artigo a partir do valor do momento;
+- conversão segura Delta → LaTeX;
+- geração de pacote para Overleaf;
+- submissão, avaliação e conclusão formal da jornada.
 
-### JC-0112 — Prototipar avaliação do professor
-**Tipo:** DOCUMENTACAO
+## 4. ADRs e relação com o backlog
 
-### JC-0113 — Prototipar biblioteca do aluno e do professor
-**Tipo:** DOCUMENTACAO
+| ADR | Decisão | Issue principal |
+|---|---|---|
+| ADR-001 | Estratégia de geração/exportação LaTeX | JC0027 / JC0039 / JC0066–JC0069 |
+| ADR-002 | Integração do RPG Paper Maker por iframe/postMessage | JC0021 / JC0036 |
+| ADR-003 | Armazenamento de arquivos em filesystem local | JC0014 / JC0051 |
+| ADR-004 | Delta como formato canônico do texto rico | JC0025 / JC0067 |
+| ADR-005 | Gamificação como dona do XP | JC0026 |
+| ADR-006 | Turma como dona do vínculo professor-aluno | JC0029–JC0032 |
+| ADR-007 | Monólito modular | JC0005 |
 
-### JC-0114 — Prototipar comunidade
-**Tipo:** DOCUMENTACAO
+Nem toda issue arquitetural precisa gerar um ADR. Um novo ADR só deve ser criado quando a decisão for duradoura, possuir alternativas relevantes e afetar a evolução do sistema.
 
-### JC-0115 — Prototipar configurações da conta
-**Tipo:** DOCUMENTACAO
+## 5. Critério para considerar o histórico concluído
 
-## 4. Epic 2 — Fundação técnica
+Uma issue retroativa pode ficar fechada como `completed` quando existir evidência suficiente para sustentar seus critérios, por exemplo:
 
-### JC-0201 — Estruturar repositório full stack
-**Situação:** CONCLUIDO
+- código e testes;
+- migration;
+- ADR aceito;
+- commit ou PR histórico;
+- documentação/protótipo original quando a tarefa for documental.
 
-**Critérios de aceitação**
-- backend e frontend separados no mesmo repositório;
-- scripts e configuração local versionados;
-- documentação inicial disponível.
+Uma issue não deve ser fechada apenas porque a tela aparece no protótipo ou porque o requisito existe.
 
-### JC-0202 — Inicializar backend Spring Boot
-**Situação:** CONCLUIDO
+## 6. Convenção para novas issues
 
-**Critérios de aceitação**
-- Java 21 e Spring Boot configurados;
-- Maven Wrapper presente;
-- Spring Web, JPA, Validation e Security configurados.
+Novas issues devem continuar a sequência após o maior `JCxxxx` existente.
 
-### JC-0203 — Inicializar frontend Angular
-**Situação:** CONCLUIDO
+Histórias funcionais usam `Como / Quero / Para` quando isso ajuda a expressar valor de usuário. Tarefas técnicas, ADRs, modelagens e validações de RNF devem usar objetivo, contexto, entregáveis e critérios de validação sem forçar uma história artificial.
 
-**Critérios de aceitação**
-- Angular standalone configurado;
-- roteamento e estrutura inicial presentes;
-- build e testes executáveis por npm.
+Toda issue deve conter, quando aplicável:
 
-### JC-0204 — Configurar PostgreSQL local com Docker Compose
-**Situação:** CONCLUIDO
+- situação;
+- contexto;
+- requisitos RF/RNF relacionados;
+- escopo e fora de escopo;
+- critérios de aceitação verificáveis;
+- critérios/cenários de teste;
+- dependências;
+- referências a protótipos, ADRs, código, migrations ou commits.
 
-### JC-0205 — Adotar Flyway para evolução de schema
-**Situação:** CONCLUIDO
+## 7. Próxima atualização
 
-### JC-0206 — Configurar tratamento HTTP centralizado com ProblemDetail
-**Situação:** CONCLUIDO
+Este arquivo deve ser atualizado quando:
 
-### JC-0207 — Configurar CORS e perfis locais
-**Situação:** CONCLUIDO
+- uma issue pendente for concluída;
+- surgir nova decisão arquitetural;
+- requisito original for formalmente alterado;
+- nova capacidade for adicionada ao backlog;
+- uma divergência relevante entre documentação e código for identificada.
 
-## 5. Epic 3 — Arquitetura modular
-
-### JC-0301 — Definir monólito modular como arquitetura do backend
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO / documentação retroativa recomendada
-
-### JC-0302 — Definir Facades como fronteira síncrona entre módulos
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO
-
-### JC-0303 — Definir eventos Spring para comunicação assíncrona
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO
-
-### JC-0304 — Proibir foreign keys entre módulos
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO
-
-### JC-0305 — Padronizar prefixos de tabela por módulo
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO
-
-### JC-0306 — Padronizar DTOs e entidades de domínio
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO
-
-## 6. Epic 4 — Identidade e acesso
-
-### JC-0401 — Modelar usuário e papéis ALUNO/PROFESSOR
-**Situação:** CONCLUIDO
-
-### JC-0402 — Implementar cadastro de aluno
-**Situação:** CONCLUIDO
-**RF:** RF01
-
-### JC-0403 — Implementar autenticação por e-mail e senha
-**Situação:** CONCLUIDO
-**RF/RNF:** RF02, RNF07, RNF08, RNF10
-
-### JC-0404 — Implementar JWT e filtro de autenticação
-**Situação:** CONCLUIDO
-
-### JC-0405 — Implementar guards por papel no frontend
-**Situação:** CONCLUIDO
-
-### JC-0406 — Implementar recuperação de senha
-**Situação:** PENDENTE
-**RF:** RF03
-
-### JC-0407 — Implementar logout no frontend
-**Situação:** PARCIAL/validar comportamento atual
-**RF:** RF04
-
-### JC-0408 — Implementar configurações de conta
-**Situação:** PENDENTE
-**RF:** RF48, RF57–RF60
-
-## 7. Epic 5 — Turmas e vínculo professor-aluno
-
-### JC-0501 — Registrar decisão de `turma` como dona do vínculo
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-006
-
-### JC-0502 — Modelar turma e matrícula
-**Situação:** CONCLUIDO
-
-### JC-0503 — Garantir no máximo uma matrícula ativa por aluno
-**Situação:** CONCLUIDO
-
-### JC-0504 — Implementar gestão de turmas pelo professor
-**Situação:** CONCLUIDO
-
-### JC-0505 — Implementar tela Minha Turma do aluno
-**Situação:** CONCLUIDO
-
-### JC-0506 — Restringir avaliação e download ao professor responsável
-**Situação:** CONCLUIDO
-
-### JC-0507 — Impedir jornada sem turma ativa
-**Situação:** CONCLUIDO
-
-## 8. Epic 6 — Jornada, fases e progressão
-
-### JC-0601 — Modelar catálogo de fases e etapas configurável em banco
-**Situação:** CONCLUIDO
-**RNF:** RNF14
-
-### JC-0602 — Modelar jornada do aluno e progresso por etapa
-**Situação:** CONCLUIDO
-
-### JC-0603 — Implementar máquina de estados da etapa
-**Situação:** CONCLUIDO
-
-### JC-0604 — Implementar trilha de aprendizado
-**Situação:** CONCLUIDO
-**RF:** RF09, RF10, RF12
-
-### JC-0605 — Implementar introdução da fase e orientação do professor
-**Situação:** CONCLUIDO
-**RF:** RF13
-
-### JC-0606 — Implementar anexos da orientação
-**Situação:** CONCLUIDO
-
-### JC-0607 — Implementar Fase 1 ponta a ponta
-**Situação:** CONCLUIDO
-
-### JC-0608 — Implementar Fase 2 ponta a ponta
-**Situação:** CONCLUIDO
-
-### JC-0609 — Implementar Fase 3 — Metodologia
-**Situação:** PENDENTE
-
-### JC-0610 — Implementar Fase 4 — Estrutura do artigo
-**Situação:** PENDENTE
-
-### JC-0611 — Implementar Fase 5 — Artigo final
-**Situação:** PENDENTE
-
-### JC-0612 — Implementar revisita de fase concluída
-**Situação:** PARCIAL/validar fluxo atual
-**RF:** RF49
-
-## 9. Epic 7 — Submissão, histórico e avaliação
-
-### JC-0701 — Modelar submissão imutável e versionada
-**Tipo:** DECISAO + implementação
-**Situação:** CONCLUIDO
-
-### JC-0702 — Implementar submissão de texto curto
-**Situação:** CONCLUIDO
-
-### JC-0703 — Implementar submissão de texto rico
-**Situação:** CONCLUIDO
-
-### JC-0704 — Registrar Delta como formato de texto rico
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-004
-
-### JC-0705 — Implementar upload e submissão de arquivos de referência
-**Situação:** CONCLUIDO
-
-### JC-0706 — Implementar histórico completo de versões
-**Situação:** CONCLUIDO
-
-### JC-0707 — Implementar regra de valor do momento
-**Situação:** CONCLUIDO
-
-### JC-0708 — Implementar fila de avaliação do professor
-**Situação:** CONCLUIDO
-**RF:** RF26
-
-### JC-0709 — Implementar parecer aprovado/revisão necessária
-**Situação:** CONCLUIDO
-**RF:** RF27, RF28
-
-### JC-0710 — Implementar reabertura de item aprovado por nova versão
-**Situação:** CONCLUIDO
-
-### JC-0711 — Implementar notificação de submissão avaliada
-**Situação:** PENDENTE/PARCIAL
-**RF:** RF29
-
-## 10. Epic 8 — Arquivos
-
-### JC-0801 — Decidir armazenamento em filesystem local
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-003
-
-### JC-0802 — Modelar metadados e origem de arquivos
-**Situação:** CONCLUIDO
-
-### JC-0803 — Implementar upload de PDFs do aluno
-**Situação:** CONCLUIDO
-
-### JC-0804 — Implementar anexos da orientação
-**Situação:** CONCLUIDO
-
-### JC-0805 — Proteger download conforme autor e vínculo
-**Situação:** CONCLUIDO
-
-### JC-0806 — Garantir que produção do aluno não seja removida
-**Situação:** CONCLUIDO
-
-## 11. Epic 9 — Gamificação
-
-### JC-0901 — Definir gamificação como dona do XP
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-005
-
-### JC-0902 — Modelar livro-razão de créditos de XP
-**Situação:** CONCLUIDO
-
-### JC-0903 — Implementar níveis configuráveis
-**Situação:** CONCLUIDO
-
-### JC-0904 — Implementar emblemas por fase
-**Situação:** CONCLUIDO
-
-### JC-0905 — Conceder XP após aprovação de submissão
-**Situação:** CONCLUIDO
-
-### JC-0906 — Conceder XP/emblema ao concluir fase
-**Situação:** CONCLUIDO
-
-### JC-0907 — Implementar tela de conquistas
-**Situação:** CONCLUIDO
-
-### JC-0908 — Implementar aviso de subida de nível
-**Situação:** CONCLUIDO
-
-## 12. Epic 10 — Missão interativa
-
-### JC-1001 — Investigar integração do RPG Paper Maker
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-002
-
-### JC-1002 — Criar passo/tela da missão no fluxo da fase
-**Situação:** CONCLUIDO
-
-### JC-1003 — Incorporar build do RPG Paper Maker em iframe
-**Situação:** PENDENTE
-**RF:** RF16
-
-### JC-1004 — Implementar estado de carregamento do player
-**Situação:** PENDENTE
-**RF/RNF:** RF17, RNF04
-
-### JC-1005 — Implementar comunicação `postMessage`
-**Situação:** PENDENTE
-
-### JC-1006 — Registrar resultado das escolhas da missão
-**Situação:** PENDENTE / revisar decisão de domínio
-**RF:** RF18
-
-### JC-1007 — Implementar painel de instruções da missão
-**Situação:** PENDENTE
-**RF:** RF19
-
-## 13. Epic 11 — Artigo final
-
-### JC-1101 — Investigar geração do artigo final em LaTeX
-**Tipo:** DECISAO
-**Situação:** CONCLUIDO — ADR-001 ainda proposto
-
-### JC-1102 — Consolidar valor do momento das etapas no artigo
-**Situação:** PENDENTE
-
-### JC-1103 — Gerar fonte LaTeX no padrão definido
-**Situação:** PENDENTE
-
-### JC-1104 — Exportar artigo final
-**Situação:** PENDENTE
-
-## 14. Epic 12 — Biblioteca
-
-### JC-1201 — Modelar biblioteca e metadados de material
-**Situação:** PENDENTE
-
-### JC-1202 — Upload e gestão de materiais pelo professor
-**Situação:** PENDENTE
-**RF:** RF37–RF39, RF53, RF56
-
-### JC-1203 — Listagem e download de materiais pelo aluno
-**Situação:** PENDENTE
-**RF:** RF40, RF41
-
-### JC-1204 — Busca e recomendação por fase
-**Situação:** PENDENTE
-**RF:** RF50, RF51
-
-### JC-1205 — Visualização de vídeo na plataforma
-**Situação:** PENDENTE
-**RF:** RF52
-
-### JC-1206 — Estatísticas de acesso da biblioteca
-**Situação:** PENDENTE
-**RF:** RF54, RF55
-
-## 15. Epic 13 — Comunidade
-
-### JC-1301 — Modelar postagem e comentário
-**Situação:** PENDENTE
-
-### JC-1302 — Criar postagem no fórum
-**Situação:** PENDENTE
-**RF:** RF42, RF62, RF63
-
-### JC-1303 — Listar e visualizar postagens
-**Situação:** PENDENTE
-**RF:** RF43, RF44
-
-### JC-1304 — Comentar em postagem
-**Situação:** PENDENTE
-**RF:** RF45, RF64, RF65
-
-### JC-1305 — Excluir postagem/comentário conforme autorização
-**Situação:** PENDENTE
-**RF:** RF46, RF47
-
-### JC-1306 — Fixar postagem como professor
-**Situação:** PENDENTE
-**RF:** RF61
-
-## 16. Epic 14 — Qualidade, segurança e operação
-
-### JC-1401 — Cobrir regras de domínio com testes unitários
-**Situação:** CONCLUIDO / contínuo
-
-### JC-1402 — Cobrir endpoints com WebMvcTest
-**Situação:** CONCLUIDO / contínuo
-
-### JC-1403 — Validar compatibilidade com navegadores modernos
-**Situação:** PENDENTE como evidência formal
-**RNF:** RNF11
-
-### JC-1404 — Validar responsividade mínima de 1280px
-**Situação:** PARCIAL
-**RNF:** RNF12
-
-### JC-1405 — Definir estratégia HTTPS para ambiente implantado
-**Situação:** PENDENTE
-**RNF:** RNF09
-
-### JC-1406 — Medir transições de até 2s
-**Situação:** PENDENTE como teste não funcional
-**RNF:** RNF05
-
-### JC-1407 — Validar 100 usuários simultâneos
-**Situação:** PENDENTE como teste de carga
-**RNF:** RNF16
-
-### JC-1408 — Definir monitoramento de disponibilidade de 95%
-**Situação:** PENDENTE como operação/deploy
-**RNF:** RNF15
-
-## 17. Epics de documentação arquitetural recomendados
-
-As decisões abaixo existem no código/convenções, mas merecem avaliação para ADR retroativo independente:
-
-1. adoção do monólito modular;
-2. Angular como frontend final em substituição à concepção inicial em Vue;
-3. PostgreSQL + Flyway como estratégia de persistência e evolução de schema;
-4. JWT stateless e papéis como estratégia de autenticação/autorização;
-5. submissões imutáveis e versionadas como regra estrutural de domínio;
-6. UUIDs opacos e ausência de FK entre módulos;
-7. Facades + eventos Spring como estratégia de integração interna.
-
-Nem todo item precisa obrigatoriamente de ADR separado: antes de criar, verificar se a decisão já está suficientemente coberta por ADR existente ou se a justificativa é arquitetural e duradoura.
-
-## 18. Próxima etapa para geração das issues
-
-Antes de publicar as issues em lote:
-
-1. validar a granularidade deste inventário;
-2. cruzar cada item `CONCLUIDO` com commits/arquivos concretos;
-3. converter itens funcionais para histórias `Como / Quero / Para` quando fizer sentido;
-4. adicionar critérios de aceitação e cenários de teste específicos;
-5. separar issues de documentação, decisão, backend, frontend e fatia vertical;
-6. manter issues históricas concluídas separadas de issues realmente pendentes.
+A sequência `JCxxxx` deve permanecer estável depois que uma issue for publicada. Não reutilizar identificadores cancelados nem renumerar tarefas antigas apenas para refletir o número interno do GitHub.
