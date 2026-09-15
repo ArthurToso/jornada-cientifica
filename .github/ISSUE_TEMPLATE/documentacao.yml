@@ -1,7 +1,13 @@
 name: Documentação / ADR / Modelagem
 description: Registro histórico, especificação, diagrama, decisão arquitetural ou documentação acadêmica
-title: "[Docs] "
+title: "JC____ — "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        O título deve seguir `JC0001 — Nome da entrega`, usando o próximo identificador disponível.
+        Descreva o artefato ou decisão de forma legível no backlog. Não use prefixos de commit como `docs:`, `chore:` ou `refactor:`.
+
   - type: dropdown
     id: tipo
     attributes:
