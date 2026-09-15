@@ -1,42 +1,40 @@
 # Backlog retroativo — Jornada Científica
 
-Este documento reconstrói a evolução da Jornada Científica a partir de cinco tipos de evidência: requisitos originais, diagramas/modelagem, protótipos, ADRs e implementação real no repositório.
+Este documento reconstrói a evolução da Jornada Científica a partir de requisitos originais, modelagem, protótipos, ADRs, código, testes, migrations e histórico do repositório.
 
-O objetivo não é fingir que o backlog existia exatamente desta forma desde o primeiro commit. O objetivo é produzir uma sequência rastreável e defensável do trabalho realizado, das decisões tomadas e das capacidades ainda pendentes.
+O objetivo não é afirmar que este backlog existia desde o primeiro commit, mas produzir uma sequência rastreável e defensável do trabalho realizado, das decisões tomadas e das capacidades ainda pendentes.
 
-## 1. Regras de leitura
+## 1. Convenções
 
 ### Identificador canônico
 
-Todas as tarefas usam o formato `JC0001`, `JC0002`, ...
+Todas as tarefas usam `JC0001`, `JC0002`, ... O número interno do GitHub (`#24`, `#1` etc.) não representa a ordem histórica.
 
-O número do GitHub (`#24`, `#1`, etc.) é apenas o identificador interno da plataforma e não representa a ordem histórica do trabalho. O identificador `JCxxxx` é a referência funcional oficial do projeto.
+O identificador `JCxxxx` é estável e não deve ser reutilizado ou renumerado depois da publicação da issue.
 
 ### Títulos
 
-O título descreve uma **funcionalidade, capacidade, decisão ou entrega**, nunca um nome de commit. Prefixos como `feat:`, `fix:`, `docs:` e `chore:` ficam restritos a commits e branches.
+O título descreve uma **funcionalidade, capacidade, decisão ou entrega**. Prefixos como `feat:`, `fix:`, `docs:` e `chore:` ficam restritos a commits e branches.
 
 ### Situações
 
-- `CONCLUIDO`: há evidência suficiente no código, documentação ou histórico do repositório.
+- `CONCLUIDO`: há evidência suficiente no código, testes, migrations, documentação ou histórico.
 - `DECISAO`: decisão arquitetural/modelagem já tomada e sustentada por ADR ou implementação.
-- `DOCUMENTACAO`: artefato de documentação histórica em preparação/revisão.
+- `DOCUMENTACAO`: artefato histórico/documental aguardando integração/revisão.
 - `PARCIAL`: parte relevante existe, mas falta concluir o comportamento ou comprovar o requisito.
 - `PENDENTE`: trabalho ainda não implementado.
 
-### Hierarquia das fontes
+### Como interpretar as fontes
 
-As fontes respondem perguntas diferentes:
+1. **Requisitos originais**: o que foi especificado inicialmente.
+2. **Diagramas e protótipos**: como domínio e UX foram concebidos.
+3. **ADRs**: decisões técnicas adotadas durante a evolução.
+4. **Código, testes e migrations**: comportamento efetivamente implementado.
+5. **Estado da implementação**: retrato documental de um ponto específico no tempo.
 
-1. **Requisitos originais** — o que foi especificado inicialmente.
-2. **Diagramas e protótipos** — como o produto e os fluxos foram concebidos.
-3. **ADRs** — decisões técnicas/arquiteturais adotadas durante a evolução.
-4. **Código, testes e migrations** — comportamento efetivamente implementado.
-5. **Estado da implementação** — retrato documental de um ponto específico no tempo.
+Uma divergência entre fontes é parte da evolução do projeto e deve ser registrada, não apagada silenciosamente.
 
-Uma divergência entre fontes deve ser registrada como evolução do projeto, não corrigida silenciosamente.
-
-## 2. Sequência canônica das issues
+## 2. Sequência canônica
 
 | ID | GitHub | Situação | Entrega |
 |---|---:|---|---|
@@ -63,7 +61,7 @@ Uma divergência entre fontes deve ser registrada como evolução do projeto, n�
 | JC0021 | #34 | DECISAO | Estratégia de integração das missões com RPG Paper Maker |
 | JC0022 | #35 | CONCLUIDO | Cadastro público de alunos |
 | JC0023 | #36 | CONCLUIDO | Artigos de referência em PDF na Fase 2 |
-| JC0024 | #14 | CONCLUIDO | Fase 2 — Introdução e Fundamentação Teórica |
+| JC0024 | #14 | PARCIAL | Fase 2 — Introdução e Fundamentação Teórica |
 | JC0025 | #37 | CONCLUIDO / DECISAO | Produção de texto rico para Introdução e Fundamentação Teórica |
 | JC0026 | #11 | CONCLUIDO / DECISAO | XP, níveis, emblemas e conquistas do aluno |
 | JC0027 | #38 | DECISAO | Estratégia de geração e exportação do artigo final |
@@ -112,217 +110,137 @@ Uma divergência entre fontes deve ser registrada como evolução do projeto, n�
 | JC0070 | #70 | DOCUMENTACAO | Documentação de entrada e mapa do repositório |
 | JC0071 | #71 | PARCIAL | Consistência visual e componentes compartilhados da interface |
 | JC0072 | #72 | PENDENTE | Registro das escolhas e resultado das missões interativas |
+| JC0073 | #81 | PARCIAL | Dicas contextuais durante a tarefa de escrita |
+| JC0074 | #82 | PARCIAL | Retomar a fase em andamento pelo dashboard |
+| JC0075 | #83 | PARCIAL | Progressão sequencial entre múltiplas produções da fase |
 
-## 3. Blocos históricos
+## 3. Evolução do projeto
 
-### 3.1 Descoberta e definição do produto — JC0001 a JC0004
+### 3.1 Descoberta e definição — JC0001 a JC0004
 
-Esse bloco preserva o trabalho anterior à implementação: objetivo educacional, atores, RF/RNF, modelagem inicial, casos de uso, sequências, banco conceitual e protótipos.
+Preserva o trabalho anterior à implementação: objetivo educacional, atores, RF/RNF, modelagem inicial, casos de uso, sequências, banco conceitual e protótipos. Esses artefatos são históricos e não devem ser apresentados como contrato da arquitetura atual.
 
-O material original é preservado como histórico. A implementação atual não deve ser retroativamente projetada sobre esses artefatos.
+### 3.2 Fundação técnica e arquitetural — JC0005 a JC0008
 
-### 3.2 Fundação arquitetural e técnica — JC0005 a JC0008
+A aplicação passa a existir como Spring Boot + Angular + PostgreSQL/Flyway e adota fronteiras de monólito modular: Facades públicas, eventos Spring, ausência de imports internos entre módulos, ausência de foreign keys cruzadas e UUIDs opacos.
 
-A aplicação passa a existir como backend Spring Boot, frontend Angular, PostgreSQL/Flyway e monólito modular.
+### 3.3 Primeira fatia vertical — JC0009 a JC0020
 
-As fronteiras passam a ser explícitas:
+Entram catálogo de fases/etapas, trilha, orientações, submissões imutáveis, avaliação humana, arquivos, frontend da Fase 1, ambiente de demonstração e histórico de avaliações. `JC0019` consolida a Fase 1 ponta a ponta.
 
-- contratos públicos por Facade/DTO;
-- eventos Spring para comunicação assíncrona;
-- proibição de importação de camadas internas de outros módulos;
-- ausência de foreign keys cruzando módulos;
-- UUIDs opacos como referências externas.
+### 3.4 Fase 2 e decisões de evolução — JC0021 a JC0029
 
-A decisão formal pelo monólito modular é registrada retroativamente no ADR-007.
+O projeto adiciona integração investigativa com RPG Paper Maker, cadastro público, arquivos como produção, texto rico/Delta, gamificação, estratégia de exportação e vínculo professor-aluno.
 
-### 3.3 Jornada, submissão e primeira fatia vertical — JC0009 a JC0020
-
-Esse bloco constrói a primeira jornada utilizável:
-
-- catálogo configurável;
-- trilha e estados de progressão;
-- orientação do professor;
-- submissão imutável/versionada;
-- avaliação humana;
-- arquivos;
-- API e frontend da Fase 1;
-- ambiente de demonstração;
-- histórico em formato de conversa.
-
-A Fase 1 (`JC0019`) representa a consolidação ponta a ponta dessas capacidades.
-
-### 3.4 Evolução para Fase 2 e decisões de integração — JC0021 a JC0029
-
-Entram capacidades mais ricas e decisões necessárias para o restante do TCC:
-
-- spike/ADR de integração do RPG Paper Maker;
-- cadastro público;
-- múltiplos PDFs como produção de etapa;
-- Fase 2 completa;
-- Quill Delta como representação de texto rico;
-- gamificação como dona do XP;
-- estratégia de geração/exportação do artigo;
-- rastreabilidade entre requisitos e implementação;
-- decisão de turma como dona do vínculo professor-aluno.
+A auditoria final mostrou que as capacidades individuais da Fase 2 existem, mas a navegação ainda não percorre as três produções de forma sequencial. Por isso `JC0024` foi reaberta como `PARCIAL` e depende de `JC0075`.
 
 ### 3.5 Turmas e autorização real — JC0030 a JC0032
 
-O vínculo professor-aluno deixa de ser apenas uma suposição e passa a ser domínio explícito:
+Turma/matrícula passam a ser fonte de verdade do vínculo. Fila de avaliação, download e jornada passam a respeitar o professor responsável e o estado de aluno sem turma.
 
-- turma e matrícula;
-- uma matrícula ativa por aluno;
-- proteção da fila, avaliação e download;
-- bloqueio da jornada sem turma;
-- telas de gestão e estado `ALUNO_SEM_TURMA`.
+### 3.6 Governança e documentação — JC0033 a JC0035 e JC0070
 
-### 3.6 Governança do repositório — JC0033 a JC0035 e JC0070
+Inclui `AGENTS.md`, backlog canônico, templates de issue, README principal e mapa da documentação.
 
-Esse bloco não adiciona funcionalidade de negócio. Ele torna o projeto sustentável e revisável:
+### 3.7 Funcionalidades macro pendentes — JC0036 a JC0042
 
-- `AGENTS.md`;
-- backlog histórico canônico;
-- templates de issues;
-- README principal e índice da documentação.
+Reúne missão real, Fases 3–5, Biblioteca, Comunidade e conta/configurações. As iniciativas maiores foram decompostas em tarefas menores para implementação revisável.
 
-### 3.7 Próximas funcionalidades macro — JC0036 a JC0042
+### 3.8 Lacunas funcionais e RNFs — JC0043 a JC0051 e JC0071 a JC0075
 
-São as iniciativas maiores ainda pendentes:
-
-- integração real das missões;
-- Fases 3, 4 e 5;
-- Biblioteca;
-- Comunidade;
-- Conta/configurações.
-
-As iniciativas grandes foram decompostas em tarefas menores mais adiante no backlog.
-
-### 3.8 Lacunas funcionais e requisitos não funcionais — JC0043 a JC0051, JC0071 e JC0072
-
-Aqui ficam comportamentos já previstos, mas ainda não comprovados ou concluídos:
-
-- notificação após avaliação;
-- revisita de fase;
-- compatibilidade entre navegadores;
-- responsividade mínima;
-- desempenho de transição;
-- HTTPS;
-- 100 usuários simultâneos;
-- disponibilidade;
-- backup/restore de banco + filesystem;
-- consistência visual em todas as telas;
-- persistência segura das escolhas/resultados das missões.
+Inclui notificação após avaliação, revisita, compatibilidade de navegador, responsividade, desempenho, HTTPS, carga, disponibilidade, backup/restore, consistência visual, resultado das missões, dicas contextuais, ação de continuar e progressão entre múltiplas produções.
 
 ### 3.9 Biblioteca — JC0052 a JC0057
 
-`JC0040` funciona como iniciativa macro. A implementação foi decomposta em:
-
-- publicação/organização;
-- edição/visibilidade/remoção;
-- catálogo/busca/download;
-- recomendações;
-- vídeo embutido;
-- estatísticas.
+`JC0040` é a iniciativa macro. As fatias são publicação/organização, administração/visibilidade, catálogo/busca/download, recomendação, vídeo e estatísticas.
 
 ### 3.10 Comunidade — JC0058 a JC0061
 
-`JC0041` funciona como iniciativa macro. A implementação foi decomposta em:
+`JC0041` é a iniciativa macro. As fatias são postagens, comentários, moderação e editor/fixação/limites.
 
-- postagem/listagem/detalhe;
-- comentários;
-- exclusão/moderação;
-- editor, limite e fixação.
+### 3.11 Conta — JC0062 a JC0065
 
-### 3.11 Conta do usuário — JC0062 a JC0065
-
-`JC0042` funciona como iniciativa macro. A implementação foi decomposta em:
-
-- recuperação de senha;
-- dados de perfil;
-- foto;
-- alteração de senha autenticada.
+`JC0042` é a iniciativa macro. As fatias são recuperação de senha, dados de perfil, foto e troca de senha autenticada.
 
 ### 3.12 Artigo final — JC0066 a JC0069
 
-`JC0039` funciona como iniciativa macro. A implementação foi decomposta em:
+`JC0039` é a iniciativa macro. As fatias são montagem a partir do valor do momento, Delta → LaTeX seguro, pacote para Overleaf e submissão/avaliação/conclusão.
 
-- montagem do artigo a partir do valor do momento;
-- conversão segura Delta → LaTeX;
-- geração de pacote para Overleaf;
-- submissão, avaliação e conclusão formal da jornada.
+## 4. ADRs e backlog
 
-## 4. ADRs e relação com o backlog
-
-| ADR | Decisão | Issue principal |
+| ADR | Decisão | Issues relacionadas |
 |---|---|---|
-| ADR-001 | Estratégia de geração/exportação LaTeX | JC0027 / JC0039 / JC0066–JC0069 |
-| ADR-002 | Integração do RPG Paper Maker por iframe/postMessage | JC0021 / JC0036 / JC0072 |
-| ADR-003 | Armazenamento de arquivos em filesystem local | JC0014 / JC0051 |
-| ADR-004 | Delta como formato canônico do texto rico | JC0025 / JC0067 |
-| ADR-005 | Gamificação como dona do XP | JC0026 / JC0072 |
+| ADR-001 | Estratégia de geração/exportação LaTeX | JC0027, JC0039, JC0066–JC0069 |
+| ADR-002 | RPG Paper Maker por iframe/postMessage | JC0021, JC0036, JC0072 |
+| ADR-003 | Arquivos em filesystem local | JC0014, JC0051 |
+| ADR-004 | Delta como formato canônico do texto rico | JC0025, JC0067 |
+| ADR-005 | Gamificação como dona do XP | JC0026, JC0072 |
 | ADR-006 | Turma como dona do vínculo professor-aluno | JC0029–JC0032 |
 | ADR-007 | Monólito modular | JC0005 |
 
-Nem toda issue arquitetural precisa gerar um ADR. Um novo ADR só deve ser criado quando a decisão for duradoura, possuir alternativas relevantes e afetar a evolução do sistema.
+Nem toda tarefa técnica precisa de ADR. Um ADR é indicado quando a decisão é duradoura, possui alternativas relevantes e afeta a evolução do sistema.
 
 ## 5. Cobertura dos requisitos originais
 
-O backlog foi revisado para que todos os RF01–RF65 e RNF01–RNF16 tenham uma issue funcional, documental ou de validação relacionada.
+A auditoria final cruzou RF01–RF65 e RNF01–RNF16 com o código e com as issues. Requisitos coesos permanecem agrupados em fatias verticais, mas lacunas que estavam escondidas foram explicitadas.
 
-Alguns requisitos são atendidos por uma fatia maior em vez de uma issue exclusiva. Exemplos:
+Exemplos de rastreabilidade:
 
-- RF09–RF15 → jornada/Fases 1–5;
-- RF20–RF32 → submissão, texto rico, arquivos e avaliação;
-- RF33–RF36 → gamificação;
-- RF37–RF56 → Biblioteca;
-- RF42–RF47 e RF61–RF65 → Comunidade;
+- RF01–RF05 → JC0007, JC0022 e JC0042/JC0062–JC0065;
+- RF06–RF08 → JC0026;
+- RF09–RF10 e RF12–RF15 → JC0010 e fases;
+- RF11 → JC0074;
+- RF16–RF19 → JC0036 e JC0072;
+- RF20–RF21 e RF23–RF24 → fluxo de submissão/escrita já implementado;
+- RF22 → JC0073;
+- RF25 → JC0075 e JC0024;
+- RF26–RF32 → JC0012, JC0013, JC0020 e JC0043;
+- RF33–RF36 → JC0026;
+- RF37–RF41 e RF50–RF56 → JC0040 e JC0052–JC0057;
+- RF42–RF47 e RF61–RF65 → JC0041 e JC0058–JC0061;
+- RF48 e RF57–RF60 → JC0042 e JC0062–JC0065;
+- RF49 → JC0044;
 - RNF01 → JC0071;
+- RNF02–RNF03 → fluxos/steppers e feedback já implementados, com validação visual em JC0071;
 - RNF04 → JC0036;
 - RNF05 → JC0047;
+- RNF06 → JC0052;
+- RNF07–RNF08 e RNF10 → JC0007;
 - RNF09 → JC0048;
 - RNF11 → JC0045;
 - RNF12 → JC0046;
+- RNF13 → JC0005/ADR-007;
+- RNF14 → JC0009 e JC0073;
 - RNF15 → JC0050;
 - RNF16 → JC0049.
 
-A rastreabilidade detalhada deve continuar nos corpos das issues e nos documentos de requisitos.
+## 6. Critério para fechar uma issue histórica
 
-## 6. Critério para considerar o histórico concluído
+Uma issue retroativa só deve ficar `completed` quando existir evidência suficiente para seus critérios: código/testes, migration, ADR, commit/PR ou artefato histórico adequado ao tipo de tarefa.
 
-Uma issue retroativa pode ficar fechada como `completed` quando existir evidência suficiente para sustentar seus critérios, por exemplo:
+Requisito ou protótipo isolado não é evidência de implementação.
 
-- código e testes;
-- migration;
-- ADR aceito;
-- commit ou PR histórico;
-- documentação/protótipo original quando a tarefa for documental.
+A reabertura de `JC0024` durante esta reconstrução é intencional: os componentes técnicos da Fase 2 existem, mas a navegação atual fica presa à primeira etapa, portanto chamar a fase inteira de concluída seria impreciso.
 
-Uma issue não deve ser fechada apenas porque a tela aparece no protótipo ou porque o requisito existe.
+## 7. Novas issues
 
-## 7. Convenção para novas issues
+Novas tarefas continuam após `JC0075`.
 
-Novas issues devem continuar a sequência após o maior `JCxxxx` existente.
+Histórias funcionais usam `Como / Quero / Para` quando isso expressa valor de usuário. Tarefas técnicas, ADRs, modelagens e validações de RNF usam objetivo/contexto/entregáveis sem forçar uma história artificial.
 
-Histórias funcionais usam `Como / Quero / Para` quando isso ajuda a expressar valor de usuário. Tarefas técnicas, ADRs, modelagens e validações de RNF devem usar objetivo, contexto, entregáveis e critérios de validação sem forçar uma história artificial.
-
-Toda issue deve conter, quando aplicável:
+Toda issue deve incluir, quando aplicável:
 
 - situação;
 - contexto;
-- requisitos RF/RNF relacionados;
+- RF/RNF relacionados;
 - escopo e fora de escopo;
 - critérios de aceitação verificáveis;
 - critérios/cenários de teste;
 - dependências;
 - referências a protótipos, ADRs, código, migrations ou commits.
 
-## 8. Atualização do documento
+## 8. Atualização deste documento
 
-Este arquivo deve ser atualizado quando:
+Atualize este índice quando uma issue for concluída, surgir uma nova decisão arquitetural, um requisito original for formalmente alterado, uma nova capacidade entrar no backlog ou uma divergência relevante entre documentação e código for identificada.
 
-- uma issue pendente for concluída;
-- surgir nova decisão arquitetural;
-- requisito original for formalmente alterado;
-- nova capacidade for adicionada ao backlog;
-- uma divergência relevante entre documentação e código for identificada.
-
-A sequência `JCxxxx` deve permanecer estável depois que uma issue for publicada. Não reutilizar identificadores cancelados nem renumerar tarefas antigas apenas para refletir o número interno do GitHub.
+A sequência `JCxxxx` permanece estável; não renumerar tarefas antigas para acompanhar o número interno do GitHub.
