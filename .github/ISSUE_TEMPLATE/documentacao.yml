@@ -1,0 +1,72 @@
+name: Documentação / ADR / Modelagem
+description: Registro histórico, especificação, diagrama, decisão arquitetural ou documentação acadêmica
+title: "JC____ — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O título deve seguir `JC0001 — Nome da entrega`, usando o próximo identificador disponível.
+        Descreva o artefato ou decisão de forma legível no backlog. Não use prefixos de commit como `docs:`, `chore:` ou `refactor:`.
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - DOCUMENTACAO
+        - DECISAO / ADR
+        - MODELAGEM
+        - PROTOTIPACAO
+        - RASTREABILIDADE
+    validations:
+      required: true
+
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que precisa ficar registrado e por quê.
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto histórico
+      description: Informe se o artefato antecede o código atual, documenta decisão já adotada ou descreve trabalho futuro.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fontes
+    attributes:
+      label: Fontes
+      description: Requisitos originais, diagramas, protótipos, ADRs, código ou commits usados como evidência.
+    validations:
+      required: true
+
+  - type: textarea
+    id: entregaveis
+    attributes:
+      label: Entregáveis
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceitação
+      placeholder: |
+        - [ ] O documento diferencia planejado, decidido, implementado e pendente quando necessário.
+        - [ ] As referências são rastreáveis.
+    validations:
+      required: true
+
+  - type: textarea
+    id: validacao
+    attributes:
+      label: Critérios de validação
+      description: Como comprovar que o documento/modelagem está correto e consistente.

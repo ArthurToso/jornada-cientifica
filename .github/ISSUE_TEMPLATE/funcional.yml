@@ -1,0 +1,92 @@
+name: História funcional
+description: Nova capacidade ou fatia vertical ligada a um fluxo de usuário
+title: "JC____ — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O título deve seguir `JC0001 — Nome da funcionalidade`, usando o próximo identificador disponível.
+        Descreva a capacidade em linguagem de backlog. Não use prefixos de commit como `feat(...)`, `fix(...)`, `docs:` ou `chore:`.
+
+  - type: dropdown
+    id: situacao
+    attributes:
+      label: Situação
+      options:
+        - PENDENTE
+        - PARCIAL
+        - CONCLUIDO (histórico)
+    validations:
+      required: true
+
+  - type: textarea
+    id: historia
+    attributes:
+      label: História
+      description: Use Como / Quero / Para quando fizer sentido.
+      placeholder: |
+        Como aluno
+        Quero submeter minha produção
+        Para receber avaliação do professor
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Explique por que a capacidade existe e em qual fluxo ela se encaixa.
+    validations:
+      required: true
+
+  - type: input
+    id: requisitos
+    attributes:
+      label: Requisitos relacionados
+      placeholder: "RF24, RF27, RNF14"
+
+  - type: textarea
+    id: escopo
+    attributes:
+      label: Escopo
+      placeholder: |
+        Inclui:
+        - ...
+
+        Fora de escopo:
+        - ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceitação
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: testes
+    attributes:
+      label: Critérios e cenários de teste
+      placeholder: |
+        - [ ] Caminho feliz: ...
+        - [ ] Erro/autorização: ...
+        - [ ] Regra de domínio: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependências
+      description: Issues, ADRs, módulos, migrations ou capacidades anteriores.
+
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Requisitos, protótipos, ADRs, arquivos de código, commits ou diagramas.
