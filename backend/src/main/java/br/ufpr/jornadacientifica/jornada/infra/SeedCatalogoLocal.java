@@ -79,7 +79,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 100);
         criarFaseSeNaoExistir(
                 4,
-                "Arquiteto de Testes",
+                "Arquiteto de Teses",
                 "Montagem da estrutura completa do artigo.",
                 150,
                 150);
