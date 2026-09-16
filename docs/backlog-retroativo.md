@@ -75,7 +75,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0035 | #46 | DOCUMENTACAO | Padrão de criação e descrição das issues |
 | JC0036 | #47 | PENDENTE | Missões interativas com RPG Paper Maker |
 | JC0037 | #48 | PENDENTE | Fase 3 — Mestre em Metodologia |
-| JC0038 | #49 | PENDENTE | Fase 4 — Arquiteto de Teses |
+| JC0038 | #49 | PENDENTE | Fase 4 — Arquiteto de Testes |
 | JC0039 | #50 | PENDENTE | Fase 5 — Criador de Artigos e exportação final |
 | JC0040 | #51 | PENDENTE | Biblioteca de materiais de apoio |
 | JC0041 | #52 | PENDENTE | Comunidade e fórum de discussões |

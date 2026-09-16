@@ -76,14 +76,14 @@ A introdução apresenta o stepper `Jogar Missão → Escrever a Metodologia →
 
 A fase existe no catálogo/trilha, mas ainda não possui implementação funcional completa das etapas.
 
-## 6. Fase 4 — Arquiteto de Teses
+## 6. Fase 4 — Arquiteto de Testes
 
 - `Introdução - Fase 4 - Arquiteto de Testes.pdf`
 - `Missão Interativa - Arquiteto de Testes.pdf`
 - `Tarefa - Fase 4_ Arquiteto de Testes.pdf`
 - `Feedback - Fase 4_ Arquiteto de Testes.pdf`
 
-> Observação: alguns nomes de arquivos usam "Arquiteto de Testes", enquanto o restante da documentação do projeto usa "Arquiteto de Teses". Tratar como divergência histórica de protótipo/nomenclatura; não renomear requisito ou domínio silenciosamente.
+> Observação: o nome oficial da fase é "Arquiteto de Testes", confirmado no material do professor. Versões anteriores da documentação e do código usavam "Arquiteto de Teses"; a nomenclatura foi padronizada.
 
 ## 7. Fase 5 — O Criador de Artigos
 
