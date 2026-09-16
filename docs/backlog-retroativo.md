@@ -8,7 +8,7 @@ O objetivo não é afirmar que este backlog existia desde o primeiro commit, mas
 
 ### Identificador canônico
 
-Todas as tarefas usam `JC0001`, `JC0002`, ... O número interno do GitHub (`#24`, `#1` etc.) não representa a ordem histórica.
+Todas as tarefas usam `JC0001`, `JC0002`, ... O número interno do GitHub (`#12`, `#86` etc.) não representa a ordem histórica.
 
 O identificador `JCxxxx` é estável e não deve ser reutilizado ou renumerado depois da publicação da issue.
 
@@ -38,81 +38,81 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 
 | ID | GitHub | Situação | Entrega |
 |---|---:|---|---|
-| JC0001 | #24 | CONCLUIDO | Visão do produto, atores e objetivos da Jornada Científica |
-| JC0002 | #1 | DOCUMENTACAO | Requisitos funcionais e não funcionais da versão inicial |
-| JC0003 | #2 | DOCUMENTACAO | Modelagem inicial e diagramas do sistema |
-| JC0004 | #3 | DOCUMENTACAO | Protótipos e fluxos de experiência do usuário |
-| JC0005 | #5 | DECISAO / revisão | Arquitetura do backend em monólito modular |
-| JC0006 | #6 | CONCLUIDO | Estrutura base do projeto e ambiente local |
-| JC0007 | #7 | CONCLUIDO | Autenticação, sessão e controle de acesso por perfil |
-| JC0008 | #25 | CONCLUIDO | Contratos públicos e comunicação entre módulos |
-| JC0009 | #26 | CONCLUIDO | Catálogo configurável de fases e etapas |
-| JC0010 | #8 | CONCLUIDO | Trilha de aprendizagem e progressão do aluno |
-| JC0011 | #27 | CONCLUIDO | Orientações do professor por fase |
-| JC0012 | #9 | CONCLUIDO | Submissões versionadas e histórico de produções |
-| JC0013 | #28 | CONCLUIDO | Avaliação do professor e regra de valor do momento |
-| JC0014 | #10 | CONCLUIDO | Gestão e proteção de arquivos acadêmicos |
-| JC0015 | #29 | CONCLUIDO | Fluxo da Fase 1 para aluno e professor |
-| JC0016 | #30 | CONCLUIDO | Experiência completa da Fase 1 no frontend |
-| JC0017 | #31 | CONCLUIDO | Ambiente de demonstração e reset reproduzível |
-| JC0018 | #32 | CONCLUIDO | Múltiplos anexos nas orientações das fases |
-| JC0019 | #13 | CONCLUIDO | Fase 1 — Aprendiz de Título |
-| JC0020 | #33 | CONCLUIDO | Histórico de avaliações em formato de conversa |
-| JC0021 | #34 | DECISAO | Estratégia de integração das missões com RPG Paper Maker |
-| JC0022 | #35 | CONCLUIDO | Cadastro público de alunos |
-| JC0023 | #36 | CONCLUIDO | Artigos de referência em PDF na Fase 2 |
-| JC0024 | #14 | PARCIAL | Fase 2 — Introdução e Fundamentação Teórica |
-| JC0025 | #37 | CONCLUIDO / DECISAO | Produção de texto rico para Introdução e Fundamentação Teórica |
-| JC0026 | #11 | CONCLUIDO / DECISAO | XP, níveis, emblemas e conquistas do aluno |
+| JC0001 | #12 | CONCLUIDO | Visão do produto, atores e objetivos da Jornada Científica |
+| JC0002 | #13 | DOCUMENTACAO | Requisitos funcionais e não funcionais da versão inicial |
+| JC0003 | #14 | DOCUMENTACAO | Modelagem inicial e diagramas do sistema |
+| JC0004 | #15 | DOCUMENTACAO | Protótipos e fluxos de experiência do usuário |
+| JC0005 | #16 | DECISAO / revisão | Arquitetura do backend em monólito modular |
+| JC0006 | #17 | CONCLUIDO | Estrutura base do projeto e ambiente local |
+| JC0007 | #18 | CONCLUIDO | Autenticação, sessão e controle de acesso por perfil |
+| JC0008 | #19 | CONCLUIDO | Contratos públicos e comunicação entre módulos |
+| JC0009 | #20 | CONCLUIDO | Catálogo configurável de fases e etapas |
+| JC0010 | #21 | CONCLUIDO | Trilha de aprendizagem e progressão do aluno |
+| JC0011 | #22 | CONCLUIDO | Orientações do professor por fase |
+| JC0012 | #23 | CONCLUIDO | Submissões versionadas e histórico de produções |
+| JC0013 | #24 | CONCLUIDO | Avaliação do professor e regra de valor do momento |
+| JC0014 | #25 | CONCLUIDO | Gestão e proteção de arquivos acadêmicos |
+| JC0015 | #26 | CONCLUIDO | Fluxo da Fase 1 para aluno e professor |
+| JC0016 | #27 | CONCLUIDO | Experiência completa da Fase 1 no frontend |
+| JC0017 | #28 | CONCLUIDO | Ambiente de demonstração e reset reproduzível |
+| JC0018 | #29 | CONCLUIDO | Múltiplos anexos nas orientações das fases |
+| JC0019 | #30 | CONCLUIDO | Fase 1 — Aprendiz de Título |
+| JC0020 | #31 | CONCLUIDO | Histórico de avaliações em formato de conversa |
+| JC0021 | #32 | DECISAO | Estratégia de integração das missões com RPG Paper Maker |
+| JC0022 | #33 | CONCLUIDO | Cadastro público de alunos |
+| JC0023 | #34 | CONCLUIDO | Artigos de referência em PDF na Fase 2 |
+| JC0024 | #35 | PARCIAL | Fase 2 — Introdução e Fundamentação Teórica |
+| JC0025 | #36 | CONCLUIDO / DECISAO | Produção de texto rico para Introdução e Fundamentação Teórica |
+| JC0026 | #37 | CONCLUIDO / DECISAO | XP, níveis, emblemas e conquistas do aluno |
 | JC0027 | #38 | DECISAO | Estratégia de geração e exportação do artigo final |
 | JC0028 | #39 | CONCLUIDO | Rastreabilidade entre requisitos e funcionalidades implementadas |
 | JC0029 | #40 | DECISAO | Regras de matrícula e responsabilidade de avaliação |
-| JC0030 | #12 | CONCLUIDO | Turmas, matrículas e vínculo entre professor e aluno |
-| JC0031 | #41 | CONCLUIDO | Proteção de avaliações e arquivos pelo vínculo professor-aluno |
-| JC0032 | #42 | CONCLUIDO | Gestão de turmas e experiência do aluno sem turma |
-| JC0033 | #4 | DOCUMENTACAO | Guia operacional para agentes e automações do repositório |
-| JC0034 | #22 | DOCUMENTACAO | Backlog histórico e rastreabilidade do projeto |
-| JC0035 | #23 | DOCUMENTACAO | Padrão de criação e descrição das issues |
-| JC0036 | #15 | PENDENTE | Missões interativas com RPG Paper Maker |
-| JC0037 | #16 | PENDENTE | Fase 3 — Mestre em Metodologia |
-| JC0038 | #17 | PENDENTE | Fase 4 — Arquiteto de Teses |
-| JC0039 | #18 | PENDENTE | Fase 5 — Criador de Artigos e exportação final |
-| JC0040 | #19 | PENDENTE | Biblioteca de materiais de apoio |
-| JC0041 | #20 | PENDENTE | Comunidade e fórum de discussões |
-| JC0042 | #21 | PENDENTE | Recuperação de senha e configurações da conta |
-| JC0043 | #43 | PENDENTE | Notificação ao aluno após avaliação da submissão |
-| JC0044 | #44 | PARCIAL | Revisita de fases concluídas sem perda de progresso |
-| JC0045 | #45 | PENDENTE | Compatibilidade com navegadores modernos |
-| JC0046 | #46 | PARCIAL | Responsividade e uso em telas desktop a partir de 1280px |
-| JC0047 | #47 | PENDENTE | Desempenho das transições entre telas e etapas |
-| JC0048 | #48 | PENDENTE | Comunicação segura via HTTPS no ambiente implantado |
-| JC0049 | #49 | PENDENTE | Capacidade para 100 usuários simultâneos |
-| JC0050 | #50 | PENDENTE | Disponibilidade e monitoramento durante o período letivo |
-| JC0051 | #51 | PENDENTE | Backup e restauração consistentes de banco e arquivos |
-| JC0052 | #52 | PENDENTE | Publicação e organização de materiais na Biblioteca |
-| JC0053 | #53 | PENDENTE | Edição, visibilidade e remoção de materiais da Biblioteca |
-| JC0054 | #54 | PENDENTE | Catálogo, busca e download de materiais para o aluno |
-| JC0055 | #55 | PENDENTE | Materiais recomendados de acordo com a fase atual |
-| JC0056 | #56 | PENDENTE | Visualização de vídeos diretamente na Biblioteca |
-| JC0057 | #57 | PENDENTE | Estatísticas de acesso aos materiais da Biblioteca |
-| JC0058 | #58 | PENDENTE | Criação, listagem e leitura de postagens da Comunidade |
-| JC0059 | #59 | PENDENTE | Comentários nas postagens da Comunidade |
-| JC0060 | #60 | PENDENTE | Exclusão e moderação de conteúdo da Comunidade |
-| JC0061 | #61 | PENDENTE | Editor, limite de conteúdo e postagens fixadas na Comunidade |
-| JC0062 | #62 | PENDENTE | Recuperação de senha por e-mail |
-| JC0063 | #63 | PENDENTE | Edição dos dados de perfil do usuário |
-| JC0064 | #64 | PENDENTE | Foto de perfil do usuário |
-| JC0065 | #65 | PENDENTE | Alteração de senha pelo usuário autenticado |
-| JC0066 | #66 | PENDENTE | Montagem do artigo final a partir das produções da jornada |
-| JC0067 | #67 | PENDENTE | Conversão segura do texto rico para LaTeX |
-| JC0068 | #68 | PENDENTE | Exportação do artigo em pacote compatível com Overleaf |
-| JC0069 | #69 | PENDENTE | Submissão, avaliação e conclusão do artigo final |
-| JC0070 | #70 | DOCUMENTACAO | Documentação de entrada e mapa do repositório |
-| JC0071 | #71 | PARCIAL | Consistência visual e componentes compartilhados da interface |
-| JC0072 | #72 | PENDENTE | Registro das escolhas e resultado das missões interativas |
-| JC0073 | #81 | PARCIAL | Dicas contextuais durante a tarefa de escrita |
-| JC0074 | #82 | PARCIAL | Retomar a fase em andamento pelo dashboard |
-| JC0075 | #83 | PARCIAL | Progressão sequencial entre múltiplas produções da fase |
+| JC0030 | #41 | CONCLUIDO | Turmas, matrículas e vínculo entre professor e aluno |
+| JC0031 | #42 | CONCLUIDO | Proteção de avaliações e arquivos pelo vínculo professor-aluno |
+| JC0032 | #43 | CONCLUIDO | Gestão de turmas e experiência do aluno sem turma |
+| JC0033 | #44 | DOCUMENTACAO | Guia operacional para agentes e automações do repositório |
+| JC0034 | #45 | DOCUMENTACAO | Backlog histórico e rastreabilidade do projeto |
+| JC0035 | #46 | DOCUMENTACAO | Padrão de criação e descrição das issues |
+| JC0036 | #47 | PENDENTE | Missões interativas com RPG Paper Maker |
+| JC0037 | #48 | PENDENTE | Fase 3 — Mestre em Metodologia |
+| JC0038 | #49 | PENDENTE | Fase 4 — Arquiteto de Teses |
+| JC0039 | #50 | PENDENTE | Fase 5 — Criador de Artigos e exportação final |
+| JC0040 | #51 | PENDENTE | Biblioteca de materiais de apoio |
+| JC0041 | #52 | PENDENTE | Comunidade e fórum de discussões |
+| JC0042 | #53 | PENDENTE | Recuperação de senha e configurações da conta |
+| JC0043 | #54 | PENDENTE | Notificação ao aluno após avaliação da submissão |
+| JC0044 | #55 | PARCIAL | Revisita de fases concluídas sem perda de progresso |
+| JC0045 | #56 | PENDENTE | Compatibilidade com navegadores modernos |
+| JC0046 | #57 | PARCIAL | Responsividade e uso em telas desktop a partir de 1280px |
+| JC0047 | #58 | PENDENTE | Desempenho das transições entre telas e etapas |
+| JC0048 | #59 | PENDENTE | Comunicação segura via HTTPS no ambiente implantado |
+| JC0049 | #60 | PENDENTE | Capacidade para 100 usuários simultâneos |
+| JC0050 | #61 | PENDENTE | Disponibilidade e monitoramento durante o período letivo |
+| JC0051 | #62 | PENDENTE | Backup e restauração consistentes de banco e arquivos |
+| JC0052 | #63 | PENDENTE | Publicação e organização de materiais na Biblioteca |
+| JC0053 | #64 | PENDENTE | Edição, visibilidade e remoção de materiais da Biblioteca |
+| JC0054 | #65 | PENDENTE | Catálogo, busca e download de materiais para o aluno |
+| JC0055 | #66 | PENDENTE | Materiais recomendados de acordo com a fase atual |
+| JC0056 | #67 | PENDENTE | Visualização de vídeos diretamente na Biblioteca |
+| JC0057 | #68 | PENDENTE | Estatísticas de acesso aos materiais da Biblioteca |
+| JC0058 | #69 | PENDENTE | Criação, listagem e leitura de postagens da Comunidade |
+| JC0059 | #70 | PENDENTE | Comentários nas postagens da Comunidade |
+| JC0060 | #71 | PENDENTE | Exclusão e moderação de conteúdo da Comunidade |
+| JC0061 | #72 | PENDENTE | Editor, limite de conteúdo e postagens fixadas na Comunidade |
+| JC0062 | #73 | PENDENTE | Recuperação de senha por e-mail |
+| JC0063 | #74 | PENDENTE | Edição dos dados de perfil do usuário |
+| JC0064 | #75 | PENDENTE | Foto de perfil do usuário |
+| JC0065 | #76 | PENDENTE | Alteração de senha pelo usuário autenticado |
+| JC0066 | #77 | PENDENTE | Montagem do artigo final a partir das produções da jornada |
+| JC0067 | #78 | PENDENTE | Conversão segura do texto rico para LaTeX |
+| JC0068 | #79 | PENDENTE | Exportação do artigo em pacote compatível com Overleaf |
+| JC0069 | #80 | PENDENTE | Submissão, avaliação e conclusão do artigo final |
+| JC0070 | #81 | DOCUMENTACAO | Documentação de entrada e mapa do repositório |
+| JC0071 | #82 | PARCIAL | Consistência visual e componentes compartilhados da interface |
+| JC0072 | #83 | PENDENTE | Registro das escolhas e resultado das missões interativas |
+| JC0073 | #84 | PARCIAL | Dicas contextuais durante a tarefa de escrita |
+| JC0074 | #85 | PARCIAL | Retomar a fase em andamento pelo dashboard |
+| JC0075 | #86 | PARCIAL | Progressão sequencial entre múltiplas produções da fase |
 
 ## 3. Evolução do projeto
 
