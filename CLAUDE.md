@@ -28,7 +28,7 @@ O aluno percorre 5 fases. Cada fase combina:
 | 1 | Aprendiz de Título | Título do artigo |
 | 2 | Especialista em Introdução e Fundamentação Teórica | 3+ PDFs de artigos relacionados, Introdução, Fundamentação |
 | 3 | Mestre em Metodologia | Seção de Metodologia |
-| 4 | Arquiteto de Teses | Estrutura completa do artigo |
+| 4 | Arquiteto de Testes | Estrutura completa do artigo |
 | 5 | Boss Fight: O Criador de Artigos | Artigo final, exportado em LaTeX |
 
 ---
