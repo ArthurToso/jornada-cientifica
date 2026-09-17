@@ -1,7 +1,9 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
 import br.ufpr.jornadacientifica.jornada.api.evento.FaseConcluidaEvent;
+import br.ufpr.jornadacientifica.jornada.dominio.EstadoProgressoEtapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.ProgressoEtapa;
@@ -20,6 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -151,6 +154,42 @@ class ProgressoEtapaServiceTest {
         verify(eventPublisher).publishEvent(any(FaseConcluidaEvent.class));
     }
 
+    @Test
+    void deveAceitarEnvioNaPrimeiraEtapaDaFase() {
+        progressosDaJornada();
+
+        progressoEtapaService.registrarEnvio(jornadaId, primeiraEtapa.getId());
+
+        ArgumentCaptor<ProgressoEtapa> captor = ArgumentCaptor.forClass(ProgressoEtapa.class);
+        verify(progressoEtapaRepository).save(captor.capture());
+        assertThat(captor.getValue().getEstado()).isEqualTo(EstadoProgressoEtapa.EM_ANALISE);
+    }
+
+    /**
+     * RF25: a etapa seguinte nao pode ser iniciada antes da anterior. A recusa vem com
+     * codigo, que e o contrato que a tela usa para distinguir este 409 dos outros.
+     */
+    @Test
+    void deveRecusarEnvioNaSegundaEtapaAntesDaPrimeira() {
+        progressosDaJornada();
+
+        assertThatThrownBy(() -> progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId()))
+                .isInstanceOf(ConflitoDeEstadoException.class)
+                .hasFieldOrPropertyWithValue("codigo", "ETAPA_BLOQUEADA");
+
+        verify(progressoEtapaRepository, never()).save(any(ProgressoEtapa.class));
+    }
+
+    @Test
+    void deveAceitarEnvioNaSegundaEtapaAssimQueAPrimeiraFoiEnviada() {
+        ProgressoEtapa progressoDaPrimeira = progressoEmAnalise(primeiraEtapa);
+        progressosDaJornada(progressoDaPrimeira);
+
+        progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId());
+
+        verify(progressoEtapaRepository).save(any(ProgressoEtapa.class));
+    }
+
     private Etapa criarEtapa(int ordem, String nome, int xpConclusao) {
         return new Etapa(
                 fase.getId(),
@@ -173,5 +212,14 @@ class ProgressoEtapaServiceTest {
     private void registrar(ProgressoEtapa progresso, Etapa etapa) {
         when(progressoEtapaRepository.findByJornadaIdAndEtapaId(jornadaId, etapa.getId()))
                 .thenReturn(Optional.of(progresso));
+    }
+
+    /**
+     * O progresso da jornada inteira, que e o que registrarEnvio consulta para montar a
+     * SequenciaDeEtapas e decidir se a etapa esta liberada. Etapa sem progresso aqui
+     * conta como NAO_INICIADA.
+     */
+    private void progressosDaJornada(ProgressoEtapa... progressos) {
+        when(progressoEtapaRepository.findByJornadaId(jornadaId)).thenReturn(List.of(progressos));
     }
 }

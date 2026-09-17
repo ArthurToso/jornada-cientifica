@@ -39,8 +39,9 @@ public class JornadaController {
     }
 
     /**
-     * Detalhe de uma fase: orientacao do professor com anexo, etapas, estado de cada
-     * etapa e progresso do aluno. RF10, RF13.
+     * Detalhe de uma fase: orientacao do professor com anexo, etapas em ordem, estado e
+     * liberacao de cada etapa, qual delas e a atual, e progresso do aluno.
+     * RF10, RF13, RF25.
      */
     @GetMapping("/fases/{faseId}")
     @PreAuthorize("hasRole('ALUNO')")

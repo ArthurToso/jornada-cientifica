@@ -1,0 +1,189 @@
+package br.ufpr.jornadacientifica.jornada.dominio;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * A regra de sequencia entre as etapas de uma fase (RF25). Teste de dominio puro: sem
+ * Spring, sem repository, sem banco.
+ */
+class SequenciaDeEtapasTest {
+
+    private final UUID jornadaId = UUID.randomUUID();
+    private final UUID faseId = UUID.randomUUID();
+
+    private Etapa artigos;
+    private Etapa introducao;
+    private Etapa fundamentacao;
+
+    @BeforeEach
+    void configurarFaseComTresEtapas() {
+        artigos = criarEtapa(1, "Artigos de Referência");
+        introducao = criarEtapa(2, "Introdução");
+        fundamentacao = criarEtapa(3, "Fundamentação Teórica");
+    }
+
+    @Test
+    void aPrimeiraEtapaDaFaseNasceLiberada() {
+        SequenciaDeEtapas sequencia = sequenciaCom();
+
+        assertThat(sequencia.liberada(artigos.getId())).isTrue();
+    }
+
+    @Test
+    void aFaseDeUmaEtapaSoContinuaFuncionandoComoAntes() {
+        Etapa titulo = criarEtapa(1, "Título do Artigo");
+        SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(List.of(titulo), List.of());
+
+        assertThat(sequencia.liberada(titulo.getId())).isTrue();
+        assertThat(sequencia.etapaAtual()).isEqualTo(titulo.getId());
+    }
+
+    @Test
+    void aSegundaEtapaFicaBloqueadaEnquantoAPrimeiraNaoFoiEnviada() {
+        SequenciaDeEtapas sequencia = sequenciaCom();
+
+        assertThat(sequencia.liberada(introducao.getId())).isFalse();
+        assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
+    }
+
+    @Test
+    void aSegundaEtapaLiberaAssimQueAPrimeiraEEnviada() {
+        SequenciaDeEtapas sequencia = sequenciaCom(enviada(artigos));
+
+        assertThat(sequencia.liberada(introducao.getId())).isTrue();
+    }
+
+    /**
+     * O ponto da regra: o aluno nao espera o professor. Com os artigos so entregues, a
+     * Introducao ja abre — a avaliacao humana e assincrona e pode demorar dias.
+     */
+    @Test
+    void aSegundaEtapaLiberaMesmoComAPrimeiraAindaEmAnalise() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
+
+        assertThat(progressoDosArtigos.getEstado()).isEqualTo(EstadoProgressoEtapa.EM_ANALISE);
+        assertThat(sequencia.liberada(introducao.getId())).isTrue();
+    }
+
+    @Test
+    void aSegundaEtapaContinuaLiberadaQuandoAPrimeiraPrecisaDeRevisao() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        progressoDosArtigos.solicitarRevisao();
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
+
+        assertThat(sequencia.liberada(introducao.getId())).isTrue();
+    }
+
+    @Test
+    void aTerceiraEtapaSegueBloqueadaQuandoSoAPrimeiraFoiEnviada() {
+        SequenciaDeEtapas sequencia = sequenciaCom(enviada(artigos));
+
+        assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
+    }
+
+    /**
+     * Regra 3 do CLAUDE.md: o aluno pode reabrir uma etapa ja aprovada. Como a liberacao
+     * olha "ja saiu de NAO_INICIADA" — e disso nao se volta —, reabrir a primeira nao
+     * pode fechar a porta de uma etapa em que o aluno ja estava trabalhando.
+     */
+    @Test
+    void reabrirAPrimeiraEtapaNaoRetrancaASegunda() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        progressoDosArtigos.aprovar();
+        progressoDosArtigos.registrarEnvio();
+        ProgressoEtapa progressoDaIntroducao = enviada(introducao);
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
+
+        assertThat(sequencia.liberada(introducao.getId())).isTrue();
+    }
+
+    @Test
+    void aEtapaAtualEAPrimeiraQuandoOAlunoAindaNaoFezNada() {
+        SequenciaDeEtapas sequencia = sequenciaCom();
+
+        assertThat(sequencia.etapaAtual()).isEqualTo(artigos.getId());
+    }
+
+    @Test
+    void aEtapaAtualPulaAsJaAprovadas() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        progressoDosArtigos.aprovar();
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
+
+        assertThat(sequencia.etapaAtual()).isEqualTo(introducao.getId());
+    }
+
+    /** Corrigir o que o professor apontou vem antes de seguir em frente. */
+    @Test
+    void aEtapaAtualVoltaParaAQuePrecisaDeRevisaoMesmoComAsSeguintesEnviadas() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        progressoDosArtigos.solicitarRevisao();
+        ProgressoEtapa progressoDaIntroducao = enviada(introducao);
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
+
+        assertThat(sequencia.etapaAtual()).isEqualTo(artigos.getId());
+    }
+
+    @Test
+    void naoHaEtapaAtualQuandoTodasForamAprovadas() {
+        SequenciaDeEtapas sequencia = sequenciaCom(aprovada(artigos), aprovada(introducao), aprovada(fundamentacao));
+
+        assertThat(sequencia.etapaAtual()).isNull();
+    }
+
+    @Test
+    void naoHaEtapaAtualNumaFaseSemEtapaCadastrada() {
+        SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(List.of(), List.of());
+
+        assertThat(sequencia.etapaAtual()).isNull();
+    }
+
+    @Test
+    void oEstadoDeUmaEtapaSemProgressoENaoIniciada() {
+        SequenciaDeEtapas sequencia = sequenciaCom();
+
+        assertThat(sequencia.estadoDe(artigos.getId())).isEqualTo(EstadoProgressoEtapa.NAO_INICIADA);
+    }
+
+    @Test
+    void perguntarPorEtapaDeOutraFaseEErroDeProgramacao() {
+        SequenciaDeEtapas sequencia = sequenciaCom();
+        UUID etapaDeOutraFase = UUID.randomUUID();
+
+        assertThatThrownBy(() -> sequencia.liberada(etapaDeOutraFase))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private SequenciaDeEtapas sequenciaCom(ProgressoEtapa... progressos) {
+        return SequenciaDeEtapas.de(List.of(artigos, introducao, fundamentacao), List.of(progressos));
+    }
+
+    private Etapa criarEtapa(int ordem, String nome) {
+        return new Etapa(faseId, ordem, nome, "Enunciado da etapa.", null, TipoProducao.TEXTO_RICO, 10, 200, 20);
+    }
+
+    private ProgressoEtapa enviada(Etapa etapa) {
+        ProgressoEtapa progresso = new ProgressoEtapa(jornadaId, etapa.getId());
+        progresso.registrarEnvio();
+        return progresso;
+    }
+
+    private ProgressoEtapa aprovada(Etapa etapa) {
+        ProgressoEtapa progresso = enviada(etapa);
+        progresso.aprovar();
+        return progresso;
+    }
+}

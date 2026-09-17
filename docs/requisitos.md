@@ -35,6 +35,7 @@ código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
 | RF13 | Detalhe da fase para o aluno: orientação do professor com anexos, etapas, estado de cada etapa e progresso — e a contraparte do professor, que publica esse conteúdo | `jornada`, `arquivo` | mesmas rotas de RF10 |
 | RF20 | Envio de arquivos (PDFs de artigos de referência) pelo aluno: um arquivo por requisição, e depois a submissão que os agrupa; inclui o download desses arquivos | `submissao`, `arquivo` | `POST /api/jornada/etapas/{etapaId}/arquivos`<br>`POST /api/jornada/etapas/{etapaId}/submissoes/arquivos`<br>`GET /api/arquivos/{arquivoId}` |
 | RF24 | Submete a produção escrita ou os arquivos do aluno para avaliação do professor, sempre criando uma nova versão | `submissao` | `POST /api/jornada/etapas/{etapaId}/submissoes`<br>`POST /api/jornada/etapas/{etapaId}/submissoes/arquivos` |
+| RF25 | Organiza a fase em sub-etapas sequenciais quando ela exige várias produções: o detalhe da fase diz qual etapa está liberada e qual é a atual, e o envio numa etapa ainda bloqueada é recusado com 409 (`codigo: ETAPA_BLOQUEADA`) | `jornada` | `GET /api/jornada/fases/{faseId}`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
 | RF26 | Fila de avaliação do professor: submissões aguardando parecer, as que esperam há mais tempo primeiro, com nome do aluno e tempo de espera — e a lista dos pareceres que ele já registrou | `submissao` | `GET /api/avaliacao/pendentes`<br>`GET /api/avaliacao/avaliadas` |
 | RF27 | Abre uma submissão específica com todo o histórico do aluno naquela etapa, para o professor avaliar a evolução, e registra o parecer | `submissao` | `GET /api/avaliacao/submissoes/{submissaoId}`<br>`POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
 | RF28 | O parecer aprova ou pede revisão e move o estado da etapa de acordo | `submissao` | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
@@ -66,9 +67,11 @@ Angular — não em controller. Estão aqui para o levantamento não perdê-los.
 O `CLAUDE.md` menciona a faixa **RF01–RF65**. Fora os listados acima, nenhum outro
 código aparece no repositório. Dois casos merecem registro:
 
-- **RF25** — citado no exemplo de Javadoc do `CLAUDE.md` (seção 6) e atribuído ao
-  endpoint de histórico em `docs/estado-da-implementacao.md`, mas **não existe em
-  nenhum Javadoc do código**. Ver RF69 na Parte 2.
+- **RF25** — resolvido em JC0075: o requisito original é a progressão sequencial entre as
+  produções de uma fase, e agora está anotado no Javadoc de
+  `JornadaController.obterDetalheDaFase` (ver a tabela 1.1). O que `CLAUDE.md` (seção 6) e
+  `docs/estado-da-implementacao.md` atribuíam a RF25 — o endpoint de histórico — continua
+  sendo outro requisito: ver RF69 na Parte 2.
 - **RNF04, RNF06, RNF14** — requisitos *não funcionais*, citados no `CLAUDE.md`, nos
   ADRs e no código (`tarefa-arquivos.ts`, `ArquivoController`). Fora do escopo desta
   tabela, que é só de RF.

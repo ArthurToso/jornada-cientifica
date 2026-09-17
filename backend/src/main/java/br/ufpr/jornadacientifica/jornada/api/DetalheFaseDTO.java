@@ -12,6 +12,11 @@ import java.util.UUID;
  * orientacaoTexto e nulo quando o professor ainda nao publicou a orientacao, e
  * anexos vem vazia. Cada anexo traz so o metadado — o conteudo vem de
  * GET /api/arquivos/{id}.
+ *
+ * etapaAtualId diz em qual etapa o aluno esta agora (RF25) e e o que a tela usa para
+ * decidir para onde o botao de acao leva. E nulo quando a fase nao tem etapa cadastrada
+ * ou quando todas ja foram aprovadas — nos dois casos nao ha proximo passo aqui dentro.
+ * Quem calcula e SequenciaDeEtapas; a tela nao refaz essa conta.
  */
 public record DetalheFaseDTO(
         UUID id,
@@ -25,5 +30,6 @@ public record DetalheFaseDTO(
         List<ArquivoDTO> anexos,
         List<EtapaNaFaseDTO> etapas,
         int totalEtapas,
-        int etapasAprovadas) {
+        int etapasAprovadas,
+        UUID etapaAtualId) {
 }
