@@ -8,7 +8,13 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { Arquivo, DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
-import { destinoDaFase1, passosDaFase1, telaDeProducao } from '../passos-da-fase';
+import {
+  destinoDaEtapa,
+  etapaAtualDaFase,
+  passosDaEtapa,
+  rotuloDaProducao,
+  telaDeProducao,
+} from '../passos-da-fase';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -33,10 +39,16 @@ export class FaseIntroducao implements OnInit {
   readonly erro = signal<string | null>(null);
   readonly baixandoAnexoId = signal<string | null>(null);
 
-  /** A Fase 1 tem uma etapa so ("Título do Artigo"); e ela que guia o stepper. */
-  readonly etapaPrincipal = computed<EtapaNaFase | null>(() => this.fase()?.etapas[0] ?? null);
+  /**
+   * A etapa que guia o stepper e o botao de acao: a que o backend diz ser a atual,
+   * nao a primeira da fase. Numa fase de varias producoes (a 2 tem tres), fixar a
+   * primeira deixaria o aluno preso nela para sempre.
+   */
+  readonly etapaPrincipal = computed<EtapaNaFase | null>(() => etapaAtualDaFase(this.fase()));
 
-  readonly passos = computed(() => passosDaFase1(this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'));
+  readonly passos = computed(() =>
+    passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
+  );
 
   ngOnInit(): void {
     const faseId = this.rota.snapshot.paramMap.get('faseId');
@@ -71,12 +83,12 @@ export class FaseIntroducao implements OnInit {
    */
   irParaProximoPasso(): void {
     const etapa = this.etapaPrincipal();
-    const destino = destinoDaFase1(etapa?.estado ?? 'NAO_INICIADA');
+    const destino = destinoDaEtapa(etapa?.estado ?? 'NAO_INICIADA');
     if (destino === 'missao') {
       this.irParaMissao();
       return;
     }
-    // destinoDaFase1 diz "produzir" ou "ver resultado"; qual e a TELA de producao
+    // destinoDaEtapa diz "produzir" ou "ver resultado"; qual e a TELA de producao
     // depende do formato que a etapa pede.
     if (destino === 'escrita' && etapa !== null) {
       this.irParaEtapa(telaDeProducao(etapa));
@@ -91,6 +103,11 @@ export class FaseIntroducao implements OnInit {
       return;
     }
     this.router.navigate(['/aluno/fases', fase.id, 'missao']);
+  }
+
+  /** Marca, na lista de etapas, em qual delas o aluno esta agora. */
+  ehEtapaAtual(etapa: EtapaNaFase): boolean {
+    return etapa.id === this.etapaPrincipal()?.id;
   }
 
   /** A missao continua acessivel depois que o aluno ja passou por ela. */
@@ -110,11 +127,7 @@ export class FaseIntroducao implements OnInit {
       return 'Enviar nova versão';
     }
     if (estado === 'EM_ANDAMENTO') {
-      const etapa = this.etapaPrincipal();
-      if (etapa !== null && etapa.tipoProducao === 'ARQUIVOS') {
-        return 'Enviar os artigos';
-      }
-      return 'Escrever o título';
+      return rotuloDaProducao(this.etapaPrincipal());
     }
     return 'Iniciar Missão';
   }

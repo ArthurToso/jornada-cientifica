@@ -10,7 +10,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
-import { passosDosArtigosDeReferencia } from '../passos-da-fase';
+import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size (RNF06). */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -75,7 +75,7 @@ export class TarefaArquivos implements OnInit {
   readonly proximaVersao = computed(() => (this.versaoAtual() ?? 0) + 1);
 
   readonly passos = computed(() =>
-    passosDosArtigosDeReferencia(this.etapa()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
   );
 
   /** Os que terminaram de subir. Sao esses que entram na submissão. */
@@ -95,7 +95,7 @@ export class TarefaArquivos implements OnInit {
 
   readonly rotuloDoEnvio = computed(() => {
     if (this.versaoAtual() === null) {
-      return 'Entregar artigos';
+      return 'Entregar';
     }
     return 'Enviar versão ' + this.proximaVersao();
   });

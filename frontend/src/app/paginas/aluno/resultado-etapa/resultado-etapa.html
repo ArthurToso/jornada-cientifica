@@ -6,7 +6,7 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else if (etapa(); as etapaCarregada) {
-  <h1 class="jc-titulo-tela">Avaliação de escrita</h1>
+  <h1 class="jc-titulo-tela">Avaliação: {{ etapaCarregada.nome }}</h1>
 
   <div class="jc-stepper-caixa">
     <jc-stepper [passos]="passos()" />
@@ -30,7 +30,7 @@
               {{ submissaoVigente.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
             </p>
             <blockquote class="jc-citacao">
-              <p class="jc-citacao__rotulo">Texto submetido</p>
+              <p class="jc-citacao__rotulo">Produção enviada</p>
               <div class="jc-citacao__texto">
                 <jc-producao-submissao
                   [formato]="submissaoVigente.formato"
@@ -68,7 +68,7 @@
 
           @if (vigente(); as submissaoVigente) {
             <blockquote class="jc-citacao">
-              <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
+              <p class="jc-citacao__rotulo">Produção enviada (versão {{ submissaoVigente.numeroVersao }})</p>
               <div class="jc-citacao__texto">
                 <jc-producao-submissao
                   [formato]="submissaoVigente.formato"
@@ -99,9 +99,14 @@
 
           <div class="jc-acoes">
             <jc-botao variante="secundario" (acionado)="pedirConfirmacaoDeEdicao()">
-              Editar título
+              Editar {{ etapaCarregada.nome }}
             </jc-botao>
-            <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+            @if (proximaEtapa() !== null) {
+              <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+              <jc-botao (acionado)="irParaProximaEtapa()">{{ rotuloDaProximaEtapa() }} ▷</jc-botao>
+            } @else {
+              <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+            }
           </div>
         </div>
       </jc-cartao>
@@ -121,7 +126,7 @@
 
           @if (vigente(); as submissaoVigente) {
             <blockquote class="jc-citacao">
-              <p class="jc-citacao__rotulo">Texto submetido (versão {{ submissaoVigente.numeroVersao }})</p>
+              <p class="jc-citacao__rotulo">Produção enviada (versão {{ submissaoVigente.numeroVersao }})</p>
               <div class="jc-citacao__texto">
                 <jc-producao-submissao
                   [formato]="submissaoVigente.formato"

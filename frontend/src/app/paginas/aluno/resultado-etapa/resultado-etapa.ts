@@ -10,9 +10,9 @@ import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/pro
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
-import { passosDaFase1 } from '../passos-da-fase';
+import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
 
 /**
  * O que o aluno ve depois de entregar. Uma tela so, tres situacoes, decididas
@@ -43,6 +43,7 @@ export class ResultadoEtapa implements OnInit {
   private faseId = '';
   private etapaId = '';
 
+  readonly fase = signal<DetalheFase | null>(null);
   readonly etapa = signal<EtapaNaFase | null>(null);
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
   readonly xpTotal = signal<number | null>(null);
@@ -52,7 +53,42 @@ export class ResultadoEtapa implements OnInit {
   readonly confirmacaoAberta = signal(false);
 
   readonly estado = computed(() => this.etapa()?.estado ?? 'NAO_INICIADA');
-  readonly passos = computed(() => passosDaFase1(this.estado()));
+  readonly passos = computed(() => passosDaEtapa(rotuloDaProducao(this.etapa()), this.estado()));
+
+  /**
+   * A etapa para onde o aluno segue depois desta, ou null quando nao ha para onde ir
+   * (esta e a ultima producao da fase, ou ele ainda esta nesta mesma etapa).
+   *
+   * Quem aponta e o backend, em etapaAtualId — a tela nao decide a ordem. Enquanto a
+   * etapa atual for esta, o botao nao aparece: e o caso de revisao pendente, em que o
+   * aluno tem de ficar onde esta.
+   */
+  readonly proximaEtapa = computed<EtapaNaFase | null>(() => {
+    const fase = this.fase();
+    if (fase === null || fase.etapaAtualId === null) {
+      return null;
+    }
+    if (fase.etapaAtualId === this.etapa()?.id) {
+      return null;
+    }
+    return etapaAtualDaFase(fase);
+  });
+
+  /**
+   * Normalmente o proximo passo esta adiante, mas se uma etapa ANTERIOR voltou para
+   * revisao, ela vira a atual de novo — e ai o aluno esta voltando, nao avancando.
+   */
+  readonly rotuloDaProximaEtapa = computed(() => {
+    const proxima = this.proximaEtapa();
+    if (proxima === null) {
+      return '';
+    }
+    const ordemAtual = this.etapa()?.ordem ?? 0;
+    if (proxima.ordem < ordemAtual) {
+      return `Voltar para: ${proxima.nome}`;
+    }
+    return `Continuar para: ${proxima.nome}`;
+  });
 
   /** A versao que representa o conteudo atual da etapa (regra 4, calculada no backend). */
   readonly vigente = computed<SubmissaoNoHistorico | null>(() => {
@@ -113,8 +149,39 @@ export class ResultadoEtapa implements OnInit {
     this.irParaEscrita();
   }
 
+  /**
+   * Segue para a proxima producao da fase (RF25). Vai direto para a tela de producao,
+   * e nao para a introducao da fase: a missao interativa e da fase inteira e o aluno
+   * ja passou por ela para chegar ate aqui.
+   */
+  irParaProximaEtapa(): void {
+    const proxima = this.proximaEtapa();
+    if (proxima === null) {
+      return;
+    }
+    this.router.navigate([
+      '/aluno/fases',
+      this.faseId,
+      'etapas',
+      proxima.id,
+      telaDeProducao(proxima),
+    ]);
+  }
+
   private irParaEscrita(): void {
-    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', this.etapaId, 'escrita']);
+    const etapa = this.etapa();
+    if (etapa === null) {
+      return;
+    }
+    // Etapa de PDFs tem tela propria: mandar o aluno para a de texto mostraria um
+    // campo de escrita que o servidor vai recusar.
+    this.router.navigate([
+      '/aluno/fases',
+      this.faseId,
+      'etapas',
+      this.etapaId,
+      telaDeProducao(etapa),
+    ]);
   }
 
   private carregar(): void {
@@ -132,6 +199,7 @@ export class ResultadoEtapa implements OnInit {
       next: (resultado) => {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
+        this.fase.set(resultado.fase);
         this.etapa.set(etapaDaRota);
         this.historico.set(resultado.historico);
         this.xpTotal.set(resultado.conquistas.xpTotal);
