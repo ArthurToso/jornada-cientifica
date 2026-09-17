@@ -110,6 +110,42 @@ export class FaseIntroducao implements OnInit {
     return etapa.id === this.etapaPrincipal()?.id;
   }
 
+  /**
+   * Abre uma etapa direto pela lista, sem passar pelo botao principal da fase.
+   *
+   * Existe porque a etapa seguinte libera assim que a anterior e ENVIADA, e nao quando
+   * e aprovada: enquanto a anterior espera o parecer do professor, ela continua sendo a
+   * etapa atual e o botao principal aponta para ela. Sem esta porta, o aluno veria a
+   * proxima producao liberada na lista e nao teria como entrar nela — que e justamente
+   * a espera que a regra de liberacao quis evitar.
+   */
+  abrirEtapa(etapa: EtapaNaFase): void {
+    const fase = this.fase();
+    if (fase === null || !etapa.desbloqueada) {
+      return;
+    }
+    this.router.navigate(['/aluno/fases', fase.id, 'etapas', etapa.id, this.destinoDaLista(etapa)]);
+  }
+
+  rotuloDaEtapaNaLista(etapa: EtapaNaFase): string {
+    if (etapa.estado === 'EM_ANALISE' || etapa.estado === 'APROVADA') {
+      return 'Ver';
+    }
+    return 'Abrir';
+  }
+
+  /**
+   * Da lista, uma etapa ja entregue leva ao resultado e uma ainda nao entregue leva a
+   * tela de producao. A missao nao entra aqui: ela e da fase inteira e quem leva a ela
+   * e o botao principal.
+   */
+  private destinoDaLista(etapa: EtapaNaFase): 'escrita' | 'arquivos' | 'resultado' {
+    if (etapa.estado === 'EM_ANALISE' || etapa.estado === 'APROVADA') {
+      return 'resultado';
+    }
+    return telaDeProducao(etapa);
+  }
+
   /** A missao continua acessivel depois que o aluno ja passou por ela. */
   podeReverMissao(): boolean {
     return (this.etapaPrincipal()?.estado ?? 'NAO_INICIADA') !== 'NAO_INICIADA';

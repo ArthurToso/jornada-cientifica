@@ -152,6 +152,12 @@
   text-transform: uppercase;
 }
 
+.jc-etapas__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
 .jc-etapas__bloqueio {
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);

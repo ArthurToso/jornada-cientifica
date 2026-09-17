@@ -79,7 +79,12 @@
                 <p class="jc-etapas__enunciado">{{ etapa.enunciado }}</p>
               </div>
               @if (etapa.desbloqueada) {
-                <jc-badge-estado [estado]="etapa.estado" />
+                <div class="jc-etapas__acoes">
+                  <jc-badge-estado [estado]="etapa.estado" />
+                  <jc-botao variante="secundario" (acionado)="abrirEtapa(etapa)">
+                    {{ rotuloDaEtapaNaLista(etapa) }}
+                  </jc-botao>
+                </div>
               } @else {
                 <span class="jc-etapas__bloqueio" title="Entregue a etapa anterior para liberar esta.">
                   🔒 Bloqueada
