@@ -159,6 +159,49 @@ class SequenciaDeEtapasTest {
     }
 
     @Test
+    void aFaseSoEstaConcluidaComTodasAsObrigatoriasAprovadas() {
+        SequenciaDeEtapas faltandoUma = sequenciaCom(aprovada(artigos), aprovada(introducao));
+        SequenciaDeEtapas completa = sequenciaCom(aprovada(artigos), aprovada(introducao), aprovada(fundamentacao));
+
+        assertThat(faltandoUma.todasAsObrigatoriasAprovadas()).isFalse();
+        assertThat(completa.todasAsObrigatoriasAprovadas()).isTrue();
+    }
+
+    @Test
+    void umaFaseSemEtapaCadastradaNaoContaComoConcluida() {
+        SequenciaDeEtapas vazia = SequenciaDeEtapas.de(List.of(), List.of());
+
+        assertThat(vazia.todasAsObrigatoriasAprovadas()).isFalse();
+        assertThat(vazia.todasAsObrigatoriasJaAprovadas()).isFalse();
+    }
+
+    /**
+     * O caso que separa os dois metodos, e a razao de existirem os dois: o aluno reabre
+     * uma etapa ja aprovada (regra 3). A fase deixa de estar completa AGORA — por isso
+     * some o rotulo CONCLUIDA — mas ela JA esteve completa, e e isso que mantem a fase
+     * seguinte aberta (RF12).
+     */
+    @Test
+    void reabrirUmaEtapaAprovadaDesfazAConclusaoMasNaoOHistoricoDeAprovacao() {
+        ProgressoEtapa progressoDosArtigos = aprovada(artigos);
+        progressoDosArtigos.registrarEnvio();
+
+        SequenciaDeEtapas sequencia =
+                sequenciaCom(progressoDosArtigos, aprovada(introducao), aprovada(fundamentacao));
+
+        assertThat(progressoDosArtigos.getEstado()).isEqualTo(EstadoProgressoEtapa.EM_ANALISE);
+        assertThat(sequencia.todasAsObrigatoriasAprovadas()).isFalse();
+        assertThat(sequencia.todasAsObrigatoriasJaAprovadas()).isTrue();
+    }
+
+    @Test
+    void etapaQueNuncaFoiAprovadaNaoContaComoJaAprovada() {
+        SequenciaDeEtapas emRevisao = sequenciaCom(aprovada(artigos), aprovada(introducao), enviada(fundamentacao));
+
+        assertThat(emRevisao.todasAsObrigatoriasJaAprovadas()).isFalse();
+    }
+
+    @Test
     void perguntarPorEtapaDeOutraFaseEErroDeProgramacao() {
         SequenciaDeEtapas sequencia = sequenciaCom();
         UUID etapaDeOutraFase = UUID.randomUUID();

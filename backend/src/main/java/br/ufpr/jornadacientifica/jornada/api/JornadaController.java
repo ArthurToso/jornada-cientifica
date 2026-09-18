@@ -40,8 +40,9 @@ public class JornadaController {
 
     /**
      * Detalhe de uma fase: orientacao do professor com anexo, etapas em ordem, estado e
-     * liberacao de cada etapa, qual delas e a atual, e progresso do aluno.
-     * RF10, RF13, RF25.
+     * liberacao de cada etapa, qual delas e a atual, e progresso do aluno. Fase ainda
+     * bloqueada nao entrega conteudo nenhum (409 FASE_BLOQUEADA).
+     * RF10, RF12, RF13, RF25.
      */
     @GetMapping("/fases/{faseId}")
     @PreAuthorize("hasRole('ALUNO')")

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,10 +46,24 @@ class ProgressoEtapaServiceTest {
     private final FaseRepository faseRepository = mock(FaseRepository.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
+    private final DesbloqueioDeFases desbloqueioDeFases = mock(DesbloqueioDeFases.class);
+
     private final ProgressoEtapaService progressoEtapaService = new ProgressoEtapaService(
-            progressoEtapaRepository, jornadaRepository, etapaRepository, faseRepository, eventPublisher);
+            progressoEtapaRepository,
+            jornadaRepository,
+            etapaRepository,
+            faseRepository,
+            desbloqueioDeFases,
+            eventPublisher);
 
     private final UUID jornadaId = UUID.randomUUID();
+
+    /**
+     * O progresso do aluno na jornada inteira, que e como o service le o estado das
+     * etapas. A lista e devolvida por referencia pelo mock, entao registrar() pode
+     * alimenta-la depois do @BeforeEach e o service enxerga.
+     */
+    private final List<ProgressoEtapa> progressosDaJornada = new ArrayList<>();
 
     private Fase fase;
     private Etapa primeiraEtapa;
@@ -56,6 +71,9 @@ class ProgressoEtapaServiceTest {
 
     @BeforeEach
     void configurarFaseComDuasEtapas() {
+        progressosDaJornada.clear();
+        when(progressoEtapaRepository.findByJornadaId(jornadaId)).thenReturn(progressosDaJornada);
+
         fase = new Fase(1, "Aprendiz de Título", "Primeira fase.", 30, 50);
         primeiraEtapa = criarEtapa(1, "Título do Artigo", 20);
         segundaEtapa = criarEtapa(2, "Resumo", 20);
@@ -65,6 +83,10 @@ class ProgressoEtapaServiceTest {
         when(etapaRepository.findById(segundaEtapa.getId())).thenReturn(Optional.of(segundaEtapa));
         when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId()))
                 .thenReturn(List.of(primeiraEtapa, segundaEtapa));
+
+        // O caminho normal destes testes e o de uma fase ja aberta; o teste da fase
+        // fechada troca esta resposta.
+        when(desbloqueioDeFases.estaDesbloqueada(jornadaId, fase.getId())).thenReturn(true);
     }
 
     @Test
@@ -156,7 +178,6 @@ class ProgressoEtapaServiceTest {
 
     @Test
     void deveAceitarEnvioNaPrimeiraEtapaDaFase() {
-        progressosDaJornada();
 
         progressoEtapaService.registrarEnvio(jornadaId, primeiraEtapa.getId());
 
@@ -171,7 +192,6 @@ class ProgressoEtapaServiceTest {
      */
     @Test
     void deveRecusarEnvioNaSegundaEtapaAntesDaPrimeira() {
-        progressosDaJornada();
 
         assertThatThrownBy(() -> progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId()))
                 .isInstanceOf(ConflitoDeEstadoException.class)
@@ -180,10 +200,25 @@ class ProgressoEtapaServiceTest {
         verify(progressoEtapaRepository, never()).save(any(ProgressoEtapa.class));
     }
 
+    /**
+     * RF12: nao adianta a etapa estar em ordem se a fase inteira ainda esta fechada. A
+     * checagem da fase vem antes da checagem da etapa.
+     */
+    @Test
+    void deveRecusarEnvioEmEtapaDeFaseBloqueada() {
+        when(desbloqueioDeFases.estaDesbloqueada(jornadaId, fase.getId())).thenReturn(false);
+
+        assertThatThrownBy(() -> progressoEtapaService.registrarEnvio(jornadaId, primeiraEtapa.getId()))
+                .isInstanceOf(ConflitoDeEstadoException.class)
+                .hasFieldOrPropertyWithValue("codigo", "FASE_BLOQUEADA");
+
+        verify(progressoEtapaRepository, never()).save(any(ProgressoEtapa.class));
+    }
+
     @Test
     void deveAceitarEnvioNaSegundaEtapaAssimQueAPrimeiraFoiEnviada() {
         ProgressoEtapa progressoDaPrimeira = progressoEmAnalise(primeiraEtapa);
-        progressosDaJornada(progressoDaPrimeira);
+        registrar(progressoDaPrimeira, primeiraEtapa);
 
         progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId());
 
@@ -209,17 +244,14 @@ class ProgressoEtapaServiceTest {
         return progresso;
     }
 
+    /**
+     * Coloca um progresso no lugar onde o service o procura: tanto na busca pontual por
+     * (jornada, etapa) quanto na lista da jornada inteira, que e a que alimenta a
+     * SequenciaDeEtapas. Etapa que nao passa por aqui conta como NAO_INICIADA.
+     */
     private void registrar(ProgressoEtapa progresso, Etapa etapa) {
         when(progressoEtapaRepository.findByJornadaIdAndEtapaId(jornadaId, etapa.getId()))
                 .thenReturn(Optional.of(progresso));
-    }
-
-    /**
-     * O progresso da jornada inteira, que e o que registrarEnvio consulta para montar a
-     * SequenciaDeEtapas e decidir se a etapa esta liberada. Etapa sem progresso aqui
-     * conta como NAO_INICIADA.
-     */
-    private void progressosDaJornada(ProgressoEtapa... progressos) {
-        when(progressoEtapaRepository.findByJornadaId(jornadaId)).thenReturn(List.of(progressos));
+        progressosDaJornada.add(progresso);
     }
 }
