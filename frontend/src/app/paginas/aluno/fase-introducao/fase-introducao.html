@@ -15,7 +15,7 @@
 
   <div class="jc-colunas">
     <div class="jc-coluna-principal">
-      <jc-cartao rotulo="Orientação do professor" titulo="Por que o título importa?">
+      <jc-cartao rotulo="Orientação do professor" [titulo]="faseCarregada.nome">
         @if (faseCarregada.orientacaoTexto !== null) {
           <p class="jc-orientacao">{{ faseCarregada.orientacaoTexto }}</p>
         } @else {
@@ -64,12 +64,32 @@
       <jc-cartao titulo="Etapas desta fase">
         <ul class="jc-etapas">
           @for (etapa of faseCarregada.etapas; track etapa.id) {
-            <li class="jc-etapas__item">
+            <li
+              class="jc-etapas__item"
+              [class.jc-etapas__item--atual]="ehEtapaAtual(etapa)"
+              [class.jc-etapas__item--bloqueada]="!etapa.desbloqueada"
+            >
               <div>
-                <p class="jc-etapas__nome">{{ etapa.ordem }}. {{ etapa.nome }}</p>
+                <p class="jc-etapas__nome">
+                  {{ etapa.ordem }}. {{ etapa.nome }}
+                  @if (ehEtapaAtual(etapa)) {
+                    <span class="jc-etapas__marca">você está aqui</span>
+                  }
+                </p>
                 <p class="jc-etapas__enunciado">{{ etapa.enunciado }}</p>
               </div>
-              <jc-badge-estado [estado]="etapa.estado" />
+              @if (etapa.desbloqueada) {
+                <div class="jc-etapas__acoes">
+                  <jc-badge-estado [estado]="etapa.estado" />
+                  <jc-botao variante="secundario" (acionado)="abrirEtapa(etapa)">
+                    {{ rotuloDaEtapaNaLista(etapa) }}
+                  </jc-botao>
+                </div>
+              } @else {
+                <span class="jc-etapas__bloqueio" title="Entregue a etapa anterior para liberar esta.">
+                  🔒 Bloqueada
+                </span>
+              }
             </li>
           }
         </ul>

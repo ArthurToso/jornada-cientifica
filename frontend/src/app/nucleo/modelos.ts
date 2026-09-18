@@ -85,6 +85,12 @@ export interface EtapaNaFase {
   tamanhoMaximo: number | null;
   xpConclusao: number;
   estado: EstadoEtapa;
+  /**
+   * O aluno ja pode trabalhar nesta etapa. Quem decide e o backend
+   * (jornada/dominio/SequenciaDeEtapas) — a tela so desenha o que veio, e um envio
+   * numa etapa com false leva 409 com codigo ETAPA_BLOQUEADA.
+   */
+  desbloqueada: boolean;
 }
 
 /** jornada/api/DetalheFaseDTO */
@@ -101,6 +107,11 @@ export interface DetalheFase {
   etapas: EtapaNaFase[];
   totalEtapas: number;
   etapasAprovadas: number;
+  /**
+   * Em qual etapa o aluno esta agora. Nulo quando a fase nao tem etapa cadastrada ou
+   * quando todas ja foram aprovadas — nos dois casos nao ha proximo passo na fase.
+   */
+  etapaAtualId: string | null;
 }
 
 /** submissao/api/FeedbackDTO */

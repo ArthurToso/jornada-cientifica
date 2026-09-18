@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
 import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
@@ -11,6 +12,7 @@ import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Jornada;
 import br.ufpr.jornadacientifica.jornada.dominio.ProgressoEtapa;
+import br.ufpr.jornadacientifica.jornada.dominio.SequenciaDeEtapas;
 import br.ufpr.jornadacientifica.jornada.infra.EtapaRepository;
 import br.ufpr.jornadacientifica.jornada.infra.FaseRepository;
 import br.ufpr.jornadacientifica.jornada.infra.JornadaRepository;
@@ -92,12 +94,41 @@ public class ProgressoEtapaService {
      */
     @Transactional
     public ProgressoEtapaDTO registrarEnvio(UUID jornadaId, UUID etapaId) {
+        exigirEtapaLiberada(jornadaId, etapaId);
+
         ProgressoEtapa progressoEtapa = progressoEtapaRepository
                 .findByJornadaIdAndEtapaId(jornadaId, etapaId)
                 .orElseGet(() -> new ProgressoEtapa(jornadaId, etapaId));
         progressoEtapa.registrarEnvio();
         progressoEtapaRepository.save(progressoEtapa);
         return ProgressoEtapaDTO.de(progressoEtapa);
+    }
+
+    /**
+     * Recusa o envio quando a etapa ainda nao foi liberada pela sequencia da fase
+     * (RF25). A checagem fica aqui, e nao no controller de submissao, porque este e o
+     * unico caminho por onde passam os dois tipos de envio (texto e arquivos) — e
+     * porque a mesma regra precisa valer para quem chamar a Facade amanha.
+     *
+     * Lanca ConflitoDeEstadoException com codigo ETAPA_BLOQUEADA: o handler central
+     * traduz para 409 e publica o codigo no ProblemDetail, que e o contrato que a tela
+     * usa para distinguir este 409 dos outros.
+     */
+    private void exigirEtapaLiberada(UUID jornadaId, UUID etapaId) {
+        Etapa etapa = etapaRepository
+                .findById(etapaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Etapa nao encontrada."));
+
+        List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(etapa.getFaseId());
+        List<ProgressoEtapa> progressosDaJornada = progressoEtapaRepository.findByJornadaId(jornadaId);
+        SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(etapasDaFase, progressosDaJornada);
+
+        if (!sequencia.liberada(etapaId)) {
+            throw new ConflitoDeEstadoException(
+                    "A etapa \"" + etapa.getNome()
+                            + "\" ainda nao foi liberada: envie a producao da etapa anterior primeiro.",
+                    "ETAPA_BLOQUEADA");
+        }
     }
 
     /**

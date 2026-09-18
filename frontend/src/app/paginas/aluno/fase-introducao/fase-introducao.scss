@@ -129,9 +129,39 @@
   border-bottom: none;
 }
 
+/* A etapa em que o aluno esta agora — a mesma que o botao de acao da fase abre. */
+.jc-etapas__item--atual {
+  border-left: 3px solid var(--jc-azul-700);
+  padding-left: var(--jc-esp-3);
+}
+
+.jc-etapas__item--bloqueada {
+  opacity: 0.55;
+}
+
 .jc-etapas__nome {
   margin: 0;
   font-weight: var(--jc-peso-semi);
+}
+
+.jc-etapas__marca {
+  margin-left: var(--jc-esp-2);
+  color: var(--jc-azul-700);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-medio);
+  text-transform: uppercase;
+}
+
+.jc-etapas__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-etapas__bloqueio {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+  white-space: nowrap;
 }
 
 .jc-etapas__enunciado {

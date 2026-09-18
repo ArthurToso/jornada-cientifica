@@ -5,7 +5,7 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
-import { passosDaFase1 } from '../passos-da-fase';
+import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
 
 /**
  * Missao interativa da fase: o passo 1 dos tres. RF15.
@@ -37,9 +37,15 @@ export class Missao implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
-  readonly etapaPrincipal = computed<EtapaNaFase | null>(() => this.fase()?.etapas[0] ?? null);
+  /** A etapa que o aluno vai produzir depois da missao — a atual da fase, nao a primeira. */
+  readonly etapaPrincipal = computed<EtapaNaFase | null>(() => etapaAtualDaFase(this.fase()));
 
-  readonly passos = computed(() => passosDaFase1(this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'));
+  readonly passos = computed(() =>
+    passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
+  );
+
+  /** O rotulo do botao diz qual producao vem agora, seja ela texto ou arquivos. */
+  readonly rotuloDaEscrita = computed(() => rotuloDaProducao(this.etapaPrincipal()));
 
   ngOnInit(): void {
     const faseId = this.rota.snapshot.paramMap.get('faseId');
@@ -60,7 +66,7 @@ export class Missao implements OnInit {
     if (etapa === null) {
       return;
     }
-    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', etapa.id, 'escrita']);
+    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', etapa.id, telaDeProducao(etapa)]);
   }
 
   private carregar(): void {

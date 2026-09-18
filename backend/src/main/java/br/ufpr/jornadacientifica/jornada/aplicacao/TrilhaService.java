@@ -12,6 +12,7 @@ import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
 import br.ufpr.jornadacientifica.jornada.dominio.ProgressoEtapa;
+import br.ufpr.jornadacientifica.jornada.dominio.SequenciaDeEtapas;
 import br.ufpr.jornadacientifica.jornada.infra.EtapaRepository;
 import br.ufpr.jornadacientifica.jornada.infra.FaseRepository;
 import br.ufpr.jornadacientifica.jornada.infra.OrientacaoRepository;
@@ -20,9 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -62,12 +61,12 @@ public class TrilhaService {
     @Transactional
     public TrilhaDTO obterTrilha(UUID alunoId) {
         JornadaDTO jornada = jornadaService.obterOuIniciarJornada(alunoId);
-        Map<UUID, EstadoProgressoEtapa> estadoPorEtapa = carregarEstadosDaJornada(jornada.id());
+        List<ProgressoEtapa> progressosDaJornada = carregarProgressosDaJornada(jornada.id());
 
         List<Fase> fases = faseRepository.findAllByOrderByOrdem();
         List<FaseNaTrilhaDTO> fasesNaTrilha = new ArrayList<>();
         for (Fase fase : fases) {
-            fasesNaTrilha.add(montarFaseNaTrilha(fase, estadoPorEtapa));
+            fasesNaTrilha.add(montarFaseNaTrilha(fase, progressosDaJornada));
         }
 
         return new TrilhaDTO(jornada.id(), fasesNaTrilha);
@@ -80,17 +79,19 @@ public class TrilhaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fase nao encontrada."));
 
         JornadaDTO jornada = jornadaService.obterOuIniciarJornada(alunoId);
-        Map<UUID, EstadoProgressoEtapa> estadoPorEtapa = carregarEstadosDaJornada(jornada.id());
+        List<ProgressoEtapa> progressosDaJornada = carregarProgressosDaJornada(jornada.id());
 
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(faseId);
+        SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(etapas, progressosDaJornada);
+
         List<EtapaNaFaseDTO> etapasNaFase = new ArrayList<>();
         int aprovadas = 0;
         for (Etapa etapa : etapas) {
-            EstadoProgressoEtapa estado = estadoDaEtapa(estadoPorEtapa, etapa.getId());
+            EstadoProgressoEtapa estado = sequencia.estadoDe(etapa.getId());
             if (estado == EstadoProgressoEtapa.APROVADA) {
                 aprovadas++;
             }
-            etapasNaFase.add(montarEtapaNaFase(etapa, estado));
+            etapasNaFase.add(montarEtapaNaFase(etapa, estado, sequencia.liberada(etapa.getId())));
         }
 
         Optional<Orientacao> orientacao = orientacaoRepository.findByFaseId(faseId);
@@ -109,7 +110,8 @@ public class TrilhaService {
                 anexos,
                 etapasNaFase,
                 etapas.size(),
-                aprovadas);
+                aprovadas,
+                sequencia.etapaAtual());
     }
 
     /**
@@ -123,42 +125,35 @@ public class TrilhaService {
     }
 
     /**
-     * Carrega o progresso do aluno numa unica consulta e indexa por etapa. Sem isso, a
-     * montagem da trilha faria uma consulta por etapa (problema N+1).
+     * Carrega o progresso do aluno numa unica consulta. Sem isso, a montagem da trilha
+     * faria uma consulta por etapa (problema N+1). Traz o progresso da jornada inteira,
+     * de todas as fases; cada SequenciaDeEtapas ignora o que nao e da fase dela.
      */
-    private Map<UUID, EstadoProgressoEtapa> carregarEstadosDaJornada(UUID jornadaId) {
-        List<ProgressoEtapa> progressos = progressoEtapaRepository.findByJornadaId(jornadaId);
-        Map<UUID, EstadoProgressoEtapa> estadoPorEtapa = new HashMap<>();
-        for (ProgressoEtapa progresso : progressos) {
-            estadoPorEtapa.put(progresso.getEtapaId(), progresso.getEstado());
-        }
-        return estadoPorEtapa;
+    private List<ProgressoEtapa> carregarProgressosDaJornada(UUID jornadaId) {
+        return progressoEtapaRepository.findByJornadaId(jornadaId);
     }
 
-    /**
-     * Ausencia de linha de ProgressoEtapa significa NAO_INICIADA — a linha so nasce no
-     * primeiro envio do aluno (criacao preguicosa).
-     */
-    private EstadoProgressoEtapa estadoDaEtapa(Map<UUID, EstadoProgressoEtapa> estadoPorEtapa, UUID etapaId) {
-        EstadoProgressoEtapa estado = estadoPorEtapa.get(etapaId);
-        if (estado == null) {
-            return EstadoProgressoEtapa.NAO_INICIADA;
-        }
-        return estado;
-    }
-
-    private FaseNaTrilhaDTO montarFaseNaTrilha(Fase fase, Map<UUID, EstadoProgressoEtapa> estadoPorEtapa) {
+    private FaseNaTrilhaDTO montarFaseNaTrilha(Fase fase, List<ProgressoEtapa> progressosDaJornada) {
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
+        SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(etapas, progressosDaJornada);
 
         int aprovadas = 0;
         int iniciadas = 0;
+        int obrigatorias = 0;
+        int obrigatoriasAprovadas = 0;
         for (Etapa etapa : etapas) {
-            EstadoProgressoEtapa estado = estadoDaEtapa(estadoPorEtapa, etapa.getId());
+            EstadoProgressoEtapa estado = sequencia.estadoDe(etapa.getId());
             if (estado == EstadoProgressoEtapa.APROVADA) {
                 aprovadas++;
             }
             if (estado != EstadoProgressoEtapa.NAO_INICIADA) {
                 iniciadas++;
+            }
+            if (etapa.isObrigatoria()) {
+                obrigatorias++;
+                if (estado == EstadoProgressoEtapa.APROVADA) {
+                    obrigatoriasAprovadas++;
+                }
             }
         }
 
@@ -170,13 +165,23 @@ public class TrilhaService {
                 fase.getTempoEstimadoMinutos(),
                 fase.getXpConclusao(),
                 estaDesbloqueada(fase),
-                estadoDaFase(etapas.size(), iniciadas, aprovadas),
+                estadoDaFase(obrigatorias, obrigatoriasAprovadas, iniciadas),
                 etapas.size(),
                 aprovadas);
     }
 
-    private String estadoDaFase(int totalEtapas, int iniciadas, int aprovadas) {
-        if (totalEtapas > 0 && aprovadas == totalEtapas) {
+    /**
+     * So as etapas OBRIGATORIAS decidem se a fase esta concluida, exatamente como em
+     * ProgressoEtapaService.todasAsEtapasObrigatoriasAprovadas — que e quem publica o
+     * FaseConcluidaEvent. Antes esta conta usava o total de etapas: como hoje toda
+     * etapa nasce obrigatoria os dois numeros coincidem, mas na primeira etapa opcional
+     * cadastrada a tela diria "concluida" sem que o emblema tivesse sido concedido.
+     *
+     * Fase sem etapa obrigatoria nenhuma (as fases 3 a 5, ainda sem catalogo) nao conta
+     * como concluida — senao nasceriam completas.
+     */
+    private String estadoDaFase(int obrigatorias, int obrigatoriasAprovadas, int iniciadas) {
+        if (obrigatorias > 0 && obrigatoriasAprovadas == obrigatorias) {
             return ESTADO_FASE_CONCLUIDA;
         }
         if (iniciadas > 0) {
@@ -185,7 +190,7 @@ public class TrilhaService {
         return ESTADO_FASE_NAO_INICIADA;
     }
 
-    private EtapaNaFaseDTO montarEtapaNaFase(Etapa etapa, EstadoProgressoEtapa estado) {
+    private EtapaNaFaseDTO montarEtapaNaFase(Etapa etapa, EstadoProgressoEtapa estado, boolean desbloqueada) {
         return new EtapaNaFaseDTO(
                 etapa.getId(),
                 etapa.getOrdem(),
@@ -196,7 +201,8 @@ public class TrilhaService {
                 etapa.getTamanhoMinimo(),
                 etapa.getTamanhoMaximo(),
                 etapa.getXpConclusao(),
-                estado.name());
+                estado.name(),
+                desbloqueada);
     }
 
 }

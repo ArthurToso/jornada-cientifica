@@ -12,7 +12,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
-import { passosDaFase1 } from '../passos-da-fase';
+import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 
 /**
  * Tarefa de escrita da etapa. RF21 (limites vindos da etapa), RF22 (contador),
@@ -70,7 +70,9 @@ export class TarefaEscrita implements OnInit {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
 
-  readonly passos = computed(() => passosDaFase1(this.etapa()?.estado ?? 'NAO_INICIADA'));
+  readonly passos = computed(() =>
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
+  );
 
   /**
    * O que os limites da etapa contam. Em TEXTO_CURTO e o proprio campo; em
