@@ -113,7 +113,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0073 | #84 | PARCIAL | Dicas contextuais durante a tarefa de escrita |
 | JC0074 | #85 | PARCIAL | Retomar a fase em andamento pelo dashboard |
 | JC0075 | #86 | CONCLUIDO | Progressão sequencial entre múltiplas produções da fase |
-| JC0076 | #98 | PENDENTE | Desbloqueio sequencial das fases na trilha |
+| JC0076 | #98 | CONCLUIDO | Desbloqueio sequencial das fases na trilha |
 
 ## 3. Evolução do projeto
 
@@ -135,7 +135,9 @@ O projeto adiciona integração investigativa com RPG Paper Maker, cadastro púb
 
 A auditoria final mostrou que as capacidades individuais da Fase 2 existiam, mas a navegação não percorria as três produções de forma sequencial. Por isso `JC0024` foi reaberta como `PARCIAL`.
 
-`JC0075` resolveu essa parte: a sequência entre as produções passou a viver em `SequenciaDeEtapas`, a etapa seguinte libera quando a anterior é enviada e o envio fora de ordem é recusado com `409 ETAPA_BLOQUEADA`. `JC0024` continua `PARCIAL` por outro motivo, descoberto ali: a Fase 2 funciona por dentro, mas segue inalcançável pelo mapa, porque o desbloqueio entre fases nunca foi implementado. Esse resto virou `JC0076`.
+`JC0075` resolveu essa parte: a sequência entre as produções passou a viver em `SequenciaDeEtapas`, a etapa seguinte libera quando a anterior é enviada e o envio fora de ordem é recusado com `409 ETAPA_BLOQUEADA`. Restava a Fase 2 estar inalcançável pelo mapa, porque o desbloqueio entre fases nunca tinha sido implementado — e isso virou `JC0076`, que entregou a regra em `DesbloqueioDeFases`.
+
+Com as duas, os dois motivos que sustentavam a reabertura de `JC0024` deixaram de existir: a Fase 2 abre pelo mapa quando a Fase 1 é concluída e percorre as três produções em ordem. A issue está pronta para reavaliação.
 
 ### 3.5 Turmas e autorização real — JC0030 a JC0032
 
@@ -224,7 +226,7 @@ Uma issue retroativa só deve ficar `completed` quando existir evidência sufici
 
 Requisito ou protótipo isolado não é evidência de implementação.
 
-A reabertura de `JC0024` durante esta reconstrução é intencional: os componentes técnicos da Fase 2 existem, mas chamar a fase inteira de concluída seria impreciso. O motivo original — a navegação presa à primeira etapa — foi resolvido em `JC0075`; o que ainda sustenta a reabertura é o desbloqueio entre fases (`JC0076`), sem o qual o aluno não chega à Fase 2 pelo mapa.
+A reabertura de `JC0024` durante esta reconstrução foi intencional: os componentes técnicos da Fase 2 existiam, mas chamar a fase inteira de concluída seria impreciso enquanto a navegação ficasse presa à primeira etapa (`JC0075`) e o aluno não chegasse à fase pelo mapa (`JC0076`). Com as duas entregues, o critério desta seção passou a ser atendido e a issue pode ser reavaliada.
 
 ## 7. Novas issues
 
