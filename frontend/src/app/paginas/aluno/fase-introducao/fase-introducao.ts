@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
@@ -177,6 +178,19 @@ export class FaseIntroducao implements OnInit {
     this.router.navigate(['/aluno/fases', fase.id, 'etapas', etapa.id, destino]);
   }
 
+  /**
+   * O 409 com codigo FASE_BLOQUEADA e o aluno tentando abrir pela URL uma fase que ainda
+   * nao liberou (RF12) — ali vale dizer o motivo, em vez do erro generico. A checagem e
+   * pelo CODIGO e nao pelo texto, como no erro-http-interceptor: mensagem e escrita para
+   * humanos e pode mudar; codigo e contrato.
+   */
+  private mensagemDaFalha(falha: unknown): string {
+    if (falha instanceof HttpErrorResponse && falha.error?.codigo === 'FASE_BLOQUEADA') {
+      return 'Esta fase ainda não foi liberada. Conclua a fase anterior para abri-la.';
+    }
+    return 'Não foi possível carregar esta fase.';
+  }
+
   tamanhoLegivel(bytes: number): string {
     const kilobytes = bytes / 1024;
     if (kilobytes < 1024) {
@@ -194,8 +208,8 @@ export class FaseIntroducao implements OnInit {
         this.fase.set(fase);
         this.carregando.set(false);
       },
-      error: () => {
-        this.erro.set('Não foi possível carregar esta fase.');
+      error: (falha: unknown) => {
+        this.erro.set(this.mensagemDaFalha(falha));
         this.carregando.set(false);
       },
     });
