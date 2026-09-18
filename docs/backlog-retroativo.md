@@ -112,7 +112,8 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0072 | #83 | PENDENTE | Registro das escolhas e resultado das missões interativas |
 | JC0073 | #84 | PARCIAL | Dicas contextuais durante a tarefa de escrita |
 | JC0074 | #85 | PARCIAL | Retomar a fase em andamento pelo dashboard |
-| JC0075 | #86 | PARCIAL | Progressão sequencial entre múltiplas produções da fase |
+| JC0075 | #86 | CONCLUIDO | Progressão sequencial entre múltiplas produções da fase |
+| JC0076 | #98 | PENDENTE | Desbloqueio sequencial das fases na trilha |
 
 ## 3. Evolução do projeto
 
@@ -132,7 +133,9 @@ Entram catálogo de fases/etapas, trilha, orientações, submissões imutáveis,
 
 O projeto adiciona integração investigativa com RPG Paper Maker, cadastro público, arquivos como produção, texto rico/Delta, gamificação, estratégia de exportação e vínculo professor-aluno.
 
-A auditoria final mostrou que as capacidades individuais da Fase 2 existem, mas a navegação ainda não percorre as três produções de forma sequencial. Por isso `JC0024` foi reaberta como `PARCIAL` e depende de `JC0075`.
+A auditoria final mostrou que as capacidades individuais da Fase 2 existiam, mas a navegação não percorria as três produções de forma sequencial. Por isso `JC0024` foi reaberta como `PARCIAL`.
+
+`JC0075` resolveu essa parte: a sequência entre as produções passou a viver em `SequenciaDeEtapas`, a etapa seguinte libera quando a anterior é enviada e o envio fora de ordem é recusado com `409 ETAPA_BLOQUEADA`. `JC0024` continua `PARCIAL` por outro motivo, descoberto ali: a Fase 2 funciona por dentro, mas segue inalcançável pelo mapa, porque o desbloqueio entre fases nunca foi implementado. Esse resto virou `JC0076`.
 
 ### 3.5 Turmas e autorização real — JC0030 a JC0032
 
@@ -146,9 +149,9 @@ Inclui `AGENTS.md`, backlog canônico, templates de issue, README principal e ma
 
 Reúne missão real, Fases 3–5, Biblioteca, Comunidade e conta/configurações. As iniciativas maiores foram decompostas em tarefas menores para implementação revisável.
 
-### 3.8 Lacunas funcionais e RNFs — JC0043 a JC0051 e JC0071 a JC0075
+### 3.8 Lacunas funcionais e RNFs — JC0043 a JC0051 e JC0071 a JC0076
 
-Inclui notificação após avaliação, revisita, compatibilidade de navegador, responsividade, desempenho, HTTPS, carga, disponibilidade, backup/restore, consistência visual, resultado das missões, dicas contextuais, ação de continuar e progressão entre múltiplas produções.
+Inclui notificação após avaliação, revisita, compatibilidade de navegador, responsividade, desempenho, HTTPS, carga, disponibilidade, backup/restore, consistência visual, resultado das missões, dicas contextuais, ação de continuar, progressão entre múltiplas produções (`JC0075`, concluída) e desbloqueio entre fases (`JC0076`).
 
 ### 3.9 Biblioteca — JC0052 a JC0057
 
@@ -193,7 +196,8 @@ Exemplos de rastreabilidade:
 - RF16–RF19 → JC0036 e JC0072;
 - RF20–RF21 e RF23–RF24 → fluxo de submissão/escrita já implementado;
 - RF22 → JC0073;
-- RF25 → JC0075 e JC0024;
+- RF12 → JC0010 e JC0076;
+- RF25 → JC0075 (concluída) e JC0024;
 - RF26–RF32 → JC0012, JC0013, JC0020 e JC0043;
 - RF33–RF36 → JC0026;
 - RF37–RF41 e RF50–RF56 → JC0040 e JC0052–JC0057;
@@ -220,11 +224,11 @@ Uma issue retroativa só deve ficar `completed` quando existir evidência sufici
 
 Requisito ou protótipo isolado não é evidência de implementação.
 
-A reabertura de `JC0024` durante esta reconstrução é intencional: os componentes técnicos da Fase 2 existem, mas a navegação atual fica presa à primeira etapa, portanto chamar a fase inteira de concluída seria impreciso.
+A reabertura de `JC0024` durante esta reconstrução é intencional: os componentes técnicos da Fase 2 existem, mas chamar a fase inteira de concluída seria impreciso. O motivo original — a navegação presa à primeira etapa — foi resolvido em `JC0075`; o que ainda sustenta a reabertura é o desbloqueio entre fases (`JC0076`), sem o qual o aluno não chega à Fase 2 pelo mapa.
 
 ## 7. Novas issues
 
-Novas tarefas continuam após `JC0075`.
+Novas tarefas continuam após `JC0076`.
 
 Histórias funcionais usam `Como / Quero / Para` quando isso expressa valor de usuário. Tarefas técnicas, ADRs, modelagens e validações de RNF usam objetivo/contexto/entregáveis sem forçar uma história artificial.
 
