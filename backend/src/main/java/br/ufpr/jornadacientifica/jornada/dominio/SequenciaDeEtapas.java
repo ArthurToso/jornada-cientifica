@@ -29,11 +29,11 @@ import java.util.UUID;
 public class SequenciaDeEtapas {
 
     private final List<Etapa> etapasOrdenadas;
-    private final Map<UUID, EstadoProgressoEtapa> estadoPorEtapa;
+    private final Map<UUID, ProgressoEtapa> progressoPorEtapa;
 
-    private SequenciaDeEtapas(List<Etapa> etapasOrdenadas, Map<UUID, EstadoProgressoEtapa> estadoPorEtapa) {
+    private SequenciaDeEtapas(List<Etapa> etapasOrdenadas, Map<UUID, ProgressoEtapa> progressoPorEtapa) {
         this.etapasOrdenadas = etapasOrdenadas;
-        this.estadoPorEtapa = estadoPorEtapa;
+        this.progressoPorEtapa = progressoPorEtapa;
     }
 
     /**
@@ -44,11 +44,11 @@ public class SequenciaDeEtapas {
      * progresso de etapas de outras fases; o que nao casar e simplesmente ignorado.
      */
     public static SequenciaDeEtapas de(List<Etapa> etapasOrdenadas, List<ProgressoEtapa> progressosDaJornada) {
-        Map<UUID, EstadoProgressoEtapa> estadoPorEtapa = new HashMap<>();
+        Map<UUID, ProgressoEtapa> progressoPorEtapa = new HashMap<>();
         for (ProgressoEtapa progresso : progressosDaJornada) {
-            estadoPorEtapa.put(progresso.getEtapaId(), progresso.getEstado());
+            progressoPorEtapa.put(progresso.getEtapaId(), progresso);
         }
-        return new SequenciaDeEtapas(etapasOrdenadas, estadoPorEtapa);
+        return new SequenciaDeEtapas(etapasOrdenadas, progressoPorEtapa);
     }
 
     /**
@@ -56,11 +56,20 @@ public class SequenciaDeEtapas {
      * primeiro envio do aluno (criacao preguicosa, ver ProgressoEtapa).
      */
     public EstadoProgressoEtapa estadoDe(UUID etapaId) {
-        EstadoProgressoEtapa estado = estadoPorEtapa.get(etapaId);
-        if (estado == null) {
+        ProgressoEtapa progresso = progressoPorEtapa.get(etapaId);
+        if (progresso == null) {
             return EstadoProgressoEtapa.NAO_INICIADA;
         }
-        return estado;
+        return progresso.getEstado();
+    }
+
+    /** Sem linha de progresso, nunca houve aprovacao. */
+    private boolean jaFoiAprovada(UUID etapaId) {
+        ProgressoEtapa progresso = progressoPorEtapa.get(etapaId);
+        if (progresso == null) {
+            return false;
+        }
+        return progresso.jaFoiAprovadaAlgumaVez();
     }
 
     /**
@@ -95,6 +104,55 @@ public class SequenciaDeEtapas {
             }
         }
         return null;
+    }
+
+    /**
+     * A fase esta completa NESTE MOMENTO: toda etapa obrigatoria dela esta APROVADA.
+     *
+     * E o criterio de "fase concluida" — o que decide o FaseConcluidaEvent (e portanto o
+     * XP e o emblema da fase) e o rotulo CONCLUIDA na trilha. Ele oscila: quando o aluno
+     * reabre uma etapa aprovada (regra 3), a fase deixa de estar completa e volta a
+     * ficar quando o professor reaprova.
+     *
+     * Fase sem nenhuma etapa obrigatoria nao conta como concluida — senao as fases 3 a 5,
+     * que ainda nao tem etapa cadastrada, nasceriam completas e dariam emblema de graca.
+     */
+    public boolean todasAsObrigatoriasAprovadas() {
+        int obrigatorias = 0;
+        for (Etapa etapa : etapasOrdenadas) {
+            if (!etapa.isObrigatoria()) {
+                continue;
+            }
+            obrigatorias++;
+            if (estadoDe(etapa.getId()) != EstadoProgressoEtapa.APROVADA) {
+                return false;
+            }
+        }
+        return obrigatorias > 0;
+    }
+
+    /**
+     * A fase ja esteve completa alguma vez: toda etapa obrigatoria dela ja foi aprovada
+     * ao menos uma vez, mesmo que alguma esteja de volta em analise agora.
+     *
+     * Parece o metodo acima, mas responde outra pergunta, e a diferenca importa. Este
+     * criterio e o do DESBLOQUEIO da fase seguinte (RF12), e ele precisa ser
+     * irreversivel: quando o aluno reabre uma etapa ja aprovada — direito dele pela
+     * regra 3 —, ele nao pode ser expulso de uma fase em que ja estava trabalhando.
+     * Usar "aprovadas agora" aqui faria exatamente isso.
+     */
+    public boolean todasAsObrigatoriasJaAprovadas() {
+        int obrigatorias = 0;
+        for (Etapa etapa : etapasOrdenadas) {
+            if (!etapa.isObrigatoria()) {
+                continue;
+            }
+            obrigatorias++;
+            if (!jaFoiAprovada(etapa.getId())) {
+                return false;
+            }
+        }
+        return obrigatorias > 0;
     }
 
     private int posicaoDe(UUID etapaId) {

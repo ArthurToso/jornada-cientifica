@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.api.DetalheFaseDTO;
 import br.ufpr.jornadacientifica.jornada.api.EtapaNaFaseDTO;
@@ -41,6 +42,7 @@ public class TrilhaService {
     private final ProgressoEtapaRepository progressoEtapaRepository;
     private final JornadaService jornadaService;
     private final OrientacaoService orientacaoService;
+    private final DesbloqueioDeFases desbloqueioDeFases;
 
     public TrilhaService(
             FaseRepository faseRepository,
@@ -48,13 +50,15 @@ public class TrilhaService {
             OrientacaoRepository orientacaoRepository,
             ProgressoEtapaRepository progressoEtapaRepository,
             JornadaService jornadaService,
-            OrientacaoService orientacaoService) {
+            OrientacaoService orientacaoService,
+            DesbloqueioDeFases desbloqueioDeFases) {
         this.faseRepository = faseRepository;
         this.etapaRepository = etapaRepository;
         this.orientacaoRepository = orientacaoRepository;
         this.progressoEtapaRepository = progressoEtapaRepository;
         this.jornadaService = jornadaService;
         this.orientacaoService = orientacaoService;
+        this.desbloqueioDeFases = desbloqueioDeFases;
     }
 
     /** Trilha completa do aluno: as 5 fases, cada uma com estado e progresso. */
@@ -66,7 +70,7 @@ public class TrilhaService {
         List<Fase> fases = faseRepository.findAllByOrderByOrdem();
         List<FaseNaTrilhaDTO> fasesNaTrilha = new ArrayList<>();
         for (Fase fase : fases) {
-            fasesNaTrilha.add(montarFaseNaTrilha(fase, progressosDaJornada));
+            fasesNaTrilha.add(montarFaseNaTrilha(jornada.id(), fase, progressosDaJornada));
         }
 
         return new TrilhaDTO(jornada.id(), fasesNaTrilha);
@@ -79,6 +83,17 @@ public class TrilhaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fase nao encontrada."));
 
         JornadaDTO jornada = jornadaService.obterOuIniciarJornada(alunoId);
+
+        // Antes de montar qualquer coisa: fase fechada nao entrega conteudo nenhum. Sem
+        // esta guarda o bloqueio viveria so no clique do dashboard, e bastava digitar a
+        // URL para ler a orientacao e os enunciados de uma fase que o aluno nao abriu.
+        if (!desbloqueioDeFases.estaDesbloqueada(jornada.id(), fase)) {
+            throw new ConflitoDeEstadoException(
+                    "A fase \"" + fase.getNome()
+                            + "\" ainda nao foi liberada: conclua a fase anterior primeiro.",
+                    "FASE_BLOQUEADA");
+        }
+
         List<ProgressoEtapa> progressosDaJornada = carregarProgressosDaJornada(jornada.id());
 
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(faseId);
@@ -98,6 +113,9 @@ public class TrilhaService {
         String textoOrientacao = orientacao.map(Orientacao::getTexto).orElse(null);
         List<ArquivoDTO> anexos = orientacaoService.listarAnexos(faseId);
 
+        // desbloqueada e sempre true aqui: a fase fechada foi recusada la em cima. O campo
+        // continua no DTO porque a tela ja o consome e porque ele descreve o recurso
+        // devolvido — nao porque possa ser false neste caminho.
         return new DetalheFaseDTO(
                 fase.getId(),
                 fase.getOrdem(),
@@ -105,23 +123,13 @@ public class TrilhaService {
                 fase.getDescricao(),
                 fase.getTempoEstimadoMinutos(),
                 fase.getXpConclusao(),
-                estaDesbloqueada(fase),
+                true,
                 textoOrientacao,
                 anexos,
                 etapasNaFase,
                 etapas.size(),
                 aprovadas,
                 sequencia.etapaAtual());
-    }
-
-    /**
-     * Regra de desbloqueio desta semana: so a Fase 1 esta aberta. O desbloqueio
-     * sequencial de verdade (liberar a fase seguinte quando todas as etapas da anterior
-     * forem aprovadas) ainda nao foi implementado — as fases 2 a 5 nem tem etapas
-     * cadastradas.
-     */
-    private boolean estaDesbloqueada(Fase fase) {
-        return fase.getOrdem() == 1;
     }
 
     /**
@@ -133,14 +141,13 @@ public class TrilhaService {
         return progressoEtapaRepository.findByJornadaId(jornadaId);
     }
 
-    private FaseNaTrilhaDTO montarFaseNaTrilha(Fase fase, List<ProgressoEtapa> progressosDaJornada) {
+    private FaseNaTrilhaDTO montarFaseNaTrilha(
+            UUID jornadaId, Fase fase, List<ProgressoEtapa> progressosDaJornada) {
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
         SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(etapas, progressosDaJornada);
 
         int aprovadas = 0;
         int iniciadas = 0;
-        int obrigatorias = 0;
-        int obrigatoriasAprovadas = 0;
         for (Etapa etapa : etapas) {
             EstadoProgressoEtapa estado = sequencia.estadoDe(etapa.getId());
             if (estado == EstadoProgressoEtapa.APROVADA) {
@@ -148,12 +155,6 @@ public class TrilhaService {
             }
             if (estado != EstadoProgressoEtapa.NAO_INICIADA) {
                 iniciadas++;
-            }
-            if (etapa.isObrigatoria()) {
-                obrigatorias++;
-                if (estado == EstadoProgressoEtapa.APROVADA) {
-                    obrigatoriasAprovadas++;
-                }
             }
         }
 
@@ -164,24 +165,24 @@ public class TrilhaService {
                 fase.getDescricao(),
                 fase.getTempoEstimadoMinutos(),
                 fase.getXpConclusao(),
-                estaDesbloqueada(fase),
-                estadoDaFase(obrigatorias, obrigatoriasAprovadas, iniciadas),
+                desbloqueioDeFases.estaDesbloqueada(jornadaId, fase),
+                estadoDaFase(sequencia, iniciadas),
                 etapas.size(),
                 aprovadas);
     }
 
     /**
-     * So as etapas OBRIGATORIAS decidem se a fase esta concluida, exatamente como em
-     * ProgressoEtapaService.todasAsEtapasObrigatoriasAprovadas — que e quem publica o
-     * FaseConcluidaEvent. Antes esta conta usava o total de etapas: como hoje toda
-     * etapa nasce obrigatoria os dois numeros coincidem, mas na primeira etapa opcional
-     * cadastrada a tela diria "concluida" sem que o emblema tivesse sido concedido.
+     * Quem decide se a fase esta concluida e SequenciaDeEtapas — o mesmo metodo que
+     * ProgressoEtapaService consulta antes de publicar o FaseConcluidaEvent. Antes esta
+     * conta era reescrita aqui, e reescrita significa duas regras que podem divergir: a
+     * tela diria "concluida" numa situacao em que o emblema nao foi concedido.
      *
-     * Fase sem etapa obrigatoria nenhuma (as fases 3 a 5, ainda sem catalogo) nao conta
-     * como concluida — senao nasceriam completas.
+     * Note que a trilha usa "aprovadas AGORA", e nao "ja aprovadas": uma fase com etapa
+     * reaberta deixa de aparecer como concluida (o aluno esta mexendo nela de novo),
+     * mesmo que a fase seguinte continue aberta. Sao perguntas diferentes de proposito.
      */
-    private String estadoDaFase(int obrigatorias, int obrigatoriasAprovadas, int iniciadas) {
-        if (obrigatorias > 0 && obrigatoriasAprovadas == obrigatorias) {
+    private String estadoDaFase(SequenciaDeEtapas sequencia, int iniciadas) {
+        if (sequencia.todasAsObrigatoriasAprovadas()) {
             return ESTADO_FASE_CONCLUIDA;
         }
         if (iniciadas > 0) {

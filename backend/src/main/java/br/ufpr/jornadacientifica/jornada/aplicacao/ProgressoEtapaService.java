@@ -34,6 +34,7 @@ public class ProgressoEtapaService {
     private final JornadaRepository jornadaRepository;
     private final EtapaRepository etapaRepository;
     private final FaseRepository faseRepository;
+    private final DesbloqueioDeFases desbloqueioDeFases;
     private final ApplicationEventPublisher eventPublisher;
 
     public ProgressoEtapaService(
@@ -41,11 +42,13 @@ public class ProgressoEtapaService {
             JornadaRepository jornadaRepository,
             EtapaRepository etapaRepository,
             FaseRepository faseRepository,
+            DesbloqueioDeFases desbloqueioDeFases,
             ApplicationEventPublisher eventPublisher) {
         this.progressoEtapaRepository = progressoEtapaRepository;
         this.jornadaRepository = jornadaRepository;
         this.etapaRepository = etapaRepository;
         this.faseRepository = faseRepository;
+        this.desbloqueioDeFases = desbloqueioDeFases;
         this.eventPublisher = eventPublisher;
     }
 
@@ -118,6 +121,15 @@ public class ProgressoEtapaService {
         Etapa etapa = etapaRepository
                 .findById(etapaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Etapa nao encontrada."));
+
+        // A fase vem antes da etapa: nao adianta a etapa estar em ordem se o aluno nem
+        // deveria enxergar a fase. Mesma regra que o detalhe da fase aplica (RF12).
+        if (!desbloqueioDeFases.estaDesbloqueada(jornadaId, etapa.getFaseId())) {
+            throw new ConflitoDeEstadoException(
+                    "Esta producao pertence a uma fase que ainda nao foi liberada:"
+                            + " conclua a fase anterior primeiro.",
+                    "FASE_BLOQUEADA");
+        }
 
         List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(etapa.getFaseId());
         List<ProgressoEtapa> progressosDaJornada = progressoEtapaRepository.findByJornadaId(jornadaId);
@@ -196,29 +208,14 @@ public class ProgressoEtapaService {
     }
 
     /**
-     * Uma fase sem nenhuma etapa obrigatoria nao conta como concluida — senao as fases
-     * 3 a 5, que ainda nao tem etapa cadastrada, nasceriam completas e dariam emblema
-     * de graca.
+     * Quem responde e SequenciaDeEtapas, o mesmo metodo que a trilha usa para o rotulo
+     * CONCLUIDA. Esta conta ja foi escrita aqui a mao; passou a ser delegada para nao
+     * existirem duas versoes da mesma regra — uma decidindo o emblema e outra decidindo
+     * o que a tela mostra.
      */
     private boolean todasAsEtapasObrigatoriasAprovadas(UUID jornadaId, UUID faseId) {
         List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(faseId);
-
-        int obrigatorias = 0;
-        for (Etapa etapa : etapasDaFase) {
-            if (!etapa.isObrigatoria()) {
-                continue;
-            }
-            obrigatorias++;
-            if (!estaAprovada(jornadaId, etapa.getId())) {
-                return false;
-            }
-        }
-        return obrigatorias > 0;
-    }
-
-    private boolean estaAprovada(UUID jornadaId, UUID etapaId) {
-        Optional<ProgressoEtapa> progresso =
-                progressoEtapaRepository.findByJornadaIdAndEtapaId(jornadaId, etapaId);
-        return progresso.isPresent() && progresso.get().getEstado() == EstadoProgressoEtapa.APROVADA;
+        List<ProgressoEtapa> progressosDaJornada = progressoEtapaRepository.findByJornadaId(jornadaId);
+        return SequenciaDeEtapas.de(etapasDaFase, progressosDaJornada).todasAsObrigatoriasAprovadas();
     }
 }

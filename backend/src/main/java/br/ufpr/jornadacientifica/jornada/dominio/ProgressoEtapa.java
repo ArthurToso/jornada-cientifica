@@ -134,6 +134,22 @@ public class ProgressoEtapa {
         return xpConcedido;
     }
 
+    /**
+     * Esta etapa ja foi aprovada ao menos uma vez — mesmo que agora esteja de volta em
+     * EM_ANALISE porque o aluno reenviou depois de aprovado (regra 3).
+     *
+     * E a mesma marca de xpConcedido, com outro nome: ela nasce false, vira true na
+     * primeira aprovacao e nunca volta atras, justamente porque XP concedido nao e
+     * removido. Serve para responder "esta fase ja esteve completa?" sem precisar de
+     * coluna nova (ver SequenciaDeEtapas.todasAsObrigatoriasJaAprovadas).
+     *
+     * O nome existe para a regra de desbloqueio nao ficar perguntando por XP quando o
+     * que ela quer saber e sobre aprovacao.
+     */
+    public boolean jaFoiAprovadaAlgumaVez() {
+        return xpConcedido;
+    }
+
     public long getVersaoOtimista() {
         return versaoOtimista;
     }
