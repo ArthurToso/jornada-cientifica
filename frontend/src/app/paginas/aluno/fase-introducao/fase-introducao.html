@@ -6,6 +6,10 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else if (fase(); as faseCarregada) {
+  @if (revisitando()) {
+    <jc-aviso-revisita />
+  }
+
   <p class="jc-chip">Fase {{ faseCarregada.ordem }}</p>
 
   <jc-stepper [passos]="passos()" />

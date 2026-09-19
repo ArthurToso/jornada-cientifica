@@ -5,9 +5,12 @@ import java.util.UUID;
 /**
  * Uma fase na visao de trilha do aluno.
  *
- * desbloqueada: hoje so a Fase 1 e desbloqueada (ver TrilhaService). O desbloqueio
- * sequencial de verdade — liberar a fase seguinte quando todas as etapas da anterior
- * forem aprovadas — ainda nao foi implementado.
+ * desbloqueada: a Fase 1 sempre; as demais quando todas as etapas obrigatorias da
+ * anterior ja foram aprovadas alguma vez (DesbloqueioDeFases). Nunca volta a false.
+ *
+ * estado: NAO_INICIADA, EM_ANDAMENTO ou CONCLUIDA, calculado agora. Diferente de
+ * desbloqueada, CONCLUIDA pode voltar a EM_ANDAMENTO: basta o aluno reenviar uma etapa
+ * aprovada (regra 3). E o que o frontend usa para oferecer "Revisitar" (RF49).
  */
 public record FaseNaTrilhaDTO(
         UUID id,

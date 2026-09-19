@@ -47,9 +47,13 @@
               </p>
             </div>
 
-            <div class="jc-fase__acao">
+            <!-- O stopPropagation evita navegar duas vezes: o clique no botão
+                 subiria até o <li>, que também chama abrirFase. -->
+            <div class="jc-fase__acao" (click)="$event.stopPropagation()">
               @if (fase.desbloqueada) {
-                <span class="jc-fase__link">Abrir fase →</span>
+                <jc-botao [variante]="varianteDaAcao(fase)" (acionado)="abrirFase(fase)">
+                  {{ rotuloDaAcao(fase) }}
+                </jc-botao>
               } @else {
                 <span class="jc-fase__bloqueio">Conclua a fase anterior</span>
               }

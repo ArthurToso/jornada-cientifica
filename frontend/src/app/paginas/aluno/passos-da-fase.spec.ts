@@ -1,7 +1,9 @@
 import {
   DestinoDaFase,
   destinoDaEtapa,
+  destinoDaMissao,
   etapaAtualDaFase,
+  faseEstaConcluida,
   passosDaEtapa,
   rotuloDaProducao,
   telaDeProducao,
@@ -184,5 +186,60 @@ describe('etapaAtualDaFase', () => {
 
   it('nao quebra quando a fase ainda nao carregou', () => {
     expect(etapaAtualDaFase(null)).toBeNull();
+  });
+});
+
+describe('faseEstaConcluida', () => {
+  const titulo = etapa({ id: 'e1', ordem: 1, estado: 'APROVADA' });
+  const resumo = etapa({ id: 'e2', ordem: 2, estado: 'EM_ANDAMENTO' });
+
+  it('esta concluida quando o backend nao aponta etapa atual', () => {
+    expect(faseEstaConcluida(fase([titulo], null))).toBeTrue();
+  });
+
+  it('nao esta concluida enquanto ha etapa atual', () => {
+    expect(faseEstaConcluida(fase([titulo, resumo], 'e2'))).toBeFalse();
+  });
+
+  // Regra 3: reenviar uma etapa aprovada a devolve para analise. O backend volta a
+  // apontar para ela, e a fase sai da revisita sem a tela guardar estado nenhum.
+  it('deixa de estar concluida quando uma etapa aprovada e reaberta', () => {
+    const reaberta = etapa({ id: 'e1', ordem: 1, estado: 'EM_ANALISE' });
+
+    expect(faseEstaConcluida(fase([reaberta], 'e1'))).toBeFalse();
+  });
+
+  it('fase sem etapa cadastrada nao conta como concluida', () => {
+    expect(faseEstaConcluida(fase([], null))).toBeFalse();
+  });
+
+  it('nao quebra quando a fase ainda nao carregou', () => {
+    expect(faseEstaConcluida(null)).toBeFalse();
+  });
+});
+
+describe('destinoDaMissao', () => {
+  it('leva a producao quando a fase esta em andamento', () => {
+    const titulo = etapa({ id: 'e1', estado: 'EM_ANDAMENTO' });
+
+    expect(destinoDaMissao(fase([titulo], 'e1'))).toBe('escrita');
+  });
+
+  it('leva a tela de arquivos quando a producao atual e de PDFs', () => {
+    const artigos = etapa({ id: 'e1', estado: 'NAO_INICIADA', tipoProducao: 'ARQUIVOS' });
+
+    expect(destinoDaMissao(fase([artigos], 'e1'))).toBe('arquivos');
+  });
+
+  // Na revisita a missao nao pode levar direto a escrita: la o aluno reenviaria uma
+  // etapa aprovada sem o aviso de que ela volta para analise.
+  it('leva ao resultado quando a fase ja foi concluida', () => {
+    const titulo = etapa({ id: 'e1', estado: 'APROVADA' });
+
+    expect(destinoDaMissao(fase([titulo], null))).toBe('resultado');
+  });
+
+  it('nao tem destino quando a fase nao tem etapa', () => {
+    expect(destinoDaMissao(fase([], null))).toBeNull();
   });
 });
