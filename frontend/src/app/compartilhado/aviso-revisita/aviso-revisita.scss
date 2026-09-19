@@ -1,0 +1,23 @@
+.jc-aviso-revisita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-2) var(--jc-esp-4);
+  margin-bottom: var(--jc-esp-4);
+  padding: var(--jc-esp-2) var(--jc-esp-4);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-azul-050);
+}
+
+.jc-aviso-revisita__texto {
+  margin: 0;
+  color: var(--jc-azul-900);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-aviso-revisita__icone {
+  margin-right: var(--jc-esp-1);
+  font-weight: var(--jc-peso-forte);
+}

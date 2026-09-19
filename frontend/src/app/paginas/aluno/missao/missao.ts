@@ -1,15 +1,22 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { AvisoRevisita } from '../../../compartilhado/aviso-revisita/aviso-revisita';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
-import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
+import {
+  destinoDaMissao,
+  etapaAtualDaFase,
+  faseEstaConcluida,
+  passosDaEtapa,
+  rotuloDaProducao,
+} from '../passos-da-fase';
 import { imagemDaMedalha } from '../medalha-da-fase';
 
 /**
- * Missao interativa da fase: o passo 1 dos tres. RF15.
+ * Missao interativa da fase: o passo 1 dos tres. RF15, RF49.
  *
  * A area central e onde o RPG Paper Maker exportado vai ser embutido. Hoje ela e
  * um placeholder estatico, sem <iframe>: a integracao (carregar o jogo e receber
@@ -22,7 +29,7 @@ import { imagemDaMedalha } from '../medalha-da-fase';
  */
 @Component({
   selector: 'jc-missao',
-  imports: [Botao, Stepper],
+  imports: [Botao, Stepper, AvisoRevisita],
   templateUrl: './missao.html',
   styleUrl: './missao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,8 +54,19 @@ export class Missao implements OnInit {
     passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
   );
 
-  /** O rotulo do botao diz qual producao vem agora, seja ela texto ou arquivos. */
-  readonly rotuloDaEscrita = computed(() => rotuloDaProducao(this.etapaPrincipal()));
+  /** Fase ja concluida: a missao e so consulta (RF49). */
+  readonly revisitando = computed(() => faseEstaConcluida(this.fase()));
+
+  /**
+   * O rotulo do botao diz qual producao vem agora, seja ela texto ou arquivos. Na
+   * revisita o botao leva ao resultado (destinoDaMissao), e o rotulo acompanha.
+   */
+  readonly rotuloDaEscrita = computed(() => {
+    if (this.revisitando()) {
+      return `Ver ${this.etapaPrincipal()?.nome ?? 'produção'} e feedback`;
+    }
+    return rotuloDaProducao(this.etapaPrincipal());
+  });
 
   ngOnInit(): void {
     const faseId = this.rota.snapshot.paramMap.get('faseId');
@@ -66,10 +84,11 @@ export class Missao implements OnInit {
 
   irParaEscrita(): void {
     const etapa = this.etapaPrincipal();
-    if (etapa === null) {
+    const destino = destinoDaMissao(this.fase());
+    if (etapa === null || destino === null) {
       return;
     }
-    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', etapa.id, telaDeProducao(etapa)]);
+    this.router.navigate(['/aluno/fases', this.faseId, 'etapas', etapa.id, destino]);
   }
 
   private carregar(): void {

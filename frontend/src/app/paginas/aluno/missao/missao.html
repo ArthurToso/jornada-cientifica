@@ -6,6 +6,10 @@
 } @else if (erro() !== null) {
   <p class="jc-erro">{{ erro() }}</p>
 } @else if (fase(); as faseCarregada) {
+  @if (revisitando()) {
+    <jc-aviso-revisita />
+  }
+
   <div class="jc-stepper-caixa">
     <jc-stepper [passos]="passos()" />
   </div>
@@ -45,7 +49,11 @@
   <div class="jc-barra">
     <span class="jc-barra__estado">
       <span class="jc-barra__ponto" aria-hidden="true">●</span>
-      Aguardando conclusão da missão…
+      @if (revisitando()) {
+        Missão já concluída
+      } @else {
+        Aguardando conclusão da missão…
+      }
     </span>
 
     <div class="jc-barra__acoes">

@@ -142,8 +142,13 @@ export class ResultadoEtapa implements OnInit {
   });
 
   /**
-   * Decide mostrar a medalha e o aviso de revisita. Antes a medalha aparecia em toda
-   * aprovacao, mas aprovar uma etapa intermediaria nao da emblema — so fechar a fase da.
+   * Decide mostrar a medalha. Antes ela aparecia em toda aprovacao, mas aprovar uma
+   * etapa intermediaria nao da emblema — so fechar a fase da.
+   *
+   * Esta tela nao mostra o aviso de revisita: ela e tambem onde o aluno cai logo apos a
+   * aprovacao que fecha a fase, e ali ele nao esta revisitando — acabou de concluir.
+   * Nada no estado distingue os dois casos, entao o aviso fica so na introducao e na
+   * missao, por onde a revisita entra.
    */
   readonly faseConcluida = computed(() => faseEstaConcluida(this.fase()));
 

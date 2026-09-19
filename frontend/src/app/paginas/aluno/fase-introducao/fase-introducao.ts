@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { AvisoRevisita } from '../../../compartilhado/aviso-revisita/aviso-revisita';
 import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
@@ -14,6 +15,7 @@ import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-d
 import {
   destinoDaEtapa,
   etapaAtualDaFase,
+  faseEstaConcluida,
   passosDaEtapa,
   rotuloDaProducao,
   telaDeProducao,
@@ -22,11 +24,11 @@ import {
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
  * tempo estimado, recompensa e o ponto onde a missao interativa vai entrar.
- * RF13, RF15.
+ * RF13, RF15, RF49.
  */
 @Component({
   selector: 'jc-fase-introducao',
-  imports: [Cartao, Botao, Stepper, BadgeEstado],
+  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita],
   templateUrl: './fase-introducao.html',
   styleUrl: './fase-introducao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +55,9 @@ export class FaseIntroducao implements OnInit {
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
   );
+
+  /** Fase ja concluida: a tela e a mesma, so com o aviso de revisita no topo (RF49). */
+  readonly revisitando = computed(() => faseEstaConcluida(this.fase()));
 
   /**
    * O emblema que esta fase concede, para o cartao de recompensa. Le o signal que o
@@ -173,6 +178,11 @@ export class FaseIntroducao implements OnInit {
   }
 
   rotuloDaAcao(): string {
+    // Na revisita o botao leva ao resultado da ultima etapa, onde ficam a producao
+    // aprovada, o feedback e o historico — o rotulo diz isso, e nao so "feedback".
+    if (this.revisitando()) {
+      return 'Ver produções e feedback';
+    }
     const estado = this.etapaPrincipal()?.estado ?? 'NAO_INICIADA';
     if (estado === 'EM_ANALISE') {
       return 'Ver situação da entrega';
