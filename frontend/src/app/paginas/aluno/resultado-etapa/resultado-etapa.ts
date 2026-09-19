@@ -21,7 +21,13 @@ import {
 } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-da-fase';
-import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
+import {
+  etapaAtualDaFase,
+  faseEstaConcluida,
+  passosDaEtapa,
+  rotuloDaProducao,
+  telaDeProducao,
+} from '../passos-da-fase';
 
 /**
  * O que o aluno ve depois de entregar. Uma tela so, tres situacoes, decididas
@@ -136,19 +142,10 @@ export class ResultadoEtapa implements OnInit {
   });
 
   /**
-   * Todas as etapas da fase estao aprovadas agora. Quem responde e o backend: etapaAtualId
-   * nulo numa fase com etapas significa exatamente isso (SequenciaDeEtapas.etapaAtual).
-   *
-   * E o que decide mostrar a medalha. Antes ela aparecia em toda aprovacao, mas aprovar
-   * uma etapa intermediaria nao da emblema — so fechar a fase da.
+   * Decide mostrar a medalha e o aviso de revisita. Antes a medalha aparecia em toda
+   * aprovacao, mas aprovar uma etapa intermediaria nao da emblema — so fechar a fase da.
    */
-  readonly faseConcluida = computed(() => {
-    const fase = this.fase();
-    if (fase === null || fase.etapas.length === 0) {
-      return false;
-    }
-    return fase.etapaAtualId === null;
-  });
+  readonly faseConcluida = computed(() => faseEstaConcluida(this.fase()));
 
   readonly emblema = computed<EmblemaConquista | null>(() => {
     const fase = this.fase();

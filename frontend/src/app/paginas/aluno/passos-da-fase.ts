@@ -90,6 +90,39 @@ export function destinoDaEtapa(estado: EstadoEtapa): DestinoDaFase {
 }
 
 /**
+ * Todas as etapas da fase estao aprovadas agora. Quem responde e o backend: etapaAtualId
+ * nulo numa fase com etapas significa exatamente isso (SequenciaDeEtapas.etapaAtual).
+ *
+ * E tambem o que define a revisita (RF49): o aluno esta revisitando enquanto a fase
+ * estiver concluida. Se ele reenviar uma etapa, ela volta para analise, etapaAtualId
+ * passa a apontar para ela e a fase deixa de estar concluida — o aluno sai da revisita
+ * e volta ao fluxo normal. Nao ha estado "revisitando" guardado em lugar nenhum.
+ */
+export function faseEstaConcluida(fase: DetalheFase | null): boolean {
+  if (fase === null || fase.etapas.length === 0) {
+    return false;
+  }
+  return fase.etapaAtualId === null;
+}
+
+/**
+ * Para onde o botao da missao leva. Numa fase concluida, leva ao resultado, e nao a
+ * tela de producao: entrar direto na escrita de uma etapa aprovada deixaria o aluno
+ * reenviar sem passar pelo aviso de que a etapa volta para analise (regra 3). O aviso
+ * mora na tela de resultado, no botao "Editar".
+ */
+export function destinoDaMissao(fase: DetalheFase | null): 'escrita' | 'arquivos' | 'resultado' | null {
+  const etapa = etapaAtualDaFase(fase);
+  if (etapa === null) {
+    return null;
+  }
+  if (faseEstaConcluida(fase)) {
+    return 'resultado';
+  }
+  return telaDeProducao(etapa);
+}
+
+/**
  * A etapa em que o aluno esta agora dentro da fase (RF25).
  *
  * Quem decide e o backend, em etapaAtualId — a tela nao refaz a conta, senao a regra
