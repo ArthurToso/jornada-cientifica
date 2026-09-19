@@ -10,8 +10,17 @@ import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/pro
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import {
+  Conquistas,
+  DetalheFase,
+  EmblemaConquista,
+  EtapaNaFase,
+  FaseNaTrilha,
+  SubmissaoNoHistorico,
+  Trilha,
+} from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
+import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-da-fase';
 import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
 
 /**
@@ -47,6 +56,8 @@ export class ResultadoEtapa implements OnInit {
   readonly etapa = signal<EtapaNaFase | null>(null);
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
   readonly xpTotal = signal<number | null>(null);
+  readonly conquistas = signal<Conquistas | null>(null);
+  readonly trilha = signal<Trilha | null>(null);
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
@@ -119,6 +130,51 @@ export class ResultadoEtapa implements OnInit {
       return null;
     }
     if (seguinte.estado === 'EM_ANALISE' || seguinte.estado === 'APROVADA') {
+      return null;
+    }
+    return seguinte;
+  });
+
+  /**
+   * Todas as etapas da fase estao aprovadas agora. Quem responde e o backend: etapaAtualId
+   * nulo numa fase com etapas significa exatamente isso (SequenciaDeEtapas.etapaAtual).
+   *
+   * E o que decide mostrar a medalha. Antes ela aparecia em toda aprovacao, mas aprovar
+   * uma etapa intermediaria nao da emblema — so fechar a fase da.
+   */
+  readonly faseConcluida = computed(() => {
+    const fase = this.fase();
+    if (fase === null || fase.etapas.length === 0) {
+      return false;
+    }
+    return fase.etapaAtualId === null;
+  });
+
+  readonly emblema = computed<EmblemaConquista | null>(() => {
+    const fase = this.fase();
+    if (fase === null) {
+      return null;
+    }
+    return emblemaDaFase(this.conquistas(), fase.ordem);
+  });
+
+  readonly imagemDaMedalha = computed(() => imagemDaMedalha(this.fase()?.ordem ?? 1));
+  readonly descricaoDaMedalha = computed(() => descricaoDaMedalha(this.emblema(), this.fase()?.ordem ?? 1));
+
+  /**
+   * A fase de ordem seguinte, se ela ja abriu para o aluno — para a mensagem "Fase N
+   * liberada". Quem decide o desbloqueio e o backend (DesbloqueioDeFases); a tela so le
+   * a flag que veio na trilha. Null na ultima fase e quando a seguinte segue fechada
+   * (hoje, uma fase seguinte sem etapa cadastrada nao abre).
+   */
+  readonly faseSeguinteLiberada = computed<FaseNaTrilha | null>(() => {
+    const fase = this.fase();
+    const trilha = this.trilha();
+    if (fase === null || trilha === null) {
+      return null;
+    }
+    const seguinte = trilha.fases.find((candidata) => candidata.ordem === fase.ordem + 1);
+    if (seguinte === undefined || !seguinte.desbloqueada) {
       return null;
     }
     return seguinte;
@@ -250,6 +306,8 @@ export class ResultadoEtapa implements OnInit {
         this.etapa.set(etapaDaRota);
         this.historico.set(resultado.historico);
         this.xpTotal.set(resultado.conquistas.xpTotal);
+        this.conquistas.set(resultado.conquistas);
+        this.trilha.set(resultado.trilha);
         this.carregando.set(false);
       },
       error: () => {

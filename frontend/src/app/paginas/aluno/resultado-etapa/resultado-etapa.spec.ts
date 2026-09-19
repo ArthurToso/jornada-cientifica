@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { ResultadoEtapa } from './resultado-etapa';
-import { DetalheFase, EstadoEtapa, EtapaNaFase } from '../../../nucleo/modelos';
+import { DetalheFase, EstadoEtapa, EtapaNaFase, FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 
 function etapa(id: string, ordem: number, nome: string, estado: EstadoEtapa): EtapaNaFase {
   return {
@@ -94,6 +94,65 @@ describe('ResultadoEtapa', () => {
 
     expect(tela.proximaEtapa()).toBeNull();
     expect(tela.etapaSeguinteLiberada()).toBeNull();
+  });
+
+  describe('ao concluir a fase', () => {
+    function trilha(faseSeguinteDesbloqueada: boolean): Trilha {
+      return {
+        jornadaId: 'j1',
+        fases: [
+          faseNaTrilha(2, 'Especialista em Introdução e Fundamentação Teórica', true),
+          faseNaTrilha(3, 'Mestre em Metodologia', faseSeguinteDesbloqueada),
+        ],
+      };
+    }
+
+    function faseNaTrilha(ordem: number, nome: string, desbloqueada: boolean): FaseNaTrilha {
+      return {
+        id: `fase-${ordem}`,
+        ordem,
+        nome,
+        descricao: 'Descrição.',
+        tempoEstimadoMinutos: 60,
+        xpConclusao: 100,
+        desbloqueada,
+        estado: 'EM_ANDAMENTO',
+        totalEtapas: 1,
+        etapasAprovadas: 0,
+      };
+    }
+
+    const fundamentacaoAprovada = etapa('e3', 3, 'Fundamentação Teórica', 'APROVADA');
+
+    it('marca a fase como concluida quando o backend nao aponta mais etapa atual', () => {
+      tela.fase.set(fase([artigos, introducao, fundamentacaoAprovada], null));
+      tela.etapa.set(fundamentacaoAprovada);
+
+      expect(tela.faseConcluida()).toBeTrue();
+      expect(tela.imagemDaMedalha()).toBe('medalha-fase2.png');
+    });
+
+    // Aprovar uma etapa do meio nao da emblema: a medalha nao pode aparecer.
+    it('nao marca a fase como concluida numa aprovacao intermediaria', () => {
+      tela.fase.set(fase([artigos, introducao, fundamentacao], 'e2'));
+      tela.etapa.set(artigos);
+
+      expect(tela.faseConcluida()).toBeFalse();
+    });
+
+    it('anuncia a fase seguinte quando o backend ja a liberou', () => {
+      tela.fase.set(fase([artigos, introducao, fundamentacaoAprovada], null));
+      tela.trilha.set(trilha(true));
+
+      expect(tela.faseSeguinteLiberada()?.ordem).toBe(3);
+    });
+
+    it('nao anuncia a fase seguinte enquanto ela segue bloqueada', () => {
+      tela.fase.set(fase([artigos, introducao, fundamentacaoAprovada], null));
+      tela.trilha.set(trilha(false));
+
+      expect(tela.faseSeguinteLiberada()).toBeNull();
+    });
   });
 
   describe('com a entrega ainda em analise', () => {

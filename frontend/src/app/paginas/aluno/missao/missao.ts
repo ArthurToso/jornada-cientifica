@@ -6,6 +6,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
 import { etapaAtualDaFase, passosDaEtapa, rotuloDaProducao, telaDeProducao } from '../passos-da-fase';
+import { imagemDaMedalha } from '../medalha-da-fase';
 
 /**
  * Missao interativa da fase: o passo 1 dos tres. RF15.
@@ -39,6 +40,8 @@ export class Missao implements OnInit {
 
   /** A etapa que o aluno vai produzir depois da missao — a atual da fase, nao a primeira. */
   readonly etapaPrincipal = computed<EtapaNaFase | null>(() => etapaAtualDaFase(this.fase()));
+
+  readonly imagemDaMedalha = computed(() => imagemDaMedalha(this.fase()?.ordem ?? 1));
 
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),

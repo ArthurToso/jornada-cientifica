@@ -61,12 +61,26 @@
           <div class="jc-aprovado__cabecalho">
             <jc-badge-estado estado="APROVADA" />
           </div>
-          <img
-            class="jc-aprovado__medalha"
-            src="medalha-fase1.png"
-            alt="Emblema Aprendiz de Título"
-          />
-          <h2 class="jc-aprovado__titulo">Excelente trabalho!</h2>
+          @if (faseConcluida()) {
+            <img
+              class="jc-aprovado__medalha"
+              [src]="imagemDaMedalha()"
+              [alt]="descricaoDaMedalha()"
+            />
+            <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
+            @if (emblema(); as emblemaDaFase) {
+              <p class="jc-aprovado__texto">
+                Você conquistou o emblema <strong>{{ emblemaDaFase.nome }}</strong>.
+              </p>
+            }
+            @if (faseSeguinteLiberada(); as seguinte) {
+              <p class="jc-aprovado__texto">
+                <strong>Fase {{ seguinte.ordem }} liberada:</strong> {{ seguinte.nome }}.
+              </p>
+            }
+          } @else {
+            <h2 class="jc-aprovado__titulo">Excelente trabalho!</h2>
+          }
           <p class="jc-aprovado__texto">
             Sua produção atende aos critérios da etapa “{{ etapaCarregada.nome }}”.
           </p>
