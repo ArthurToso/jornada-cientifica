@@ -61,7 +61,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0021 | #32 | DECISAO | Estratégia de integração das missões com RPG Paper Maker |
 | JC0022 | #33 | CONCLUIDO | Cadastro público de alunos |
 | JC0023 | #34 | CONCLUIDO | Artigos de referência em PDF na Fase 2 |
-| JC0024 | #35 | PARCIAL | Fase 2 — Introdução e Fundamentação Teórica |
+| JC0024 | #35 | CONCLUIDO | Fase 2 — Introdução e Fundamentação Teórica |
 | JC0025 | #36 | CONCLUIDO / DECISAO | Produção de texto rico para Introdução e Fundamentação Teórica |
 | JC0026 | #37 | CONCLUIDO / DECISAO | XP, níveis, emblemas e conquistas do aluno |
 | JC0027 | #38 | DECISAO | Estratégia de geração e exportação do artigo final |
@@ -137,7 +137,7 @@ A auditoria final mostrou que as capacidades individuais da Fase 2 existiam, mas
 
 `JC0075` resolveu essa parte: a sequência entre as produções passou a viver em `SequenciaDeEtapas`, a etapa seguinte libera quando a anterior é enviada e o envio fora de ordem é recusado com `409 ETAPA_BLOQUEADA`. Restava a Fase 2 estar inalcançável pelo mapa, porque o desbloqueio entre fases nunca tinha sido implementado — e isso virou `JC0076`, que entregou a regra em `DesbloqueioDeFases`.
 
-Com as duas, os dois motivos que sustentavam a reabertura de `JC0024` deixaram de existir: a Fase 2 abre pelo mapa quando a Fase 1 é concluída e percorre as três produções em ordem. A issue está pronta para reavaliação.
+Com as duas, os dois motivos que sustentavam a reabertura de `JC0024` deixaram de existir: a Fase 2 abre pelo mapa quando a Fase 1 é concluída e percorre as três produções em ordem. Na reavaliação, `JC0024` fechou as duas pontas soltas da interface: o resultado passou a oferecer a produção seguinte logo após o envio (e não só após a aprovação), e a medalha exibida passou a ser a da própria fase, com a mensagem de fase concluída e fase seguinte liberada. Os testes do percurso completo e do limite máximo de PDFs completaram os critérios. A issue está concluída.
 
 ### 3.5 Turmas e autorização real — JC0030 a JC0032
 
@@ -199,7 +199,7 @@ Exemplos de rastreabilidade:
 - RF20–RF21 e RF23–RF24 → fluxo de submissão/escrita já implementado;
 - RF22 → JC0073;
 - RF12 → JC0010 e JC0076;
-- RF25 → JC0075 (concluída) e JC0024;
+- RF25 → JC0075 e JC0024 (concluídas);
 - RF26–RF32 → JC0012, JC0013, JC0020 e JC0043;
 - RF33–RF36 → JC0026;
 - RF37–RF41 e RF50–RF56 → JC0040 e JC0052–JC0057;
@@ -226,7 +226,7 @@ Uma issue retroativa só deve ficar `completed` quando existir evidência sufici
 
 Requisito ou protótipo isolado não é evidência de implementação.
 
-A reabertura de `JC0024` durante esta reconstrução foi intencional: os componentes técnicos da Fase 2 existiam, mas chamar a fase inteira de concluída seria impreciso enquanto a navegação ficasse presa à primeira etapa (`JC0075`) e o aluno não chegasse à fase pelo mapa (`JC0076`). Com as duas entregues, o critério desta seção passou a ser atendido e a issue pode ser reavaliada.
+A reabertura de `JC0024` durante esta reconstrução foi intencional: os componentes técnicos da Fase 2 existiam, mas chamar a fase inteira de concluída seria impreciso enquanto a navegação ficasse presa à primeira etapa (`JC0075`) e o aluno não chegasse à fase pelo mapa (`JC0076`). Com as duas entregues, o critério desta seção passou a ser atendido e a issue foi concluída.
 
 ## 7. Novas issues
 

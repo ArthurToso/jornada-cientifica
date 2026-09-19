@@ -7,8 +7,10 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
+import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { Arquivo, DetalheFase, EtapaNaFase } from '../../../nucleo/modelos';
+import { Arquivo, DetalheFase, EmblemaConquista, EtapaNaFase } from '../../../nucleo/modelos';
+import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-da-fase';
 import {
   destinoDaEtapa,
   etapaAtualDaFase,
@@ -34,6 +36,7 @@ export class FaseIntroducao implements OnInit {
   private readonly router = inject(Router);
   private readonly jornada = inject(JornadaService);
   private readonly arquivos = inject(ArquivoService);
+  private readonly gamificacao = inject(GamificacaoService);
 
   readonly fase = signal<DetalheFase | null>(null);
   readonly carregando = signal(true);
@@ -51,12 +54,29 @@ export class FaseIntroducao implements OnInit {
     passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
   );
 
+  /**
+   * O emblema que esta fase concede, para o cartao de recompensa. Le o signal que o
+   * GamificacaoService ja mantem para o menu lateral, em vez de entrar no carregamento
+   * da fase: se a gamificacao falhar, a fase abre do mesmo jeito, so sem o nome.
+   */
+  readonly emblema = computed<EmblemaConquista | null>(() => {
+    const fase = this.fase();
+    if (fase === null) {
+      return null;
+    }
+    return emblemaDaFase(this.gamificacao.conquistas(), fase.ordem);
+  });
+
+  readonly imagemDaMedalha = computed(() => imagemDaMedalha(this.fase()?.ordem ?? 1));
+  readonly descricaoDaMedalha = computed(() => descricaoDaMedalha(this.emblema(), this.fase()?.ordem ?? 1));
+
   ngOnInit(): void {
     const faseId = this.rota.snapshot.paramMap.get('faseId');
     if (faseId === null) {
       this.router.navigate(['/aluno/dashboard']);
       return;
     }
+    this.gamificacao.garantirConquistasCarregadas();
     this.carregar(faseId);
   }
 

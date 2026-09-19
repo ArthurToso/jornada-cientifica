@@ -101,10 +101,10 @@
         <div class="jc-recompensa">
           <img
             class="jc-recompensa__medalha"
-            src="medalha-fase1.png"
-            alt="Emblema Aprendiz de Título"
+            [src]="imagemDaMedalha()"
+            [alt]="descricaoDaMedalha()"
           />
-          <h2 class="jc-recompensa__nome">{{ faseCarregada.nome }}</h2>
+          <h2 class="jc-recompensa__nome">{{ emblema()?.nome ?? faseCarregada.nome }}</h2>
           <p class="jc-recompensa__texto">
             Conclua as {{ faseCarregada.totalEtapas }} etapa(s) desta fase para desbloquear
             este emblema.
