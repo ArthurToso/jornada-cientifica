@@ -266,6 +266,25 @@ class SubmissaoServiceTest {
                 .hasMessageContaining("3");
     }
 
+    /**
+     * A contagem e checada antes de olhar cada arquivo, por isso os ids aqui nao precisam
+     * de metadado registrado: a recusa acontece antes de o service perguntar ao modulo
+     * arquivo por eles.
+     */
+    @Test
+    void deveRejeitarQuantidadeDeArquivosAcimaDoMaximoDaEtapa() {
+        when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(etapaDeArquivos()));
+        List<UUID> onzeArquivos = new java.util.ArrayList<>();
+        for (int i = 0; i < 11; i++) {
+            onzeArquivos.add(UUID.randomUUID());
+        }
+
+        assertThatThrownBy(() ->
+                submissaoService.registrarSubmissaoDeArquivos(jornadaId, etapaId, alunoId, onzeArquivos))
+                .isInstanceOf(ConteudoInvalidoException.class)
+                .hasMessageContaining("10");
+    }
+
     @Test
     void deveRejeitarArquivoQueNaoEhPdf() {
         when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(etapaDeArquivos()));

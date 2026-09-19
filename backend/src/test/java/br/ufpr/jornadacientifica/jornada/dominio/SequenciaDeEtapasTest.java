@@ -201,6 +201,40 @@ class SequenciaDeEtapasTest {
         assertThat(emRevisao.todasAsObrigatoriasJaAprovadas()).isFalse();
     }
 
+    /**
+     * O percurso inteiro da Fase 2 (JC0024), na ordem em que o aluno o faz: cada envio
+     * libera a etapa seguinte, cada aprovacao move a etapa atual, e so a aprovacao da
+     * ultima fecha a fase. Os casos acima testam cada passo isolado; este garante que
+     * eles encaixam um no outro.
+     */
+    @Test
+    void umAlunoPercorreAFaseDeTresEtapasAteConcluir() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        SequenciaDeEtapas depoisDosArtigos = sequenciaCom(progressoDosArtigos);
+        assertThat(depoisDosArtigos.liberada(introducao.getId())).isTrue();
+        assertThat(depoisDosArtigos.liberada(fundamentacao.getId())).isFalse();
+
+        progressoDosArtigos.aprovar();
+        ProgressoEtapa progressoDaIntroducao = enviada(introducao);
+        SequenciaDeEtapas depoisDaIntroducao = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
+        assertThat(depoisDaIntroducao.liberada(fundamentacao.getId())).isTrue();
+        assertThat(depoisDaIntroducao.etapaAtual()).isEqualTo(introducao.getId());
+
+        progressoDaIntroducao.aprovar();
+        ProgressoEtapa progressoDaFundamentacao = enviada(fundamentacao);
+        SequenciaDeEtapas comAUltimaEmAnalise =
+                sequenciaCom(progressoDosArtigos, progressoDaIntroducao, progressoDaFundamentacao);
+        assertThat(comAUltimaEmAnalise.etapaAtual()).isEqualTo(fundamentacao.getId());
+        assertThat(comAUltimaEmAnalise.todasAsObrigatoriasAprovadas()).isFalse();
+
+        progressoDaFundamentacao.aprovar();
+        SequenciaDeEtapas concluida =
+                sequenciaCom(progressoDosArtigos, progressoDaIntroducao, progressoDaFundamentacao);
+        assertThat(concluida.etapaAtual()).isNull();
+        assertThat(concluida.todasAsObrigatoriasAprovadas()).isTrue();
+        assertThat(concluida.todasAsObrigatoriasJaAprovadas()).isTrue();
+    }
+
     @Test
     void perguntarPorEtapaDeOutraFaseEErroDeProgramacao() {
         SequenciaDeEtapas sequencia = sequenciaCom();
