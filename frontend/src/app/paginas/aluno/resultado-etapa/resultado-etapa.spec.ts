@@ -93,5 +93,43 @@ describe('ResultadoEtapa', () => {
     tela.etapa.set(titulo);
 
     expect(tela.proximaEtapa()).toBeNull();
+    expect(tela.etapaSeguinteLiberada()).toBeNull();
+  });
+
+  describe('com a entrega ainda em analise', () => {
+    const artigosEmAnalise = etapa('e1', 1, 'Artigos de Referência', 'EM_ANALISE');
+
+    // A seguinte libera no envio: o aluno nao precisa esperar o professor.
+    it('oferece a producao seguinte que o backend ja liberou', () => {
+      tela.fase.set(fase([artigosEmAnalise, introducao, fundamentacao], 'e1'));
+      tela.etapa.set(artigosEmAnalise);
+
+      expect(tela.etapaSeguinteLiberada()?.id).toBe('e2');
+      expect(tela.proximaEtapa()).toBeNull();
+    });
+
+    it('nao oferece a seguinte quando o backend ainda a mantem bloqueada', () => {
+      const introducaoBloqueada = { ...introducao, desbloqueada: false };
+      tela.fase.set(fase([artigosEmAnalise, introducaoBloqueada, fundamentacao], 'e1'));
+      tela.etapa.set(artigosEmAnalise);
+
+      expect(tela.etapaSeguinteLiberada()).toBeNull();
+    });
+
+    it('nao oferece a seguinte quando ela tambem ja foi entregue', () => {
+      const introducaoEntregue = etapa('e2', 2, 'Introdução', 'EM_ANALISE');
+      tela.fase.set(fase([artigosEmAnalise, introducaoEntregue, fundamentacao], 'e1'));
+      tela.etapa.set(artigosEmAnalise);
+
+      expect(tela.etapaSeguinteLiberada()).toBeNull();
+    });
+
+    it('nao oferece nada depois da ultima producao da fase', () => {
+      const fundamentacaoEmAnalise = etapa('e3', 3, 'Fundamentação Teórica', 'EM_ANALISE');
+      tela.fase.set(fase([artigos, introducao, fundamentacaoEmAnalise], 'e2'));
+      tela.etapa.set(fundamentacaoEmAnalise);
+
+      expect(tela.etapaSeguinteLiberada()).toBeNull();
+    });
   });
 });

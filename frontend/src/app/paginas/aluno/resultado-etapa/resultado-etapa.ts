@@ -90,6 +90,40 @@ export class ResultadoEtapa implements OnInit {
     return `Continuar para: ${proxima.nome}`;
   });
 
+  /**
+   * Enquanto esta etapa espera o professor (EM_ANALISE), a producao seguinte da fase,
+   * se o aluno ja pode trabalhar nela. Null quando nao ha o que oferecer.
+   *
+   * Por que nao reaproveitar proximaEtapa: aquela segue etapaAtualId, que so anda com
+   * APROVACAO — e com esta etapa em analise ela continua sendo a atual. Mas a etapa
+   * seguinte libera no ENVIO (SequenciaDeEtapas), e sem esta porta o aluno acabaria de
+   * enviar e so veria "Voltar ao inicio", tendo a proxima producao liberada.
+   *
+   * A tela nao decide se a seguinte esta liberada: le a flag desbloqueada que veio do
+   * backend. O que ela faz e so escolher a vizinha na lista, que ja vem ordenada.
+   * Etapa seguinte ja entregue (EM_ANALISE ou APROVADA) nao entra: ali nao ha o que
+   * continuar, e o caminho para ve-la e a lista da fase.
+   */
+  readonly etapaSeguinteLiberada = computed<EtapaNaFase | null>(() => {
+    const fase = this.fase();
+    const atual = this.etapa();
+    if (fase === null || atual === null) {
+      return null;
+    }
+    const posicao = fase.etapas.findIndex((candidata) => candidata.id === atual.id);
+    if (posicao === -1 || posicao === fase.etapas.length - 1) {
+      return null;
+    }
+    const seguinte = fase.etapas[posicao + 1];
+    if (!seguinte.desbloqueada) {
+      return null;
+    }
+    if (seguinte.estado === 'EM_ANALISE' || seguinte.estado === 'APROVADA') {
+      return null;
+    }
+    return seguinte;
+  });
+
   /** A versao que representa o conteudo atual da etapa (regra 4, calculada no backend). */
   readonly vigente = computed<SubmissaoNoHistorico | null>(() => {
     const encontrada = this.historico().find((submissao) => submissao.valorDoMomento);
@@ -159,12 +193,25 @@ export class ResultadoEtapa implements OnInit {
     if (proxima === null) {
       return;
     }
+    this.irParaProducaoDe(proxima);
+  }
+
+  /** Mesmo destino de irParaProximaEtapa, para o caso de a entrega ainda estar em analise. */
+  irParaEtapaSeguinte(): void {
+    const seguinte = this.etapaSeguinteLiberada();
+    if (seguinte === null) {
+      return;
+    }
+    this.irParaProducaoDe(seguinte);
+  }
+
+  private irParaProducaoDe(etapa: EtapaNaFase): void {
     this.router.navigate([
       '/aluno/fases',
       this.faseId,
       'etapas',
-      proxima.id,
-      telaDeProducao(proxima),
+      etapa.id,
+      telaDeProducao(etapa),
     ]);
   }
 

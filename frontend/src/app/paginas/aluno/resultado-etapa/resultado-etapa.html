@@ -43,7 +43,12 @@
 
           <div class="jc-acoes">
             <!-- <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao> -->
-            <jc-botao (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
+            @if (etapaSeguinteLiberada(); as seguinte) {
+              <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
+              <jc-botao (acionado)="irParaEtapaSeguinte()">Continuar para: {{ seguinte.nome }} ▷</jc-botao>
+            } @else {
+              <jc-botao (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
+            }
           </div>
         </div>
       </jc-cartao>
