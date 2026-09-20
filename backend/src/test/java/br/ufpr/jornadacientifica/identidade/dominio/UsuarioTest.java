@@ -39,6 +39,25 @@ class UsuarioTest {
     }
 
     @Test
+    void deveTrocarOHashDaSenha() {
+        Usuario usuario = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash-antigo", Papel.ALUNO);
+
+        usuario.trocarSenha("hash-novo");
+
+        assertThat(usuario.getSenhaHash()).isEqualTo("hash-novo");
+    }
+
+    @Test
+    void naoDevePermitirTrocarASenhaPorNulo() {
+        Usuario usuario = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash-antigo", Papel.ALUNO);
+
+        assertThatThrownBy(() -> usuario.trocarSenha(null))
+                .isInstanceOf(NullPointerException.class);
+
+        assertThat(usuario.getSenhaHash()).isEqualTo("hash-antigo");
+    }
+
+    @Test
     void deveNormalizarOMesmoEmailEscritoDeJeitosDiferentesParaOMesmoTexto() {
         String comMaiusculas = Usuario.normalizarEmail("Ana.Silva@UFPR.br");
         String comEspacos = Usuario.normalizarEmail(" ana.silva@ufpr.br ");

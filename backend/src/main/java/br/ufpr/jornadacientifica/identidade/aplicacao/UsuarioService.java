@@ -1,9 +1,12 @@
 package br.ufpr.jornadacientifica.identidade.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
+import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +17,11 @@ import java.util.UUID;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -31,6 +36,31 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public Optional<UsuarioDTO> buscarPorIdSeExistir(UUID id) {
         return usuarioRepository.findById(id).map(UsuarioDTO::de);
+    }
+
+    /**
+     * Troca a senha do usuario autenticado, conferindo antes a senha atual. RF59.
+     *
+     * O usuarioId vem do token, nunca do corpo da requisicao — e o que garante que
+     * ninguem altere a conta de outra pessoa.
+     *
+     * A senha atual errada e 400 (SenhaAtualIncorretaException), e nao o 401 do login:
+     * ver o Javadoc daquela classe.
+     *
+     * Nao existe passo de "salvar": a entidade foi carregada dentro da transacao, entao
+     * o JPA descarrega a mudanca no commit (dirty checking). Chamar save aqui nao seria
+     * errado, so redundante.
+     */
+    @Transactional
+    public void alterarSenha(UUID usuarioId, AlterarSenhaRequest requisicao) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+
+        if (!passwordEncoder.matches(requisicao.senhaAtual(), usuario.getSenhaHash())) {
+            throw new SenhaAtualIncorretaException();
+        }
+
+        usuario.trocarSenha(passwordEncoder.encode(requisicao.novaSenha()));
     }
 
     /** Mesmo contrato de buscarPorIdSeExistir, resolvendo pelo e-mail institucional. */

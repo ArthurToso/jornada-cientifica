@@ -1,0 +1,93 @@
+package br.ufpr.jornadacientifica.identidade.aplicacao;
+
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
+import br.ufpr.jornadacientifica.identidade.dominio.Papel;
+import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
+import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
+import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** Cobre a troca de senha (RF59): senha atual conferida antes, e nunca senha em texto puro. */
+class UsuarioServiceTest {
+
+    private static final String HASH_ANTIGO = "hash-da-senha-antiga";
+    private static final String SENHA_ATUAL = "senha-atual-correta";
+    private static final String SENHA_NOVA = "senha-nova-bem-forte";
+
+    private final UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
+    private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+
+    private final UsuarioService usuarioService = new UsuarioService(usuarioRepository, passwordEncoder);
+
+    private final Usuario usuario =
+            new Usuario("Aluno Um", "aluno1@ufpr.br", HASH_ANTIGO, Papel.ALUNO);
+
+    @Test
+    void deveTrocarASenhaQuandoASenhaAtualConfere() {
+        prepararUsuarioEncontrado();
+        when(passwordEncoder.matches(SENHA_ATUAL, HASH_ANTIGO)).thenReturn(true);
+        when(passwordEncoder.encode(SENHA_NOVA)).thenReturn("hash-da-senha-nova");
+
+        usuarioService.alterarSenha(usuario.getId(), new AlterarSenhaRequest(SENHA_ATUAL, SENHA_NOVA));
+
+        assertThat(usuario.getSenhaHash()).isEqualTo("hash-da-senha-nova");
+    }
+
+    @Test
+    void deveGuardarOHashENuncaASenhaDigitada() {
+        prepararUsuarioEncontrado();
+        when(passwordEncoder.matches(SENHA_ATUAL, HASH_ANTIGO)).thenReturn(true);
+        when(passwordEncoder.encode(SENHA_NOVA)).thenReturn("hash-da-senha-nova");
+
+        usuarioService.alterarSenha(usuario.getId(), new AlterarSenhaRequest(SENHA_ATUAL, SENHA_NOVA));
+
+        assertThat(usuario.getSenhaHash()).isNotEqualTo(SENHA_NOVA);
+    }
+
+    @Test
+    void deveRecusarQuandoASenhaAtualNaoConfere() {
+        prepararUsuarioEncontrado();
+        when(passwordEncoder.matches("senha-errada", HASH_ANTIGO)).thenReturn(false);
+
+        assertThatThrownBy(() ->
+                usuarioService.alterarSenha(usuario.getId(), new AlterarSenhaRequest("senha-errada", SENHA_NOVA)))
+                .isInstanceOf(SenhaAtualIncorretaException.class);
+    }
+
+    /** A senha antiga precisa continuar valendo quando a operacao falha. */
+    @Test
+    void naoDeveMexerNoHashQuandoASenhaAtualNaoConfere() {
+        prepararUsuarioEncontrado();
+        when(passwordEncoder.matches("senha-errada", HASH_ANTIGO)).thenReturn(false);
+
+        assertThatThrownBy(() ->
+                usuarioService.alterarSenha(usuario.getId(), new AlterarSenhaRequest("senha-errada", SENHA_NOVA)))
+                .isInstanceOf(SenhaAtualIncorretaException.class);
+
+        assertThat(usuario.getSenhaHash()).isEqualTo(HASH_ANTIGO);
+    }
+
+    @Test
+    void deveRecusarUsuarioInexistente() {
+        UUID desconhecido = UUID.randomUUID();
+        when(usuarioRepository.findById(desconhecido)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() ->
+                usuarioService.alterarSenha(desconhecido, new AlterarSenhaRequest(SENHA_ATUAL, SENHA_NOVA)))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    private void prepararUsuarioEncontrado() {
+        when(usuarioRepository.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+    }
+}

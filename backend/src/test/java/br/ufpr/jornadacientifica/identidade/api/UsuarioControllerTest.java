@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.identidade.api;
 
 import br.ufpr.jornadacientifica.identidade.aplicacao.UsuarioService;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
+import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.JwtService;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.SecurityConfig;
@@ -9,19 +10,28 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Cobre o filtro JWT e o @PreAuthorize funcionando na fatia web: sem token ou com
  * token invalido, 401; com token valido (de aluno ou professor), 200.
+ *
+ * Cobre tambem a troca de senha (RF59): a conta alterada sai do token, a senha atual
+ * errada e 400 e a validacao do corpo barra antes de o servico ser chamado.
  */
 @WebMvcTest(UsuarioController.class)
 @Import({SecurityConfig.class, JwtService.class})
@@ -75,5 +85,64 @@ class UsuarioControllerTest {
         mockMvc.perform(get("/api/usuarios/eu").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.papel").value("PROFESSOR"));
+    }
+
+    @Test
+    void deveTrocarASenhaDoUsuarioAutenticado() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(put("/api/usuarios/eu/senha")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("senha-atual-ok", "senha-nova-bem-forte")))
+                .andExpect(status().isNoContent());
+
+        // O id vem do token, e nao do corpo: e assim que a conta alterada e sempre a
+        // de quem chamou.
+        verify(usuarioService).alterarSenha(eq(aluno.getId()), any());
+    }
+
+    @Test
+    void deveResponderQuatroZeroZeroQuandoASenhaAtualNaoConfere() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+        willThrow(new SenhaAtualIncorretaException()).given(usuarioService).alterarSenha(any(), any());
+
+        // 400, e nao 401: o 401 faria o interceptor do frontend derrubar a sessao de
+        // quem so errou a senha atual.
+        mockMvc.perform(put("/api/usuarios/eu/senha")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("senha-errada", "senha-nova-bem-forte")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRecusarNovaSenhaCurtaAntesDeChegarAoServico() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(put("/api/usuarios/eu/senha")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("senha-atual-ok", "curta")))
+                .andExpect(status().isBadRequest());
+
+        verify(usuarioService, never()).alterarSenha(any(), any());
+    }
+
+    @Test
+    void naoDeveTrocarSenhaSemToken() throws Exception {
+        mockMvc.perform(put("/api/usuarios/eu/senha")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("senha-atual-ok", "senha-nova-bem-forte")))
+                .andExpect(status().isUnauthorized());
+
+        verify(usuarioService, never()).alterarSenha(any(), any());
+    }
+
+    private String corpo(String senhaAtual, String novaSenha) {
+        return "{\"senhaAtual\":\"" + senhaAtual + "\",\"novaSenha\":\"" + novaSenha + "\"}";
     }
 }
