@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
 /**
- * Campo de texto multilinha com contador de caracteres (RF22).
+ * Campo de texto multilinha com contador de caracteres (RF21).
  *
  * O valor usa `model()`, o signal de mao dupla do Angular: quem usa o componente
  * escreve `[(valor)]="titulo"` e o pai recebe cada digitacao. E o substituto
  * moderno do par @Input/@Output com sufixo Change.
  *
- * Os limites vem da configuracao da etapa em banco (RF21) — nunca fixados aqui.
+ * Os limites vem da configuracao da etapa em banco — nunca fixados aqui. Campo,
+ * contador e limite sao o mesmo requisito (RF21).
  */
 @Component({
   selector: 'jc-campo-texto',

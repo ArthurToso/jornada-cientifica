@@ -53,9 +53,9 @@ Angular — não em controller. Estão aqui para o levantamento não perdê-los.
 | RF08 | Tabela de níveis: cinco níveis configuráveis em banco, do Iniciante ao Cientista | `gamificacao` — `dominio/Nivel.java`, `ConquistasService`, migration `V11` | `GET /api/gamificacao/conquistas` |
 | RF14 | Concede XP quando uma submissão é aprovada | `gamificacao` — `ConcessaoDeXpService`, `OuvinteDeSubmissaoAprovada` | reação a `SubmissaoAprovadaEvent` (sem rota) |
 | RF15 | Missão interativa da fase como passo do percurso (introdução → missão → escrita) | `frontend` — `paginas/aluno/missao/missao.ts`, `fase-introducao.ts` | `/aluno/fases/:faseId/missao` |
-| RF21 | Limites de tamanho da produção vindos da configuração da etapa em banco, nunca fixados na tela | `frontend` — `editor-rico.ts`, `campo-texto.ts`; `submissao` — `NovaSubmissaoRequest`; `SeedCatalogoLocal` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
-| RF22 | Editor de texto formatado (Quill/Delta) e contador de caracteres sobre o texto simples | `frontend` — `editor-rico.ts`, `campo-texto.ts` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
-| RF23 | Dicas de escrita apresentadas ao aluno na tarefa | `frontend` — `tarefa-escrita.ts` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
+| RF21 | Campo de produção com contador de caracteres e limites vindos da configuração da etapa em banco, nunca fixados na tela — inclui o editor de texto formatado (Quill/Delta) | `frontend` — `editor-rico.ts`, `campo-texto.ts`; `submissao` — `NovaSubmissaoRequest`; `SeedCatalogoLocal` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
+| RF22 | Seção expansível de dicas contextuais durante a tarefa de escrita, com o texto vindo da etapa em banco | `frontend` — `tarefa-escrita.ts` / `.html`; `jornada` — `SeedCatalogoLocal` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
+| RF23 | Retorno ao conteúdo introdutório da fase antes de submeter a tarefa | `frontend` — `tarefa-escrita.ts` (`voltarParaOrientacao`) | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
 | RF30 | Apresenta ao aluno o feedback de uma submissão aprovada | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
 | RF31 | Apresenta ao aluno o pedido de revisão do professor | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
 | RF32 | Permite ao aluno reenviar a produção depois de um pedido de revisão | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
@@ -72,6 +72,13 @@ código aparece no repositório. Dois casos merecem registro:
   `JornadaController.obterDetalheDaFase` (ver a tabela 1.1). O que `CLAUDE.md` (seção 6) e
   `docs/estado-da-implementacao.md` atribuíam a RF25 — o endpoint de histórico — continua
   sendo outro requisito: ver RF69 na Parte 2.
+- **RF20** — a linha da tabela 1.1 continua descrevendo o envio de PDFs, mas esse **não**
+  é o RF20 da especificação original, que é a tarefa prática de escrita com enunciado
+  contextualizado (hoje em `tarefa-escrita.ts`). JC0073 corrigiu a numeração do fluxo de
+  escrita (RF20–RF23); a citação de RF20 em `tarefa-arquivos.ts` e em
+  `SeedCatalogoLocal.criarEtapaArtigosDeReferenciaSeNaoExistir` ficou pendente, porque o
+  envio de arquivos como produção do aluno não tem RF próprio na v1.1 e escolher um
+  número é decisão de requisito, não de código.
 - **RNF04, RNF06, RNF14** — requisitos *não funcionais*, citados no `CLAUDE.md`, nos
   ADRs e no código (`tarefa-arquivos.ts`, `ArquivoController`). Fora do escopo desta
   tabela, que é só de RF.
