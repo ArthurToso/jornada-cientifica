@@ -1,0 +1,38 @@
+.jc-configuracoes__bloco {
+  display: block;
+  margin-bottom: var(--jc-esp-4);
+}
+
+.jc-dados {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--jc-esp-2) var(--jc-esp-4);
+  margin: 0;
+}
+
+.jc-dados__rotulo {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+}
+
+.jc-dados__valor {
+  margin: 0;
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-configuracoes__ajuda {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+/* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
+.jc-configuracoes__erro-campo {
+  margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
+  color: var(--jc-erro);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-configuracoes__erro {
+  margin-bottom: var(--jc-esp-4);
+}

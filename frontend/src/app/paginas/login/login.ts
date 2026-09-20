@@ -23,9 +23,13 @@ export class Login implements OnInit {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly sessaoExpirou = signal(false);
+  readonly senhaAlterada = signal(false);
 
   ngOnInit(): void {
     this.sessaoExpirou.set(this.rota.snapshot.queryParamMap.get('expirou') === 'true');
+    // Chega de /aluno/configuracoes depois da troca de senha: a sessao antiga foi
+    // derrubada de proposito, e sem este aviso a volta ao login pareceria um erro.
+    this.senhaAlterada.set(this.rota.snapshot.queryParamMap.get('senhaAlterada') === 'true');
   }
 
   entrar(): void {

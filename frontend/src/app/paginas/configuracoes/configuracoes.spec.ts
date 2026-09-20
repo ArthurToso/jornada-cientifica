@@ -1,0 +1,116 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+
+import { Configuracoes } from './configuracoes';
+import { AuthService } from '../../nucleo/auth/auth-service';
+
+describe('Configuracoes', () => {
+  let tela: Configuracoes;
+  let auth: AuthService;
+  let router: Router;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Configuracoes],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+
+    tela = TestBed.createComponent(Configuracoes).componentInstance;
+    auth = TestBed.inject(AuthService);
+    router = TestBed.inject(Router);
+  });
+
+  function preencher(senhaAtual: string, novaSenha: string, confirmacao: string): void {
+    tela.senhaAtual.set(senhaAtual);
+    tela.novaSenha.set(novaSenha);
+    tela.confirmacaoSenha.set(confirmacao);
+  }
+
+  it('nao envia quando a confirmacao nao confere', () => {
+    const alterar = spyOn(auth, 'alterarSenha');
+    preencher('senha-atual', 'senha-nova-forte', 'outra-coisa-qualquer');
+
+    tela.alterarSenha();
+
+    expect(tela.erroConfirmacao()).toBe('As senhas não conferem.');
+    expect(alterar).not.toHaveBeenCalled();
+  });
+
+  it('nao envia quando a nova senha e curta demais', () => {
+    const alterar = spyOn(auth, 'alterarSenha');
+    preencher('senha-atual', 'curta', 'curta');
+
+    tela.alterarSenha();
+
+    expect(tela.erroNovaSenha()).toBe('A nova senha precisa ter pelo menos 8 caracteres.');
+    expect(alterar).not.toHaveBeenCalled();
+  });
+
+  it('nao envia sem a senha atual', () => {
+    const alterar = spyOn(auth, 'alterarSenha');
+    preencher('', 'senha-nova-forte', 'senha-nova-forte');
+
+    tela.alterarSenha();
+
+    expect(tela.erroSenhaAtual()).toBe('Informe sua senha atual.');
+    expect(alterar).not.toHaveBeenCalled();
+  });
+
+  it('manda apenas a senha atual e a nova para a API', () => {
+    const alterar = spyOn(auth, 'alterarSenha').and.returnValue(of(undefined));
+    spyOn(auth, 'sair');
+    spyOn(router, 'navigate');
+    preencher('senha-atual', 'senha-nova-forte', 'senha-nova-forte');
+
+    tela.alterarSenha();
+
+    expect(alterar).toHaveBeenCalledWith('senha-atual', 'senha-nova-forte');
+  });
+
+  // A senha trocada e a credencial com que a pessoa entrou: a sessao cai de proposito.
+  it('derruba a sessao e leva ao login quando a troca da certo', () => {
+    spyOn(auth, 'alterarSenha').and.returnValue(of(undefined));
+    const sair = spyOn(auth, 'sair');
+    const navegar = spyOn(router, 'navigate');
+    preencher('senha-atual', 'senha-nova-forte', 'senha-nova-forte');
+
+    tela.alterarSenha();
+
+    expect(sair).toHaveBeenCalled();
+    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { senhaAlterada: true } });
+  });
+
+  it('mostra o erro do servidor e mantem a sessao quando a senha atual nao confere', () => {
+    const falha = new HttpErrorResponse({
+      status: 400,
+      error: { detail: 'A senha atual informada nao confere.' },
+    });
+    spyOn(auth, 'alterarSenha').and.returnValue(throwError(() => falha));
+    const sair = spyOn(auth, 'sair');
+    const navegar = spyOn(router, 'navigate');
+    preencher('senha-errada', 'senha-nova-forte', 'senha-nova-forte');
+
+    tela.alterarSenha();
+
+    expect(tela.erro()).toBe('A senha atual informada nao confere.');
+    expect(sair).not.toHaveBeenCalled();
+    expect(navegar).not.toHaveBeenCalled();
+    expect(tela.enviando()).toBeFalse();
+  });
+
+  it('nao envia duas vezes enquanto a chamada esta em voo', () => {
+    const alterar = spyOn(auth, 'alterarSenha').and.returnValue(of(undefined));
+    spyOn(auth, 'sair');
+    spyOn(router, 'navigate');
+    preencher('senha-atual', 'senha-nova-forte', 'senha-nova-forte');
+
+    tela.enviando.set(true);
+    tela.alterarSenha();
+
+    expect(alterar).not.toHaveBeenCalled();
+  });
+});

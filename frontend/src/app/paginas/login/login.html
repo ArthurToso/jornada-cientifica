@@ -7,6 +7,10 @@
       <p class="jc-login__aviso">Sua sessão expirou. Entre novamente.</p>
     }
 
+    @if (senhaAlterada()) {
+      <p class="jc-login__aviso">Senha alterada. Entre com a senha nova.</p>
+    }
+
     <label class="jc-login__rotulo" for="email">E-mail institucional</label>
     <input
       id="email"

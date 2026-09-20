@@ -51,6 +51,19 @@ export class AuthService {
       .pipe(tap((resposta) => this.guardarSessao(resposta)));
   }
 
+  /**
+   * Troca a senha do usuario autenticado (RF59). Responde 204, sem corpo.
+   *
+   * Mora aqui, e nao num servico proprio, porque e a credencial da sessao que muda: quem
+   * chama precisa, logo em seguida, derrubar a sessao com sair().
+   *
+   * A confirmacao da senha nova nao vai para a API — ela existe so para o usuario
+   * perceber um erro de digitacao, e quem conhece os dois campos e a tela.
+   */
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.put<void>(`${API_BASE}/usuarios/eu/senha`, { senhaAtual, novaSenha });
+  }
+
   sair(): void {
     this.tokenAtual.set(null);
     this.usuarioAtual.set(null);
