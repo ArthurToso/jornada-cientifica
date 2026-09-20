@@ -168,6 +168,13 @@ public class SeedCatalogoLocal implements ApplicationRunner {
         return false;
     }
 
+    /**
+     * Etapa unica da Fase 1: o titulo do artigo. RF20, RF21, RF22.
+     *
+     * ATENCAO: o texto das dicas e uma redacao provisoria, escrita para a etapa nao
+     * nascer sem conteudo agora que a tela exibe o bloco (RF22). Nao veio do material
+     * da professora — trocar quando o texto oficial chegar.
+     */
     private void criarEtapaTituloSeNaoExistir(Fase fase) {
         if (jaTemEtapaNaOrdem(fase, 1)) {
             return;
@@ -177,7 +184,10 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 1,
                 "Título do Artigo",
                 "Escreva o título do seu artigo científico.",
-                "Adicionar dicas",
+                "Diga o que foi feito, com o que e em que contexto. Prefira termos que "
+                        + "alguém usaria para procurar o seu trabalho, evite abreviações "
+                        + "e promessas que o artigo não cumpre, e leia em voz alta: se "
+                        + "precisar de fôlego, ainda está comprido.",
                 TipoProducao.TEXTO_CURTO,
                 10,
                 200,

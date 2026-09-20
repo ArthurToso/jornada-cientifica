@@ -15,8 +15,9 @@ import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 
 /**
- * Tarefa de escrita da etapa. RF21 (limites vindos da etapa), RF22 (contador),
- * RF23 (dicas), RF24 (envio para avaliacao).
+ * Tarefa de escrita da etapa. RF20 (enunciado da etapa), RF21 (campo, contador e
+ * limites vindos da etapa), RF22 (dicas contextuais), RF23 (voltar ao conteudo da fase
+ * antes de enviar), RF24 (envio para avaliacao).
  *
  * O campo ja vem preenchido com o valor do momento quando o aluno esta revisando
  * ou editando: e mais facil ajustar um texto existente do que redigitar tudo. O
@@ -65,6 +66,21 @@ export class TarefaEscrita implements OnInit {
   readonly caracteresDoEditor = signal(0);
 
   readonly ehTextoRico = computed(() => this.etapa()?.tipoProducao === 'TEXTO_RICO');
+
+  /**
+   * A etapa tem dicas para mostrar (RF22). O texto vem da configuracao da etapa em banco
+   * (RNF14) e nem toda etapa tem — por isso a tela nao pode desenhar um bloco vazio.
+   *
+   * Testa tambem o texto em branco, e nao so o null: a coluna jrn_etapa.dicas aceita
+   * string vazia, e um cadastro descuidado deixaria um gatilho que abre para nada.
+   */
+  readonly temDicas = computed(() => {
+    const dicas: string | null = this.etapa()?.dicas ?? null;
+    if (dicas === null) {
+      return false;
+    }
+    return dicas.trim().length > 0;
+  });
 
   readonly carregando = signal(true);
   readonly enviando = signal(false);
@@ -147,6 +163,7 @@ export class TarefaEscrita implements OnInit {
     this.carregar();
   }
 
+  /** Abre e fecha as dicas. Nao toca no rascunho nem envia nada. */
   alternarDicas(): void {
     this.dicasAbertas.set(!this.dicasAbertas());
   }
