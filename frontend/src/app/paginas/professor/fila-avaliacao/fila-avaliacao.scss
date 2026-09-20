@@ -207,12 +207,3 @@ jc-cartao {
   font-size: var(--jc-texto-md);
 }
 
-/* Cabeçalho de coluna que existe só para leitor de tela. */
-.jc-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
