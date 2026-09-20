@@ -30,7 +30,7 @@ public class JornadaController {
 
     /**
      * Trilha do aluno: as 5 fases com estado e progresso, indicando quais estao
-     * desbloqueadas. RF09, RF12.
+     * desbloqueadas e qual delas o aluno retoma agora. RF09, RF11, RF12.
      */
     @GetMapping
     @PreAuthorize("hasRole('ALUNO')")
