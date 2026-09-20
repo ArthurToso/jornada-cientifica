@@ -1,0 +1,84 @@
+.jc-campo-senha__rotulo {
+  display: block;
+  margin-bottom: var(--jc-esp-2);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto-secundario);
+}
+
+/*
+ * Icone a esquerda, olho a direita. O :focus-within desenha o anel no container
+ * inteiro quando o <input> la dentro recebe o foco — sem ele o anel ficaria so em
+ * volta do texto, e nao da caixa que a pessoa ve.
+ *
+ * As regras repetem as do .jc-campo do cadastro em vez de reaproveita-las: o nome
+ * .jc-campo ja existe com tres significados diferentes no projeto (campo-texto,
+ * cadastro e turmas), entao promove-lo a global trocaria o visual dessas telas.
+ */
+.jc-campo-senha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-4);
+  padding: 0 var(--jc-esp-4);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-fundo);
+}
+
+.jc-campo-senha:focus-within {
+  border-color: var(--jc-azul-700);
+  background-color: var(--jc-superficie);
+  box-shadow: 0 0 0 3px var(--jc-azul-050);
+}
+
+.jc-campo-senha__icone {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--jc-texto-suave);
+}
+
+.jc-campo-senha__icone svg,
+.jc-campo-senha__olho svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jc-campo-senha__entrada {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-4) 0;
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+  color: var(--jc-texto);
+}
+
+.jc-campo-senha__entrada::placeholder {
+  color: var(--jc-texto-suave);
+}
+
+/* O anel de foco fica no container (via :focus-within), entao o input nao desenha o dele. */
+.jc-campo-senha__entrada:focus {
+  outline: none;
+}
+
+.jc-campo-senha__olho {
+  display: flex;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-1);
+  cursor: pointer;
+  color: var(--jc-texto-suave);
+}
+
+.jc-campo-senha__olho:hover {
+  color: var(--jc-texto-secundario);
+}

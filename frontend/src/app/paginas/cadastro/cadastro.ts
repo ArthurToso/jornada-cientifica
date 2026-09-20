@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 
 /** Mesmo minimo exigido pelo backend em CadastroRequest. */
 const MINIMO_SENHA = 8;
@@ -21,7 +22,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-cadastro',
-  imports: [FormsModule, RouterLink, Botao],
+  imports: [FormsModule, RouterLink, Botao, CampoSenha],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,9 +35,6 @@ export class Cadastro {
   readonly email = signal('');
   readonly senha = signal('');
   readonly confirmacaoSenha = signal('');
-
-  readonly senhaVisivel = signal(false);
-  readonly confirmacaoVisivel = signal(false);
 
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -84,47 +82,6 @@ export class Cadastro {
       this.erroSenha() === null &&
       this.erroConfirmacao() === null,
   );
-
-  /*
-   * O tipo do input sai daqui, e nao de um `?:` no template, porque a regra de estilo
-   * do projeto pede expressao simples no HTML. Trocar entre 'password' e 'text' e o
-   * que faz o olho de "mostrar senha" funcionar.
-   */
-  readonly tipoCampoSenha = computed<'text' | 'password'>(() => {
-    if (this.senhaVisivel()) {
-      return 'text';
-    }
-    return 'password';
-  });
-
-  readonly tipoCampoConfirmacao = computed<'text' | 'password'>(() => {
-    if (this.confirmacaoVisivel()) {
-      return 'text';
-    }
-    return 'password';
-  });
-
-  readonly rotuloOlhoSenha = computed<string>(() => {
-    if (this.senhaVisivel()) {
-      return 'Ocultar senha';
-    }
-    return 'Mostrar senha';
-  });
-
-  readonly rotuloOlhoConfirmacao = computed<string>(() => {
-    if (this.confirmacaoVisivel()) {
-      return 'Ocultar senha';
-    }
-    return 'Mostrar senha';
-  });
-
-  alternarSenha(): void {
-    this.senhaVisivel.set(!this.senhaVisivel());
-  }
-
-  alternarConfirmacao(): void {
-    this.confirmacaoVisivel.set(!this.confirmacaoVisivel());
-  }
 
   criarConta(): void {
     // Trava de reentrada: enquanto uma chamada esta em voo, um segundo envio
