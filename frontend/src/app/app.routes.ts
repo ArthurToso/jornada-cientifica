@@ -4,6 +4,7 @@ import { exigePapel } from './nucleo/auth/papel-guard';
 import { Shell } from './layout/shell/shell';
 import { Login } from './paginas/login/login';
 import { Cadastro } from './paginas/cadastro/cadastro';
+import { Configuracoes } from './paginas/configuracoes/configuracoes';
 import { Conquistas } from './paginas/aluno/conquistas/conquistas';
 import { Dashboard } from './paginas/aluno/dashboard/dashboard';
 import { FaseIntroducao } from './paginas/aluno/fase-introducao/fase-introducao';
@@ -53,6 +54,9 @@ export const routes: Routes = [
       { path: 'fases/:faseId/etapas/:etapaId/arquivos', component: TarefaArquivos },
       { path: 'fases/:faseId/etapas/:etapaId/resultado', component: ResultadoEtapa },
       { path: 'fases/:faseId/etapas/:etapaId/historico', component: HistoricoEtapa },
+      // Mesma tela do professor, registrada nos dois ramos: assim o guard de papel
+      // continua sendo o da rota-mae, sem um terceiro jeito de proteger tela.
+      { path: 'configuracoes', component: Configuracoes },
     ],
   },
 
@@ -66,6 +70,7 @@ export const routes: Routes = [
       { path: 'avaliacoes/:submissaoId', component: AvaliarSubmissao },
       { path: 'orientacoes', component: PublicarOrientacao },
       { path: 'turmas', component: Turmas },
+      { path: 'configuracoes', component: Configuracoes },
     ],
   },
 

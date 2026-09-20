@@ -1,0 +1,66 @@
+<h1 class="jc-titulo-tela">Configurações da conta</h1>
+<p class="jc-subtitulo-tela">Seus dados de acesso à plataforma.</p>
+
+@if (usuario(); as usuarioAutenticado) {
+  <jc-cartao rotulo="Sua conta" class="jc-configuracoes__bloco">
+    <dl class="jc-dados">
+      <dt class="jc-dados__rotulo">Nome</dt>
+      <dd class="jc-dados__valor">{{ usuarioAutenticado.nomeCompleto }}</dd>
+
+      <dt class="jc-dados__rotulo">E-mail institucional</dt>
+      <dd class="jc-dados__valor">{{ usuarioAutenticado.emailInstitucional }}</dd>
+    </dl>
+  </jc-cartao>
+}
+
+<jc-cartao rotulo="Segurança" titulo="Alterar senha">
+  <p class="jc-configuracoes__ajuda">
+    Confirme a senha atual para definir uma nova. Depois da troca, você entra de novo
+    com a senha nova.
+  </p>
+
+  <jc-campo-senha
+    [(valor)]="senhaAtual"
+    idCampo="senha-atual"
+    rotulo="Senha atual"
+    nome="senhaAtual"
+    autocomplete="current-password"
+    placeholder="Sua senha de hoje"
+    [desabilitado]="enviando()"
+  />
+  @if (tentouEnviar() && erroSenhaAtual() !== null) {
+    <p class="jc-configuracoes__erro-campo">{{ erroSenhaAtual() }}</p>
+  }
+
+  <jc-campo-senha
+    [(valor)]="novaSenha"
+    idCampo="nova-senha"
+    rotulo="Nova senha"
+    nome="novaSenha"
+    autocomplete="new-password"
+    placeholder="Pelo menos 8 caracteres"
+    [desabilitado]="enviando()"
+  />
+  @if (tentouEnviar() && erroNovaSenha() !== null) {
+    <p class="jc-configuracoes__erro-campo">{{ erroNovaSenha() }}</p>
+  }
+
+  <jc-campo-senha
+    [(valor)]="confirmacaoSenha"
+    idCampo="confirmacao-nova-senha"
+    rotulo="Confirmar nova senha"
+    nome="confirmacaoNovaSenha"
+    autocomplete="new-password"
+    placeholder="Repita a nova senha"
+    [desabilitado]="enviando()"
+  />
+  @if (tentouEnviar() && erroConfirmacao() !== null) {
+    <p class="jc-configuracoes__erro-campo">{{ erroConfirmacao() }}</p>
+  }
+
+  @if (erro() !== null) {
+    <p class="jc-erro jc-configuracoes__erro">{{ erro() }}</p>
+  }
+
+  <jc-botao [carregando]="enviando()" (acionado)="alterarSenha()">Salvar nova senha</jc-botao>
+</jc-cartao>

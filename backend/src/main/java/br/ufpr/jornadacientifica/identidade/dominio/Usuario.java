@@ -14,8 +14,8 @@ import java.util.UUID;
 
 /**
  * Usuario da plataforma: aluno ou professor. O cadastro publico cria apenas ALUNO;
- * conta de professor continua vindo por carga administrativa. Ainda nao ha troca de
- * senha nem edicao de perfil.
+ * conta de professor continua vindo por carga administrativa. Edicao de perfil ainda
+ * nao existe; a troca de senha entrou em trocarSenha.
  */
 @Entity
 @Table(name = "idt_usuario")
@@ -64,6 +64,21 @@ public class Usuario {
      */
     public static String normalizarEmail(String emailInstitucional) {
         return emailInstitucional.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Troca a senha do usuario (RF59).
+     *
+     * Recebe o hash pronto, e nao a senha digitada: a entidade nao conhece
+     * PasswordEncoder, e nenhuma senha em claro entra aqui. Quem confere a senha atual
+     * e gera o hash novo e UsuarioService.alterarSenha.
+     *
+     * Note o que este metodo NAO faz: nao invalida os tokens ja emitidos. Um JWT gerado
+     * antes da troca continua valido ate expirar, porque nao ha revogacao no projeto. A
+     * senha antiga deixa de servir para entrar, que e a garantia do requisito.
+     */
+    public void trocarSenha(String novoSenhaHash) {
+        this.senhaHash = Objects.requireNonNull(novoSenhaHash, "novoSenhaHash e obrigatorio");
     }
 
     public UUID getId() {
