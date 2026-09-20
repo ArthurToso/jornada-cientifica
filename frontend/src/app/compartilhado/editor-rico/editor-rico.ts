@@ -11,7 +11,7 @@ interface MudancaDoQuill {
 }
 
 /**
- * Editor de texto formatado para as etapas de escrita longa. RF21, RF22.
+ * Editor de texto formatado para as etapas de escrita longa. RF21.
  *
  * <p><b>O valor e um Delta, nao HTML.</b> `valor` carrega o mesmo JSON que o servidor
  * guarda — a mesma string dos dois lados, sem conversao no meio. Foi escolhido assim
