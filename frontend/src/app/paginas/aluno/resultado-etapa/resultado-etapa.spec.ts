@@ -100,6 +100,7 @@ describe('ResultadoEtapa', () => {
     function trilha(faseSeguinteDesbloqueada: boolean): Trilha {
       return {
         jornadaId: 'j1',
+        faseAtualId: null,
         fases: [
           faseNaTrilha(2, 'Especialista em Introdução e Fundamentação Teórica', true),
           faseNaTrilha(3, 'Mestre em Metodologia', faseSeguinteDesbloqueada),

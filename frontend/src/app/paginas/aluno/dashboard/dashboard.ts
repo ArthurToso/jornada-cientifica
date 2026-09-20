@@ -8,14 +8,15 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 
 /**
- * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF12, RF49.
+ * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF11, RF12, RF49.
  *
  * Duas chamadas, dois modulos: as fases vem de GET /api/jornada e o XP de
  * GET /api/gamificacao/conquistas (ADR-005). O XP e opcional na tela — se a chamada
  * de gamificacao falhar, a trilha ainda desenha.
  *
  * Fase bloqueada nao e clicavel: quem decide o desbloqueio e o backend
- * (campo `desbloqueada`), a tela so obedece.
+ * (campo `desbloqueada`), a tela so obedece. Vale o mesmo para a fase atual, que vem
+ * pronta em `faseAtualId` — a tela nao refaz a conta de onde o aluno parou.
  */
 @Component({
   selector: 'jc-dashboard',
@@ -46,25 +47,42 @@ export class Dashboard implements OnInit {
     this.router.navigate(['/aluno/fases', fase.id]);
   }
 
+  /** A fase que o aluno retoma agora (RF11). A resposta vem do backend, nao daqui. */
+  ehFaseAtual(fase: FaseNaTrilha): boolean {
+    return this.trilha()?.faseAtualId === fase.id;
+  }
+
   /**
-   * O texto do botao de cada fase desbloqueada. Fase concluida oferece "Revisitar"
-   * (RF49): a rota e a mesma de abrir a fase, e o que muda la dentro e decidido pelo
-   * estado que vem do backend (faseEstaConcluida), nao por um parametro na URL.
-   * Fase bloqueada nao tem botao.
+   * O texto do botao de cada fase desbloqueada.
+   *
+   * "Continuar" na fase atual (RF11) e testado primeiro. Hoje isso nunca entra em
+   * conflito com "Revisitar", porque SequenciaDeFases nao elege fase concluida como
+   * atual; a ordem esta escrita para que a tela continue coerente se essa regra mudar.
+   *
+   * Fase concluida oferece "Revisitar" (RF49): a rota e a mesma de abrir a fase, e o que
+   * muda la dentro e decidido pelo estado que vem do backend (faseEstaConcluida), nao por
+   * um parametro na URL. Fase bloqueada nao tem botao.
    */
   rotuloDaAcao(fase: FaseNaTrilha): string {
+    if (this.ehFaseAtual(fase)) {
+      return 'Continuar';
+    }
     if (fase.estado === 'CONCLUIDA') {
       return 'Revisitar';
     }
     return 'Abrir fase →';
   }
 
-  /** Revisitar e acao secundaria: o destaque fica com a fase que o aluno ainda tem a fazer. */
+  /**
+   * So a fase atual tem botao primario. Antes toda fase nao concluida era primaria, e
+   * cinco botoes azuis na mesma tela nao dizem ao aluno onde ele parou — que e
+   * exatamente o que RF11 pede.
+   */
   varianteDaAcao(fase: FaseNaTrilha): VarianteBotao {
-    if (fase.estado === 'CONCLUIDA') {
-      return 'secundario';
+    if (this.ehFaseAtual(fase)) {
+      return 'primario';
     }
-    return 'primario';
+    return 'secundario';
   }
 
   rotuloDoEstado(fase: FaseNaTrilha): string {

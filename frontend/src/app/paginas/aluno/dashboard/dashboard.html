@@ -22,9 +22,11 @@
       <li
         class="jc-trilha__item"
         [class.jc-trilha__item--bloqueada]="!fase.desbloqueada"
+        [class.jc-trilha__item--atual]="ehFaseAtual(fase)"
+        [attr.aria-current]="ehFaseAtual(fase) ? 'step' : null"
         (click)="abrirFase(fase)"
       >
-        <jc-cartao>
+        <jc-cartao [destacado]="ehFaseAtual(fase)">
           <div class="jc-fase">
             <div class="jc-fase__ordem" aria-hidden="true">
               @if (fase.desbloqueada) {
@@ -35,7 +37,12 @@
             </div>
 
             <div class="jc-fase__corpo">
-              <p class="jc-rotulo">Fase {{ fase.ordem }} · {{ rotuloDoEstado(fase) }}</p>
+              <p class="jc-rotulo">
+                Fase {{ fase.ordem }} · {{ rotuloDoEstado(fase) }}
+                @if (ehFaseAtual(fase)) {
+                  <span class="jc-fase__selo">Fase atual</span>
+                }
+              </p>
               <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
               <p class="jc-fase__descricao">{{ fase.descricao }}</p>
               <!-- <p class="jc-fase__meta">
@@ -53,6 +60,10 @@
               @if (fase.desbloqueada) {
                 <jc-botao [variante]="varianteDaAcao(fase)" (acionado)="abrirFase(fase)">
                   {{ rotuloDaAcao(fase) }}
+                  <!-- Sem este trecho os cinco botoes da trilha sao lidos so pelo verbo
+                       ("Continuar", "Revisitar"), e quem navega por leitor de tela nao
+                       sabe de qual fase cada um e. -->
+                  <span class="jc-oculto"> — Fase {{ fase.ordem }}: {{ fase.nome }}</span>
                 </jc-botao>
               } @else {
                 <span class="jc-fase__bloqueio">Conclua a fase anterior</span>

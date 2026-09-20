@@ -58,6 +58,17 @@ a:hover {
   color: var(--jc-texto-suave);
 }
 
+/* Texto que so existe para leitor de tela: sai do fluxo visual sem sair da
+   arvore de acessibilidade (display:none tiraria dos dois). */
+.jc-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Bloco de carregamento padrao de qualquer tela. */
 .jc-carregando {
   display: flex;

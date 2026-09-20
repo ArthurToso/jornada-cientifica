@@ -51,6 +51,23 @@
   opacity: 0.6;
 }
 
+/* O filete azul do topo vem do proprio cartao ([destacado]). Aqui fica so o halo, e
+   ele mora no <li> porque estilo de componente nao atravessa a fronteira do
+   jc-cartao (encapsulamento emulado do Angular). O raio precisa ser o mesmo do
+   cartao para o halo acompanhar o canto arredondado. */
+.jc-trilha__item--atual {
+  border-radius: var(--jc-raio-lg);
+  box-shadow: var(--jc-sombra-flutuante);
+}
+
+.jc-fase__selo {
+  margin-left: var(--jc-esp-2);
+  padding: 2px var(--jc-esp-2);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-azul-050);
+  color: var(--jc-azul-700);
+}
+
 .jc-fase {
   display: flex;
   align-items: center;

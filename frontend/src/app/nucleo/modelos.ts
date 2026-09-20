@@ -70,6 +70,12 @@ export interface FaseNaTrilha {
  */
 export interface Trilha {
   jornadaId: string;
+  /**
+   * A fase que o aluno retoma pelo botao "Continuar" (RF11). Quem decide e o backend
+   * (SequenciaDeFases); a tela so compara ids. Null quando nao ha fase a continuar:
+   * tudo que esta desbloqueado ja foi concluido.
+   */
+  faseAtualId: string | null;
   fases: FaseNaTrilha[];
 }
 

@@ -61,7 +61,11 @@ public class TrilhaService {
         this.desbloqueioDeFases = desbloqueioDeFases;
     }
 
-    /** Trilha completa do aluno: as 5 fases, cada uma com estado e progresso. */
+    /**
+     * Trilha completa do aluno: as 5 fases, cada uma com estado e progresso, mais a fase
+     * que ele retoma agora (RF11). A fase atual sai de SequenciaDeFases, e nao de uma
+     * conta feita aqui, para o dashboard nao precisar repetir a regra.
+     */
     @Transactional
     public TrilhaDTO obterTrilha(UUID alunoId) {
         JornadaDTO jornada = jornadaService.obterOuIniciarJornada(alunoId);
@@ -73,7 +77,8 @@ public class TrilhaService {
             fasesNaTrilha.add(montarFaseNaTrilha(jornada.id(), fase, progressosDaJornada));
         }
 
-        return new TrilhaDTO(jornada.id(), fasesNaTrilha);
+        UUID faseAtualId = SequenciaDeFases.de(fasesNaTrilha).faseAtual();
+        return new TrilhaDTO(jornada.id(), faseAtualId, fasesNaTrilha);
     }
 
     /** Detalhe de uma fase: orientacao do professor, etapas com estado e progresso. */
