@@ -74,9 +74,9 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0034 | #45 | DOCUMENTACAO | Backlog histórico e rastreabilidade do projeto |
 | JC0035 | #46 | DOCUMENTACAO | Padrão de criação e descrição das issues |
 | JC0036 | #47 | PENDENTE | Missões interativas com RPG Paper Maker |
-| JC0037 | #48 | PENDENTE | Fase 3 — Mestre em Metodologia |
-| JC0038 | #49 | PENDENTE | Fase 4 — Arquiteto de Testes |
-| JC0039 | #50 | PENDENTE | Fase 5 — Criador de Artigos e exportação final |
+| JC0037 | #48 | PENDENTE | Fase 3 — Arquiteto de Metodologia |
+| JC0038 | #49 | PENDENTE | Fase 4 — Mestre de Resultados |
+| JC0039 | #50 | PENDENTE | Fase 5 — Resumo e Conclusão |
 | JC0040 | #51 | PENDENTE | Biblioteca de materiais de apoio |
 | JC0041 | #52 | PENDENTE | Comunidade e fórum de discussões |
 | JC0042 | #53 | PENDENTE | Recuperação de senha e configurações da conta |
@@ -103,7 +103,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0063 | #74 | PENDENTE | Edição dos dados de perfil do usuário |
 | JC0064 | #75 | PENDENTE | Foto de perfil do usuário |
 | JC0065 | #76 | PENDENTE | Alteração de senha pelo usuário autenticado |
-| JC0066 | #77 | PENDENTE | Montagem do artigo final a partir das produções da jornada |
+| JC0066 | #77 | PENDENTE | Edição final: montagem do artigo e ajustes por seção |
 | JC0067 | #78 | PENDENTE | Conversão segura do texto rico para LaTeX |
 | JC0068 | #79 | PENDENTE | Exportação do artigo em pacote compatível com Overleaf |
 | JC0069 | #80 | PENDENTE | Submissão, avaliação e conclusão do artigo final |
@@ -169,7 +169,7 @@ Inclui notificação após avaliação, revisita, compatibilidade de navegador, 
 
 ### 3.12 Artigo final — JC0066 a JC0069
 
-`JC0039` é a iniciativa macro. As fatias são montagem a partir do valor do momento, Delta → LaTeX seguro, pacote para Overleaf e submissão/avaliação/conclusão.
+`JC0039` cobre as etapas de Resumo e Conclusão. As outras fatias são a edição final (artigo montado uma vez a partir do valor do momento e ajustado por seção, decisão da orientação de 23/09/2026), Delta → LaTeX seguro, pacote para Overleaf e submissão/avaliação/conclusão.
 
 ## 4. ADRs e backlog
 

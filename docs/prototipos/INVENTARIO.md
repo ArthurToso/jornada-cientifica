@@ -61,7 +61,11 @@ Introdução → missão → produção de conteúdo da fase → feedback.
 
 No sistema atual, esta fase evoluiu para incluir artigos de referência em PDF, Introdução e Fundamentação Teórica como etapas distintas.
 
-## 5. Fase 3 — Mestre em Metodologia
+## 5. Fase 3 — Arquiteto de Metodologia
+
+O nome da fase mudou na reunião de orientação de 23/09/2026 (antes: "Mestre em
+Metodologia"). Os arquivos abaixo mantêm o nome antigo porque são os PDFs exportados do
+Figma na época.
 
 - `Introdução - Fase 3 - Mestre em Metodologia.pdf`
 - `Missão Interativa - Mestre em Metodologia.pdf`
@@ -76,14 +80,19 @@ A introdução apresenta o stepper `Jogar Missão → Escrever a Metodologia →
 
 A fase existe no catálogo/trilha, mas ainda não possui implementação funcional completa das etapas.
 
-## 6. Fase 4 — Arquiteto de Testes
+## 6. Fase 4 — Mestre de Resultados
+
+O nome e a entrega da fase mudaram na reunião de orientação de 23/09/2026 (antes:
+"Arquiteto de Testes", com a estrutura completa do artigo; agora: a seção de
+Resultados). Os arquivos abaixo mantêm o nome antigo porque são os PDFs exportados do
+Figma na época.
 
 - `Introdução - Fase 4 - Arquiteto de Testes.pdf`
 - `Missão Interativa - Arquiteto de Testes.pdf`
 - `Tarefa - Fase 4_ Arquiteto de Testes.pdf`
 - `Feedback - Fase 4_ Arquiteto de Testes.pdf`
 
-> Observação: o nome oficial da fase é "Arquiteto de Testes", confirmado no material do professor. Versões anteriores da documentação e do código usavam "Arquiteto de Teses"; a nomenclatura foi padronizada.
+> Observação histórica: até 23/09/2026 o nome oficial era "Arquiteto de Testes", confirmado no material do professor. Versões anteriores da documentação e do código usavam "Arquiteto de Teses"; a nomenclatura foi padronizada.
 
 ## 7. Fase 5 — O Criador de Artigos
 
