@@ -63,7 +63,7 @@ No sistema atual, esta fase evoluiu para incluir artigos de referência em PDF, 
 
 ## 5. Fase 3 — Arquiteto de Metodologia
 
-O nome da fase mudou na reunião de orientação de 23/09/2026 (antes: "Mestre em
+O nome da fase mudou na reunião de orientação de 21/09/2026 (antes: "Mestre em
 Metodologia"). Os arquivos abaixo mantêm o nome antigo porque são os PDFs exportados do
 Figma na época.
 
@@ -82,7 +82,7 @@ A fase existe no catálogo/trilha, mas ainda não possui implementação funcion
 
 ## 6. Fase 4 — Mestre de Resultados
 
-O nome e a entrega da fase mudaram na reunião de orientação de 23/09/2026 (antes:
+O nome e a entrega da fase mudaram na reunião de orientação de 21/09/2026 (antes:
 "Arquiteto de Testes", com a estrutura completa do artigo; agora: a seção de
 Resultados). Os arquivos abaixo mantêm o nome antigo porque são os PDFs exportados do
 Figma na época.
@@ -92,7 +92,7 @@ Figma na época.
 - `Tarefa - Fase 4_ Arquiteto de Testes.pdf`
 - `Feedback - Fase 4_ Arquiteto de Testes.pdf`
 
-> Observação histórica: até 23/09/2026 o nome oficial era "Arquiteto de Testes", confirmado no material do professor. Versões anteriores da documentação e do código usavam "Arquiteto de Teses"; a nomenclatura foi padronizada.
+> Observação histórica: até 21/09/2026 o nome oficial era "Arquiteto de Testes", confirmado no material do professor. Versões anteriores da documentação e do código usavam "Arquiteto de Teses"; a nomenclatura foi padronizada.
 
 ## 7. Fase 5 — O Criador de Artigos
 

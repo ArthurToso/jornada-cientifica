@@ -230,7 +230,7 @@ de confirmação**, porque vieram da própria orientadora. Mas ainda **não têm
 Cada um aponta para a issue que o implementa.
 
 ### RF75 — Matrícula de alunos sem turma a partir de uma lista
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0077
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0077
 
 O professor deve visualizar os alunos cadastrados sem turma e matriculá-los na turma
 selecionada, sem precisar saber o e-mail do aluno. "Sem turma" é não ter matrícula
@@ -240,7 +240,7 @@ ATIVA, o que inclui quem já foi desmatriculado.
 - Substitui a matrícula por e-mail em `/professor/turmas`
 
 ### RF76 — Cadastro de benefícios por fase pelo professor
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0080
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0080
 
 O professor cadastra benefícios (título, descrição e anexo opcional) que os alunos dele
 ganham ao concluir uma fase. O benefício pertence ao professor e vale para todas as
@@ -251,7 +251,7 @@ desativado.
 - No código o nome é **Benefício**, porque "Recompensa" no glossário já é XP, emblema e nível
 
 ### RF77 — Concessão de benefícios ao concluir a fase
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0081
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0081
 
 Ao concluir uma fase pela primeira vez, o aluno recebe os benefícios ativos do professor
 dele para aquela fase. Não é retroativo: vale a data da primeira conclusão. O benefício
@@ -261,7 +261,7 @@ da fase mostra os benefícios disponíveis, o que complementa o RF13.
 - Módulo: `gamificacao`, escutando `FaseConcluidaEvent`
 
 ### RF78 — Registro de uso do benefício pelo professor
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0082
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0082
 
 O professor dono do benefício marca que o aluno já o utilizou. A marcação pode ser
 desfeita, e o desfazer também fica registrado.
@@ -269,7 +269,7 @@ desfeita, e o desfazer também fica registrado.
 - Módulo: `gamificacao`
 
 ### RF79 — Central de notificações dentro do sistema
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0043
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0043
 
 Aluno e professor têm um sino com contador de não lidas, um painel com as mais recentes
 e a página `/notificacoes` com a lista completa. Clicar numa notificação marca como lida
@@ -279,22 +279,22 @@ e leva ao destino. Só dentro do sistema, sem e-mail. É o canal que atende o RF
 - Módulo: `notificacao` (ADR-010, a escrever), que só escuta eventos
 
 ### RF80 — Aviso ao professor quando o aluno envia uma entrega
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0083
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0083
 
 Toda submissão, em qualquer versão, notifica o professor da turma ativa do aluno.
 
 ### RF81 — Aviso ao aluno quando é matriculado numa turma
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0084
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0084
 
 Matrícula e rematrícula notificam o aluno de que a jornada está liberada.
 
 ### RF82 — Aviso ao aluno quando ganha um benefício
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0085
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0085
 
 Cada benefício concedido (RF77) gera uma notificação para o aluno.
 
 ### RF83 — Telefone de WhatsApp do professor
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0087
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0087
 
 O professor pode cadastrar, alterar e remover um número de WhatsApp no perfil. É
 opcional e só chega ao aluno dentro do link de um benefício que ele ganhou (RF84).
@@ -302,7 +302,7 @@ opcional e só chega ao aluno dentro do link de um benefício que ele ganhou (RF
 - Módulo: `identidade`
 
 ### RF84 — Resgate de benefício pelo WhatsApp
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0088
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0088
 
 No benefício marcado para resgate pelo WhatsApp, o aluno tem um botão que abre o
 WhatsApp do professor com uma mensagem padrão já escrita (link `wa.me`). O sistema
@@ -311,7 +311,7 @@ prepara a mensagem; quem envia é o aluno.
 - Módulo: `gamificacao`
 
 ### RF85 — Etapas de Resumo e Conclusão na Fase 5
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0039
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0039
 
 A Fase 5 tem as etapas "Resumo" (500 a 1.500 caracteres) e "Conclusão" (1.000 a 6.000
 caracteres), escritas no editor rico e avaliadas pelo professor como as demais.
@@ -319,7 +319,7 @@ caracteres), escritas no editor rico e avaliadas pelo professor como as demais.
 - Módulo: `jornada` (catálogo) e `submissao`
 
 ### RF86 — Edição final do artigo completo
-**Origem:** reunião de orientação de 23/09/2026 · **Issue:** JC0066
+**Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0066
 
 O sistema monta o artigo completo a partir do valor do momento de cada seção (Título,
 Resumo, Introdução, Fundamentação, Metodologia, Resultados e Conclusão). O aluno ajusta

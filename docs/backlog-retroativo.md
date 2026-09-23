@@ -169,7 +169,7 @@ Inclui notificação após avaliação, revisita, compatibilidade de navegador, 
 
 ### 3.12 Artigo final — JC0066 a JC0069
 
-`JC0039` cobre as etapas de Resumo e Conclusão. As outras fatias são a edição final (artigo montado uma vez a partir do valor do momento e ajustado por seção, decisão da orientação de 23/09/2026), Delta → LaTeX seguro, pacote para Overleaf e submissão/avaliação/conclusão.
+`JC0039` cobre as etapas de Resumo e Conclusão. As outras fatias são a edição final (artigo montado uma vez a partir do valor do momento e ajustado por seção, decisão da orientação de 21/09/2026), Delta → LaTeX seguro, pacote para Overleaf e submissão/avaliação/conclusão.
 
 ## 4. ADRs e backlog
 

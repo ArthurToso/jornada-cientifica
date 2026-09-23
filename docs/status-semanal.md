@@ -152,16 +152,16 @@ perder quando a mensagem for reescrita na semana seguinte.
 
 | Data | Pergunta | Resposta | O que mudou no projeto |
 |---|---|---|---|
-| 23/09/2026 | Conteúdo da Fase 3 | Nome passa a ser **"Arquiteto de Metodologia"**. Uma etapa, "Metodologia", no mesmo editor da Fase 2 (1.500–10.000 caracteres) | JC0037 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
-| 23/09/2026 | Fase 4 "Arquiteto de Testes": qual o entregável? | Nome passa a ser **"Mestre de Resultados"**; entrega é a **seção de Resultados** (não mais a estrutura completa). Uma etapa, 1.500–10.000 caracteres | JC0038 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
-| 23/09/2026 | Fase 5: escrever do zero ou montar? | Etapas **Resumo** (500–1.500) e **Conclusão** (1.000–6.000), e **Edição final**: o sistema junta o artigo completo, o aluno ajusta e encaminha. Ajustes ficam só no artigo final | JC0039 e JC0066 reescritas, JC0069 ajustada; RF85–RF86 |
-| 23/09/2026 | Artigos de referência: mínimo 3, máximo 10? | **De 3 a 5 PDFs**, e o aluno pode tirar e acrescentar PDFs ao revisar | JC0079; RF20 a atualizar |
-| 23/09/2026 | Notificações: só na plataforma ou e-mail? | **Só dentro do sistema**, com sino e lista; sem e-mail por enquanto | JC0043 reescrita como central de notificações; JC0083–JC0086; RF79–RF82 |
-| 23/09/2026 | *(pedido novo)* Etapa seguinte abre com o envio ou com a aprovação? | **Só após a aprovação** da anterior | JC0089 |
-| 23/09/2026 | *(pedido novo)* Matrícula de alunos | Professor vê os alunos sem turma e matricula por lista, sem digitar e-mail | JC0077; RF75 |
-| 23/09/2026 | *(pedido novo)* Identidade visual | Paleta de jogo educacional (azul e turquesa, laranja nas ações, amarelo para recompensa, roxo para especial) com fundamentação bibliográfica | JC0078; JC0071 passa a depender dela |
-| 23/09/2026 | *(pedido novo)* Benefícios | Professor cadastra benefícios por fase (texto e anexo), o aluno ganha ao concluir a fase, o professor marca o uso | JC0080–JC0082; RF76–RF78 |
-| 23/09/2026 | *(pedido novo)* Contato por WhatsApp | Professor cadastra o WhatsApp; benefício de orientação abre o WhatsApp com a mensagem pronta (o aluno clica em enviar) | JC0087–JC0088; RF83–RF84 |
+| 21/09/2026 | Conteúdo da Fase 3 | Nome passa a ser **"Arquiteto de Metodologia"**. Uma etapa, "Metodologia", no mesmo editor da Fase 2 (1.500–10.000 caracteres) | JC0037 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
+| 21/09/2026 | Fase 4 "Arquiteto de Testes": qual o entregável? | Nome passa a ser **"Mestre de Resultados"**; entrega é a **seção de Resultados** (não mais a estrutura completa). Uma etapa, 1.500–10.000 caracteres | JC0038 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
+| 21/09/2026 | Fase 5: escrever do zero ou montar? | Etapas **Resumo** (500–1.500) e **Conclusão** (1.000–6.000), e **Edição final**: o sistema junta o artigo completo, o aluno ajusta e encaminha. Ajustes ficam só no artigo final | JC0039 e JC0066 reescritas, JC0069 ajustada; RF85–RF86 |
+| 21/09/2026 | Artigos de referência: mínimo 3, máximo 10? | **De 3 a 5 PDFs**, e o aluno pode tirar e acrescentar PDFs ao revisar | JC0079; RF20 a atualizar |
+| 21/09/2026 | Notificações: só na plataforma ou e-mail? | **Só dentro do sistema**, com sino e lista; sem e-mail por enquanto | JC0043 reescrita como central de notificações; JC0083–JC0086; RF79–RF82 |
+| 21/09/2026 | *(pedido novo)* Etapa seguinte abre com o envio ou com a aprovação? | **Só após a aprovação** da anterior | JC0089 |
+| 21/09/2026 | *(pedido novo)* Matrícula de alunos | Professor vê os alunos sem turma e matricula por lista, sem digitar e-mail | JC0077; RF75 |
+| 21/09/2026 | *(pedido novo)* Identidade visual | Paleta de jogo educacional (azul e turquesa, laranja nas ações, amarelo para recompensa, roxo para especial) com fundamentação bibliográfica | JC0078; JC0071 passa a depender dela |
+| 21/09/2026 | *(pedido novo)* Benefícios | Professor cadastra benefícios por fase (texto e anexo), o aluno ganha ao concluir a fase, o professor marca o uso | JC0080–JC0082; RF76–RF78 |
+| 21/09/2026 | *(pedido novo)* Contato por WhatsApp | Professor cadastra o WhatsApp; benefício de orientação abre o WhatsApp com a mensagem pronta (o aluno clica em enviar) | JC0087–JC0088; RF83–RF84 |
 
 ---
 
