@@ -90,23 +90,12 @@ aluno → ver feedback, XP, medalha e a Fase 2 liberada.
 
 *🔴 Bloqueantes (travam o próximo passo)*
 
-*1) Conteúdo das Fases 3, 4 e 5*
-Precisamos do conteúdo pedagógico para cadastrar as tarefas:
- – Fase 3 (Metodologia): é uma única produção de texto ou tem etapas?
- – Fase 4 "Arquiteto de Testes": o que exatamente o aluno entrega? No nosso
-   material consta "estrutura completa do artigo", mas o nome sugere outra
-   coisa. Qual é o entregável correto?
- – Fase 5: o aluno escreve o artigo do zero ou o sistema monta a partir do
-   que ele já produziu nas fases anteriores?
-Para cada tarefa precisamos de: enunciado, dica de apoio e tamanho mínimo
-e máximo do texto.
-
-*2) Missões em RPG Paper Maker*
+*1) Missões em RPG Paper Maker*
 Quem produz as missões dos 5 níveis e em que prazo? O conteúdo (diálogos,
 mapas, desafios) já existe em algum formato? A missão é obrigatória para
 liberar a escrita ou é opcional?
 
-*3) Escopo do TCC*
+*2) Escopo do TCC*
 Biblioteca de materiais e Comunidade/fórum somam ~10 itens do documento de
 requisitos e ainda não foram iniciados. Eles entram na entrega ou ficam
 registrados como trabalhos futuros? Essa resposta muda bastante o
@@ -114,33 +103,36 @@ planejamento até a defesa.
 
 *🟡 Importantes (podemos seguir com a nossa hipótese, mas queremos validar)*
 
-*4) Requisitos que implementamos sem número oficial*
+*3) Requisitos que implementamos sem número oficial*
 Nove funcionalidades já prontas não têm RF correspondente na especificação
 v1.1 — por exemplo: cadastro público do aluno, histórico versionado com
 "valor do momento", e a reabertura de etapa já aprovada. Elas viram RF
 novos no documento ou já estão cobertas por algum RF existente?
 
-*5) Valores que nós definimos por conta própria*
+*4) Valores que nós definimos por conta própria*
 Precisam de validação pedagógica:
  – XP por fase: 50 / 120 / 100 / 150 / 200
  – Tamanho da Introdução: 1.500 a 6.000 caracteres
  – Tamanho da Fundamentação: 2.000 a 12.000 caracteres
- – Artigos de referência: mínimo 3, máximo 10 PDFs
+ – Metodologia e Resultados: 1.500 a 10.000 caracteres
+ – Resumo: 500 a 1.500; Conclusão: 1.000 a 6.000
 Esses números fazem sentido?
 
-*6) Artigo final em LaTeX (Fase 5)*
+*5) Artigo final em LaTeX (Fase 5)*
 Nosso estudo indica entregar um .zip pronto para abrir no Overleaf, em vez
 de gerar o PDF no servidor (evita instalar LaTeX na hospedagem). Concordam?
-E três pontos de conteúdo: o artigo terá resumo/abstract/palavras-chave? Como
-o aluno registra as referências bibliográficas? O que entra no campo de
-afiliação (curso, universidade)?
+O Resumo já virou etapa da Fase 5, mas o template SBC também pede:
+ – Abstract (em inglês) e palavras-chave: o aluno escreve no sistema ou
+   completa depois no Overleaf?
+ – Referências bibliográficas: como o aluno registra?
+ – Afiliação: o que entra (curso, universidade)?
 
-*7) Notificações e e-mail*
-Avisar o aluno quando o trabalho é avaliado: basta o aviso dentro da
-plataforma ou precisa de e-mail? Se precisar de e-mail, temos que definir
-qual serviço usar (vale também para a recuperação de senha).
+*6) Identidade visual — referências*
+As cinco referências sobre cores enviadas no grupo estão sendo conferidas
+na fonte (volume, páginas, DOI) antes de entrar no artigo. Alguma delas é
+indispensável, ou podemos trocar por outra equivalente se alguma não bater?
 
-*8) Onde o sistema vai rodar*
+*7) Onde o sistema vai rodar*
 Haverá aplicação com alunos reais durante o TCC? Se sim, precisamos definir
 hospedagem, HTTPS e backup — e saber se há exigência de comitê de ética
 para coletar dados dos alunos.
@@ -160,7 +152,16 @@ perder quando a mensagem for reescrita na semana seguinte.
 
 | Data | Pergunta | Resposta | O que mudou no projeto |
 |---|---|---|---|
-| — | — | — | Nenhuma resposta registrada ainda |
+| 21/09/2026 | Conteúdo da Fase 3 | Nome passa a ser **"Arquiteto de Metodologia"**. Uma etapa, "Metodologia", no mesmo editor da Fase 2 (1.500–10.000 caracteres) | JC0037 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
+| 21/09/2026 | Fase 4 "Arquiteto de Testes": qual o entregável? | Nome passa a ser **"Mestre de Resultados"**; entrega é a **seção de Resultados** (não mais a estrutura completa). Uma etapa, 1.500–10.000 caracteres | JC0038 reescrita; CLAUDE.md, backlog e INVENTARIO atualizados |
+| 21/09/2026 | Fase 5: escrever do zero ou montar? | Etapas **Resumo** (500–1.500) e **Conclusão** (1.000–6.000), e **Edição final**: o sistema junta o artigo completo, o aluno ajusta e encaminha. Ajustes ficam só no artigo final | JC0039 e JC0066 reescritas, JC0069 ajustada; RF85–RF86 |
+| 21/09/2026 | Artigos de referência: mínimo 3, máximo 10? | **De 3 a 5 PDFs**, e o aluno pode tirar e acrescentar PDFs ao revisar | JC0079; RF20 a atualizar |
+| 21/09/2026 | Notificações: só na plataforma ou e-mail? | **Só dentro do sistema**, com sino e lista; sem e-mail por enquanto | JC0043 reescrita como central de notificações; JC0083–JC0086; RF79–RF82 |
+| 21/09/2026 | *(pedido novo)* Etapa seguinte abre com o envio ou com a aprovação? | **Só após a aprovação** da anterior | JC0089 |
+| 21/09/2026 | *(pedido novo)* Matrícula de alunos | Professor vê os alunos sem turma e matricula por lista, sem digitar e-mail | JC0077; RF75 |
+| 21/09/2026 | *(pedido novo)* Identidade visual | Paleta de jogo educacional (azul e turquesa, laranja nas ações, amarelo para recompensa, roxo para especial) com fundamentação bibliográfica | JC0078; JC0071 passa a depender dela |
+| 21/09/2026 | *(pedido novo)* Benefícios | Professor cadastra benefícios por fase (texto e anexo), o aluno ganha ao concluir a fase, o professor marca o uso | JC0080–JC0082; RF76–RF78 |
+| 21/09/2026 | *(pedido novo)* Contato por WhatsApp | Professor cadastra o WhatsApp; benefício de orientação abre o WhatsApp com a mensagem pronta (o aluno clica em enviar) | JC0087–JC0088; RF83–RF84 |
 
 ---
 
