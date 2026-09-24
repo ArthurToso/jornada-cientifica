@@ -16,6 +16,7 @@ Os documentos não têm todos a mesma função. Para evitar confundir uma ideia 
 | `estado-da-implementacao.md` | O que existia no ponto em que o retrato foi produzido? | Snapshot técnico; verificar data/commit antes de assumir atualidade |
 | `backlog-retroativo.md` | Como o trabalho realizado e pendente foi reconstruído em issues? | Sequência canônica `JCxxxx` e planejamento |
 | `status-semanal.md` | O que foi comunicado à orientação nesta semana, e o que ficou em aberto? | Mensagem viva de status; atualizada a cada reunião |
+| `design.md` | Como a interface deve parecer: temas, tokens, componentes? | Contrato visual do frontend; ler antes de criar ou alterar qualquer tela |
 
 ## Ordem recomendada para entender o projeto
 

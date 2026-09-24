@@ -1,0 +1,346 @@
+# Design — Jornada Científica
+
+Contrato visual do frontend. Toda tela nova, e toda tela já feita que for tocada,
+segue este documento. Ele responde **como** a interface deve parecer e se comportar;
+o **porquê** de cada cor (fundamentação bibliográfica) fica no ADR-008 (JC0078).
+
+- **Referência visual:** canvas "Jornada Científica — Identidade Visual" no Claude Design,
+  páginas *Acesso*, *Aluno* e *Professor* (17 telas, cada uma com seletor de tema).
+  A página *Direções* guarda as alternativas descartadas.
+- **Issues:** JC0078 (identidade visual e paleta semântica), JC0071 (consistência visual).
+- **Em caso de conflito:** este documento vale mais que o canvas, e o canvas vale mais que
+  os protótipos antigos do Figma (`docs/prototipos/`), que não serão atualizados.
+
+---
+
+## 1. Princípios
+
+1. **Espaço como tema.** A jornada acontece no espaço: céu estrelado no modo escuro, céu
+   diurno com sol no modo claro. O tema está no fundo e nos detalhes, nunca no texto.
+2. **Cor é função, não enfeite.** Cada cor tem um papel fixo (seção 4). Uma cor nunca é
+   usada fora do papel dela, mesmo que "combine".
+3. **Leitura em primeiro lugar.** Onde o aluno escreve ou o professor lê para avaliar, o
+   fundo é uma folha clara e o fundo espacial se acalma. A gamificação não compete com
+   o texto.
+4. **Dois temas, um só conjunto de tokens.** Nenhum componente conhece "escuro" ou
+   "claro": ele usa tokens por função, e o tema troca os valores.
+5. **Desktop apenas** (RNF12): largura mínima de 1280 px, referência de desenho 1440 px.
+
+---
+
+## 2. Temas
+
+| | Modo escuro (padrão) | Modo claro |
+|---|---|---|
+| Ideia | Espaço profundo | Céu diurno |
+| Fundo | `#050A1C` com estrelas, nebulosas (turquesa, azul, roxa), planeta azul com anel | Gradiente azul-gelo → creme, poeira de estrelas azul e dourada, **sol** com órbitas |
+| Painéis | Azul-marinho translúcido | Branco |
+| Menu lateral | Azul um pouco mais claro que o fundo, translúcido, borda turquesa sutil | Branco translúcido, borda azul-clara |
+
+**Seletor de tema:** par de botões sol/lua no topo, à esquerda do sino de notificações.
+O modo ativo fica preenchido: lua em azul `#1D4ED8` no escuro, sol em amarelo
+`#FACC15` no claro. Os dois são `<button>` com `aria-pressed` e `aria-label`
+("Modo claro", "Modo escuro").
+
+**Implementação:** um atributo `data-tema="escuro|claro"` no `<html>`, e dois blocos de
+custom properties em `_tokens.scss` (`:root[data-tema='escuro']` e
+`:root[data-tema='claro']`). Trocar o tema é trocar o atributo — nenhum componente
+muda.
+
+> **Em aberto:** onde guardar a preferência (só no navegador, ou no perfil do usuário no
+> backend) e se o primeiro acesso segue o `prefers-color-scheme` do sistema. Decidir antes
+> de implementar o seletor.
+
+---
+
+## 3. Tokens
+
+Os tokens de hoje (`--jc-azul-900`, `--jc-xp`…) têm nome de cor. Eles passam a ter
+**nome de função**, como pede a JC0078. Os tokens por nome de cor podem continuar existindo
+só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecimal fora de
+`_tokens.scss`.**
+
+### 3.1 Tokens que mudam com o tema
+
+| Token | Uso | Escuro | Claro |
+|---|---|---|---|
+| `--jc-fundo` | Fundo da página | `#050A1C` | `linear-gradient(160deg, #F4F8FF, #E8F1FF 45%, #FFF3DC)` |
+| `--jc-texto` | Títulos, texto principal | `#FFFFFF` | `#0B1533` |
+| `--jc-texto-secundario` | Corpo de texto, descrições | `#C7D3F2` | `#334155` |
+| `--jc-texto-suave` | Metadados, datas, rótulos de apoio | `#A9B8DD` | `#475569` |
+| `--jc-destaque` | Rótulo em caixa alta, link de voltar, "fase atual" | `#5EEAD4` | `#0F766E` |
+| `--jc-link` | Links no meio do texto | `#93C5FD` | `#1D4ED8` |
+| `--jc-painel` | Fundo de card | `rgba(17,29,64,0.9)` | `#FFFFFF` |
+| `--jc-painel-borda` | Borda de card | `#22346A` | `#D6E2F3` |
+| `--jc-painel-sombra` | Sombra de card | `none` | `0 2px 10px rgba(15,23,42,0.06)` |
+| `--jc-painel-fraco` | Card bloqueado | `rgba(10,18,44,0.78)` | `rgba(255,255,255,0.65)` |
+| `--jc-painel-fraco-borda` | Borda tracejada do bloqueado | `#2A3D73` | `#CBD5E1` |
+| `--jc-lateral` | Fundo do menu lateral | `rgba(18,32,74,0.78)` | `rgba(255,255,255,0.8)` |
+| `--jc-lateral-borda` | Borda direita do menu | `rgba(94,234,212,0.18)` | `#D6E2F3` |
+| `--jc-menu-texto` | Item de menu inativo | `#C7D3F2` | `#334155` |
+| `--jc-chip` | Fundo de chip, item de lista, linha de anexo | `#1B2A55` | `#EEF2FA` |
+| `--jc-chip-texto` | Texto do chip | `#C7D3F2` | `#475569` |
+| `--jc-linha` | Divisores, linha da trilha | `#22346A` | `#E2E8F0` |
+| `--jc-campo` | Fundo de input | `#0B1532` | `#FFFFFF` |
+| `--jc-campo-borda` | Borda de input | `#3B4F86` | `#CBD5E1` |
+| `--jc-campo-texto` | Texto digitado | `#FFFFFF` | `#0B1533` |
+| `--jc-campo-placeholder` | Placeholder | `#8391B5` | `#64748B` |
+| `--jc-folha` | Superfície de leitura/escrita (seção 7) | `#E9EEF8` | `#FFFFFF` |
+| `--jc-folha-texto` | Texto sobre a folha | `#1E293B` | `#1E293B` |
+| `--jc-folha-borda` | Borda da folha | `rgba(94,234,212,0.55)` | `#CBD5E1` |
+| `--jc-folha-brilho` | Brilho da folha | `0 0 28px rgba(94,234,212,0.18)` | `none` |
+| `--jc-folha-barra` | Barra de ferramentas do editor | `#13224A` | `#F5F7FC` |
+| `--jc-folha-barra-texto` | Ícones da barra do editor | `#C7D3F2` | `#334155` |
+| `--jc-sucesso-fundo` / `-texto` | Selo e aviso de aprovado | `rgba(22,163,74,0.2)` / `#86EFAC` | `#DCFCE7` / `#14532D` |
+| `--jc-alerta-fundo` / `-texto` | Selo e aviso de revisão, espera longa | `rgba(217,119,6,0.18)` / `#FCD34D` | `#FEF3C7` / `#78350F` |
+| `--jc-erro-fundo` / `-texto` | Mensagem de erro, ação destrutiva em texto | `rgba(220,38,38,0.18)` / `#FCA5A5` | `#FEE2E2` / `#991B1B` |
+| `--jc-info-fundo` / `-texto` | Aviso informativo, "em análise", área de upload | `rgba(29,78,216,0.22)` / `#BFDBFE` | `#EAF1FF` / `#1E3A8A` |
+| `--jc-botao-sec-borda` / `-texto` / `-fundo` | Botão secundário | `#3B4F86` / `#93C5FD` / `transparent` | `#BFD0EA` / `#1D4ED8` / `#FFFFFF` |
+| `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#64748B` |
+| `--jc-trilha-feita` / `-futura` | Caminho do mapa | `#5EEAD4` / `#5B6FA8` | `#0D9488` / `#94A3B8` |
+| `--jc-xp-texto` | Número de XP fora da pílula | `#FDE047` | `#854D0E` |
+| `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
+
+### 3.2 Tokens fixos (iguais nos dois temas)
+
+| Token | Valor | Papel |
+|---|---|---|
+| `--jc-acao` | `#FB923C` | Botão principal. Texto **sempre** `#0B1533`, sombra inferior `#C2410C` |
+| `--jc-acao-texto` | `#0B1533` | |
+| `--jc-acao-sombra` | `#C2410C` | `box-shadow: 0 4px 0` (efeito de botão de jogo) |
+| `--jc-recompensa` | `#FACC15` | Pílula de XP, barra de nível, sol ativo. Texto `#422006` |
+| `--jc-recompensa-texto` | `#422006` | |
+| `--jc-especial` | `#7C3AED` | Emblemas, Fase 5, recompensas raras |
+| `--jc-especial-profundo` | `#2E1065` | Card do Boss Fight (texto `#FFFFFF` / `#DDD6FE`) |
+| `--jc-especial-borda` | `#6D28D9` | |
+| `--jc-primaria` | `#1D4ED8` | Item de menu ativo, número da fase atual, aba ativa, botão ativo da barra do editor |
+| `--jc-atual` | `#14B8A6` | Borda do card da fase atual, "você está aqui", área de upload |
+| `--jc-atual-forte` | `#0F766E` | Selo "Você está aqui", "Vigente" (texto branco) |
+| `--jc-sucesso` | `#16A34A` | Círculo de concluído com ícone branco (**só ícone**, 3,3:1) |
+| `--jc-erro` | `#DC2626` | Botão destrutivo confirmado no modal, borda de arquivo com erro |
+| `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
+
+### 3.3 Tipografia
+
+| Token | Valor |
+|---|---|
+| `--jc-fonte` | `'Nunito', system-ui, sans-serif` — toda a interface |
+| `--jc-fonte-leitura` | `'Literata', Georgia, serif` — texto longo (seção 7) |
+
+Pesos da Nunito: 400, 600, 700, 800, 900. Literata: 400, 400 itálico, 700.
+As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.html`).
+**A Poppins sai.**
+
+| Uso | Tamanho | Peso |
+|---|---|---|
+| H1 do dashboard ("Minha jornada") | 44 px | 900 |
+| H1 das demais telas | 38 px | 900 |
+| Título de card | 18–24 px | 900 |
+| Corpo | 15–16 px, altura 1.6 | 400 |
+| Texto de leitura (Literata) | 16–17 px, altura 1.75 | 400 |
+| Metadados, datas | 13 px | 400–700 |
+| Rótulo em caixa alta | 12–13 px, `letter-spacing: 0.1em` | 800 |
+| Botão | 15–16 px | 800–900 |
+
+### 3.4 Espaço, raio, sombra
+
+- **Espaçamento:** escala de 4 px (a atual `--jc-esp-1` a `--jc-esp-7` continua). Gap entre
+  cards 24 px; padding de card 24–28 px; padding da área de conteúdo `32px 56px 40px`.
+- **Raio:** campo 12 px · botão 14 px · card 20 px · painel grande 24 px · pílula 999 px.
+- **Sombra:** no escuro, profundidade vem de **brilho** (glow turquesa, azul ou roxo),
+  não de sombra preta. No claro, sombra suave `0 2px 10px rgba(15,23,42,0.06)`.
+
+---
+
+## 4. Cor por função
+
+| Função | Cor | Onde aparece | Nunca |
+|---|---|---|---|
+| **Ação principal** | Laranja `--jc-acao` | Um botão principal por área: Continuar, Enviar versão, Entrar, Aprovar, Salvar | Em aviso, selo ou decoração |
+| **Posição atual / foco** | Turquesa `--jc-atual` | Fase atual, passo atual, "você está aqui", foco de teclado | Para indicar sucesso |
+| **Sucesso / aprovado** | Verde | Selo "Aprovado", fase concluída, arquivo enviado | Em botão |
+| **Alerta / revisão** | Âmbar, **sempre com ícone e borda tracejada** | "Revisão necessária", espera longa na fila, aviso de que salvar substitui | Sem ícone (precisa se distinguir do laranja da ação) |
+| **Recompensa** | Amarelo `--jc-recompensa` | XP, barra de nível | Em texto corrido |
+| **Especial** | Roxo `--jc-especial` | Emblemas, Fase 5 (Boss Fight), aviso de subida de nível | Em estado de etapa |
+| **Erro / destrutivo** | Vermelho | Mensagem de erro, "Excluir", "Desmatricular" | Em qualquer outra coisa |
+| **Informação** | Azul claro `--jc-info-*` | Aviso de versão, "Em análise", sessão expirada | Para ação |
+
+**Selos de estado da etapa** (`jc-badge-estado`), um para cada `EstadoEtapa`:
+
+| Estado | Texto | Ícone | Tokens |
+|---|---|---|---|
+| `NAO_INICIADA` | Não iniciada | — | `--jc-chip` |
+| `EM_ANDAMENTO` | Em andamento | — | `--jc-info-*` |
+| `EM_ANALISE` | Em análise | relógio | `--jc-info-*` |
+| `APROVADA` | Aprovado | check | `--jc-sucesso-*` |
+| `REVISAO_NECESSARIA` | Revisão necessária | alerta, borda tracejada `--jc-alerta-borda` | `--jc-alerta-*` |
+
+---
+
+## 5. Fundo espacial
+
+- **Camadas (escuro):** cor de fundo → três nebulosas (radial-gradient turquesa no topo,
+  azul à esquerda, roxa embaixo à direita) → faixa de via láctea → estrelas → algumas
+  estrelas com brilho e uma estrela cadente → planeta azul com anel no canto inferior
+  direito.
+- **Camadas (claro):** gradiente → brilhos suaves → poeira de estrelas azul/dourada →
+  duas órbitas finas → coroa do sol → **sol** no canto inferior direito.
+- **Fundo calmo:** nas telas de trabalho, uma mancha de `--jc-fundo` cobre as
+  estrelas atrás do conteúdo, e elas só aparecem nas bordas. Telas com fundo calmo:
+  Introdução da fase, Tarefa de escrita, Envio de artigos, Histórico, Fila de avaliação,
+  Avaliar submissão, Orientações. Dashboard, Missão, Conquistas, Resultado, Login e
+  Cadastro usam o fundo cheio.
+- **Implementação:** o fundo vira **uma imagem por tema** (SVG ou PNG) no
+  `background` do shell — não centenas de elementos no DOM. O jogo em iframe já pesa
+  (RNF04). O menu lateral usa `backdrop-filter: blur(6px)`.
+- **Sem planetas extras nem luas** além do planeta (escuro) e do sol (claro).
+
+---
+
+## 6. Layout
+
+- **Shell:** menu lateral de 256 px + área de conteúdo. Topo de cada tela: à esquerda
+  link de voltar (turquesa) + rótulo + H1 + subtítulo; à direita pílula de XP (só aluno),
+  seletor de tema e sino.
+- **Menu do aluno:** marca, card de perfil (avatar com iniciais, nome, nível, barra de XP),
+  Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
+- **Menu do professor:** marca, card de perfil (avatar roxo, nome, "Professor"),
+  Avaliações, Orientações, Turmas, Configurações, Sair. Sem XP.
+- **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
+  dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
+  330 px.
+- **Telas sem shell** (login, cadastro, sem turma): card centralizado sobre o fundo cheio,
+  seletor de tema no canto superior direito.
+
+---
+
+## 7. Folha: onde o fundo fica claro
+
+A **folha** (`--jc-folha`, fonte Literata) é a única superfície clara no modo escuro.
+
+| Usa folha | Não usa folha (texto direto no card) |
+|---|---|
+| Editor de texto rico (Quill) | Orientação do professor na Introdução da fase |
+| Produção enviada pelo aluno (resultado, histórico, avaliação) | Dicas da etapa |
+| Campo de parecer do professor | Parecer já registrado (vai em caixa de sucesso/alerta) |
+| Campo de texto da orientação (professor) | Tabelas, listas, formulários curtos |
+
+No editor, a barra de ferramentas segue o tema (`--jc-folha-barra`) e só a área de
+digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`.
+
+---
+
+## 8. Componentes
+
+| Componente | Regra |
+|---|---|
+| **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
+| **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
+| **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
+| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: fundo `--jc-erro`, texto branco |
+| **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado:** borda 2 px `--jc-atual` + brilho. **Bloqueado:** `--jc-painel-fraco`, borda tracejada |
+| **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
+| **Campo** (`jc-campo-texto`, `jc-campo-senha`) | Altura 48, raio 12, borda 1.5 px; ícone à esquerda; olho à direita na senha. Rótulo acima em 14 px 800 |
+| **Passos da etapa** (`jc-stepper`) | Painel horizontal. Concluído: círculo verde com check + linha turquesa. Atual: círculo azul com anel turquesa + texto 900. Futuro: círculo `--jc-bloqueio-*` + linha tracejada |
+| **Aviso** | Ícone + texto em caixa `--jc-{tipo}-fundo`, raio 12, `role="status"` |
+| **Pílula de XP** | Amarela, estrela, texto `#422006` 900 |
+| **Abas** (fila) | Grupo com fundo de painel; aba ativa azul `--jc-primaria`; contador laranja na aba de pendentes |
+| **Tabela** | Sem bordas verticais; cabeçalho caixa alta 12 px `--jc-texto-suave`; linha atrasada com `--jc-alerta-fundo` |
+| **Modal** | Véu `--jc-veu`, card 520 px, título 22 px 900, botões à direita (secundário + principal/destrutivo) |
+| **Item de anexo** | Linha `--jc-chip`, ícone de arquivo em quadrado azul, nome, tamanho, ações |
+| **Área de upload** | Borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa |
+| **Conversa (histórico)** | Fala do aluno em card com avatar turquesa e produção em folha; fala do professor recuada, avatar roxo, caixa de sucesso ou alerta conforme a decisão |
+
+### Gamificação
+
+- **Mapa da trilha (dashboard):** caminho sólido `--jc-trilha-feita` até a fase atual,
+  tracejado depois. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.png`):
+  colorida se conquistada ou atual, **em tons de cinza** se bloqueada, com selinho
+  (check verde, cadeado, cadeado roxo na Fase 5). A fase atual tem anel e brilho
+  turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
+  do banco (RNF14) — nunca fixas no código.
+- **Cards da trilha:** concluída (check verde + selo roxo "Emblema" + Revisitar),
+  atual (destacado, selos das etapas, XP, botão principal), bloqueada (tracejado),
+  Fase 5 (card roxo profundo "Boss Fight").
+- **Conquistas:** banner roxo de subida de nível; card de nível com barra amarela e a
+  escada dos níveis; grade de emblemas com as imagens das medalhas (as de cinza para os
+  bloqueados). Emojis de `gam_emblema.icone` não aparecem na interface.
+- **Fase concluída (resultado):** medalha grande com brilho amarelo, "Fase concluída!",
+  emblema conquistado e fase liberada.
+
+---
+
+## 9. Ícones
+
+- Traço, grade 24×24, `stroke-width: 2`, cantos arredondados (estilo Lucide),
+  SVG inline com `currentColor`.
+- **Sem emoji na interface.** Os de hoje (🔒 📎 🎓 👤 💡 ⏱ 🎉 ⏳ ★ ⏻) viram ícones.
+- Botão só com ícone tem `aria-label`.
+
+---
+
+## 10. Acessibilidade
+
+Contraste medido (WCAG 2.1; AA pede 4,5:1 para texto normal, 3:1 para texto grande
+e ícones):
+
+| Par | Escuro | Claro |
+|---|---|---|
+| Texto / painel | 16,9 | 18,0 |
+| Texto secundário / painel | 11,3 | 10,4 |
+| Texto suave / painel | 8,5 | 7,6 |
+| Destaque / painel | 11,4 | 5,5 |
+| Link / painel | 9,4 | 6,7 |
+| Sucesso / fundo de sucesso | 9,2 | 8,3 |
+| Alerta / fundo de alerta | 9,4 | 8,2 |
+| Erro / fundo de erro | 8,0 | 6,8 |
+| Info / fundo de info | 10,1 | 9,1 |
+| Texto da folha / folha | 12,6 | — |
+| Placeholder / campo | 5,7 | 4,8 (`#64748B`) |
+
+| Par fixo | Razão |
+|---|---|
+| Ação: `#0B1533` / `#FB923C` | 7,9 |
+| Recompensa: `#422006` / `#FACC15` | 9,5 |
+| Especial: branco / `#7C3AED` | 5,7 |
+| Primária: branco / `#1D4ED8` | 6,7 |
+| Atual forte: branco / `#0F766E` | 5,5 |
+| Destrutivo: branco / `#DC2626` | 4,8 |
+| Sucesso: branco / `#16A34A` | 3,3 — **só ícone** |
+
+Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
+
+- **Foco de teclado:** anel de 3 px em `--jc-destaque`, afastado 2 px (`outline-offset`).
+  Nunca remover o `outline` sem substituto.
+- Alvos clicáveis de pelo menos 40 px (os botões de ícone têm 40–48 px).
+- Estados nunca só pela cor: todo selo tem texto, e revisão tem ícone e borda tracejada.
+
+---
+
+## 11. Divergências e pendências
+
+| Item | Situação |
+|---|---|
+| JC0078 pede "fila de avaliação com fundo claro" | No escuro, a tabela da fila fica em painel escuro; a folha é só para texto longo (seção 7). Ajustar o critério da issue |
+| Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
+| Preferência de tema | Onde guardar e qual o padrão (seção 2) |
+| Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
+| ADR-008 | Fundamentação bibliográfica das cores (JC0078). Este documento não substitui |
+| Protótipos do Figma | Não serão atualizados; divergência registrada |
+
+---
+
+## 12. Como mudar este documento
+
+Mudanças pontuais são esperadas. O caminho:
+
+1. **Mudar uma cor:** altere o valor em `_tokens.scss` **e** a linha correspondente da
+   seção 3, no mesmo commit. Se for um par da seção 10, meça o contraste de novo.
+2. **Mudar um componente:** altere o componente compartilhado em
+   `frontend/src/app/compartilhado/` e a linha da seção 8. As telas herdam sozinhas.
+3. **Criar um token ou componente novo:** só se houver dois usos concretos (CLAUDE.md,
+   seção 11). Registre aqui.
+4. **Mudar um princípio ou uma função de cor** (seções 1 e 4): é decisão de identidade —
+   registrar também no ADR-008.
+
+Commit: `docs(design): ...` para o documento; `style(frontend): ...` para a aplicação.
