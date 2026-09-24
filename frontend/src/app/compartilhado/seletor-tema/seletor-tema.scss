@@ -1,0 +1,41 @@
+.jc-seletor-tema {
+  display: inline-flex;
+  gap: var(--jc-esp-1);
+  padding: var(--jc-esp-1);
+  border: 1px solid var(--jc-borda);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-superficie);
+}
+
+.jc-seletor-tema__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--jc-raio-pilula);
+  background: none;
+  color: var(--jc-texto-secundario);
+  cursor: pointer;
+}
+
+/* Icone de traco no estilo Lucide (design.md secao 9): a cor vem do color do botao. */
+.jc-seletor-tema__botao svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O modo ativo fica preenchido: lua azul no escuro, sol amarelo no claro. */
+.jc-seletor-tema__botao--lua[aria-pressed='true'] {
+  background-color: var(--jc-azul-700);
+  color: var(--jc-texto-invertido);
+}
+
+.jc-seletor-tema__botao--sol[aria-pressed='true'] {
+  background-color: var(--jc-xp);
+  color: var(--jc-xp-texto);
+}

@@ -5,10 +5,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 
 @Component({
   selector: 'jc-login',
-  imports: [FormsModule, RouterLink, Botao],
+  imports: [FormsModule, RouterLink, Botao, SeletorTema],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

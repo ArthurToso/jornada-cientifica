@@ -131,6 +131,14 @@
   background-color: var(--jc-fundo);
 }
 
+.jc-conteudo__topo {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-4);
+}
+
 /* Centraliza o conteudo roteado na sobra a direita do menu. Sem esta faixa
    cada tela se alinhava a esquerda, colada no menu, porque os max-width ficam
    nos blocos internos de cada pagina e nenhum deles tem margem automatica. */

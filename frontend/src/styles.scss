@@ -69,6 +69,16 @@ a:hover {
   white-space: nowrap;
 }
 
+/* Seletor de tema nas telas sem shell (login, cadastro, sem turma): canto superior
+   direito, por cima do conteudo (design.md secao 6). Fixed, e nao absolute, para nao
+   depender de cada tela ter um ancestral com position. */
+.jc-canto-tema {
+  position: fixed;
+  top: var(--jc-esp-5);
+  right: var(--jc-esp-5);
+  z-index: 10;
+}
+
 /* Bloco de carregamento padrao de qualquer tela. */
 .jc-carregando {
   display: flex;
