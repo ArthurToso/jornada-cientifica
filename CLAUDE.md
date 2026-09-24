@@ -104,6 +104,7 @@ exigir violar uma delas, **pare e pergunte**.
     ├── prototipos/             # PNGs exportados do Figma
     │   └── README.md           # mapa tela → RF → arquivo
     ├── requisitos.md           # RF01–RF65 + novos
+    ├── design.md               # contrato visual: temas, tokens, componentes
     └── decisoes/               # ADRs numerados
 ```
 
@@ -216,6 +217,9 @@ Backend em `http://localhost:8080`, frontend em `http://localhost:4200`.
    de fronteira entre módulos, verifique se já existe ADR sobre o assunto** (seção 12,
    `docs/decisoes/`) e cite-o. Se a proposta contraria um ADR aceito, diga isso
    explicitamente e apresente o motivo — não reabra a decisão em silêncio.
+10. **Antes de criar ou alterar qualquer tela, leia `docs/design.md`** e siga os tokens e
+    componentes dele. Nenhuma cor hexadecimal fora de `_tokens.scss`. Mudou uma cor ou um
+    componente? Atualize o `design.md` no mesmo commit (seção 12 dele).
 
 ---
 
