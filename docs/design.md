@@ -47,9 +47,17 @@ custom properties em `_tokens.scss` (`:root[data-tema='escuro']` e
 `:root[data-tema='claro']`). Trocar o tema é trocar o atributo — nenhum componente
 muda.
 
-> **Em aberto:** onde guardar a preferência (só no navegador, ou no perfil do usuário no
-> backend) e se o primeiro acesso segue o `prefers-color-scheme` do sistema. Decidir antes
-> de implementar o seletor.
+**Preferência (decidido em 24/09/2026):**
+
+- Fica **só no `localStorage` do navegador**, na chave `jc-tema`, com valor `escuro` ou
+  `claro`. Não vai para o backend nem para o perfil do usuário.
+- **Começa sempre no modo escuro.** Chave ausente ou com valor desconhecido vale
+  `escuro`. O `prefers-color-scheme` do sistema operacional é ignorado.
+- A preferência é do navegador, não da pessoa: vale também no login e no cadastro, continua
+  depois de sair da conta, e não acompanha o usuário em outro computador.
+- Se o `localStorage` não estiver disponível (navegação privada, armazenamento bloqueado),
+  a leitura e a escrita ficam em `try/catch`: a tela abre no escuro e o seletor continua
+  trocando o tema durante a sessão, só sem lembrar depois.
 
 ---
 
@@ -323,7 +331,6 @@ Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
 |---|---|
 | JC0078 pede "fila de avaliação com fundo claro" | No escuro, a tabela da fila fica em painel escuro; a folha é só para texto longo (seção 7). Ajustar o critério da issue |
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
-| Preferência de tema | Onde guardar e qual o padrão (seção 2) |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | ADR-008 | Fundamentação bibliográfica das cores (JC0078). Este documento não substitui |
 | Protótipos do Figma | Não serão atualizados; divergência registrada |
