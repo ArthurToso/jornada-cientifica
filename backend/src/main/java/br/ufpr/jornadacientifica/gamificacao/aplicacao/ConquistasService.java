@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.gamificacao.api.ConquistasDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.EmblemaDTO;
+import br.ufpr.jornadacientifica.gamificacao.api.NivelDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.NotificacaoDeNivelDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.ProgressoDeNivelDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Emblema;
@@ -69,7 +70,8 @@ public class ConquistasService {
     @Transactional
     public ConquistasDTO obterConquistas(UUID alunoId) {
         JornadaDTO jornada = jornadaFacade.obterOuIniciarJornada(alunoId);
-        TabelaDeNiveis tabelaDeNiveis = new TabelaDeNiveis(nivelRepository.findAllByOrderByNumero());
+        List<Nivel> niveis = nivelRepository.findAllByOrderByNumero();
+        TabelaDeNiveis tabelaDeNiveis = new TabelaDeNiveis(niveis);
 
         int xpTotal = xpTotalDaJornada(jornada.id());
         List<EmblemaDTO> emblemas = montarEmblemas(jornada.id());
@@ -78,10 +80,20 @@ public class ConquistasService {
                 jornada.id(),
                 xpTotal,
                 montarProgressoDeNivel(xpTotal, tabelaDeNiveis),
+                montarEscada(niveis),
                 emblemas,
                 contarObtidos(emblemas),
                 emblemas.size(),
                 listarNotificacoesNaoLidas(jornada.id()));
+    }
+
+    /** A escada de niveis como a tela desenha: numero, nome e limiar de cada degrau. */
+    private List<NivelDTO> montarEscada(List<Nivel> niveis) {
+        List<NivelDTO> escada = new ArrayList<>();
+        for (Nivel nivel : niveis) {
+            escada.add(new NivelDTO(nivel.getNumero(), nivel.getNome(), nivel.getXpMinimo()));
+        }
+        return escada;
     }
 
     /** Marca um aviso de subida de nivel como visto. RF36. */

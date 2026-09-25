@@ -1,22 +1,13 @@
+/* O aviso em si (caixa, icone, cor) e o jc-aviso; aqui so o texto e o botao lado a lado. */
+:host {
+  display: block;
+  margin-bottom: var(--jc-esp-4);
+}
+
 .jc-aviso-revisita {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--jc-esp-2) var(--jc-esp-4);
-  margin-bottom: var(--jc-esp-4);
-  padding: var(--jc-esp-2) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-}
-
-.jc-aviso-revisita__texto {
-  margin: 0;
-  color: var(--jc-info-texto);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-aviso-revisita__icone {
-  margin-right: var(--jc-esp-1);
-  font-weight: var(--jc-peso-forte);
 }

@@ -1,5 +1,7 @@
-<h1 class="jc-titulo-tela">Minhas conquistas</h1>
-<p class="jc-subtitulo-tela">Seu progresso, seu nível e os emblemas da jornada.</p>
+<jc-cabecalho-tela
+  titulo="Minhas conquistas"
+  subtitulo="Seu progresso, seu nível e os emblemas da jornada."
+/>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -7,11 +9,14 @@
     <span>Carregando suas conquistas…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (conquistas(); as dados) {
+  <!-- Subida de nivel e conteudo especial (design.md secao 4): banner roxo. -->
   @for (aviso of dados.notificacoesNaoLidas; track aviso.id) {
     <div class="jc-aviso-nivel" role="status">
-      <span class="jc-aviso-nivel__icone" aria-hidden="true">🎉</span>
+      <span class="jc-aviso-nivel__icone" aria-hidden="true">
+        <jc-icone nome="festa" [tamanho]="20" />
+      </span>
       <p class="jc-aviso-nivel__texto">
         Você subiu para o nível {{ aviso.nivelNumero }} —
         <strong>{{ aviso.nivelNome }}</strong>!
@@ -22,50 +27,64 @@
         aria-label="Dispensar aviso"
         (click)="dispensarNotificacao(aviso.id)"
       >
-        ✕
+        <jc-icone nome="fechar" [tamanho]="18" />
       </button>
     </div>
   }
 
-  <jc-cartao rotulo="NÍVEL ATUAL">
-    <div class="jc-nivel">
-      <div class="jc-nivel__cabecalho">
-        <div>
-          <p class="jc-nivel__numero">Nível {{ dados.nivel.numero }}</p>
-          <h2 class="jc-nivel__nome">{{ dados.nivel.nome }}</h2>
-        </div>
-        <p class="jc-nivel__xp">
-          <span class="jc-nivel__estrela" aria-hidden="true">★</span>
-          {{ dados.xpTotal }} XP
-        </p>
-      </div>
+  <section class="jc-nivel">
+    <p class="jc-rotulo">Nível atual</p>
 
-      @if (dados.nivel.nomeDoProximoNivel !== null) {
-        <div
-          class="jc-barra"
-          role="progressbar"
-          [attr.aria-valuenow]="dados.nivel.percentualParaOProximo"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-label]="'Progresso para o nível ' + dados.nivel.nomeDoProximoNivel"
-        >
-          <div
-            class="jc-barra__preenchimento"
-            [style.width.%]="dados.nivel.percentualParaOProximo"
-          ></div>
-        </div>
-        <p class="jc-nivel__falta">
-          Faltam <strong>{{ dados.nivel.xpFaltandoParaOProximo }} XP</strong> para
-          {{ dados.nivel.nomeDoProximoNivel }}
-        </p>
-      } @else {
-        <div class="jc-barra">
-          <div class="jc-barra__preenchimento" style="width: 100%"></div>
-        </div>
-        <p class="jc-nivel__falta">Você chegou ao último nível da jornada.</p>
-      }
+    <div class="jc-nivel__cabecalho">
+      <div class="jc-nivel__identidade">
+        <span class="jc-nivel__numero">Nível {{ dados.nivel.numero }}</span>
+        <h2 class="jc-nivel__nome">{{ dados.nivel.nome }}</h2>
+      </div>
+      <span class="jc-nivel__xp">
+        <jc-icone nome="estrela" [tamanho]="14" />
+        {{ dados.xpTotal }} XP
+      </span>
     </div>
-  </jc-cartao>
+
+    <!-- A largura do preenchimento vem do percentual calculado no servidor — a mesma
+         conta nao e refeita aqui, para nao existirem duas versoes dela. -->
+    @if (dados.nivel.nomeDoProximoNivel !== null) {
+      <div
+        class="jc-barra"
+        role="progressbar"
+        [attr.aria-valuenow]="dados.nivel.percentualParaOProximo"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="'Progresso para o nível ' + dados.nivel.nomeDoProximoNivel"
+      >
+        <div class="jc-barra__preenchimento" [style.width.%]="dados.nivel.percentualParaOProximo"></div>
+      </div>
+      <p class="jc-nivel__falta">
+        Faltam <strong>{{ dados.nivel.xpFaltandoParaOProximo }} XP</strong> para
+        {{ dados.nivel.nomeDoProximoNivel }}
+      </p>
+    } @else {
+      <div class="jc-barra">
+        <div class="jc-barra__preenchimento jc-barra__preenchimento--cheia"></div>
+      </div>
+      <p class="jc-nivel__falta">Você chegou ao último nível da jornada.</p>
+    }
+
+    <!-- A escada inteira, vinda de gam_nivel (RF08): quantos degraus houver no banco. -->
+    <ol class="jc-escada" aria-label="Níveis da jornada">
+      @for (degrau of dados.niveis; track degrau.numero) {
+        <li
+          class="jc-escada__degrau"
+          [class]="'jc-escada__degrau--' + situacaoDoNivel(degrau.numero)"
+          [attr.aria-current]="situacaoDoNivel(degrau.numero) === 'atual' ? 'step' : null"
+        >
+          <span class="jc-escada__numero">Nível {{ degrau.numero }}</span>
+          <span class="jc-escada__nome">{{ degrau.nome }}</span>
+          <span class="jc-escada__xp">{{ degrau.xpMinimo }} XP</span>
+        </li>
+      }
+    </ol>
+  </section>
 
   <section class="jc-secao">
     <h2 class="jc-secao__titulo">
@@ -75,34 +94,28 @@
       </span>
     </h2>
 
-    @if (obtidos().length > 0) {
-      <p class="jc-rotulo">CONQUISTADOS</p>
-      <ul class="jc-emblemas">
-        @for (emblema of obtidos(); track emblema.codigo) {
-          <li class="jc-emblema">
-            <span class="jc-emblema__icone" aria-hidden="true">{{ emblema.icone }}</span>
-            <div class="jc-emblema__corpo">
-              <p class="jc-emblema__nome">{{ emblema.nome }}</p>
-              <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>
-            </div>
-          </li>
-        }
-      </ul>
-    }
-
-    @if (bloqueados().length > 0) {
-      <p class="jc-rotulo">AINDA BLOQUEADOS</p>
-      <ul class="jc-emblemas">
-        @for (emblema of bloqueados(); track emblema.codigo) {
-          <li class="jc-emblema jc-emblema--bloqueado">
-            <span class="jc-emblema__icone" aria-hidden="true">🔒</span>
-            <div class="jc-emblema__corpo">
-              <p class="jc-emblema__nome">{{ emblema.nome }}</p>
-              <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>
-            </div>
-          </li>
-        }
-      </ul>
-    }
+    <!-- Em ordem de fase, conquistados e bloqueados juntos. Os bloqueados aparecem de
+         proposito, em cinza e com a descricao: dizem o que ainda da para conquistar. -->
+    <ul class="jc-emblemas" [style.grid-template-columns]="colunasDaGrade(dados.emblemas.length)">
+      @for (emblema of dados.emblemas; track emblema.codigo) {
+        <li class="jc-emblema" [class.jc-emblema--bloqueado]="!emblema.obtido">
+          <img
+            class="jc-emblema__imagem"
+            [src]="imagemDaMedalha(emblema.faseOrdem)"
+            [alt]="'Emblema ' + emblema.nome"
+          />
+          <span class="jc-emblema__nome">{{ emblema.nome }}</span>
+          <span class="jc-emblema__descricao">{{ emblema.descricao }}</span>
+          @if (emblema.obtido) {
+            <span class="jc-emblema__selo">Conquistado</span>
+          } @else {
+            <span class="jc-emblema__bloqueio">
+              <jc-icone nome="cadeado" [tamanho]="14" />
+              Bloqueado
+            </span>
+          }
+        </li>
+      }
+    </ul>
   </section>
 }

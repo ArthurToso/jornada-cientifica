@@ -1,16 +1,12 @@
 .jc-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--jc-esp-1);
+  gap: 6px;
   border-radius: var(--jc-raio-pilula);
   padding: var(--jc-esp-1) var(--jc-esp-3);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
   white-space: nowrap;
-}
-
-.jc-badge__icone {
-  font-size: var(--jc-texto-xs);
 }
 
 .jc-badge--nao_iniciada {
@@ -32,7 +28,7 @@
 /* Alerta sempre com icone e borda tracejada: e o que separa o ambar da revisao do
    laranja do botao principal (design.md secao 4). */
 .jc-badge--revisao_necessaria {
-  border: 1.5px dashed var(--jc-alerta-borda);
+  border: 1px dashed var(--jc-alerta-borda);
   background-color: var(--jc-alerta-fundo);
   color: var(--jc-alerta-texto);
 }

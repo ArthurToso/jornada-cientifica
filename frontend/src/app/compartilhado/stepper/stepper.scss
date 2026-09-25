@@ -1,69 +1,82 @@
+/* Passos da etapa (design.md secao 8), medidas do canvas (TarefaArquivos). O painel
+   em volta e do proprio componente: toda tela que mostra os passos mostra o painel. */
+:host {
+  display: block;
+  margin-bottom: var(--jc-esp-5);
+}
+
 .jc-stepper {
+  padding: var(--jc-esp-4) 28px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: 18px;
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
   display: flex;
-  align-items: flex-start;
-  gap: 0;
+  align-items: center;
+  gap: var(--jc-esp-4);
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
 .jc-stepper__passo {
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--jc-esp-2);
-  flex: 1 1 0;
-  min-width: 120px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .jc-stepper__marcador {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--jc-raio-pilula);
-  border: 1px solid var(--jc-bloqueio-fundo);
   background-color: var(--jc-bloqueio-fundo);
   color: var(--jc-bloqueio-texto);
-  font-weight: var(--jc-peso-semi);
-  z-index: 1;
+  font-size: 15px;
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-stepper__rotulo {
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-medio);
-  color: var(--jc-texto-secundario);
-  text-align: center;
+  font-size: 15px;
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto-suave);
 }
 
-/* A linha liga o marcador deste passo ao do proximo; por isso ela sai da metade
-   direita do passo atual e atravessa ate a metade esquerda do seguinte. */
+/*
+ * A linha liga um passo ao seguinte e cresce para ocupar o espaco livre. Solida (a cor
+ * do caminho feito) quando o passo de antes ja foi concluido; tracejada, senao.
+ * Reaproveita os tokens do caminho do mapa da trilha: e o mesmo papel, "caminho".
+ */
 .jc-stepper__linha {
-  position: absolute;
-  top: 20px;
-  left: calc(50% + 24px);
-  width: calc(100% - 48px);
-  height: 2px;
-  background-color: var(--jc-trilha-futura);
+  flex-grow: 1;
+  min-width: 24px;
+  height: 0;
+  border-top: 3px dashed var(--jc-trilha-futura);
+}
+
+.jc-stepper__linha--feita {
+  height: 3px;
+  border-top: none;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-trilha-feita);
 }
 
 .jc-stepper__passo--concluido .jc-stepper__marcador {
   background-color: var(--jc-sucesso);
-  border-color: var(--jc-sucesso);
   color: var(--jc-texto-sobre-cor);
 }
 
-.jc-stepper__passo--concluido .jc-stepper__linha {
-  background-color: var(--jc-trilha-feita);
+.jc-stepper__passo--concluido .jc-stepper__rotulo {
+  color: var(--jc-texto-secundario);
 }
 
 .jc-stepper__passo--atual .jc-stepper__marcador {
   background-color: var(--jc-primaria);
-  border-color: var(--jc-primaria);
-  box-shadow: 0 0 0 3px var(--jc-atual);
+  box-shadow: var(--jc-atual-anel);
   color: var(--jc-texto-sobre-cor);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-stepper__passo--atual .jc-stepper__rotulo {

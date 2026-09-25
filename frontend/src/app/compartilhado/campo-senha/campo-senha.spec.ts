@@ -10,7 +10,7 @@ describe('CampoSenha', () => {
     fixture.componentRef.setInput('rotulo', 'Senha atual');
     fixture.detectChanges();
 
-    const entrada: HTMLInputElement = fixture.nativeElement.querySelector('.jc-campo-senha__entrada');
+    const entrada: HTMLInputElement = fixture.nativeElement.querySelector('input');
     const olho: HTMLButtonElement = fixture.nativeElement.querySelector('.jc-campo-senha__olho');
 
     expect(entrada.type).toBe('password');
@@ -33,8 +33,8 @@ describe('CampoSenha', () => {
     fixture.componentRef.setInput('rotulo', 'Nova senha');
     fixture.detectChanges();
 
-    const entrada: HTMLInputElement = fixture.nativeElement.querySelector('.jc-campo-senha__entrada');
-    const rotulo: HTMLLabelElement = fixture.nativeElement.querySelector('.jc-campo-senha__rotulo');
+    const entrada: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    const rotulo: HTMLLabelElement = fixture.nativeElement.querySelector('label');
 
     expect(entrada.id).toBe('nova-senha');
     expect(rotulo.getAttribute('for')).toBe('nova-senha');

@@ -1,52 +1,73 @@
-<div class="jc-login">
+<main class="jc-acesso">
   <jc-seletor-tema class="jc-canto-tema" />
 
-  <form class="jc-login__cartao" (ngSubmit)="entrar()">
-    <h1 class="jc-login__marca">Jornada Científica</h1>
-    <p class="jc-login__subtitulo">Entre com seu e-mail institucional.</p>
+  <!-- As cinco medalhas da jornada, como no canvas. Decoracao: o alt vazio e o
+       aria-hidden tiram a fileira da leitura de tela. -->
+  <div class="jc-login__medalhas" aria-hidden="true">
+    @for (ordem of ordensDasMedalhas; track ordem) {
+      <img class="jc-login__medalha" [src]="imagemDaMedalha(ordem)" alt="" />
+    }
+  </div>
+
+  <form class="jc-acesso__cartao jc-login__cartao" (ngSubmit)="entrar()">
+    <div class="jc-marca-acesso">
+      <span class="jc-marca-acesso__icone" aria-hidden="true">
+        <jc-icone nome="livro" [tamanho]="22" />
+      </span>
+      <span class="jc-marca-acesso__nome">Jornada Científica</span>
+    </div>
+
+    <div class="jc-acesso__titulos">
+      <h1 class="jc-acesso__titulo">Entrar</h1>
+      <p class="jc-acesso__subtitulo">Entre com seu e-mail institucional.</p>
+    </div>
 
     @if (sessaoExpirou()) {
-      <p class="jc-login__aviso">Sua sessão expirou. Entre novamente.</p>
+      <jc-aviso icone="relogio">Sua sessão expirou. Entre novamente.</jc-aviso>
     }
 
     @if (senhaAlterada()) {
-      <p class="jc-login__aviso">Senha alterada. Entre com a senha nova.</p>
+      <jc-aviso tipo="sucesso">Senha alterada. Entre com a senha nova.</jc-aviso>
     }
 
-    <label class="jc-login__rotulo" for="email">E-mail institucional</label>
-    <input
-      id="email"
-      class="jc-login__entrada"
-      type="email"
+    <jc-campo-linha
+      [(valor)]="email"
+      idCampo="email"
+      rotulo="E-mail institucional"
+      icone="email"
+      tipo="email"
+      nome="email"
       autocomplete="username"
       placeholder="aluno1@ufpr.br"
-      [ngModel]="email()"
-      (ngModelChange)="email.set($event)"
-      name="email"
     />
 
-    <label class="jc-login__rotulo" for="senha">Senha</label>
-    <input
-      id="senha"
-      class="jc-login__entrada"
-      type="password"
+    <jc-campo-senha
+      [(valor)]="senha"
+      idCampo="senha"
+      rotulo="Senha"
+      nome="senha"
       autocomplete="current-password"
-      [ngModel]="senha()"
-      (ngModelChange)="senha.set($event)"
-      name="senha"
     />
 
     @if (erro() !== null) {
-      <p class="jc-login__erro">{{ erro() }}</p>
+      <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
     }
 
-    <jc-botao tipo="submit" [carregando]="enviando()" [larguraTotal]="true" (acionado)="entrar()">
+    <!--
+      Sem (acionado) de proposito, como no cadastro: o botao e type="submit" dentro do
+      <form>, entao o clique ja dispara o (ngSubmit). Ligar o output tambem chamaria
+      entrar() duas vezes por clique — dois POSTs de login.
+    -->
+    <jc-botao tipo="submit" [carregando]="enviando()" [larguraTotal]="true">
       Entrar
+      <jc-icone nome="seta-direita" [tamanho]="18" />
     </jc-botao>
 
-    <p class="jc-login__rodape">
+    <p class="jc-acesso__rodape">
       Não tem uma conta?
       <a routerLink="/cadastro">Criar conta</a>
     </p>
   </form>
-</div>
+
+  <p class="jc-login__frase">Do título ao artigo completo, uma fase por vez.</p>
+</main>

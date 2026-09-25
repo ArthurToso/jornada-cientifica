@@ -1,4 +1,6 @@
 <span class="jc-badge" [class]="'jc-badge--' + estado().toLowerCase()">
-  <span class="jc-badge__icone" aria-hidden="true">{{ icone() }}</span>
+  @if (icone(); as nomeDoIcone) {
+    <jc-icone [nome]="nomeDoIcone" [tamanho]="14" />
+  }
   {{ rotulo() }}
 </span>

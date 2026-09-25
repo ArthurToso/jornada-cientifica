@@ -1,13 +1,3 @@
-.jc-titulo-tela {
-  margin: 0;
-  font-size: var(--jc-texto-2xl);
-}
-
-.jc-subtitulo-tela {
-  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
-}
-
 .jc-colunas {
   display: flex;
   align-items: flex-start;
@@ -15,8 +5,9 @@
   max-width: 1100px;
 }
 
+/* 330px: a largura das listas de selecao do professor (design.md secao 6). */
 .jc-coluna-lateral {
-  flex: 0 0 300px;
+  flex: 0 0 330px;
 }
 
 .jc-coluna-lateral jc-cartao + jc-cartao {
@@ -30,7 +21,12 @@
 }
 
 /* --- seletor de turma --- */
+/* Lista de turmas (canvas Turmas): codigo, nome e periodo empilhados; a ativa em
+   fundo de informacao com borda turquesa. */
 .jc-lista-turmas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0 0 var(--jc-esp-4);
   padding: 0;
   list-style: none;
@@ -38,16 +34,15 @@
 
 .jc-lista-turmas__item {
   display: flex;
-  align-items: center;
-  gap: var(--jc-esp-3);
+  flex-direction: column;
+  gap: 2px;
   width: 100%;
-  margin-bottom: var(--jc-esp-2);
-  padding: var(--jc-esp-3);
-  border: 1px solid transparent;
+  padding: 12px 14px;
+  border: 2px solid transparent;
   border-radius: var(--jc-raio-md);
   background: none;
-  text-align: left;
   font-family: var(--jc-fonte);
+  text-align: left;
   cursor: pointer;
 }
 
@@ -55,69 +50,38 @@
   background-color: var(--jc-chip);
 }
 
-.jc-lista-turmas__item--ativo {
+.jc-lista-turmas__item--ativo,
+.jc-lista-turmas__item--ativo:hover {
   border-color: var(--jc-atual);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-info-fundo);
 }
 
 .jc-lista-turmas__codigo {
-  flex: 0 0 auto;
-  padding: var(--jc-esp-1) var(--jc-esp-2);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-primaria);
-  color: var(--jc-texto-sobre-cor);
+  color: var(--jc-texto-suave);
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: 0.08em;
 }
 
-.jc-lista-turmas__corpo {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.jc-lista-turmas__item--ativo .jc-lista-turmas__codigo {
+  color: var(--jc-destaque);
 }
 
 .jc-lista-turmas__nome {
-  font-weight: var(--jc-peso-semi);
   overflow: hidden;
+  color: var(--jc-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-forte);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .jc-lista-turmas__meta {
   color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  font-size: var(--jc-texto-sm);
 }
 
 /* --- formulario --- */
-.jc-campo {
-  display: block;
-  margin-top: var(--jc-esp-4);
-  margin-bottom: var(--jc-esp-1);
-  font-weight: var(--jc-peso-semi);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-campo__ajuda {
-  margin: 0 0 var(--jc-esp-2);
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-entrada {
-  width: 100%;
-  padding: var(--jc-esp-3);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-campo);
-  color: var(--jc-campo-texto);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-}
-
-.jc-entrada:focus {
-  border-color: var(--jc-atual);
-}
-
 .jc-formulario__acoes {
   display: flex;
   justify-content: flex-end;
@@ -138,22 +102,12 @@
   border-top: 1px solid var(--jc-linha);
 }
 
-.jc-matricula__linha {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-3);
-}
-
-.jc-matricula__linha .jc-entrada {
-  flex: 1 1 auto;
-}
-
 .jc-descricao {
   margin: 0;
   color: var(--jc-texto-secundario);
 }
 
-.jc-vazio {
+.jc-lista-vazia {
   margin: 0;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
@@ -178,13 +132,17 @@
   border-bottom: none;
 }
 
+/* Avatar de iniciais em turquesa, a cor do aluno no sistema (como na conversa). */
 .jc-alunos__avatar {
-  flex: 0 0 32px;
-  height: 32px;
   display: grid;
+  flex: 0 0 40px;
+  height: 40px;
   place-items: center;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-atual);
+  color: var(--jc-texto-sobre-atual);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-alunos__corpo {
@@ -209,92 +167,7 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-alunos__sair {
-  flex: 0 0 auto;
-  padding: var(--jc-esp-2) var(--jc-esp-3);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-md);
-  background: none;
-  color: var(--jc-erro-texto);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-md);
-  cursor: pointer;
-}
-
-.jc-alunos__sair:hover:not(:disabled) {
-  border-color: var(--jc-erro);
-  background-color: var(--jc-erro-fundo);
-}
-
-.jc-alunos__sair:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
 /* --- mensagens --- */
 .jc-mensagem {
   margin-bottom: var(--jc-esp-4);
-}
-
-.jc-sucesso {
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso-texto);
-  font-size: var(--jc-texto-md);
-}
-
-/* --- confirmacao de desmatricula --- */
-.jc-modal__fundo {
-  position: fixed;
-  inset: 0;
-  background-color: var(--jc-veu);
-  z-index: 10;
-}
-
-.jc-modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 520px;
-  z-index: 11;
-  background-color: var(--jc-painel);
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-painel-sombra);
-  padding: var(--jc-esp-6);
-}
-
-.jc-modal__titulo {
-  margin: 0 0 var(--jc-esp-3);
-  font-size: var(--jc-texto-lg);
-}
-
-.jc-modal__arquivo {
-  margin: 0 0 var(--jc-esp-4);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-chip);
-  font-weight: var(--jc-peso-semi);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jc-modal__texto {
-  margin: 0 0 var(--jc-esp-3);
-  color: var(--jc-texto-secundario);
-}
-
-.jc-modal__texto--calma {
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-modal__acoes {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--jc-esp-3);
-  margin-top: var(--jc-esp-5);
 }

@@ -11,6 +11,9 @@ import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-et
 import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/producao-submissao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
@@ -26,17 +29,31 @@ import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo
  */
 @Component({
   selector: 'jc-avaliar-submissao',
-  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe, ProducaoSubmissao],
+  imports: [
+    Cartao,
+    Botao,
+    CampoTexto,
+    ConversaEtapa,
+    BadgeEstado,
+    DatePipe,
+    ProducaoSubmissao,
+    Aviso,
+    CabecalhoTela,
+  ],
   templateUrl: './avaliar-submissao.html',
   styleUrl: './avaliar-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvaliarSubmissao implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly avaliacoes = inject(AvaliacaoService);
 
   private submissaoId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly detalhe = signal<DetalheAvaliacao | null>(null);
   readonly comentario = signal('');
@@ -118,9 +135,6 @@ export class AvaliarSubmissao implements OnInit {
     this.avaliar('REVISAO_NECESSARIA');
   }
 
-  voltar(): void {
-    this.router.navigate(['/professor/avaliacoes']);
-  }
 
   private avaliar(decisao: Decisao): void {
     this.enviando.set(true);

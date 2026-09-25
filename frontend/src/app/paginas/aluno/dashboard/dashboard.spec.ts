@@ -18,6 +18,7 @@ function fase(ordem: number, estado: EstadoFase, desbloqueada: boolean): FaseNaT
     estado,
     totalEtapas: 1,
     etapasAprovadas: 0,
+    etapas: [],
   };
 }
 
@@ -71,7 +72,7 @@ describe('Dashboard', () => {
     tela.trilha.set(trilha(atual.id, [reaberta, atual]));
 
     expect(tela.ehFaseAtual(reaberta)).toBeFalse();
-    expect(tela.rotuloDaAcao(reaberta)).toBe('Abrir fase →');
+    expect(tela.rotuloDaAcao(reaberta)).toBe('Abrir fase');
     expect(tela.varianteDaAcao(reaberta)).toBe('secundario');
   });
 
@@ -127,11 +128,11 @@ describe('Dashboard', () => {
         trilha('fase-2', [fase(1, 'CONCLUIDA', true), fase(2, 'EM_ANDAMENTO', true), fase(3, 'NAO_INICIADA', false)]),
       );
 
-      const itens: HTMLElement[] = Array.from(tela.querySelectorAll('.jc-trilha__item'));
+      const itens: HTMLElement[] = Array.from(tela.querySelectorAll('.jc-fase'));
       const marcados = itens.filter((item) => item.getAttribute('aria-current') === 'step');
 
       expect(marcados.length).toBe(1);
-      expect(marcados[0].classList).toContain('jc-trilha__item--atual');
+      expect(marcados[0].classList).toContain('jc-fase--atual');
 
       // A acao precisa ser alcancavel pelo teclado: um <button> de verdade, nao o clique
       // no cartao inteiro.
@@ -141,15 +142,23 @@ describe('Dashboard', () => {
       expect(botao?.textContent).toContain('Fase 2');
     });
 
-    it('nao desenha acao na fase bloqueada', () => {
+    it('nao desenha acao na fase bloqueada, e a ultima diz quando abre', () => {
       const tela: HTMLElement = desenhar(
-        trilha('fase-1', [fase(1, 'EM_ANDAMENTO', true), fase(2, 'NAO_INICIADA', false)]),
+        trilha('fase-1', [
+          fase(1, 'EM_ANDAMENTO', true),
+          fase(2, 'NAO_INICIADA', false),
+          fase(3, 'NAO_INICIADA', false),
+        ]),
       );
 
-      const bloqueada: HTMLElement = tela.querySelectorAll('.jc-trilha__item')[1] as HTMLElement;
+      const cards = tela.querySelectorAll('.jc-fase');
+      const bloqueada = cards[1] as HTMLElement;
+      const ultima = cards[2] as HTMLElement;
 
       expect(bloqueada.querySelector('button')).toBeNull();
-      expect(bloqueada.textContent).toContain('Conclua a fase anterior');
+      expect(bloqueada.textContent).toContain('Fase 2 · Bloqueada');
+      expect(ultima.querySelector('button')).toBeNull();
+      expect(ultima.textContent).toContain('Liberada após a Fase 2');
     });
   });
 });

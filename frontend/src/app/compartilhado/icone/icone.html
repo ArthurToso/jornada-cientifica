@@ -1,0 +1,201 @@
+<svg
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+  [attr.width]="tamanho()"
+  [attr.height]="tamanho()"
+  [class.jc-icone--preenchido]="nome() === 'estrela'"
+>
+  @switch (nome()) {
+    @case ('alerta') {
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4M12 17h.01" />
+    }
+    @case ('anexo') {
+      <path
+        d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+      />
+    }
+    @case ('arquivo') {
+      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+      <path d="M14 2v6h6" />
+    }
+    @case ('avaliacoes') {
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    }
+    @case ('baixar') {
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M12 15V3" />
+    }
+    @case ('cadeado') {
+      <rect x="3" y="11" width="18" height="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    }
+    @case ('check') {
+      <path d="M20 6 9 17l-5-5" />
+    }
+    @case ('controle') {
+      <rect x="2" y="6" width="20" height="12" rx="6" />
+      <path d="M6 12h4M8 10v4" />
+      <circle cx="15" cy="11" r="1" />
+      <circle cx="18" cy="13" r="1" />
+    }
+    @case ('coroa') {
+      <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z" />
+      <path d="M5 20h14" />
+    }
+    @case ('chevron-baixo') {
+      <path d="m6 9 6 6 6-6" />
+    }
+    @case ('chevron-cima') {
+      <path d="m18 15-6-6-6 6" />
+    }
+    @case ('documento') {
+      <rect x="4" y="3.5" width="16" height="17" rx="2.5" />
+      <path d="M8 8.5h8M8 12h8M8 15.5h5" />
+    }
+    @case ('email') {
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    }
+    @case ('engrenagem') {
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+      />
+    }
+    @case ('enviar') {
+      <path d="M22 2 11 13" />
+      <path d="M22 2 15 22l-4-9-9-4 20-7z" />
+    }
+    @case ('estrela') {
+      <polygon
+        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+      />
+    }
+    @case ('festa') {
+      <path d="M5.8 11.3 2 22l10.7-3.79" />
+      <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01" />
+      <path
+        d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"
+      />
+      <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" />
+      <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" />
+      <path
+        d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"
+      />
+    }
+    @case ('formatura') {
+      <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+      <path d="M6 12v5c3 2 9 2 12 0v-5" />
+      <path d="M22 10v6" />
+    }
+    @case ('fechar') {
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    }
+    @case ('frasco') {
+      <path d="M9.5 3.5v6L4.5 19a1.6 1.6 0 0 0 1.4 2.4h12.2A1.6 1.6 0 0 0 19.5 19l-5-9.5v-6" />
+      <path d="M8 3.5h8" />
+    }
+    @case ('info') {
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    }
+    @case ('instituicao') {
+      <path d="M3 9.5 12 4.5l9 5" />
+      <path d="M5.5 9.5v9M10 9.5v9M14 9.5v9M18.5 9.5v9" />
+      <path d="M3 19.5h18" />
+    }
+    @case ('lampada') {
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+      <path
+        d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"
+      />
+    }
+    @case ('livro') {
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    }
+    @case ('lua') {
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    }
+    @case ('mais') {
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    }
+    @case ('medalha') {
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11" />
+    }
+    @case ('olho') {
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    }
+    @case ('olho-fechado') {
+      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+      <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+      <path d="M2 2l20 20" />
+    }
+    @case ('orientacoes') {
+      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+      <path d="M14 2v6h6" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+      <path d="M10 9H8" />
+    }
+    @case ('painel') {
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    }
+    @case ('relogio') {
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    }
+    @case ('revisitar') {
+      <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+      <path d="M3 3v5h5" />
+    }
+    @case ('sair') {
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="M16 17l5-5-5-5" />
+      <path d="M21 12H9" />
+    }
+    @case ('seta-direita') {
+      <path d="M5 12h14" />
+      <path d="M12 5l7 7-7 7" />
+    }
+    @case ('sol') {
+      <circle cx="12" cy="12" r="4" />
+      <path
+        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+      />
+    }
+    @case ('turma') {
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    }
+    @case ('upload') {
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="M17 8l-5-5-5 5" />
+      <path d="M12 3v12" />
+    }
+    @case ('usuario') {
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+    }
+    @case ('voltar') {
+      <path d="M19 12H5" />
+      <path d="M12 19l-7-7 7-7" />
+    }
+  }
+</svg>

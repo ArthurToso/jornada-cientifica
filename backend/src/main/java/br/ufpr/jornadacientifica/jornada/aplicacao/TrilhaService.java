@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.api.DetalheFaseDTO;
 import br.ufpr.jornadacientifica.jornada.api.EtapaNaFaseDTO;
+import br.ufpr.jornadacientifica.jornada.api.EtapaNaTrilhaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseNaTrilhaDTO;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.TrilhaDTO;
@@ -151,8 +152,11 @@ public class TrilhaService {
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
         SequenciaDeEtapas sequencia = SequenciaDeEtapas.de(etapas, progressosDaJornada);
 
+        boolean desbloqueada = desbloqueioDeFases.estaDesbloqueada(jornadaId, fase);
+
         int aprovadas = 0;
         int iniciadas = 0;
+        List<EtapaNaTrilhaDTO> etapasNaTrilha = new ArrayList<>();
         for (Etapa etapa : etapas) {
             EstadoProgressoEtapa estado = sequencia.estadoDe(etapa.getId());
             if (estado == EstadoProgressoEtapa.APROVADA) {
@@ -160,6 +164,13 @@ public class TrilhaService {
             }
             if (estado != EstadoProgressoEtapa.NAO_INICIADA) {
                 iniciadas++;
+            }
+            // Fase fechada vai sem a lista: o que ha dentro dela so aparece depois que
+            // ela abre (mesma regra do obterDetalheDaFase). As contagens continuam,
+            // porque o card da fase bloqueada nao as mostra de todo modo.
+            if (desbloqueada) {
+                etapasNaTrilha.add(new EtapaNaTrilhaDTO(
+                        etapa.getId(), etapa.getOrdem(), etapa.getNome(), estado.name()));
             }
         }
 
@@ -170,10 +181,11 @@ public class TrilhaService {
                 fase.getDescricao(),
                 fase.getTempoEstimadoMinutos(),
                 fase.getXpConclusao(),
-                desbloqueioDeFases.estaDesbloqueada(jornadaId, fase),
+                desbloqueada,
                 estadoDaFase(sequencia, iniciadas),
                 etapas.size(),
-                aprovadas);
+                aprovadas,
+                etapasNaTrilha);
     }
 
     /**

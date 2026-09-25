@@ -47,6 +47,8 @@
   --jc-escala-roxo-950: #2e1065;
   --jc-escala-roxo-700: #6d28d9;
   --jc-escala-roxo-600: #7c3aed;
+  --jc-escala-roxo-200: #ddd6fe;
+  --jc-escala-roxo-900: #4c1d95;
 
   --jc-escala-verde-600: #16a34a;
   --jc-escala-verde-300: #86efac;
@@ -106,6 +108,10 @@
   --jc-lateral: rgba(18, 32, 74, 0.78);
   --jc-lateral-borda: rgba(94, 234, 212, 0.18);
   --jc-menu-texto: var(--jc-escala-lavanda-200);
+  --jc-menu-ativo-brilho: 0 0 18px rgba(29, 78, 216, 0.55);
+  --jc-perfil: rgba(10, 22, 51, 0.75); /* card de perfil no menu */
+  --jc-perfil-borda: var(--jc-escala-marinho-700);
+  --jc-barra-xp-fundo: var(--jc-escala-marinho-700); /* trilho da barra de XP */
 
   --jc-chip: #1b2a55;
   --jc-chip-texto: var(--jc-escala-lavanda-200);
@@ -143,9 +149,12 @@
 
   --jc-trilha-feita: var(--jc-escala-turquesa-300);
   --jc-trilha-futura: #5b6fa8;
+  --jc-borda-no: var(--jc-escala-marinho-950); /* aro do selinho da medalha no mapa */
+  --jc-especial-rotulo: var(--jc-escala-roxo-200); /* rotulo da ultima fase no mapa */
 
   --jc-xp-texto: var(--jc-escala-amarelo-300);
   --jc-veu: rgba(3, 6, 18, 0.72);
+  --jc-jogo-fundo: #02050f; /* palco da missao: sempre uma tela escura de jogo */
 }
 
 /* --- 2b) Modo claro --- */
@@ -172,6 +181,10 @@
   --jc-lateral: rgba(255, 255, 255, 0.8);
   --jc-lateral-borda: var(--jc-escala-gelo-200);
   --jc-menu-texto: var(--jc-escala-ardosia-700);
+  --jc-menu-ativo-brilho: 0 6px 16px rgba(29, 78, 216, 0.3);
+  --jc-perfil: #f1f6ff;
+  --jc-perfil-borda: var(--jc-escala-gelo-200);
+  --jc-barra-xp-fundo: #dce6f7;
 
   --jc-chip: var(--jc-escala-gelo-100);
   --jc-chip-texto: var(--jc-escala-ardosia-600);
@@ -211,9 +224,12 @@
 
   --jc-trilha-feita: var(--jc-escala-turquesa-600);
   --jc-trilha-futura: var(--jc-escala-ardosia-400);
+  --jc-borda-no: var(--jc-escala-branco);
+  --jc-especial-rotulo: #5b21b6;
 
   --jc-xp-texto: var(--jc-escala-amarelo-800);
   --jc-veu: rgba(11, 21, 51, 0.45);
+  --jc-jogo-fundo: var(--jc-escala-marinho-900);
 }
 
 /* --- 3) Fixos e tokens que nao sao cor --- */
@@ -224,18 +240,45 @@
   --jc-acao-sombra: var(--jc-escala-laranja-700); /* box-shadow 0 4px 0: botao de jogo */
   --jc-recompensa: var(--jc-escala-amarelo-400); /* pilula de XP, barra de nivel */
   --jc-recompensa-texto: var(--jc-escala-amarelo-950);
+  --jc-recompensa-brilho: 0 0 12px rgba(250, 204, 21, 0.5); /* barra de nivel */
+  /* Aura atras da medalha da fase concluida (tela de resultado). */
+  --jc-recompensa-aura: radial-gradient(closest-side, rgba(250, 204, 21, 0.45), rgba(250, 204, 21, 0) 100%);
   --jc-especial: var(--jc-escala-roxo-600); /* emblemas, Fase 5, subida de nivel */
   --jc-especial-profundo: var(--jc-escala-roxo-950);
   --jc-especial-borda: var(--jc-escala-roxo-700);
+  --jc-especial-anel: var(--jc-escala-roxo-900); /* aro do circulo do Boss Fight */
+  --jc-especial-texto-suave: var(--jc-escala-roxo-200); /* texto de apoio no roxo profundo */
+  --jc-especial-brilho: 0 0 36px 6px rgba(124, 58, 237, 0.4); /* ultima fase: mapa e card */
+  --jc-especial-sombra: rgba(124, 58, 237, 0.5); /* drop-shadow da medalha conquistada */
   --jc-primaria: var(--jc-escala-azul-700); /* menu ativo, aba ativa, fase atual */
   --jc-atual: var(--jc-escala-turquesa-500); /* posicao atual, area de upload */
   --jc-atual-forte: var(--jc-escala-turquesa-700);
   --jc-atual-brilho: 0 0 24px rgba(20, 184, 166, 0.25); /* card destacado */
+  --jc-atual-sombra: rgba(94, 234, 212, 0.45); /* drop-shadow da medalha da fase atual */
+  --jc-jogo-brilho: 0 0 0 6px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.3);
+  /* Texto sobre o palco escuro do jogo, igual nos dois temas. */
+  --jc-jogo-rotulo: var(--jc-escala-turquesa-300);
+  --jc-jogo-texto: var(--jc-escala-lavanda-200);
+  /* Os tres botoes de janela do palco da missao (decoracao, como no canvas). */
+  --jc-janela-fechar: #f87171;
+  --jc-janela-minimizar: var(--jc-escala-amarelo-400);
+  --jc-janela-ampliar: #4ade80;
+  --jc-recompensa-ponto: 0 0 10px rgba(250, 204, 21, 0.8); /* ponto de "aguardando" */
+  /* Anel + brilho do passo atual (stepper) e da fase atual no mapa. */
+  --jc-atual-anel: 0 0 0 4px rgba(94, 234, 212, 0.35), 0 0 18px rgba(94, 234, 212, 0.45);
+  --jc-medalha-atual-brilho: 0 0 0 6px rgba(94, 234, 212, 0.35), 0 0 40px 8px rgba(94, 234, 212, 0.4);
+  /* Aros dos circulos dos cards da trilha: fase concluida e fase atual. */
+  --jc-circulo-feito-anel: 0 0 0 5px rgba(22, 163, 74, 0.25);
+  --jc-circulo-atual-anel: 0 0 0 5px rgba(94, 234, 212, 0.3);
   --jc-sucesso: var(--jc-escala-verde-600); /* so icone e borda: 3,3:1 com branco */
   --jc-erro: var(--jc-escala-vermelho-600);
   --jc-alerta-borda: var(--jc-escala-ambar-600);
+  /* Texto marinho sobre o turquesa de --jc-atual (circulo da area de upload). */
+  --jc-texto-sobre-atual: var(--jc-escala-marinho-900);
   /* Texto branco sobre as cores fortes acima (primaria, especial, atual forte, erro). */
   --jc-texto-sobre-cor: var(--jc-escala-branco);
+  /* Botao discreto sobre fundo de cor forte (dispensar o banner de nivel). */
+  --jc-sobre-cor-translucido: rgba(255, 255, 255, 0.12);
 
   /* --- Tipografia (design.md 3.3) --- */
   --jc-fonte: 'Nunito', system-ui, sans-serif;

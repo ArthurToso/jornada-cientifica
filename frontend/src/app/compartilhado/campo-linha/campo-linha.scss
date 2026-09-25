@@ -1,0 +1,22 @@
+/* A caixa, o rotulo e a entrada sao classes globais (styles.scss), divididas com o
+   jc-campo-senha. Aqui fica so o que e deste componente. */
+:host {
+  display: block;
+  margin-bottom: var(--jc-esp-4);
+}
+
+.jc-campo-linha__ajuda {
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-campo-linha__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-campo-linha__caixa {
+  flex: 1 1 auto;
+}

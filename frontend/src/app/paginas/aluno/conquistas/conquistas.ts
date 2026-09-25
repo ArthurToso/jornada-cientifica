@@ -1,8 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
-import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
-import { Conquistas as ConquistasDoAluno, EmblemaConquista } from '../../../nucleo/modelos';
+import { Conquistas as ConquistasDoAluno } from '../../../nucleo/modelos';
+import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { imagemDaMedalha } from '../medalha-da-fase';
+
+export type SituacaoDoNivel = 'passado' | 'atual' | 'futuro';
 
 /**
  * Tela de conquistas: XP, nivel com barra de progresso, e os emblemas obtidos e
@@ -14,7 +19,7 @@ import { Conquistas as ConquistasDoAluno, EmblemaConquista } from '../../../nucl
  */
 @Component({
   selector: 'jc-conquistas',
-  imports: [Cartao],
+  imports: [Icone, Aviso, CabecalhoTela],
   templateUrl: './conquistas.html',
   styleUrl: './conquistas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,13 +31,35 @@ export class Conquistas implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
-  readonly obtidos = computed<EmblemaConquista[]>(() =>
-    (this.conquistas()?.emblemas ?? []).filter((emblema) => emblema.obtido),
-  );
+  /** A imagem do emblema e a medalha da fase que o concede (medalha-da-fase.ts). */
+  readonly imagemDaMedalha = imagemDaMedalha;
 
-  readonly bloqueados = computed<EmblemaConquista[]>(() =>
-    (this.conquistas()?.emblemas ?? []).filter((emblema) => !emblema.obtido),
-  );
+  /** Onde cada degrau da escada fica em relacao ao nivel do aluno. */
+  situacaoDoNivel(numero: number): SituacaoDoNivel {
+    const atual = this.conquistas()?.nivel.numero ?? 0;
+    if (numero < atual) {
+      return 'passado';
+    }
+    if (numero === atual) {
+      return 'atual';
+    }
+    return 'futuro';
+  }
+
+  /**
+   * Uma coluna por emblema, como no canvas — a quantidade vem do banco (RNF14). Acima
+   * de 5 a grade quebra em linhas, para os cards nao ficarem estreitos demais.
+   */
+  colunasDaGrade(quantidade: number): string {
+    let colunas = quantidade;
+    if (colunas > 5) {
+      colunas = 5;
+    }
+    if (colunas < 1) {
+      colunas = 1;
+    }
+    return `repeat(${colunas}, minmax(0, 1fr))`;
+  }
 
   ngOnInit(): void {
     this.carregar();

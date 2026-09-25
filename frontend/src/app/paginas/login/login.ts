@@ -5,11 +5,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
+import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
+import { Aviso } from '../../compartilhado/aviso/aviso';
+import { Icone } from '../../compartilhado/icone/icone';
+import { imagemDaMedalha } from '../aluno/medalha-da-fase';
 
 @Component({
   selector: 'jc-login',
-  imports: [FormsModule, RouterLink, Botao, SeletorTema],
+  imports: [FormsModule, RouterLink, Botao, SeletorTema, CampoLinha, CampoSenha, Aviso, Icone],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +30,15 @@ export class Login implements OnInit {
   readonly erro = signal<string | null>(null);
   readonly sessaoExpirou = signal(false);
   readonly senhaAlterada = signal(false);
+
+  /*
+   * A fileira de medalhas acima do card e decoracao: as cinco imagens que existem em
+   * frontend/public. Nao vem do banco porque o login acontece antes de qualquer
+   * chamada autenticada, e a arte da medalha nao e conteudo pedagogico (RNF14 vale
+   * para nome, texto e quantidade de fases, que o login nao mostra).
+   */
+  readonly ordensDasMedalhas = [1, 2, 3, 4, 5];
+  readonly imagemDaMedalha = imagemDaMedalha;
 
   ngOnInit(): void {
     this.sessaoExpirou.set(this.rota.snapshot.queryParamMap.get('expirou') === 'true');

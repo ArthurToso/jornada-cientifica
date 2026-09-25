@@ -1,10 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Botao } from '../../../compartilhado/botao/botao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
+import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /**
  * Todas as versões enviadas na etapa, com data, situação e o feedback recebido.
@@ -19,18 +23,22 @@ import { SubmissaoService } from '../../../nucleo/submissao-service';
  */
 @Component({
   selector: 'jc-historico-etapa',
-  imports: [Botao, ConversaEtapa],
+  imports: [Botao, ConversaEtapa, Icone, Aviso, CabecalhoTela],
   templateUrl: './historico-etapa.html',
   styleUrl: './historico-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoricoEtapa implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly submissoes = inject(SubmissaoService);
 
   private faseId = '';
   private etapaId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
   readonly carregando = signal(true);
@@ -46,6 +54,11 @@ export class HistoricoEtapa implements OnInit {
     this.faseId = faseId;
     this.etapaId = etapaId;
     this.carregar();
+  }
+
+  /** Link de voltar do topo: o resultado da etapa, o mesmo destino do botao de baixo. */
+  destinoDoVoltar(): string[] {
+    return ['/aluno/fases', this.faseId, 'etapas', this.etapaId, 'resultado'];
   }
 
   voltar(): void {

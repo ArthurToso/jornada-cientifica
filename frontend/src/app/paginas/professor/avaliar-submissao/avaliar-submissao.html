@@ -4,31 +4,33 @@
     <span>Carregando a submissão…</span>
   </div>
 } @else if (detalhe() === null) {
-  <p class="jc-erro">{{ erro() ?? 'Submissão não encontrada.' }}</p>
+  <jc-aviso tipo="erro">{{ erro() ?? 'Submissão não encontrada.' }}</jc-aviso>
 } @else if (detalhe(); as avaliacao) {
-  <header class="jc-cabecalho">
-    <div>
-      <p class="jc-rotulo">Avaliação de produção</p>
-      <h1 class="jc-titulo-tela">{{ avaliacao.etapaNome }}</h1>
-      <p class="jc-subtitulo-tela">
-        Produção de <strong>{{ avaliacao.alunoNome }}</strong> · versão
-        {{ avaliacao.submissao.numeroVersao }} · enviada em
-        {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
-      </p>
-    </div>
-    <jc-botao variante="texto" (acionado)="voltar()">← Voltar à fila</jc-botao>
-  </header>
+  <!-- O subtitulo tem negrito e data formatada, entao entra por projecao, e nao pelo
+       input subtitulo (que so aceita texto puro). -->
+  <jc-cabecalho-tela
+    [titulo]="avaliacao.etapaNome"
+    rotulo="Avaliação de produção"
+    [voltarPara]="['/professor/avaliacoes']"
+    voltarRotulo="Voltar à fila"
+  >
+    <p class="jc-subtitulo-tela">
+      Produção de <strong>{{ avaliacao.alunoNome }}</strong> · versão
+      {{ avaliacao.submissao.numeroVersao }} · enviada em
+      {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+    </p>
+  </jc-cabecalho-tela>
 
   @if (jaAvaliada()) {
-    <p class="jc-aviso-versao jc-aviso-avaliada">
+    <jc-aviso class="jc-aviso-versao">
       Você já registrou um parecer nesta versão — a tela está em modo de consulta.
       Um novo parecer só depois que o aluno enviar outra versão.
-    </p>
+    </jc-aviso>
   } @else if (!avaliacao.ehAVersaoMaisRecente) {
-    <p class="jc-erro jc-aviso-versao">
+    <jc-aviso tipo="erro" class="jc-aviso-versao">
       O aluno enviou uma versão mais nova depois desta. Volte à fila e avalie a versão
       mais recente — esta não aceita mais parecer.
-    </p>
+    </jc-aviso>
   }
 
   <div class="jc-coluna">
@@ -84,15 +86,12 @@
           [desabilitado]="enviando() || !avaliavel()"
         />
 
-        <p class="jc-regra" [class.jc-regra--pendente]="!temComentario()">
-          @if (temComentario()) {
-            <span aria-hidden="true">✓</span>
-            Você pode aprovar ou solicitar revisão.
-          }
-        </p>
+        @if (temComentario()) {
+          <jc-aviso tipo="sucesso" class="jc-regra">Você pode aprovar ou solicitar revisão.</jc-aviso>
+        }
 
         @if (erro() !== null) {
-          <p class="jc-erro jc-erro--interno">{{ erro() }}</p>
+          <jc-aviso tipo="erro" class="jc-erro--interno">{{ erro() }}</jc-aviso>
         }
 
         <div class="jc-acoes">
@@ -128,6 +127,7 @@
           [submissoes]="conversaAnterior()"
           [autorAluno]="avaliacao.alunoNome"
           autorProfessor="Você"
+          [nomeProfessor]="nomeDoUsuario()"
           avisoSemParecer="Esta versão ficou sem parecer — o aluno reenviou antes da avaliação."
         />
       </jc-cartao>

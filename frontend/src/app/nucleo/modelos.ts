@@ -60,6 +60,16 @@ export interface FaseNaTrilha {
   estado: EstadoFase;
   totalEtapas: number;
   etapasAprovadas: number;
+  /** Nome e estado de cada etapa, para o card da fase. Vazia em fase bloqueada. */
+  etapas: EtapaNaTrilha[];
+}
+
+/** jornada/api/EtapaNaTrilhaDTO — so o que o card da fase no dashboard mostra. */
+export interface EtapaNaTrilha {
+  id: string;
+  ordem: number;
+  nome: string;
+  estado: EstadoEtapa;
 }
 
 /**
@@ -245,6 +255,13 @@ export interface ProgressoDeNivel {
   percentualParaOProximo: number;
 }
 
+/** gamificacao/api/NivelDTO — um degrau da escada de niveis. RF06, RF08 */
+export interface NivelDaEscada {
+  numero: number;
+  nome: string;
+  xpMinimo: number;
+}
+
 /** gamificacao/api/EmblemaDTO — RF35 */
 export interface EmblemaConquista {
   codigo: string;
@@ -271,6 +288,8 @@ export interface Conquistas {
   jornadaId: string;
   xpTotal: number;
   nivel: ProgressoDeNivel;
+  /** A escada inteira, em ordem, para a tela desenhar os degraus. */
+  niveis: NivelDaEscada[];
   emblemas: EmblemaConquista[];
   emblemasObtidos: number;
   totalDeEmblemas: number;

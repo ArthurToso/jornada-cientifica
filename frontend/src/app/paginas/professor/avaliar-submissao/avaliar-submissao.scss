@@ -1,15 +1,10 @@
-.jc-cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--jc-esp-5);
-  max-width: 800px;
-  margin-bottom: var(--jc-esp-5);
-}
-
-.jc-titulo-tela {
-  margin: var(--jc-esp-1) 0 0;
-  font-size: var(--jc-texto-2xl);
+/* Subtitulo projetado no jc-cabecalho-tela (tem negrito e data); mesmo desenho do
+   subtitulo do componente. */
+.jc-subtitulo-tela {
+  max-width: 720px;
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  line-height: 1.5;
 }
 
 .jc-subtitulo-tela {
@@ -49,14 +44,6 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-aviso-avaliada {
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-  color: var(--jc-info-texto);
-  font-size: var(--jc-texto-md);
-}
-
 /* --- parecer ja registrado (modo consulta) --- */
 .jc-parecer-registrado {
   padding: var(--jc-esp-4);
@@ -85,21 +72,9 @@
 
 /* --- parecer --- */
 .jc-regra {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-2);
-  margin: var(--jc-esp-4) 0 0;
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso-texto);
-  font-size: var(--jc-texto-md);
+  margin-top: var(--jc-esp-4);
 }
 
-.jc-regra--pendente {
-  background-color: var(--jc-chip);
-  color: var(--jc-chip-texto);
-}
 
 .jc-erro--interno {
   margin-top: var(--jc-esp-4);

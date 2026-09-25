@@ -4,11 +4,14 @@
     <span>Carregando a tarefa…</span>
   </div>
 } @else if (etapa(); as etapaCarregada) {
-  <h1 class="jc-titulo-tela">{{ etapaCarregada.nome }}</h1>
+  <jc-cabecalho-tela
+    [titulo]="etapaCarregada.nome"
+    rotulo="Tarefa prática"
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltarDaEtapa()"
+  />
 
-  <div class="jc-stepper-caixa">
-    <jc-stepper [passos]="passos()" />
-  </div>
+  <jc-stepper [passos]="passos()" />
 
   @if (historico().length > 0) {
     <jc-cartao rotulo="Conversa desta etapa" [titulo]="tituloDaConversa()">
@@ -17,7 +20,7 @@
         para a mais recente. Sua próxima versão responde ao último parecer.
       </p>
 
-      <jc-conversa-etapa [submissoes]="conversa()" />
+      <jc-conversa-etapa [submissoes]="conversa()" [nomeAluno]="nomeDoUsuario()" />
     </jc-cartao>
   }
 
@@ -26,10 +29,10 @@
     <p class="jc-tarefa__enunciado">{{ etapaCarregada.enunciado }}</p>
 
     @if (versaoAtual() !== null) {
-      <p class="jc-tarefa__versao">
+      <jc-aviso class="jc-tarefa__versao">
         Você já enviou {{ versaoAtual() }} versão(ões). Enviar de novo cria a versão
         {{ proximaVersao() }} — nada do que já foi enviado é apagado.
-      </p>
+      </jc-aviso>
     }
 
     @if (ehTextoRico()) {
@@ -66,9 +69,13 @@
           aria-controls="jc-dicas-texto"
           (click)="alternarDicas()"
         >
-          <span aria-hidden="true">💡</span>
+          <jc-icone nome="lampada" [tamanho]="18" />
           Dicas para esta produção
-          <span class="jc-dicas__seta" aria-hidden="true">{{ dicasAbertas() ? '▲' : '▼' }}</span>
+          @if (dicasAbertas()) {
+          <jc-icone class="jc-dicas__seta" nome="chevron-cima" [tamanho]="18" />
+        } @else {
+          <jc-icone class="jc-dicas__seta" nome="chevron-baixo" [tamanho]="18" />
+        }
         </button>
         @if (dicasAbertas()) {
           <p class="jc-dicas__texto" id="jc-dicas-texto">{{ etapaCarregada.dicas }}</p>
@@ -77,21 +84,21 @@
     }
 
     @if (erro() !== null) {
-      <p class="jc-erro jc-tarefa__erro">{{ erro() }}</p>
+      <jc-aviso tipo="erro" class="jc-tarefa__erro">{{ erro() }}</jc-aviso>
     }
   </jc-cartao>
 
   <div class="jc-tarefa__rodape">
     <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
-      ← Voltar à orientação
+      <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
     </jc-botao>
 
     <div class="jc-tarefa__acoes">
       <jc-botao [desabilitado]="!podeEnviar()" [carregando]="enviando()" (acionado)="enviar()">
-        {{ rotuloDoEnvio() }} ▷
+        {{ rotuloDoEnvio() }} <jc-icone nome="enviar" [tamanho]="18" />
       </jc-botao>
     </div>
   </div>
 } @else {
-  <p class="jc-erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</p>
+  <jc-aviso tipo="erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</jc-aviso>
 }

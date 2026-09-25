@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { TemaService } from '../../nucleo/tema-service';
+import { Icone } from '../icone/icone';
 
 /**
  * Par de botoes sol/lua que troca o tema (design.md secao 2). RNF01.
@@ -10,6 +11,7 @@ import { TemaService } from '../../nucleo/tema-service';
  */
 @Component({
   selector: 'jc-seletor-tema',
+  imports: [Icone],
   templateUrl: './seletor-tema.html',
   styleUrl: './seletor-tema.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

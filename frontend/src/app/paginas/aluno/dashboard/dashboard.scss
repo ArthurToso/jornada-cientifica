@@ -1,126 +1,230 @@
-.jc-titulo-tela {
-  margin: 0;
-  font-size: var(--jc-texto-2xl);
-}
-
-.jc-subtitulo-tela {
-  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
-}
-
-.jc-xp-resumo {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--jc-esp-2);
-  margin-bottom: var(--jc-esp-5);
-  padding: var(--jc-esp-2) var(--jc-esp-4);
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-recompensa);
-  color: var(--jc-recompensa-texto);
-}
-
-.jc-xp-resumo__valor {
-  font-size: var(--jc-texto-lg);
-  font-weight: var(--jc-peso-titulo);
-}
-
-.jc-xp-resumo__texto {
-  font-size: var(--jc-texto-md);
-}
-
+/* Cards da trilha (design.md secao 8), medidas do canvas (Dashboard). */
 .jc-trilha {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--jc-esp-4);
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
-  max-width: 960px;
 }
 
-.jc-trilha__item {
-  cursor: pointer;
-}
-
-.jc-trilha__item--bloqueada {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* A borda turquesa e o brilho da fase atual vem do proprio cartao ([destacado]). */
-
-/* Boss Fight: o contorno roxo mora no <li>, e nao no cartao, porque estilo de
-   componente nao atravessa a fronteira do jc-cartao (encapsulamento emulado do
-   Angular). O raio precisa ser o mesmo do cartao para o contorno acompanhar o canto.
-   O card roxo profundo completo do design.md secao 8 fica para a JC0071. */
-.jc-trilha__item--final {
-  border-radius: var(--jc-raio-lg);
-  box-shadow: 0 0 0 2px var(--jc-especial-borda);
-}
-
-.jc-trilha__item--final .jc-fase__ordem {
-  background-color: var(--jc-especial);
-}
-
-.jc-fase__selo {
-  margin-left: var(--jc-esp-2);
-  padding: 2px var(--jc-esp-2);
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-atual-forte);
-  color: var(--jc-texto-sobre-cor);
+/* Fio vertical que liga os circulos das fases, atras dos cards. */
+.jc-trilha__fio {
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 47px;
+  width: 3px;
+  background-color: var(--jc-linha);
 }
 
 .jc-fase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  padding: 18px 24px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+.jc-fase--atual {
+  padding: 24px;
+  border: 2px solid var(--jc-atual);
+  box-shadow: var(--jc-atual-brilho);
+}
+
+.jc-fase--bloqueada {
+  padding: 16px 24px;
+  border: 1px dashed var(--jc-painel-fraco-borda);
+  background-color: var(--jc-painel-fraco);
+  box-shadow: none;
+}
+
+/* Boss Fight: sempre roxo profundo, em qualquer tema (card de conteudo especial). */
+.jc-fase--ultima {
+  overflow: hidden;
+  border: 1px solid var(--jc-especial-borda);
+  background-color: var(--jc-especial-profundo);
+  box-shadow: var(--jc-especial-brilho);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-fase__brilho {
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-especial-borda);
+  opacity: 0.5;
+}
+
+.jc-fase__linha {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--jc-esp-5);
 }
 
-.jc-fase__ordem {
-  flex: 0 0 48px;
-  height: 48px;
+.jc-fase__circulo {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-primaria);
   color: var(--jc-texto-sobre-cor);
-  font-size: var(--jc-texto-lg);
+  font-size: 22px;
   font-weight: var(--jc-peso-titulo);
 }
 
-.jc-trilha__item--bloqueada .jc-fase__ordem {
+.jc-fase--conquistada .jc-fase__circulo {
+  background-color: var(--jc-sucesso);
+  box-shadow: var(--jc-circulo-feito-anel);
+}
+
+.jc-fase--atual .jc-fase__circulo {
+  box-shadow: var(--jc-circulo-atual-anel);
+}
+
+.jc-fase--bloqueada .jc-fase__circulo {
   background-color: var(--jc-bloqueio-fundo);
   color: var(--jc-bloqueio-texto);
 }
 
+.jc-fase--ultima .jc-fase__circulo {
+  background-color: var(--jc-especial);
+  box-shadow: 0 0 0 5px var(--jc-especial-anel);
+  color: var(--jc-recompensa);
+}
+
 .jc-fase__corpo {
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jc-fase__rotulo {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-fase--conquistada .jc-fase__rotulo {
+  color: var(--jc-sucesso-texto);
+}
+
+.jc-fase--atual .jc-fase__rotulo {
+  color: var(--jc-destaque);
+}
+
+.jc-fase--ultima .jc-fase__rotulo,
+.jc-fase--ultima .jc-fase__liberada {
+  color: var(--jc-especial-texto-suave);
 }
 
 .jc-fase__nome {
-  margin: var(--jc-esp-1) 0;
-  font-size: var(--jc-texto-lg);
-}
-
-.jc-fase__descricao {
-  margin: 0 0 var(--jc-esp-2);
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-fase__meta {
   margin: 0;
-  color: var(--jc-texto-suave);
+  font-size: 19px;
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-fase--atual .jc-fase__nome {
+  font-size: 21px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-fase--bloqueada .jc-fase__nome {
+  color: var(--jc-texto-secundario);
+}
+
+.jc-fase--ultima .jc-fase__nome {
+  color: var(--jc-texto-sobre-cor);
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-fase__emblema {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-fase__xp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
+  padding: 6px 12px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
   font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-titulo);
+  white-space: nowrap;
+}
+
+.jc-fase__liberada {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+}
+
+/* Selos das etapas da fase atual, alinhados com o texto (depois do circulo). */
+.jc-fase__etapas {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-left: 74px;
 }
 
 .jc-fase__acao {
-  flex: 0 0 auto;
-  text-align: right;
+  margin-left: auto;
 }
 
-.jc-fase__bloqueio {
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+.jc-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  white-space: nowrap;
+}
+
+.jc-etapa--aprovada {
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso-texto);
+}
+
+.jc-etapa--revisao_necessaria {
+  border: 1px dashed var(--jc-alerta-borda);
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta-texto);
+}
+
+.jc-etapa--em_analise,
+.jc-etapa--em_andamento {
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
 }

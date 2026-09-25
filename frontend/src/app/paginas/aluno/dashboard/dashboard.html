@@ -1,5 +1,9 @@
-<h1 class="jc-titulo-tela">Minha jornada</h1>
-<p class="jc-subtitulo-tela">Cinco fases para completar o curso.</p>
+<jc-cabecalho-tela
+  titulo="Minha jornada"
+  subtitulo="Siga a trilha do título ao artigo completo."
+  [rotulo]="rotuloDoTopo()"
+  [grande]="true"
+/>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -7,71 +11,95 @@
     <span>Carregando sua trilha…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (trilha(); as trilhaCarregada) {
-  @if (xpTotal() !== null) {
-    <div class="jc-xp-resumo">
-      <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
-      <span class="jc-xp-resumo__valor">{{ xpTotal() }} XP</span>
-      <span class="jc-xp-resumo__texto">acumulados durante o curso</span>
-    </div>
-  }
+  <jc-mapa-trilha [fases]="trilhaCarregada.fases" [faseAtualId]="trilhaCarregada.faseAtualId" />
 
+  <!-- Cards da trilha (design.md secao 8). E aqui que o leitor de tela percorre a
+       jornada: o mapa acima e so o resumo visual. -->
   <ol class="jc-trilha">
+    <li class="jc-trilha__fio" aria-hidden="true"></li>
+
     @for (fase of trilhaCarregada.fases; track fase.id) {
+      @let situacao = situacaoDe(fase);
       <li
-        class="jc-trilha__item"
-        [class.jc-trilha__item--bloqueada]="!fase.desbloqueada"
-        [class.jc-trilha__item--atual]="ehFaseAtual(fase)"
-        [class.jc-trilha__item--final]="ehFaseFinal(fase)"
-        [attr.aria-current]="ehFaseAtual(fase) ? 'step' : null"
-        (click)="abrirFase(fase)"
+        class="jc-fase"
+        [class]="'jc-fase--' + situacao"
+        [class.jc-fase--ultima]="ehFaseFinal(fase)"
+        [attr.aria-current]="situacao === 'atual' ? 'step' : null"
       >
-        <jc-cartao [destacado]="ehFaseAtual(fase)">
-          <div class="jc-fase">
-            <div class="jc-fase__ordem" aria-hidden="true">
-              @if (fase.desbloqueada) {
-                {{ fase.ordem }}
-              } @else {
-                🔒
-              }
-            </div>
+        @if (ehFaseFinal(fase)) {
+          <span class="jc-fase__brilho" aria-hidden="true"></span>
+        }
 
-            <div class="jc-fase__corpo">
-              <p class="jc-rotulo">
-                Fase {{ fase.ordem }} · {{ rotuloDoEstado(fase) }}
-                @if (ehFaseAtual(fase)) {
-                  <span class="jc-fase__selo">Fase atual</span>
-                }
-              </p>
-              <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
-              <p class="jc-fase__descricao">{{ fase.descricao }}</p>
-              <!-- <p class="jc-fase__meta">
-                ⏱ {{ fase.tempoEstimadoMinutos }} min · ★ {{ fase.xpConclusao }} XP ·
-                {{ fase.etapasAprovadas }}/{{ fase.totalEtapas }} etapas aprovadas
-              </p> -->
-              <p class="jc-fase__meta">
-                ★ {{ fase.xpConclusao }} XP 
-              </p>
-            </div>
+        <div class="jc-fase__linha">
+          <span class="jc-fase__circulo" aria-hidden="true">
+            @if (ehFaseFinal(fase)) {
+              <jc-icone nome="coroa" [tamanho]="22" />
+            } @else if (situacao === 'conquistada') {
+              <jc-icone nome="check" [tamanho]="22" />
+            } @else if (situacao === 'bloqueada') {
+              <jc-icone nome="cadeado" [tamanho]="20" />
+            } @else {
+              {{ fase.ordem }}
+            }
+          </span>
 
-            <!-- O stopPropagation evita navegar duas vezes: o clique no botão
-                 subiria até o <li>, que também chama abrirFase. -->
-            <div class="jc-fase__acao" (click)="$event.stopPropagation()">
-              @if (fase.desbloqueada) {
-                <jc-botao [variante]="varianteDaAcao(fase)" (acionado)="abrirFase(fase)">
-                  {{ rotuloDaAcao(fase) }}
-                  <!-- Sem este trecho os cinco botoes da trilha sao lidos so pelo verbo
-                       ("Continuar", "Revisitar"), e quem navega por leitor de tela nao
-                       sabe de qual fase cada um e. -->
-                  <span class="jc-oculto"> — Fase {{ fase.ordem }}: {{ fase.nome }}</span>
-                </jc-botao>
-              } @else {
-                <span class="jc-fase__bloqueio">Conclua a fase anterior</span>
-              }
-            </div>
+          <div class="jc-fase__corpo">
+            <span class="jc-fase__rotulo">{{ rotuloDoCard(fase) }}</span>
+            <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
           </div>
-        </jc-cartao>
+
+          @if (situacao === 'conquistada' && temEmblema(fase)) {
+            <span class="jc-fase__emblema">
+              <jc-icone nome="medalha" [tamanho]="14" />
+              Emblema
+            </span>
+          }
+
+          @if (situacao === 'atual') {
+            <span class="jc-fase__xp">
+              <jc-icone nome="estrela" [tamanho]="14" />
+              +{{ fase.xpConclusao }} XP
+            </span>
+          }
+
+          @if (situacao === 'bloqueada') {
+            @if (ehFaseFinal(fase)) {
+              <span class="jc-fase__liberada">
+                <jc-icone nome="cadeado" [tamanho]="16" />
+                Liberada após a Fase {{ fase.ordem - 1 }}
+              </span>
+            }
+          } @else if (situacao !== 'atual') {
+            <jc-botao variante="secundario" (acionado)="abrirFase(fase)">
+              {{ rotuloDaAcao(fase) }}
+              <!-- Sem este trecho os botoes da trilha sao lidos so pelo verbo
+                   ("Revisitar"), e quem usa leitor de tela nao sabe de qual fase e. -->
+              <span class="jc-oculto"> — Fase {{ fase.ordem }}: {{ fase.nome }}</span>
+            </jc-botao>
+          }
+        </div>
+
+        @if (situacao === 'atual') {
+          <div class="jc-fase__etapas">
+            @for (etapa of fase.etapas; track etapa.id) {
+              <span class="jc-etapa" [class]="'jc-etapa--' + etapa.estado.toLowerCase()">
+                @if (iconeDaEtapa(etapa); as nomeDoIcone) {
+                  <jc-icone [nome]="nomeDoIcone" [tamanho]="14" />
+                }
+                {{ etapa.nome }}{{ complementoDaEtapa(etapa) }}
+              </span>
+            }
+            <span class="jc-fase__acao">
+              <jc-botao (acionado)="abrirFase(fase)">
+                {{ rotuloDaAcao(fase) }}
+                <jc-icone nome="seta-direita" [tamanho]="18" />
+                <span class="jc-oculto"> — Fase {{ fase.ordem }}: {{ fase.nome }}</span>
+              </jc-botao>
+            </span>
+          </div>
+        }
       </li>
     }
   </ol>

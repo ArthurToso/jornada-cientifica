@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  margin-bottom: var(--jc-esp-5);
+}
+
+.jc-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--jc-esp-5);
+}
+
+.jc-cabecalho__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.jc-cabecalho__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  color: var(--jc-destaque);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-cabecalho__rotulo {
+  margin: 0;
+  color: var(--jc-destaque);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+}
+
+.jc-cabecalho__titulo {
+  margin: 0;
+  font-size: var(--jc-texto-2xl);
+  font-weight: var(--jc-peso-titulo);
+  line-height: 1.1;
+}
+
+.jc-cabecalho__titulo--grande {
+  font-size: 44px;
+  line-height: 1.05;
+}
+
+.jc-cabecalho__subtitulo {
+  max-width: 720px;
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-base);
+  line-height: 1.5;
+}
+
+.jc-cabecalho__lado {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.jc-cabecalho__xp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-titulo);
+  white-space: nowrap;
+}

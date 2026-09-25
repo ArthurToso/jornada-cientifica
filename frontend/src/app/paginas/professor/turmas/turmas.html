@@ -1,8 +1,7 @@
-<h1 class="jc-titulo-tela">Turmas</h1>
-<p class="jc-subtitulo-tela">
-  Um aluno só começa a jornada depois de matriculado — e só você, professor da turma
-  dele, avalia o que ele entrega.
-</p>
+<jc-cabecalho-tela
+  titulo="Turmas"
+  subtitulo="Um aluno só começa a jornada depois de matriculado — e só você, professor da turma dele, avalia o que ele entrega."
+/>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -14,7 +13,7 @@
     <aside class="jc-coluna-lateral">
       <jc-cartao rotulo="Minhas turmas">
         @if (lista().length === 0) {
-          <p class="jc-vazio">
+          <p class="jc-lista-vazia">
             Você ainda não tem turma nenhuma. Crie a primeira para poder matricular
             alunos.
           </p>
@@ -29,16 +28,14 @@
                   (click)="selecionarTurma(turma.id)"
                 >
                   <span class="jc-lista-turmas__codigo">{{ turma.codigo }}</span>
-                  <span class="jc-lista-turmas__corpo">
-                    <span class="jc-lista-turmas__nome">{{ turma.nome }}</span>
-                    <span class="jc-lista-turmas__meta">
-                      {{ turma.periodo }} ·
-                      @if (turma.quantidadeDeAlunos === 1) {
-                        1 aluno
-                      } @else {
-                        {{ turma.quantidadeDeAlunos }} alunos
-                      }
-                    </span>
+                  <span class="jc-lista-turmas__nome">{{ turma.nome }}</span>
+                  <span class="jc-lista-turmas__meta">
+                    {{ turma.periodo }} ·
+                    @if (turma.quantidadeDeAlunos === 1) {
+                      1 aluno
+                    } @else {
+                      {{ turma.quantidadeDeAlunos }} alunos
+                    }
                   </span>
                 </button>
               </li>
@@ -48,50 +45,40 @@
 
         @if (!formularioAberto()) {
           <jc-botao variante="secundario" [larguraTotal]="true" (acionado)="abrirFormulario()">
-            + Nova turma
+            <jc-icone nome="mais" [tamanho]="18" />
+            Nova turma
           </jc-botao>
         }
       </jc-cartao>
 
       @if (formularioAberto()) {
         <jc-cartao rotulo="Nova turma">
-          <label class="jc-campo" for="nome-turma">Nome</label>
-          <input
-            id="nome-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="150"
+          <jc-campo-linha
+            [(valor)]="nome"
+            idCampo="nome-turma"
+            rotulo="Nome"
             placeholder="Metodologia Científica"
-            [value]="nome()"
-            [disabled]="criando()"
-            (input)="aoDigitarNome($event)"
+            [tamanhoMaximo]="150"
+            [desabilitado]="criando()"
           />
 
-          <label class="jc-campo" for="codigo-turma">Código</label>
-          <p class="jc-campo__ajuda">
-            Único no sistema inteiro. É por ele que o aluno reconhece a turma.
-          </p>
-          <input
-            id="codigo-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="30"
+          <jc-campo-linha
+            [(valor)]="codigo"
+            idCampo="codigo-turma"
+            rotulo="Código"
+            ajuda="Único no sistema inteiro. É por ele que o aluno reconhece a turma."
             placeholder="TADS-MC-2026-1"
-            [value]="codigo()"
-            [disabled]="criando()"
-            (input)="aoDigitarCodigo($event)"
+            [tamanhoMaximo]="30"
+            [desabilitado]="criando()"
           />
 
-          <label class="jc-campo" for="periodo-turma">Período</label>
-          <input
-            id="periodo-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="20"
+          <jc-campo-linha
+            [(valor)]="periodo"
+            idCampo="periodo-turma"
+            rotulo="Período"
             placeholder="2026/1"
-            [value]="periodo()"
-            [disabled]="criando()"
-            (input)="aoDigitarPeriodo($event)"
+            [tamanhoMaximo]="20"
+            [desabilitado]="criando()"
           />
 
           <div class="jc-formulario__acoes">
@@ -110,10 +97,10 @@
 
     <div class="jc-coluna-principal">
       @if (erro() !== null) {
-        <p class="jc-erro jc-mensagem">{{ erro() }}</p>
+        <jc-aviso tipo="erro" class="jc-mensagem">{{ erro() }}</jc-aviso>
       }
       @if (sucesso() !== null) {
-        <p class="jc-sucesso jc-mensagem">{{ sucesso() }}</p>
+        <jc-aviso tipo="sucesso" class="jc-mensagem">{{ sucesso() }}</jc-aviso>
       }
 
       @if (detalhe(); as turma) {
@@ -124,21 +111,17 @@
           </p>
 
           <div class="jc-matricula">
-            <label class="jc-campo" for="email-aluno">Matricular aluno</label>
-            <p class="jc-campo__ajuda">
-              Pelo e-mail institucional com que ele se cadastrou. Um aluno só pode estar
-              em uma turma por vez.
-            </p>
-            <div class="jc-matricula__linha">
-              <input
-                id="email-aluno"
-                class="jc-entrada"
-                type="email"
-                placeholder="aluno@ufpr.br"
-                [value]="emailDoAluno()"
-                [disabled]="matriculando()"
-                (input)="aoDigitarEmail($event)"
-              />
+            <!-- O botao entra por projecao: o jc-campo-linha o poe ao lado da caixa. -->
+            <jc-campo-linha
+              [(valor)]="emailDoAluno"
+              idCampo="email-aluno"
+              rotulo="Matricular aluno"
+              ajuda="Pelo e-mail institucional com que ele se cadastrou. Um aluno só pode estar em uma turma por vez."
+              icone="email"
+              tipo="email"
+              placeholder="aluno@ufpr.br"
+              [desabilitado]="matriculando()"
+            >
               <jc-botao
                 [desabilitado]="!podeMatricular()"
                 [carregando]="matriculando()"
@@ -146,7 +129,7 @@
               >
                 Matricular
               </jc-botao>
-            </div>
+            </jc-campo-linha>
           </div>
         </jc-cartao>
 
@@ -157,15 +140,14 @@
               <span>Carregando…</span>
             </div>
           } @else if (alunos().length === 0) {
-            <p class="jc-vazio">
-              Nenhum aluno nesta turma ainda. Enquanto isso, ninguém aparece na sua fila
-              de avaliação.
-            </p>
+            <jc-vazio icone="turma" titulo="Nenhum aluno nesta turma ainda.">
+              Enquanto isso, ninguém aparece na sua fila de avaliação.
+            </jc-vazio>
           } @else {
             <ul class="jc-alunos">
               @for (aluno of alunos(); track aluno.alunoId) {
                 <li class="jc-alunos__item">
-                  <span class="jc-alunos__avatar" aria-hidden="true">👤</span>
+                  <span class="jc-alunos__avatar" aria-hidden="true">{{ iniciais(aluno.nomeCompleto) }}</span>
                   <span class="jc-alunos__corpo">
                     <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
                     <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>
@@ -173,25 +155,22 @@
                   <span class="jc-alunos__desde">
                     desde {{ aluno.matriculadoEm | date: 'dd/MM/yyyy' }}
                   </span>
-                  <button
-                    class="jc-alunos__sair"
-                    type="button"
-                    [disabled]="desmatriculandoId() === aluno.alunoId"
-                    (click)="pedirConfirmacaoDeSaida(aluno)"
+                  <jc-botao
+                    variante="destrutivo-texto"
+                    [carregando]="desmatriculandoId() === aluno.alunoId"
+                    (acionado)="pedirConfirmacaoDeSaida(aluno)"
                   >
-                    @if (desmatriculandoId() === aluno.alunoId) {
-                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    } @else {
-                      Desmatricular
-                    }
-                  </button>
+                    Desmatricular
+                  </jc-botao>
                 </li>
               }
             </ul>
           }
         </jc-cartao>
       } @else if (lista().length > 0) {
-        <p class="jc-vazio">Escolha uma turma à esquerda.</p>
+        <jc-cartao>
+          <jc-vazio icone="turma" titulo="Escolha uma turma à esquerda." />
+        </jc-cartao>
       } @else {
         <jc-cartao titulo="Comece criando uma turma">
           <p class="jc-descricao">
@@ -206,22 +185,23 @@
 
   <!-- Confirmação: não apaga nada, mas tira o acesso do aluno -->
   @if (alunoParaDesmatricular(); as aluno) {
-    <div class="jc-modal__fundo" (click)="cancelarSaida()"></div>
-    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-saida">
-      <h2 class="jc-modal__titulo" id="titulo-saida">Desmatricular este aluno?</h2>
-      <p class="jc-modal__arquivo">{{ aluno.nomeCompleto }}</p>
-      <p class="jc-modal__texto">
+    <jc-modal
+      titulo="Desmatricular este aluno?"
+      [destaque]="aluno.nomeCompleto"
+      (fechar)="cancelarSaida()"
+    >
+      <p>
         Ele <strong>perde o acesso à jornada</strong> enquanto estiver fora de uma turma,
         e some da sua fila de avaliação.
       </p>
-      <p class="jc-modal__texto jc-modal__texto--calma">
+      <p class="jc-modal__calma">
         Nada do que ele escreveu é apagado. Matriculá-lo de novo — aqui ou em outra turma
         — devolve tudo como estava.
       </p>
-      <div class="jc-modal__acoes">
+      <ng-container acoes>
         <jc-botao variante="secundario" (acionado)="cancelarSaida()">Cancelar</jc-botao>
         <jc-botao variante="destrutivo" (acionado)="confirmarSaida()">Desmatricular</jc-botao>
-      </div>
-    </div>
+      </ng-container>
+    </jc-modal>
   }
 }

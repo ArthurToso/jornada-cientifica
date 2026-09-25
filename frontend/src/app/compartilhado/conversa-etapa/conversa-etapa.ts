@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 import { BadgeEstado } from '../badge-estado/badge-estado';
 import { ProducaoSubmissao } from '../producao-submissao/producao-submissao';
 import { SubmissaoNoHistorico } from '../../nucleo/modelos';
+import { Icone } from '../icone/icone';
+import { iniciaisDoNome } from '../iniciais';
 
 /**
  * Historico de uma etapa desenhado como conversa: cada versao que o aluno
@@ -21,7 +23,7 @@ import { SubmissaoNoHistorico } from '../../nucleo/modelos';
  */
 @Component({
   selector: 'jc-conversa-etapa',
-  imports: [BadgeEstado, DatePipe, ProducaoSubmissao],
+  imports: [BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
   templateUrl: './conversa-etapa.html',
   styleUrl: './conversa-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,4 +39,17 @@ export class ConversaEtapa {
 
   /** Linha exibida na troca em que a submissao ainda nao recebeu parecer. */
   readonly avisoSemParecer = input('Aguardando a avaliação do professor.');
+
+  /*
+   * Nomes de verdade, so para as iniciais dos avatares. Sao separados de autorAluno e
+   * autorProfessor porque o rotulo pode ser "Você" enquanto o avatar precisa do nome.
+   * Sem nome, o avatar usa o proprio rotulo ("Professor" vira "P").
+   */
+  readonly nomeAluno = input<string | null>(null);
+  readonly nomeProfessor = input<string | null>(null);
+
+  readonly iniciaisAluno = computed(() => iniciaisDoNome(this.nomeAluno() ?? this.autorAluno()));
+  readonly iniciaisProfessor = computed(() =>
+    iniciaisDoNome(this.nomeProfessor() ?? this.autorProfessor()),
+  );
 }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { EstadoEtapa } from '../../nucleo/modelos';
+import { Icone, NomeIcone } from '../icone/icone';
 
 /**
  * Pilula com o estado da etapa. Traduz o enum do backend para o texto que o
@@ -8,6 +9,7 @@ import { EstadoEtapa } from '../../nucleo/modelos';
  */
 @Component({
   selector: 'jc-badge-estado',
+  imports: [Icone],
   templateUrl: './badge-estado.html',
   styleUrl: './badge-estado.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,16 +32,20 @@ export class BadgeEstado {
     }
   });
 
-  readonly icone = computed(() => {
+  /**
+   * Icone de cada estado (design.md secao 4). "Nao iniciada" e "Em andamento" nao tem
+   * icone: o texto basta, e o icone fica para quem pede atencao ou marca um resultado.
+   */
+  readonly icone = computed<NomeIcone | null>(() => {
     switch (this.estado()) {
       case 'APROVADA':
-        return '✓';
+        return 'check';
       case 'REVISAO_NECESSARIA':
-        return '!';
+        return 'alerta';
       case 'EM_ANALISE':
-        return '⏳';
+        return 'relogio';
       default:
-        return '•';
+        return null;
     }
   });
 }

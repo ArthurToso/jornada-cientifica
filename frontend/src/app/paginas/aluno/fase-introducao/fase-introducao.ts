@@ -20,6 +20,10 @@ import {
   rotuloDaProducao,
   telaDeProducao,
 } from '../passos-da-fase';
+import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -28,7 +32,17 @@ import {
  */
 @Component({
   selector: 'jc-fase-introducao',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita],
+  imports: [
+    Cartao,
+    Botao,
+    Stepper,
+    BadgeEstado,
+    AvisoRevisita,
+    Icone,
+    Aviso,
+    ItemAnexo,
+    CabecalhoTela,
+  ],
   templateUrl: './fase-introducao.html',
   styleUrl: './fase-introducao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -221,12 +235,16 @@ export class FaseIntroducao implements OnInit {
     return 'Não foi possível carregar esta fase.';
   }
 
-  tamanhoLegivel(bytes: number): string {
-    const kilobytes = bytes / 1024;
-    if (kilobytes < 1024) {
-      return `${kilobytes.toFixed(0)} KB`;
+
+  /**
+   * Largura da barra de etapas aprovadas. E so a proporcao de dois numeros que ja vieram
+   * do backend (aprovadas e total): a regra de quais etapas contam continua la.
+   */
+  percentualAprovado(aprovadas: number, total: number): number {
+    if (total === 0) {
+      return 0;
     }
-    return `${(kilobytes / 1024).toFixed(1)} MB`;
+    return (aprovadas / total) * 100;
   }
 
   private carregar(faseId: string): void {

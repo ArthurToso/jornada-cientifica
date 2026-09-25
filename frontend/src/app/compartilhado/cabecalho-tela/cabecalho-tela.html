@@ -1,0 +1,31 @@
+<header class="jc-cabecalho">
+  <div class="jc-cabecalho__texto">
+    @if (voltarPara() !== null) {
+      <a class="jc-cabecalho__voltar" [routerLink]="voltarPara()">
+        <jc-icone nome="voltar" [tamanho]="16" />
+        {{ voltarRotulo() }}
+      </a>
+    }
+    @if (rotulo() !== null) {
+      <p class="jc-cabecalho__rotulo">{{ rotulo() }}</p>
+    }
+    <h1 class="jc-cabecalho__titulo" [class.jc-cabecalho__titulo--grande]="grande()">
+      {{ titulo() }}
+    </h1>
+    @if (subtitulo() !== null) {
+      <p class="jc-cabecalho__subtitulo">{{ subtitulo() }}</p>
+    }
+    <ng-content />
+  </div>
+
+  <div class="jc-cabecalho__lado">
+    <ng-content select="[acoes]" />
+    @if (ehAluno() && xpTotal() !== null) {
+      <span class="jc-cabecalho__xp">
+        <jc-icone nome="estrela" [tamanho]="16" />
+        {{ xpTotal() }} XP
+      </span>
+    }
+    <jc-seletor-tema />
+  </div>
+</header>

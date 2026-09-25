@@ -87,6 +87,9 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-lateral` | Fundo do menu lateral | `rgba(18,32,74,0.78)` | `rgba(255,255,255,0.8)` |
 | `--jc-lateral-borda` | Borda direita do menu | `rgba(94,234,212,0.18)` | `#D6E2F3` |
 | `--jc-menu-texto` | Item de menu inativo | `#C7D3F2` | `#334155` |
+| `--jc-menu-ativo-brilho` | Brilho do item de menu ativo | `0 0 18px rgba(29,78,216,0.55)` | `0 6px 16px rgba(29,78,216,0.3)` |
+| `--jc-perfil` / `-borda` | Card de perfil no menu | `rgba(10,22,51,0.75)` / `#22346A` | `#F1F6FF` / `#D6E2F3` |
+| `--jc-barra-xp-fundo` | Trilho da barra de XP | `#22346A` | `#DCE6F7` |
 | `--jc-chip` | Fundo de chip, item de lista, linha de anexo | `#1B2A55` | `#EEF2FA` |
 | `--jc-chip-texto` | Texto do chip | `#C7D3F2` | `#475569` |
 | `--jc-linha` | Divisores, linha da trilha | `#22346A` | `#E2E8F0` |
@@ -110,7 +113,10 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#475569` |
 | `--jc-trilha-feita` / `-futura` | Caminho do mapa | `#5EEAD4` / `#5B6FA8` | `#0D9488` / `#94A3B8` |
 | `--jc-xp-texto` | Número de XP fora da pílula | `#FDE047` | `#854D0E` |
+| `--jc-borda-no` | Aro do selinho da medalha no mapa | `#050A1C` | `#FFFFFF` |
+| `--jc-especial-rotulo` | Rótulo da última fase no mapa | `#DDD6FE` | `#5B21B6` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
+| `--jc-jogo-fundo` | Palco da missão (sempre uma tela escura de jogo) | `#02050F` | `#0B1533` |
 
 ### 3.2 Tokens fixos (iguais nos dois temas)
 
@@ -132,6 +138,20 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
 | `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
 | `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
+| `--jc-texto-sobre-atual` | `#0B1533` | Ícone sobre o turquesa `--jc-atual` (círculo da área de upload) |
+| `--jc-medalha-atual-brilho` | `0 0 0 6px rgba(94,234,212,0.35), 0 0 40px 8px rgba(94,234,212,0.4)` | Medalha da fase atual no mapa |
+| `--jc-circulo-feito-anel` / `--jc-circulo-atual-anel` | `0 0 0 5px` verde 25% / turquesa 30% | Aros dos círculos dos cards da trilha |
+| `--jc-especial-brilho` | `0 0 36px 6px rgba(124,58,237,0.4)` | Última fase: medalha no mapa e card |
+| `--jc-recompensa-aura` | `radial-gradient` amarelo 45% → 0 | Aura atrás da medalha da fase concluída |
+| `--jc-atual-sombra` | `rgba(94,234,212,0.45)` | `drop-shadow` da medalha na introdução e na missão |
+| `--jc-jogo-brilho` / `--jc-jogo-rotulo` / `--jc-jogo-texto` | anel turquesa / `#5EEAD4` / `#C7D3F2` | Borda e textos do palco da missão, iguais nos dois temas |
+| `--jc-janela-fechar` / `-minimizar` / `-ampliar` | `#F87171` / `#FACC15` / `#4ADE80` | Os três pontinhos de janela do palco (decoração) |
+| `--jc-recompensa-ponto` | `0 0 10px rgba(250,204,21,0.8)` | Ponto de "aguardando" da missão |
+| `--jc-recompensa-brilho` | `0 0 12px rgba(250,204,21,0.5)` | Brilho da barra de nível |
+| `--jc-especial-sombra` | `rgba(124,58,237,0.5)` | `drop-shadow` da medalha conquistada |
+| `--jc-sobre-cor-translucido` | `rgba(255,255,255,0.12)` | Botão discreto sobre cor forte (dispensar o banner) |
+| `--jc-especial-anel` / `--jc-especial-texto-suave` | `#4C1D95` / `#DDD6FE` | Aro e texto de apoio no card roxo profundo |
+| `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
 Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
 (`--jc-escala-laranja-400`…), que nenhum componente usa direto. O bloco do modo escuro
@@ -232,18 +252,35 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 
 ## 6. Layout
 
-- **Shell:** menu lateral de 256 px + área de conteúdo. Topo de cada tela: à esquerda
-  link de voltar (turquesa) + rótulo + H1 + subtítulo; à direita pílula de XP (só aluno),
-  seletor de tema e sino.
-- **Menu do aluno:** marca, card de perfil (avatar com iniciais, nome, nível, barra de XP),
-  Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
+- **Shell:** menu lateral de 256 px + área de conteúdo (padding `32px 56px 40px`).
+- **Topo de cada tela** (`jc-cabecalho-tela`, usado pela página): à esquerda link de
+  voltar (`<a routerLink>` turquesa, 14 px 700), rótulo em caixa alta, H1 (38 px, 44 px
+  no dashboard com `[grande]`) e subtítulo; à direita o slot `acoes` (botões da tela),
+  a pílula de XP (só aluno, mesmo signal do menu) e o seletor de tema. O cabeçalho mora
+  na página, e não no shell, porque os títulos dinâmicos (fase, etapa, aluno) só a
+  página conhece. Subtítulo com negrito ou data entra por projeção.
+- **Voltar das telas de dentro da fase:** "Fase N · {nome}" para a introdução da fase
+  (`voltar-para-fase.ts`). O histórico volta para o resultado da etapa.
+- **Menu do aluno:** marca (círculo turquesa com livro + "Jornada / Científica"), card
+  de perfil (avatar turquesa com as iniciais da primeira e da última palavra, nome,
+  "Nível N · nome", barra de XP de 8 px com o percentual do servidor, "N XP · próximo:
+  M"), Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
 - **Menu do professor:** marca, card de perfil (avatar roxo, nome, "Professor"),
   Avaliações, Orientações, Turmas, Configurações, Sair. Sem XP.
+- **Sino:** fica fora até existir notificação para os dois papéis (seção 11).
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
   dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
   330 px.
-- **Telas sem shell** (login, cadastro, sem turma): card centralizado sobre o fundo cheio,
-  seletor de tema no canto superior direito.
+- **Telas sem shell** (login, cadastro, sem turma): sobre o fundo cheio, seletor de tema
+  no canto superior direito. Moldura, card (460 px, raio 24), marca (círculo turquesa
+  de 44 px + nome) e títulos (30 px 900) são as classes globais `.jc-acesso*`.
+  - **Login:** card centralizado, com a fileira das cinco medalhas acima e "Do título ao
+    artigo completo, uma fase por vez." abaixo.
+  - **Sem turma:** card de 620 px centralizado, ícone de formatura num círculo de 96 px.
+  - **Cadastro:** duas colunas, como no canvas (decisão de 25/09/2026). À esquerda, sem
+    painel, a marca, o caminho tracejado com as cinco medalhas em arco (arte de
+    700×480 que encolhe pela proporção) e "Explore o Conhecimento"; à direita, coluna
+    de 560 px com o formulário no card.
 
 ---
 
@@ -280,34 +317,53 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
 | **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
 | **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
-| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: `jc-botao variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
-| **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado:** borda 2 px `--jc-atual` + brilho. **Bloqueado:** `--jc-painel-fraco`, borda tracejada |
+| **Botão destrutivo** | Em lista: `jc-botao variante="destrutivo-texto"`, texto `--jc-erro-texto`, fundo `--jc-erro-fundo` no hover. No modal de confirmação: `variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
+| **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado** (`[destacado]`): borda 2 px `--jc-atual` + `--jc-atual-brilho`. **Bloqueado** (`[bloqueado]`): `--jc-painel-fraco`, borda 1,5 px tracejada `--jc-painel-fraco-borda`, sem `opacity` (apagaria o texto) |
 | **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
-| **Campo** (`jc-campo-texto`, `jc-campo-senha`) | Altura 48, raio 12, borda 1.5 px; ícone à esquerda; olho à direita na senha. Rótulo acima em 14 px 800 |
-| **Passos da etapa** (`jc-stepper`) | Painel horizontal. Concluído: círculo verde com check + linha turquesa. Atual: círculo azul com anel turquesa + texto 900. Futuro: círculo `--jc-bloqueio-*` + linha tracejada |
-| **Aviso** | Ícone + texto em caixa `--jc-{tipo}-fundo`, raio 12, `role="status"` |
+| **Campo de uma linha** (`jc-campo-linha`, `jc-campo-senha`) | Altura 48, raio 12, borda 1,5 px, ícone à esquerda opcional, texto 15 px; olho à direita na senha. Rótulo acima em 14 px 800. A caixa é a classe global `.jc-caixa-campo`, dividida pelos dois componentes. O `jc-campo-linha` aceita `ajuda` e conteúdo projetado ao lado da caixa (botão) |
+| **Campo de texto longo** (`jc-campo-texto`) | `textarea`: rótulo acima, raio 12, sem ícone e sem altura fixa. `[folha]` para parecer e orientação (seção 7) |
+| **Passos da etapa** (`jc-stepper`) | Dentro do próprio painel do componente (padding `16px 28px`, raio 18), para toda tela desenhar igual. Linha horizontal: círculo de 32 px com o rótulo ao lado (15 px) e, entre dois passos, uma linha que ocupa o espaço livre. Concluído: círculo `--jc-sucesso` com check, rótulo `--jc-texto-secundario`, linha sólida `--jc-trilha-feita`. Atual: círculo `--jc-primaria` com `--jc-atual-anel`, rótulo 900. Futuro: círculo `--jc-bloqueio-*`, linha tracejada `--jc-trilha-futura` |
+| **Aviso** (`jc-aviso`) | `tipo` info, sucesso, alerta ou erro. Ícone de 18 px + texto de 14 px em caixa `--jc-{tipo}-fundo`, raio 12, padding `12px 16px`. O alerta leva borda tracejada `--jc-alerta-borda`. `role="alert"` no erro (anuncia na hora) e `role="status"` nos outros. `icone` troca o ícone padrão. O conteúdo entra por projeção e aceita botão |
 | **Pílula de XP** | Amarela, estrela, texto `#422006` 900 |
-| **Abas** (fila) | Grupo com fundo de painel; aba ativa azul `--jc-primaria`; contador laranja na aba de pendentes |
-| **Tabela** | Sem bordas verticais; cabeçalho caixa alta 12 px `--jc-texto-suave`; linha atrasada com `--jc-alerta-fundo` |
-| **Modal** | Véu `--jc-veu`, card 520 px, título 22 px 900, botões à direita (secundário + principal/destrutivo) |
-| **Item de anexo** | Linha `--jc-chip`, ícone de arquivo em quadrado azul, nome, tamanho, ações |
-| **Área de upload** | Borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa |
-| **Conversa (histórico)** | Fala do aluno em card com avatar turquesa e produção em folha; fala do professor recuada, avatar roxo, caixa de sucesso ou alerta conforme a decisão |
+| **Abas** (fila) | Grupo com fundo de painel (raio 14, padding 4); aba ativa azul `--jc-primaria` com texto branco 800; contador em chip, laranja (`--jc-acao`) na aba de pendentes |
+| **Tabela** | Dentro de um card. Sem bordas verticais; cabeçalho caixa alta 12 px 800 `--jc-texto-suave`; linhas de 15 px com divisória em cima; linha atrasada com `--jc-alerta-fundo` e a espera em selo de alerta |
+| **Vazio** (`jc-vazio`) | Bloco vazio de tela ou de card: ícone de 22 px num círculo de 48 px (`--jc-chip`; `[positivo]` em `--jc-sucesso-*`), título 800 e texto de apoio por projeção. Frases curtas dentro de listas continuam texto |
+| **Lista de seleção do professor** (turmas, orientações) | Coluna de 330 px. Item empilhado (código ou número, nome 15 px 800, meta 13 px), raio 14, borda 2 px transparente; o ativo em `--jc-info-fundo` com borda `--jc-atual`. Alunos da turma com avatar de iniciais turquesa |
+| **Modal** (`jc-modal`) | Véu `--jc-veu`, card 520 px, título 22 px 900, `destaque` opcional (faixa `--jc-chip` com o nome do que a ação afeta), corpo por projeção (`.jc-modal__calma` para o texto de apoio), botões à direita no slot `acoes` (secundário + principal/destrutivo). Fecha com Esc e clique no véu; o foco entra no modal ao abrir e volta ao botão que o abriu |
+| **Item de anexo** (`jc-item-anexo`) | Linha `--jc-chip`, raio 12, ícone de arquivo em quadrado azul de 36 px, nome 15 px 700, tamanho 13 px (`tamanhoLegivel`, vírgula decimal). Ações por projeção ("Baixar" é `jc-botao` secundário `[pequeno]`); barra de progresso e erro no slot `detalhe`; `[erro]` deixa a borda `--jc-erro` |
+| **Área de upload** (`.jc-area-upload`) | Classe global em volta de um `<input type="file">` escondido (`.jc-oculto`): borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa de 56 px, título 17 px 900, ajuda e um falso botão "Escolher arquivos" (o `<label>` é quem abre o seletor). Anel de foco na área inteira |
+| **Conversa (histórico)** (`jc-conversa-etapa`) | Balões (raio `4px 18px 18px 18px`) com avatar de iniciais de 40 px. Fala do aluno em painel com avatar turquesa, versão em `--jc-destaque`, "Vigente" e a produção em folha; fala do professor recuada 54 px, avatar roxo, caixa âmbar (revisão) ou verde (aprovado) com o selo. As iniciais vêm de `nomeAluno` / `nomeProfessor` (o rótulo pode ser "Você"); sem nome, do próprio rótulo |
 
 ### Gamificação
 
-- **Mapa da trilha (dashboard):** caminho sólido `--jc-trilha-feita` até a fase atual,
-  tracejado depois. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.png`):
+- **Mapa da trilha (dashboard, `jc-mapa-trilha`):** caminho sólido `--jc-trilha-feita`
+  até a fase atual, tracejado depois. Geometria em `posicoes-do-mapa.ts` (função pura,
+  testada com 3, 5 e 7 fases): medalhas a `158 + i × 868 ÷ (N − 1)` num `viewBox` de 1184,
+  altura em onda (290, 240, 295, 250…; a última em 275), curvas com alças horizontais de
+  41% do espaçamento. Tamanhos: atual 108, última 88, conquistada 80, bloqueada 72. Tudo
+  em % de uma caixa com `aspect-ratio`, que encolhe até caber em 1280 px. O mapa é
+  `aria-hidden`: a mesma informação está nos cards logo abaixo. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.png`):
   colorida se conquistada ou atual, **em tons de cinza** se bloqueada, com selinho
   (check verde, cadeado, cadeado roxo na Fase 5). A fase atual tem anel e brilho
   turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
   do banco (RNF14) — nunca fixas no código.
-- **Cards da trilha:** concluída (check verde + selo roxo "Emblema" + Revisitar),
-  atual (destacado, selos das etapas, XP, botão principal), bloqueada (tracejado),
-  Fase 5 (card roxo profundo "Boss Fight").
-- **Conquistas:** banner roxo de subida de nível; card de nível com barra amarela e a
-  escada dos níveis; grade de emblemas com as imagens das medalhas (as de cinza para os
-  bloqueados). Emojis de `gam_emblema.icone` não aparecem na interface.
+- **Imagens das medalhas:** as do canvas, com fundo transparente, 256 px e ~110 KB cada
+  (as anteriores tinham fundo branco e ~1,2 MB). Nas telas públicas (login, cadastro)
+  as cinco aparecem como decoração, sem vir do banco, porque ainda não há sessão.
+- **Cards da trilha:** concluída (check verde + selo roxo "Emblema", se o emblema da fase
+  foi obtido, + Revisitar), atual (destacado, selos das etapas com o estado de cada uma,
+  "+XP", botão principal), bloqueada (tracejado, "Fase N · Bloqueada"), última fase (card
+  roxo profundo com a coroa e "Liberada após a Fase N−1"). Um fio vertical liga os
+  círculos. As etapas vêm do `FaseNaTrilhaDTO.etapas` (nome e estado), vazias em fase
+  bloqueada.
+- **Conquistas:** banner de subida de nível em gradiente roxo (ícone de festa num círculo
+  amarelo, botão de dispensar translúcido); card de nível com o nome em 32 px, barra
+  amarela de 12 px com brilho e a **escada** (um degrau por nível de `gam_nivel`, vindo em
+  `ConquistasDTO.niveis`: passados em `--jc-sucesso-*`, o atual em `--jc-primaria`, os
+  próximos em `--jc-chip`); grade de emblemas em ordem de fase, uma coluna por emblema
+  (até 5 por linha), cada um com a medalha da fase em 110 px — conquistado com borda e
+  brilho roxos e selo "Conquistado", bloqueado tracejado com a medalha em
+  `grayscale(1)`. Emojis de `gam_emblema.icone` não aparecem na interface.
 - **Fase concluída (resultado):** medalha grande com brilho amarelo, "Fase concluída!",
   emblema conquistado e fase liberada.
 
@@ -316,8 +372,14 @@ botão do formato já aplicado fica em `--jc-primaria`.
 ## 9. Ícones
 
 - Traço, grade 24×24, `stroke-width: 2`, cantos arredondados (estilo Lucide),
-  SVG inline com `currentColor`.
-- **Sem emoji na interface.** Os de hoje (🔒 📎 🎓 👤 💡 ⏱ 🎉 ⏳ ★ ⏻) viram ícones.
+  SVG inline com `currentColor`. Os desenhos são os do canvas.
+- **Componente `jc-icone`** (`compartilhado/icone/`): `<jc-icone nome="cadeado" />`,
+  com `tamanho` opcional (padrão 20). O `nome` tem um tipo fechado (`NomeIcone`), e um
+  nome errado quebra o build. Ícone novo = um nome no tipo + um `@case` no template.
+  Não há biblioteca de ícones (decisão da JC0071).
+- O ícone é sempre `aria-hidden`: quem dá nome é o texto ao lado ou o `aria-label`
+  do botão. A estrela do XP é o único ícone preenchido.
+- **Sem emoji na interface.** O `gam_emblema.icone` do banco não aparece na tela.
 - Botão só com ícone tem `aria-label`.
 
 ---
@@ -367,6 +429,14 @@ Cálculo e método no ADR-008, seção 2.c.
 | Item | Situação |
 |---|---|
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
+| Linha do stepper | O canvas usa uma cor própria para a linha dos passos; aqui ela usa os tokens do caminho do mapa (`--jc-trilha-*`), por ser o mesmo papel. Diferença pequena de tom, intencional |
+| Armadilha de foco no modal | O foco entra e volta, mas o Tab ainda pode sair do modal para trás do véu. Pendente |
+| "Arraste os PDFs para cá" | O canvas convida a arrastar arquivos; arrastar não está implementado nem pedido, então a área diz "Escolha" |
+| Botão de remover arquivo | O canvas desenha 36 px; ficou 40 px pela regra de alvo da seção 10 |
+| Sino de notificações | O canvas tem o sino no topo; não há notificação geral no sistema (só as de subida de nível, em Conquistas). Fora até existir para os dois papéis (decisão da JC0071) |
+| Voltar do histórico | O canvas volta para a fase; aqui volta para o resultado da etapa, como o botão de baixo, sem carregar a fase só para o rótulo |
+| Medalhas bloqueadas no mapa | O canvas usa PNGs em cinza separados; aqui é a mesma imagem com `filter: grayscale(1)`, como pede a JC0071 (sem arquivo extra) |
+| Posições do mapa | O canvas espaça 220, 220, 220, 210; aqui o espaçamento é uniforme para funcionar com qualquer quantidade de fases (diferença de até 9 unidades) |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 

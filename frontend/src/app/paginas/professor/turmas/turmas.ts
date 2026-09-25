@@ -3,9 +3,16 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 
 import { Botao } from '../../../compartilhado/botao/botao';
+import { iniciaisDoNome } from '../../../compartilhado/iniciais';
+import { CampoLinha } from '../../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
+import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { Modal } from '../../../compartilhado/modal/modal';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
  * Gestao das turmas do professor: criar, ver quem esta matriculado, matricular e
@@ -23,7 +30,7 @@ import { TurmaService } from '../../../nucleo/turma-service';
  */
 @Component({
   selector: 'jc-turmas',
-  imports: [Cartao, Botao, DatePipe],
+  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal, CabecalhoTela, Vazio],
   templateUrl: './turmas.html',
   styleUrl: './turmas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +53,9 @@ export class Turmas implements OnInit {
 
   /** Formulario de nova turma, aberto sob demanda para nao poluir a tela. */
   readonly formularioAberto = signal(false);
+  /** Iniciais do avatar de cada aluno na lista (canvas Turmas). */
+  readonly iniciais = iniciaisDoNome;
+
   readonly nome = signal('');
   readonly codigo = signal('');
   readonly periodo = signal('');
@@ -95,17 +105,7 @@ export class Turmas implements OnInit {
     this.periodo.set('');
   }
 
-  aoDigitarNome(evento: Event): void {
-    this.nome.set((evento.target as HTMLInputElement).value);
-  }
 
-  aoDigitarCodigo(evento: Event): void {
-    this.codigo.set((evento.target as HTMLInputElement).value);
-  }
-
-  aoDigitarPeriodo(evento: Event): void {
-    this.periodo.set((evento.target as HTMLInputElement).value);
-  }
 
   criarTurma(): void {
     if (!this.podeCriar()) {
@@ -137,10 +137,6 @@ export class Turmas implements OnInit {
   }
 
   // --- matricular --------------------------------------------------------
-
-  aoDigitarEmail(evento: Event): void {
-    this.emailDoAluno.set((evento.target as HTMLInputElement).value);
-  }
 
   matricular(): void {
     const turmaId = this.turmaSelecionadaId();

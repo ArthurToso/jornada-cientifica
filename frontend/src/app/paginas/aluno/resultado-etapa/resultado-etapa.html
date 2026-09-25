@@ -4,20 +4,22 @@
     <span>Carregando o resultado…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (etapa(); as etapaCarregada) {
-  <h1 class="jc-titulo-tela">Avaliação: {{ etapaCarregada.nome }}</h1>
+  <jc-cabecalho-tela
+    [titulo]="'Avaliação: ' + etapaCarregada.nome"
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltarDaEtapa()"
+  />
 
-  <div class="jc-stepper-caixa">
-    <jc-stepper [passos]="passos()" />
-  </div>
+  <jc-stepper [passos]="passos()" />
 
   <div class="jc-resultado">
     <!-- Tela 4: aguardando avaliação -->
     @if (estado() === 'EM_ANALISE') {
       <jc-cartao>
         <div class="jc-aguardando">
-          <span class="jc-aguardando__icone" aria-hidden="true">⏳</span>
+          <jc-icone class="jc-aguardando__icone" nome="relogio" [tamanho]="40" />
           <jc-badge-estado estado="EM_ANALISE" />
           <h2 class="jc-aguardando__titulo">Entrega enviada. Aguardando avaliação.</h2>
           <p class="jc-aguardando__texto">
@@ -45,7 +47,9 @@
             <!-- <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao> -->
             @if (etapaSeguinteLiberada(); as seguinte) {
               <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
-              <jc-botao (acionado)="irParaEtapaSeguinte()">Continuar para: {{ seguinte.nome }} ▷</jc-botao>
+              <jc-botao (acionado)="irParaEtapaSeguinte()">
+                  Continuar para: {{ seguinte.nome }} <jc-icone nome="seta-direita" [tamanho]="18" />
+                </jc-botao>
             } @else {
               <jc-botao (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
             }
@@ -62,11 +66,14 @@
             <jc-badge-estado estado="APROVADA" />
           </div>
           @if (faseConcluida()) {
-            <img
-              class="jc-aprovado__medalha"
-              [src]="imagemDaMedalha()"
-              [alt]="descricaoDaMedalha()"
-            />
+            <!-- Medalha grande com a aura amarela da recompensa (design.md secao 8). -->
+            <div class="jc-aprovado__vitrine">
+              <img
+                class="jc-aprovado__medalha"
+                [src]="imagemDaMedalha()"
+                [alt]="descricaoDaMedalha()"
+              />
+            </div>
             <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
             @if (emblema(); as emblemaDaFase) {
               <p class="jc-aprovado__texto">
@@ -123,7 +130,9 @@
             </jc-botao>
             @if (proximaEtapa() !== null) {
               <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
-              <jc-botao (acionado)="irParaProximaEtapa()">{{ rotuloDaProximaEtapa() }} ▷</jc-botao>
+              <jc-botao (acionado)="irParaProximaEtapa()">
+                  {{ rotuloDaProximaEtapa() }} <jc-icone nome="seta-direita" [tamanho]="18" />
+                </jc-botao>
             } @else {
               <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
             }
@@ -159,10 +168,7 @@
 
           <div class="jc-comentario jc-comentario--revisao">
             <p class="jc-comentario__rotulo">
-              <svg class="jc-icone-alerta" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                <path d="M12 9v4M12 17h.01" />
-              </svg>
+              <jc-icone nome="alerta" [tamanho]="18" />
               Feedback construtivo
             </p>
             <p class="jc-comentario__texto">
@@ -183,9 +189,11 @@
     <!-- Estados anteriores ao envio: o aluno chegou aqui pela URL, sem ter entregado -->
     @if (estado() === 'NAO_INICIADA' || estado() === 'EM_ANDAMENTO') {
       <jc-cartao>
-        <p>Você ainda não enviou nada nesta etapa.</p>
+        <jc-vazio icone="enviar" titulo="Você ainda não enviou nada nesta etapa." />
         <div class="jc-acoes">
-          <jc-botao (acionado)="tentarNovamente()">Ir para a tarefa</jc-botao>
+          <jc-botao (acionado)="tentarNovamente()">
+            Ir para a tarefa <jc-icone nome="seta-direita" [tamanho]="18" />
+          </jc-botao>
         </div>
       </jc-cartao>
     }
@@ -229,7 +237,7 @@
 
       <div class="jc-acoes jc-acoes--esquerda">
         <jc-botao variante="texto" (acionado)="verHistorico()">
-          Ver histórico completo →
+          Ver histórico completo <jc-icone nome="seta-direita" [tamanho]="16" />
         </jc-botao>
       </div>
     </jc-cartao>
@@ -237,21 +245,19 @@
 
   <!-- Confirmação de edição de item aprovado (regra 3 do domínio) -->
   @if (confirmacaoAberta()) {
-    <div class="jc-modal__fundo" (click)="cancelarEdicao()"></div>
-    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao">
-      <h2 class="jc-modal__titulo" id="titulo-confirmacao">Editar um item já aprovado?</h2>
-      <p class="jc-modal__texto">
+    <jc-modal titulo="Editar um item já aprovado?" (fechar)="cancelarEdicao()">
+      <p>
         Você pode alterar sua produção quando quiser. Mas ao enviar uma nova versão, esta
         etapa <strong>deixa de estar aprovada</strong> e volta para análise, precisando de
         nova aprovação do professor.
       </p>
-      <p class="jc-modal__texto jc-modal__texto--calma">
+      <p class="jc-modal__calma">
         O XP que você já ganhou não é removido, e a versão aprovada continua no histórico.
       </p>
-      <div class="jc-acoes">
+      <ng-container acoes>
         <jc-botao variante="secundario" (acionado)="cancelarEdicao()">Cancelar</jc-botao>
         <jc-botao (acionado)="confirmarEdicao()">Entendi, quero editar</jc-botao>
-      </div>
-    </div>
+      </ng-container>
+    </jc-modal>
   }
 }

@@ -1,0 +1,25 @@
+<div class="jc-modal__veu" (click)="pedirParaFechar()"></div>
+
+<!-- tabindex="-1": a caixa pode receber foco por codigo, mas nao entra na ordem do Tab. -->
+<div
+  #caixa
+  class="jc-modal"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  [attr.aria-labelledby]="idTitulo"
+>
+  <h2 class="jc-modal__titulo" [id]="idTitulo">{{ titulo() }}</h2>
+
+  @if (destaque() !== null) {
+    <p class="jc-modal__destaque">{{ destaque() }}</p>
+  }
+
+  <div class="jc-modal__corpo">
+    <ng-content />
+  </div>
+
+  <div class="jc-modal__acoes">
+    <ng-content select="[acoes]" />
+  </div>
+</div>

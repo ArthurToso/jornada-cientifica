@@ -17,7 +17,8 @@ import {
   RouterOutlet,
 } from '@angular/router';
 
-import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
+import { Icone, NomeIcone } from '../../compartilhado/icone/icone';
+import { iniciaisDoNome } from '../../compartilhado/iniciais';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
@@ -25,7 +26,7 @@ import { JornadaService } from '../../nucleo/jornada-service';
 interface ItemDeMenu {
   rotulo: string;
   rota: string;
-  icone: string;
+  icone: NomeIcone;
 }
 
 /**
@@ -43,7 +44,7 @@ interface ItemDeMenu {
  */
 @Component({
   selector: 'jc-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SeletorTema],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icone],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,12 +61,8 @@ export class Shell implements OnInit {
   readonly usuario = this.auth.usuario;
   readonly ehAluno = computed(() => this.auth.papel() === 'ALUNO');
 
-  readonly papelPorExtenso = computed(() => {
-    if (this.auth.papel() === 'PROFESSOR') {
-      return 'Professor';
-    }
-    return 'Aluno pesquisador';
-  });
+  /** Iniciais do avatar: primeira e ultima palavra do nome ("Ana Beatriz Souza" -> "AS"). */
+  readonly iniciais = computed(() => iniciaisDoNome(this.usuario()?.nomeCompleto ?? ''));
 
   readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
   readonly nivel = computed(() => this.gamificacao.conquistas()?.nivel ?? null);
@@ -73,17 +70,17 @@ export class Shell implements OnInit {
   readonly itens = computed<ItemDeMenu[]>(() => {
     if (this.ehAluno()) {
       return [
-        { rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: '▦' },
-        { rotulo: 'Conquistas', rota: '/aluno/conquistas', icone: '★' },
-        { rotulo: 'Minha turma', rota: '/aluno/turma', icone: '🎓' },
-        { rotulo: 'Configurações', rota: '/aluno/configuracoes', icone: '⚙' },
+        { rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: 'painel' },
+        { rotulo: 'Conquistas', rota: '/aluno/conquistas', icone: 'medalha' },
+        { rotulo: 'Minha turma', rota: '/aluno/turma', icone: 'turma' },
+        { rotulo: 'Configurações', rota: '/aluno/configuracoes', icone: 'engrenagem' },
       ];
     }
     return [
-      { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: '✎' },
-      { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: '▤' },
-      { rotulo: 'Turmas', rota: '/professor/turmas', icone: '🎓' },
-      { rotulo: 'Configurações', rota: '/professor/configuracoes', icone: '⚙' },
+      { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: 'avaliacoes' },
+      { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: 'orientacoes' },
+      { rotulo: 'Turmas', rota: '/professor/turmas', icone: 'turma' },
+      { rotulo: 'Configurações', rota: '/professor/configuracoes', icone: 'engrenagem' },
     ];
   });
 

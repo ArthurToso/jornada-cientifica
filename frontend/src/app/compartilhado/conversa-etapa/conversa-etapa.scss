@@ -1,102 +1,123 @@
-/*
- * Leitura de conversa: um fio vertical liga as trocas, a fala do aluno vem
- * recuada com fundo de citacao e a resposta do professor logo abaixo, colorida
- * pela decisao (verde aprovou; ambar tracejado pediu revisao — vermelho e so erro).
- */
+/* Medidas do canvas (HistoricoEtapa). */
 .jc-conversa {
   display: flex;
   flex-direction: column;
-  gap: var(--jc-esp-5);
+  gap: var(--jc-esp-4);
   margin: 0;
-  padding: 0 0 0 var(--jc-esp-5);
+  padding: 0;
   list-style: none;
-  border-left: 2px solid var(--jc-linha);
-}
-
-.jc-conversa__troca {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jc-esp-2);
-  position: relative;
-}
-
-/* Marcador redondo do fio, alinhado ao topo da fala do aluno. O -1px de recuo
-   cobre a espessura da borda da lista, para o circulo ficar centrado no fio. */
-.jc-conversa__troca::before {
-  content: '';
-  position: absolute;
-  left: calc(-1px - var(--jc-esp-5) - 4px);
-  top: 10px;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-primaria);
 }
 
 .jc-conversa__fala {
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-.jc-conversa__fala--aluno {
-  background-color: var(--jc-chip);
+/* A resposta do professor vem recuada: a largura do avatar + o espaco. */
+.jc-conversa__fala--resposta {
+  padding-left: 54px;
 }
 
-.jc-conversa__fala--professor {
-  border-left: 4px dashed var(--jc-alerta-borda);
+.jc-conversa__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--jc-raio-pilula);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-conversa__avatar--aluno {
+  background-color: var(--jc-atual);
+  color: var(--jc-texto-sobre-atual);
+}
+
+.jc-conversa__avatar--professor {
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
+}
+
+/* Balao: o canto de cima a esquerda quase reto aponta para o avatar. */
+.jc-conversa__balao {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: 4px 18px 18px 18px;
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+/* Pedido de revisao e alerta, nao erro: ambar (design.md secao 4). */
+.jc-conversa__balao--revisao {
+  gap: var(--jc-esp-2);
+  border-color: var(--jc-alerta-borda);
   background-color: var(--jc-alerta-fundo);
+  box-shadow: none;
 }
 
-.jc-conversa__fala--aprovado {
-  border-left-style: solid;
-  border-left-color: var(--jc-sucesso);
+.jc-conversa__balao--aprovado {
+  border-color: var(--jc-sucesso);
   background-color: var(--jc-sucesso-fundo);
 }
 
 .jc-conversa__cabecalho {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: var(--jc-esp-2);
-  margin-bottom: var(--jc-esp-2);
+  align-items: center;
+  gap: 10px;
 }
 
 .jc-conversa__autor {
-  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto);
 }
 
 .jc-conversa__versao {
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
+  color: var(--jc-destaque);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-conversa__vigente {
-  padding: var(--jc-esp-1) var(--jc-esp-3);
+  padding: 2px 10px;
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-atual-forte);
   color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-conversa__data {
   margin-left: auto;
   color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  font-size: var(--jc-texto-sm);
 }
 
-.jc-conversa__texto {
+.jc-conversa__parecer {
   margin: 0;
+  color: var(--jc-alerta-texto);
+  font-size: 15px;
+  line-height: var(--jc-altura-corpo);
   /* O professor escreve em varias linhas; sem isto o parecer vira um paragrafo so. */
   white-space: pre-wrap;
+}
+
+.jc-conversa__balao--aprovado .jc-conversa__parecer {
+  color: var(--jc-sucesso-texto);
 }
 
 .jc-conversa__aguardando {
   display: flex;
   align-items: center;
   gap: var(--jc-esp-2);
-  margin: 0;
-  padding: var(--jc-esp-2) var(--jc-esp-4);
+  padding-left: 54px;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
 }

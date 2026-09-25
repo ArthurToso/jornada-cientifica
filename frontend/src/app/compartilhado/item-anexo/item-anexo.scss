@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+/* Medidas do canvas (Introducao da fase, Envio de artigos). */
+.jc-item-anexo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-2);
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
+}
+
+.jc-item-anexo--erro {
+  border-color: var(--jc-erro);
+}
+
+.jc-item-anexo__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-item-anexo__quadrado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-item-anexo__nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--jc-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-semi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-item-anexo__tamanho {
+  flex-shrink: 0;
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-sm);
+}

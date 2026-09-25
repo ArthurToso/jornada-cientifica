@@ -1,81 +1,18 @@
-.jc-login {
+/* A moldura, o card e a tipografia sao as classes globais .jc-acesso* (styles.scss). */
+.jc-login__medalhas {
   display: flex;
-  align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  gap: 10px;
 }
 
-.jc-login__cartao {
-  width: 420px;
-  background-color: var(--jc-painel);
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-painel-sombra);
-  padding: var(--jc-esp-6);
+.jc-login__medalha {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
 }
 
-.jc-login__marca {
+.jc-login__frase {
   margin: 0;
-  font-size: var(--jc-texto-xl);
-  font-weight: var(--jc-peso-titulo);
-  color: var(--jc-texto);
-}
-
-.jc-login__subtitulo {
-  margin: var(--jc-esp-1) 0 var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-login__aviso {
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-  color: var(--jc-info-texto);
-  padding: var(--jc-esp-3);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-login__rotulo {
-  display: block;
-  margin-bottom: var(--jc-esp-2);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-texto-secundario);
-}
-
-.jc-login__entrada {
-  width: 100%;
-  margin-bottom: var(--jc-esp-4);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-sm);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-  background-color: var(--jc-campo);
-  color: var(--jc-campo-texto);
-}
-
-.jc-login__entrada::placeholder {
-  color: var(--jc-campo-placeholder);
-}
-
-.jc-login__entrada:focus {
-  border-color: var(--jc-atual);
-}
-
-.jc-login__erro {
-  margin-bottom: var(--jc-esp-4);
-  color: var(--jc-erro-texto);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-login__rodape {
-  margin: var(--jc-esp-5) 0 0;
-  text-align: center;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-login__rodape a {
-  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto-suave);
+  font-size: 15px;
 }

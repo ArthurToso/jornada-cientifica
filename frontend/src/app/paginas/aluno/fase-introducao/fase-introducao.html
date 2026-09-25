@@ -4,18 +4,21 @@
     <span>Carregando a fase…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (fase(); as faseCarregada) {
   @if (revisitando()) {
     <jc-aviso-revisita />
   }
 
-  <p class="jc-chip">Fase {{ faseCarregada.ordem }}</p>
+  <jc-cabecalho-tela
+    [titulo]="'Fase ' + faseCarregada.ordem + ': ' + faseCarregada.nome"
+    [subtitulo]="faseCarregada.descricao"
+    [rotulo]="'Fase ' + faseCarregada.ordem"
+    [voltarPara]="['/aluno/dashboard']"
+    voltarRotulo="Minha jornada"
+  />
 
   <jc-stepper [passos]="passos()" />
-
-  <h1 class="jc-titulo-tela">Fase {{ faseCarregada.ordem }}: {{ faseCarregada.nome }}</h1>
-  <p class="jc-subtitulo-tela">{{ faseCarregada.descricao }}</p>
 
   <div class="jc-colunas">
     <div class="jc-coluna-principal">
@@ -34,33 +37,38 @@
           </p>
           <ul class="jc-anexos">
             @for (anexo of faseCarregada.anexos; track anexo.id) {
-              <li class="jc-anexo">
-                <span class="jc-anexo__icone" aria-hidden="true">📎</span>
-                <span class="jc-anexo__nome" [title]="anexo.nomeOriginal">
-                  {{ anexo.nomeOriginal }}
-                </span>
-                <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
-                <jc-botao
-                  variante="secundario"
-                  [carregando]="baixandoAnexoId() === anexo.id"
-                  (acionado)="baixarAnexo(anexo)"
-                >
-                  Baixar
-                </jc-botao>
+              <li>
+                <jc-item-anexo [nome]="anexo.nomeOriginal" [tamanhoBytes]="anexo.tamanhoBytes">
+                  <jc-botao
+                    variante="secundario"
+                    [pequeno]="true"
+                    [carregando]="baixandoAnexoId() === anexo.id"
+                    (acionado)="baixarAnexo(anexo)"
+                  >
+                    <jc-icone nome="baixar" [tamanho]="16" />
+                    Baixar
+                  </jc-botao>
+                </jc-item-anexo>
               </li>
             }
           </ul>
         }
 
-        <hr class="jc-divisor" />
-
         <div class="jc-cartao-rodape">
-          <span class="jc-meta">⏱ Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min</span>
+          <span class="jc-meta">
+            <jc-icone nome="relogio" [tamanho]="16" />
+            Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min
+          </span>
           <div class="jc-cartao-rodape__acoes">
             @if (podeReverMissao()) {
-              <jc-botao variante="secundario" (acionado)="irParaMissao()">Rever missão</jc-botao>
+              <jc-botao variante="secundario" (acionado)="irParaMissao()">
+                <jc-icone nome="controle" [tamanho]="18" />
+                Rever missão
+              </jc-botao>
             }
-            <jc-botao (acionado)="irParaProximoPasso()">{{ rotuloDaAcao() }} ▷</jc-botao>
+            <jc-botao (acionado)="irParaProximoPasso()">
+              {{ rotuloDaAcao() }} <jc-icone nome="seta-direita" [tamanho]="18" />
+            </jc-botao>
           </div>
         </div>
       </jc-cartao>
@@ -85,13 +93,13 @@
               @if (etapa.desbloqueada) {
                 <div class="jc-etapas__acoes">
                   <jc-badge-estado [estado]="etapa.estado" />
-                  <jc-botao variante="secundario" (acionado)="abrirEtapa(etapa)">
+                  <jc-botao variante="secundario" [pequeno]="true" (acionado)="abrirEtapa(etapa)">
                     {{ rotuloDaEtapaNaLista(etapa) }}
                   </jc-botao>
                 </div>
               } @else {
                 <span class="jc-etapas__bloqueio" title="Entregue a etapa anterior para liberar esta.">
-                  🔒 Bloqueada
+                  <jc-icone nome="cadeado" [tamanho]="16" /> Bloqueada
                 </span>
               }
             </li>
@@ -113,10 +121,27 @@
             Conclua as {{ faseCarregada.totalEtapas }} etapa(s) desta fase para desbloquear
             este emblema.
           </p>
-          <p class="jc-recompensa__xp">★ +{{ faseCarregada.xpConclusao }} XP</p>
-          <p class="jc-recompensa__progresso">
-            {{ faseCarregada.etapasAprovadas }} de {{ faseCarregada.totalEtapas }} aprovadas
+          <p class="jc-recompensa__xp">
+            <jc-icone nome="estrela" [tamanho]="14" /> +{{ faseCarregada.xpConclusao }} XP
           </p>
+          <div class="jc-recompensa__progresso">
+            <div
+              class="jc-recompensa__barra"
+              role="progressbar"
+              [attr.aria-valuenow]="faseCarregada.etapasAprovadas"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="faseCarregada.totalEtapas"
+              aria-label="Etapas aprovadas nesta fase"
+            >
+              <div
+                class="jc-recompensa__preenchimento"
+                [style.width.%]="percentualAprovado(faseCarregada.etapasAprovadas, faseCarregada.totalEtapas)"
+              ></div>
+            </div>
+            <span class="jc-recompensa__contagem">
+              {{ faseCarregada.etapasAprovadas }} de {{ faseCarregada.totalEtapas }} aprovadas
+            </span>
+          </div>
         </div>
       </jc-cartao>
     </aside>

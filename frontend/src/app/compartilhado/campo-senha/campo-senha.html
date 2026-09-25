@@ -1,15 +1,10 @@
-<label class="jc-campo-senha__rotulo" [attr.for]="idCampo()">{{ rotulo() }}</label>
+<label class="jc-rotulo-campo" [attr.for]="idCampo()">{{ rotulo() }}</label>
 
-<div class="jc-campo-senha">
-  <span class="jc-campo-senha__icone" aria-hidden="true">
-    <svg viewBox="0 0 24 24" role="presentation">
-      <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" />
-      <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
-    </svg>
-  </span>
+<div class="jc-caixa-campo">
+  <jc-icone class="jc-caixa-campo__icone" nome="cadeado" [tamanho]="18" />
 
   <input
-    class="jc-campo-senha__entrada"
+    class="jc-caixa-campo__entrada"
     [id]="idCampo()"
     [name]="nome()"
     [attr.autocomplete]="autocomplete()"
@@ -29,12 +24,10 @@
     [attr.aria-pressed]="visivel()"
     (click)="alternarVisibilidade()"
   >
-    <svg viewBox="0 0 24 24" role="presentation">
-      <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" />
-      <circle cx="12" cy="12" r="3.2" />
-      @if (!visivel()) {
-        <path d="M4.5 19.5 19.5 4.5" />
-      }
-    </svg>
+    @if (visivel()) {
+      <jc-icone nome="olho" [tamanho]="18" />
+    } @else {
+      <jc-icone nome="olho-fechado" [tamanho]="18" />
+    }
   </button>
 </div>

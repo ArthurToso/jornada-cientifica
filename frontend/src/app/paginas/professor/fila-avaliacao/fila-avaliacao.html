@@ -1,14 +1,12 @@
-<header class="jc-cabecalho">
-  <div>
-    <h1 class="jc-titulo-tela">Fila de avaliação</h1>
-    <p class="jc-subtitulo-tela">
-      Produções aguardando seu parecer e o histórico do que você já avaliou.
-    </p>
-  </div>
-  <jc-botao variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
+<jc-cabecalho-tela
+  titulo="Fila de avaliação"
+  subtitulo="Produções aguardando seu parecer e o histórico do que você já avaliou."
+>
+  <jc-botao acoes variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
+    <jc-icone nome="revisitar" [tamanho]="16" />
     Atualizar fila
   </jc-botao>
-</header>
+</jc-cabecalho-tela>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -16,7 +14,7 @@
     <span>Carregando a fila…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else {
   <!-- role=tablist deixa o leitor de tela anunciar "aba 1 de 2"; sem isso os
        botões seriam lidos como dois botões soltos. -->
@@ -30,7 +28,7 @@
       (click)="abrirAba('pendentes')"
     >
       Pendentes
-      <span class="jc-aba__contagem">{{ total() }}</span>
+      <span class="jc-aba__contagem jc-aba__contagem--pendentes">{{ total() }}</span>
     </button>
     <button
       class="jc-aba"
@@ -59,11 +57,9 @@
 
     <jc-cartao>
       @if (total() === 0) {
-        <div class="jc-vazio">
-          <span class="jc-vazio__icone" aria-hidden="true">✓</span>
-          <p class="jc-vazio__titulo">Nenhuma produção aguardando avaliação.</p>
-          <p class="jc-vazio__texto">Quando um aluno entregar, a submissão aparece aqui.</p>
-        </div>
+        <jc-vazio icone="check" [positivo]="true" titulo="Nenhuma produção aguardando avaliação.">
+          Quando um aluno entregar, a submissão aparece aqui.
+        </jc-vazio>
       } @else {
         <div class="jc-tabela-rolagem">
           <table class="jc-tabela">
@@ -94,12 +90,7 @@
                       [class.jc-espera--longa]="esperaLonga(pendente.esperandoHaMinutos)"
                     >
                       @if (esperaLonga(pendente.esperandoHaMinutos)) {
-                        <svg class="jc-espera__icone" viewBox="0 0 24 24" aria-hidden="true">
-                          <path
-                            d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
-                          />
-                          <path d="M12 9v4M12 17h.01" />
-                        </svg>
+                        <jc-icone nome="alerta" [tamanho]="16" />
                       }
                       {{ esperaLegivel(pendente.esperandoHaMinutos) }}
                     </span>
@@ -117,13 +108,9 @@
   } @else {
     <jc-cartao>
       @if (totalAvaliadas() === 0) {
-        <div class="jc-vazio">
-          <span class="jc-vazio__icone jc-vazio__icone--neutro" aria-hidden="true">✎</span>
-          <p class="jc-vazio__titulo">Você ainda não avaliou nenhuma produção.</p>
-          <p class="jc-vazio__texto">
-            Os pareceres que você registrar aparecem aqui, do mais recente para o mais antigo.
-          </p>
-        </div>
+        <jc-vazio icone="avaliacoes" titulo="Você ainda não avaliou nenhuma produção.">
+          Os pareceres que você registrar aparecem aqui, do mais recente para o mais antigo.
+        </jc-vazio>
       } @else {
         <div class="jc-tabela-rolagem">
           <table class="jc-tabela">

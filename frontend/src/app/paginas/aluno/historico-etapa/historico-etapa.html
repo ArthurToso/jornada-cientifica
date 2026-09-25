@@ -1,8 +1,9 @@
-<h1 class="jc-titulo-tela">Histórico da etapa</h1>
-<p class="jc-subtitulo-tela">
-  Todas as versões que você enviou. Nada é apagado nem sobrescrito — cada tentativa fica
-  registrada com o parecer que recebeu.
-</p>
+<jc-cabecalho-tela
+  titulo="Histórico da etapa"
+  subtitulo="Todas as versões que você enviou. Nada é apagado nem sobrescrito — cada tentativa fica registrada com o parecer que recebeu."
+  [voltarPara]="destinoDoVoltar()"
+  voltarRotulo="Resultado da etapa"
+/>
 
 @if (carregando()) {
   <div class="jc-carregando">
@@ -10,11 +11,14 @@
     <span>Carregando o histórico…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else {
   <div class="jc-historico-conversa">
-    <jc-conversa-etapa [submissoes]="historico()" />
+    <jc-conversa-etapa [submissoes]="historico()" [nomeAluno]="nomeDoUsuario()" />
   </div>
 
-  <jc-botao variante="texto" (acionado)="voltar()">← Voltar ao resultado da etapa</jc-botao>
+  <jc-botao variante="texto" (acionado)="voltar()">
+    <jc-icone nome="voltar" [tamanho]="16" />
+    Voltar ao resultado da etapa
+  </jc-botao>
 }

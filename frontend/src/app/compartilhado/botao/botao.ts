@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'destrutivo';
+export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'destrutivo' | 'destrutivo-texto';
 
 /**
  * Botao do sistema. `carregando` desabilita o clique e troca o rotulo por um
@@ -18,6 +18,8 @@ export class Botao {
   readonly desabilitado = input(false);
   readonly carregando = input(false);
   readonly larguraTotal = input(false);
+  /** Botao de linha (Baixar num item de anexo): menor, para caber ao lado do nome. */
+  readonly pequeno = input(false);
 
   readonly acionado = output<void>();
 

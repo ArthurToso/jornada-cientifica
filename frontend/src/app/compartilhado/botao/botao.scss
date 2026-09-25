@@ -26,6 +26,15 @@
   width: 100%;
 }
 
+/* Medidas do canvas para o "Baixar" dentro de um item de anexo. */
+.jc-botao--pequeno {
+  gap: 6px;
+  padding: 8px 14px;
+  border-width: 1.5px;
+  border-radius: 10px;
+  font-size: var(--jc-texto-md);
+}
+
 /* Botao principal (design.md secao 8): laranja com texto marinho em qualquer tema.
    A sombra solida embaixo imita botao de jogo; ao apertar, o botao "desce" 2px e a
    sombra encolhe junto, para parecer que foi pressionado. */
@@ -75,4 +84,18 @@
 
 .jc-botao--destrutivo:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+/* Acao destrutiva em lista (Excluir, Desmatricular): so texto vermelho, porque a
+   confirmacao de verdade acontece no modal, com a variante destrutivo (design.md 8). */
+.jc-botao--destrutivo-texto {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--jc-erro-texto);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-botao--destrutivo-texto:hover:not(:disabled) {
+  background-color: var(--jc-erro-fundo);
 }

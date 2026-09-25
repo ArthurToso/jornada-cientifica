@@ -5,8 +5,20 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
+import { Icone } from '../../compartilhado/icone/icone';
+import { Aviso } from '../../compartilhado/aviso/aviso';
+import { imagemDaMedalha } from '../aluno/medalha-da-fase';
+
+/** Posicao de uma medalha na arte do cadastro, em % da caixa de 700x480 do canvas. */
+interface MedalhaNaArte {
+  ordem: number;
+  esquerda: number;
+  topo: number;
+  largura: number;
+}
 
 /** Mesmo minimo exigido pelo backend em CadastroRequest. */
 const MINIMO_SENHA = 8;
@@ -23,7 +35,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-cadastro',
-  imports: [FormsModule, RouterLink, Botao, CampoSenha, SeletorTema],
+  imports: [FormsModule, RouterLink, Botao, CampoLinha, CampoSenha, SeletorTema, Icone, Aviso],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +51,21 @@ export class Cadastro {
 
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
+
+  /*
+   * As cinco medalhas em arco, nas posicoes do canvas (px convertidos para % da caixa
+   * de 700x480, para a arte encolher inteira). Decoracao da tela publica: o cadastro
+   * acontece antes de qualquer chamada autenticada, entao as fases do banco nao estao
+   * disponiveis aqui, e as imagens sao as cinco que existem em frontend/public.
+   */
+  readonly medalhas: MedalhaNaArte[] = [
+    { ordem: 1, esquerda: (70 / 700) * 100, topo: (330 / 480) * 100, largura: (96 / 700) * 100 },
+    { ordem: 2, esquerda: (190 / 700) * 100, topo: (200 / 480) * 100, largura: (104 / 700) * 100 },
+    { ordem: 3, esquerda: (340 / 700) * 100, topo: (130 / 480) * 100, largura: (112 / 700) * 100 },
+    { ordem: 4, esquerda: (490 / 700) * 100, topo: (180 / 480) * 100, largura: (104 / 700) * 100 },
+    { ordem: 5, esquerda: (560 / 700) * 100, topo: (320 / 480) * 100, largura: (120 / 700) * 100 },
+  ];
+  readonly imagemDaMedalha = imagemDaMedalha;
   readonly tentouEnviar = signal(false);
 
   readonly erroNome = computed<string | null>(() => {

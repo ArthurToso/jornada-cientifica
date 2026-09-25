@@ -4,6 +4,9 @@ import { DatePipe } from '@angular/common';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { TurmaDoAluno } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
  * A turma do aluno e quem o avalia. RF03.
@@ -21,7 +24,7 @@ import { TurmaService } from '../../../nucleo/turma-service';
  */
 @Component({
   selector: 'jc-minha-turma',
-  imports: [Cartao, DatePipe],
+  imports: [Cartao, DatePipe, Aviso, CabecalhoTela, Vazio],
   templateUrl: './minha-turma.html',
   styleUrl: './minha-turma.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

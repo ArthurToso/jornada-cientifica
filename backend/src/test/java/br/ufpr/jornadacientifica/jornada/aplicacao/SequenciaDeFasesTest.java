@@ -89,7 +89,8 @@ class SequenciaDeFasesTest {
                 desbloqueada,
                 estado,
                 1,
-                0);
+                0,
+                List.of());
     }
 
 }

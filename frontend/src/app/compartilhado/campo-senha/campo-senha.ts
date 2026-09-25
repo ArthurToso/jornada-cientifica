@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 
+import { Icone } from '../icone/icone';
+
 /**
  * Campo de senha com o olho de mostrar/ocultar. RF59, e tambem o cadastro publico.
  *
@@ -17,6 +19,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, signal } fr
  */
 @Component({
   selector: 'jc-campo-senha',
+  imports: [Icone],
   templateUrl: './campo-senha.html',
   styleUrl: './campo-senha.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
