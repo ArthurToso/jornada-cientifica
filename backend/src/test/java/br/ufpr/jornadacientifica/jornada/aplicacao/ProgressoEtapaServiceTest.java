@@ -139,7 +139,7 @@ class ProgressoEtapaServiceTest {
      */
     @Test
     void naoDeveConsiderarConcluidaUmaFaseSemEtapas() {
-        Fase faseVazia = new Fase(3, "Mestre em Metodologia", "Ainda sem etapas.", 120, 100);
+        Fase faseVazia = new Fase(3, "Arquiteto de Metodologia", "Ainda sem etapas.", 120, 100);
         Etapa etapaDeOutraFase = new Etapa(
                 faseVazia.getId(), 1, "Etapa", "Enunciado", null, TipoProducao.TEXTO_CURTO, 1, 10, 10);
         when(faseRepository.findById(faseVazia.getId())).thenReturn(Optional.of(faseVazia));

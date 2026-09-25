@@ -103,7 +103,7 @@ describe('ResultadoEtapa', () => {
         faseAtualId: null,
         fases: [
           faseNaTrilha(2, 'Especialista em Introdução e Fundamentação Teórica', true),
-          faseNaTrilha(3, 'Mestre em Metodologia', faseSeguinteDesbloqueada),
+          faseNaTrilha(3, 'Arquiteto de Metodologia', faseSeguinteDesbloqueada),
         ],
       };
     }
