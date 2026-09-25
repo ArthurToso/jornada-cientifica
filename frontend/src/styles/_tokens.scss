@@ -205,7 +205,9 @@
   --jc-botao-sec-fundo: var(--jc-escala-branco);
 
   --jc-bloqueio-fundo: var(--jc-escala-ardosia-200);
-  --jc-bloqueio-texto: var(--jc-escala-ardosia-500);
+  /* ardosia-600, e nao a 500 do canvas: #64748B sobre #E2E8F0 da 3,9:1, abaixo do AA
+     para o numero do passo futuro (ADR-008, secao 2.c). */
+  --jc-bloqueio-texto: var(--jc-escala-ardosia-600);
 
   --jc-trilha-feita: var(--jc-escala-turquesa-600);
   --jc-trilha-futura: var(--jc-escala-ardosia-400);

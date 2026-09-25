@@ -2,7 +2,8 @@
 
 Contrato visual do frontend. Toda tela nova, e toda tela já feita que for tocada,
 segue este documento. Ele responde **como** a interface deve parecer e se comportar;
-o **porquê** de cada cor (fundamentação bibliográfica) fica no ADR-008 (JC0078).
+o **porquê** de cada cor (fundamentação bibliográfica) fica no
+[ADR-008](decisoes/ADR-008-identidade-visual.md) (JC0078).
 
 - **Referência visual:** canvas "Jornada Científica — Identidade Visual" no Claude Design,
   páginas *Acesso*, *Aluno* e *Professor* (17 telas, cada uma com seletor de tema).
@@ -106,7 +107,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-erro-fundo` / `-texto` | Mensagem de erro, ação destrutiva em texto | `rgba(220,38,38,0.18)` / `#FCA5A5` | `#FEE2E2` / `#991B1B` |
 | `--jc-info-fundo` / `-texto` | Aviso informativo, "em análise", área de upload | `rgba(29,78,216,0.22)` / `#BFDBFE` | `#EAF1FF` / `#1E3A8A` |
 | `--jc-botao-sec-borda` / `-texto` / `-fundo` | Botão secundário | `#3B4F86` / `#93C5FD` / `transparent` | `#BFD0EA` / `#1D4ED8` / `#FFFFFF` |
-| `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#64748B` |
+| `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#475569` |
 | `--jc-trilha-feita` / `-futura` | Caminho do mapa | `#5EEAD4` / `#5B6FA8` | `#0D9488` / `#94A3B8` |
 | `--jc-xp-texto` | Número de XP fora da pílula | `#FDE047` | `#854D0E` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
@@ -337,8 +338,9 @@ e ícones):
 | Alerta / fundo de alerta | 9,4 | 8,2 |
 | Erro / fundo de erro | 8,0 | 6,8 |
 | Info / fundo de info | 10,1 | 9,1 |
-| Texto da folha / folha | 12,6 | — |
+| Texto da folha / folha | 12,6 | 14,6 |
 | Placeholder / campo | 5,7 | 4,8 (`#64748B`) |
+| Bloqueio / fundo de bloqueio | 7,0 | 6,2 (`#475569`; era `#64748B`, 3,9) |
 
 | Par fixo | Razão |
 |---|---|
@@ -351,6 +353,7 @@ e ícones):
 | Sucesso: branco / `#16A34A` | 3,3 — **só ícone** |
 
 Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
+Cálculo e método no ADR-008, seção 2.c.
 
 - **Foco de teclado:** anel de 3 px em `--jc-destaque`, afastado 2 px (`outline-offset`).
   Nunca remover o `outline` sem substituto.
@@ -363,11 +366,9 @@ Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
 
 | Item | Situação |
 |---|---|
-| JC0078 pede "fila de avaliação com fundo claro" | No escuro, a tabela da fila fica em painel escuro; a folha é só para texto longo (seção 7). Ajustar o critério da issue |
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
-| ADR-008 | Fundamentação bibliográfica das cores (JC0078). Este documento não substitui |
-| Protótipos do Figma | Não serão atualizados; divergência registrada |
+| Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 
 ---
 
