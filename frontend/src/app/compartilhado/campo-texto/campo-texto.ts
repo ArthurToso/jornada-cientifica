@@ -25,6 +25,11 @@ export class CampoTexto {
   readonly minimo = input<number | null>(null);
   readonly maximo = input<number | null>(null);
   readonly desabilitado = input(false);
+  /**
+   * Texto longo que alguem vai ler com atencao (parecer, orientacao): o campo vira
+   * folha (design.md secao 7). Campo curto, como o titulo da Fase 1, fica sem.
+   */
+  readonly folha = input(false);
 
   readonly quantidade = computed(() => this.valor().trim().length);
 

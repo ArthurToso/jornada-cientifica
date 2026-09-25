@@ -95,10 +95,12 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-campo-placeholder` | Placeholder | `#8391B5` | `#64748B` |
 | `--jc-folha` | Superfície de leitura/escrita (seção 7) | `#E9EEF8` | `#FFFFFF` |
 | `--jc-folha-texto` | Texto sobre a folha | `#1E293B` | `#1E293B` |
+| `--jc-folha-suave` | Placeholder e citação sobre a folha | `#475569` | `#475569` |
 | `--jc-folha-borda` | Borda da folha | `rgba(94,234,212,0.55)` | `#CBD5E1` |
 | `--jc-folha-brilho` | Brilho da folha | `0 0 28px rgba(94,234,212,0.18)` | `none` |
 | `--jc-folha-barra` | Barra de ferramentas do editor | `#13224A` | `#F5F7FC` |
 | `--jc-folha-barra-texto` | Ícones da barra do editor | `#C7D3F2` | `#334155` |
+| `--jc-folha-barra-linha` | Divisória entre a barra e a área de digitação | `rgba(94,234,212,0.35)` | `#E2E8F0` |
 | `--jc-sucesso-fundo` / `-texto` | Selo e aviso de aprovado | `rgba(22,163,74,0.2)` / `#86EFAC` | `#DCFCE7` / `#14532D` |
 | `--jc-alerta-fundo` / `-texto` | Selo e aviso de revisão, espera longa | `rgba(217,119,6,0.18)` / `#FCD34D` | `#FEF3C7` / `#78350F` |
 | `--jc-erro-fundo` / `-texto` | Mensagem de erro, ação destrutiva em texto | `rgba(220,38,38,0.18)` / `#FCA5A5` | `#FEE2E2` / `#991B1B` |
@@ -256,7 +258,17 @@ A **folha** (`--jc-folha`, fonte Literata) é a única superfície clara no modo
 | Campo de texto da orientação (professor) | Tabelas, listas, formulários curtos |
 
 No editor, a barra de ferramentas segue o tema (`--jc-folha-barra`) e só a área de
-digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`.
+digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`; o
+botão do formato já aplicado fica em `--jc-primaria`.
+
+**Onde mora no código:**
+
+- Editor: `jc-editor-rico`. Área de digitação em Literata 17 px, altura 1,75.
+- Produção enviada: `jc-producao-submissao`. Ele mesmo desenha a folha nos formatos
+  de texto, Literata 16 px, altura 1,75. Quem o embrulha não põe fundo próprio.
+- Parecer e texto da orientação: `jc-campo-texto` com `[folha]="true"`, em Literata
+  16 px, altura 1,6.
+- Medidas comuns: borda 1,5 px `--jc-folha-borda`, raio 14, brilho `--jc-folha-brilho`.
 
 ---
 

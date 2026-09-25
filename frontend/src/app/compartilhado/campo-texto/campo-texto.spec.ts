@@ -47,4 +47,16 @@ describe('CampoTexto', () => {
 
     expect(campo.foraDoLimite()).toBeFalse();
   });
+
+  it('vira folha so quando pedido, para texto longo', () => {
+    const fixture = TestBed.createComponent(CampoTexto);
+    fixture.componentRef.setInput('valor', '');
+    fixture.detectChanges();
+    const campo: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea');
+    expect(campo.classList).not.toContain('jc-campo__entrada--folha');
+
+    fixture.componentRef.setInput('folha', true);
+    fixture.detectChanges();
+    expect(campo.classList).toContain('jc-campo__entrada--folha');
+  });
 });

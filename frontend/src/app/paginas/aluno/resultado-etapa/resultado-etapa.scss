@@ -115,16 +115,14 @@
 }
 
 /* --- blocos reutilizados nas três situações --- */
+/* So o rotulo e a folha: o fundo fica por conta da folha do jc-producao-submissao. */
 .jc-citacao {
   margin: 0 0 var(--jc-esp-4);
-  padding: var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-chip);
   text-align: left;
 }
 
 .jc-citacao__rotulo {
-  margin: 0 0 var(--jc-esp-1);
+  margin: 0 0 var(--jc-esp-2);
   font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-semi);
   color: var(--jc-texto);
@@ -132,8 +130,6 @@
 
 .jc-citacao__texto {
   margin: 0;
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-texto);
 }
 
 .jc-comentario {

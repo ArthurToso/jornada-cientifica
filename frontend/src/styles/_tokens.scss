@@ -118,10 +118,12 @@
 
   --jc-folha: #e9eef8;
   --jc-folha-texto: var(--jc-escala-ardosia-800);
+  --jc-folha-suave: var(--jc-escala-ardosia-600); /* placeholder e texto de apoio na folha */
   --jc-folha-borda: rgba(94, 234, 212, 0.55);
   --jc-folha-brilho: 0 0 28px rgba(94, 234, 212, 0.18);
   --jc-folha-barra: #13224a;
   --jc-folha-barra-texto: var(--jc-escala-lavanda-200);
+  --jc-folha-barra-linha: rgba(94, 234, 212, 0.35);
 
   --jc-sucesso-fundo: rgba(22, 163, 74, 0.2);
   --jc-sucesso-texto: var(--jc-escala-verde-300);
@@ -182,10 +184,12 @@
 
   --jc-folha: var(--jc-escala-branco);
   --jc-folha-texto: var(--jc-escala-ardosia-800);
+  --jc-folha-suave: var(--jc-escala-ardosia-600);
   --jc-folha-borda: var(--jc-escala-ardosia-300);
   --jc-folha-brilho: none;
   --jc-folha-barra: var(--jc-escala-gelo-050);
   --jc-folha-barra-texto: var(--jc-escala-ardosia-700);
+  --jc-folha-barra-linha: var(--jc-escala-ardosia-200);
 
   --jc-sucesso-fundo: var(--jc-escala-verde-100);
   --jc-sucesso-texto: var(--jc-escala-verde-900);

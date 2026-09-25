@@ -38,16 +38,9 @@
 }
 
 /* --- versão em avaliação --- */
+/* A folha vem do jc-producao-submissao; aqui so o espaco do bloco. */
 .jc-submetido {
   margin: 0;
-  padding: var(--jc-esp-5);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-chip);
-  color: var(--jc-texto);
-  font-size: var(--jc-texto-lg);
-  font-weight: var(--jc-peso-semi);
-  line-height: var(--jc-altura-corpo);
-  white-space: pre-wrap;
 }
 
 .jc-submetido__meta {
