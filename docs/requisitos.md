@@ -102,6 +102,9 @@ O aluno cria a própria conta sem intervenção do professor, e já recebe o JWT
 direto para a jornada. Endpoint público.
 
 - Módulo: `identidade` · Rota: `POST /api/auth/cadastro` · Tela: `/cadastro`
+- A tela apresenta as fases antes de a pessoa ter conta: módulo `jornada`, rota pública
+  `GET /api/fases/apresentacao` (ordem, nome da fase e nomes das etapas, vindos do banco
+  pela RNF14). Só o `GET` é liberado sem token.
 - O Javadoc diz literalmente *"Sem codigo de RF: docs/requisitos.md ainda nao existe
   neste repositorio."*
 

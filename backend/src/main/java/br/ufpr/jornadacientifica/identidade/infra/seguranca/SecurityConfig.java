@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.identidade.infra.seguranca;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -50,9 +51,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
-                        // Os dois unicos endpoints publicos: quem ainda nao tem conta
-                        // precisa poder criar uma, e quem tem precisa poder entrar.
+                        // Os endpoints publicos: quem ainda nao tem conta precisa poder
+                        // criar uma, e quem tem precisa poder entrar.
                         .requestMatchers("/api/auth/login", "/api/auth/cadastro").permitAll()
+                        // A tela de cadastro apresenta as fases antes de a pessoa ter
+                        // conta. Liberado so o GET: com o metodo no matcher, um POST ou
+                        // PUT nesta rota nao casa com a regra, cai no anyRequest abaixo
+                        // e continua exigindo token. As regras valem na ordem em que
+                        // aparecem — a primeira que casar decide.
+                        .requestMatchers(HttpMethod.GET, "/api/fases/apresentacao").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excecao -> excecao
                         .authenticationEntryPoint(this::escreverNaoAutenticado)
