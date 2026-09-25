@@ -16,6 +16,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size (RNF06). */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -51,12 +52,16 @@ interface ArquivoNaTela {
 })
 export class TarefaArquivos implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
 
   private faseId = '';
   private etapaId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly etapa = signal<EtapaNaFase | null>(null);
   /** A fase da etapa: so o nome e a ordem, para o link de voltar do topo. */

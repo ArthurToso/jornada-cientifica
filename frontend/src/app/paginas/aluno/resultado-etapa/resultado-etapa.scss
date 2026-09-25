@@ -1,12 +1,3 @@
-.jc-stepper-caixa {
-  max-width: 800px;
-  margin-bottom: var(--jc-esp-5);
-  padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-painel);
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-}
-
 .jc-resultado {
   display: flex;
   flex-direction: column;
@@ -43,46 +34,95 @@
 }
 
 /* --- aprovado --- */
+/* Medidas do canvas (ResultadoEtapa): tudo centrado, selo no topo, medalha grande. */
 .jc-aprovado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   text-align: center;
 }
 
 .jc-aprovado__cabecalho {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+}
+
+/* A aura amarela e um radial-gradient atras da medalha, e nao um box-shadow: fica
+   redonda e suave mesmo com a imagem da medalha tendo cantos transparentes. */
+.jc-aprovado__vitrine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 190px;
+}
+
+.jc-aprovado__vitrine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--jc-raio-pilula);
+  background: var(--jc-recompensa-aura);
 }
 
 .jc-aprovado__medalha {
-  width: 140px;
-  margin: var(--jc-esp-2) 0 var(--jc-esp-3);
+  position: relative;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
 }
 
 .jc-aprovado__titulo {
-  margin: 0 0 var(--jc-esp-2);
-  font-size: var(--jc-texto-xl);
+  margin: 0;
+  font-size: 32px;
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-aprovado__texto {
-  margin: 0 auto var(--jc-esp-4);
   max-width: 520px;
+  margin: 0;
   color: var(--jc-texto-secundario);
+}
+
+/* "Fase N liberada" em turquesa; o selo do emblema tem a cor dele e fica de fora. */
+.jc-aprovado__texto strong:not(.jc-emblema-selo) {
+  color: var(--jc-destaque);
+}
+
+.jc-aprovado .jc-citacao,
+.jc-aprovado .jc-comentario,
+.jc-aprovado .jc-xp {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
 }
 
 /* Resumo de XP: numero amarelo sobre chip, e nao caixa ambar — ambar e a cor de
    alerta, e recompensa nao pode ser confundida com aviso (design.md secao 4). */
 .jc-xp {
   margin: var(--jc-esp-4) 0 0;
-  padding: var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
+  padding: 14px 16px;
+  border-radius: var(--jc-raio-md);
   background-color: var(--jc-chip);
-  color: var(--jc-xp-texto);
+  text-align: left;
 }
 
 .jc-xp__linha {
   display: flex;
   justify-content: space-between;
   margin: 0;
-  font-size: var(--jc-texto-md);
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+}
+
+.jc-xp__linha strong {
+  color: var(--jc-texto);
+}
+
+.jc-xp__linha:first-child strong {
+  color: var(--jc-xp-texto);
 }
 
 .jc-xp__linha--total {
@@ -118,9 +158,11 @@
 
 .jc-citacao__rotulo {
   margin: 0 0 var(--jc-esp-2);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-texto);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
 }
 
 .jc-citacao__texto {
@@ -147,6 +189,10 @@
   color: var(--jc-alerta-texto);
 }
 
+.jc-comentario--revisao .jc-comentario__texto {
+  color: var(--jc-alerta-texto);
+}
+
 /* Emblema e conteudo especial (design.md secao 4): selo roxo com texto branco. */
 .jc-emblema-selo {
   padding: 2px var(--jc-esp-2);
@@ -157,13 +203,19 @@
 
 .jc-comentario--elogio {
   background-color: var(--jc-sucesso-fundo);
-  border-left: 4px solid var(--jc-sucesso);
+}
+
+.jc-comentario--elogio .jc-comentario__rotulo,
+.jc-comentario--elogio .jc-comentario__texto {
+  color: var(--jc-sucesso-texto);
 }
 
 .jc-comentario__rotulo {
-  margin: 0 0 var(--jc-esp-1);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
+  margin: 0 0 6px;
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
 }
 
 .jc-comentario__texto {

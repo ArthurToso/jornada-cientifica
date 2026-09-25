@@ -5,7 +5,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { Shell, iniciaisDoNome } from './shell';
+import { iniciaisDoNome } from '../../compartilhado/iniciais';
+import { Shell } from './shell';
 
 @Component({ template: '<p>tela</p>' })
 class TelaDeTeste {}

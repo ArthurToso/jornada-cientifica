@@ -116,6 +116,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-borda-no` | Aro do selinho da medalha no mapa | `#050A1C` | `#FFFFFF` |
 | `--jc-especial-rotulo` | Rótulo da última fase no mapa | `#DDD6FE` | `#5B21B6` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
+| `--jc-jogo-fundo` | Palco da missão (sempre uma tela escura de jogo) | `#02050F` | `#0B1533` |
 
 ### 3.2 Tokens fixos (iguais nos dois temas)
 
@@ -141,6 +142,11 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-medalha-atual-brilho` | `0 0 0 6px rgba(94,234,212,0.35), 0 0 40px 8px rgba(94,234,212,0.4)` | Medalha da fase atual no mapa |
 | `--jc-circulo-feito-anel` / `--jc-circulo-atual-anel` | `0 0 0 5px` verde 25% / turquesa 30% | Aros dos círculos dos cards da trilha |
 | `--jc-especial-brilho` | `0 0 36px 6px rgba(124,58,237,0.4)` | Última fase: medalha no mapa e card |
+| `--jc-recompensa-aura` | `radial-gradient` amarelo 45% → 0 | Aura atrás da medalha da fase concluída |
+| `--jc-atual-sombra` | `rgba(94,234,212,0.45)` | `drop-shadow` da medalha na introdução e na missão |
+| `--jc-jogo-brilho` / `--jc-jogo-rotulo` / `--jc-jogo-texto` | anel turquesa / `#5EEAD4` / `#C7D3F2` | Borda e textos do palco da missão, iguais nos dois temas |
+| `--jc-janela-fechar` / `-minimizar` / `-ampliar` | `#F87171` / `#FACC15` / `#4ADE80` | Os três pontinhos de janela do palco (decoração) |
+| `--jc-recompensa-ponto` | `0 0 10px rgba(250,204,21,0.8)` | Ponto de "aguardando" da missão |
 | `--jc-recompensa-brilho` | `0 0 12px rgba(250,204,21,0.5)` | Brilho da barra de nível |
 | `--jc-especial-sombra` | `rgba(124,58,237,0.5)` | `drop-shadow` da medalha conquistada |
 | `--jc-sobre-cor-translucido` | `rgba(255,255,255,0.12)` | Botão discreto sobre cor forte (dispensar o banner) |
@@ -316,7 +322,7 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
 | **Campo de uma linha** (`jc-campo-linha`, `jc-campo-senha`) | Altura 48, raio 12, borda 1,5 px, ícone à esquerda opcional, texto 15 px; olho à direita na senha. Rótulo acima em 14 px 800. A caixa é a classe global `.jc-caixa-campo`, dividida pelos dois componentes. O `jc-campo-linha` aceita `ajuda` e conteúdo projetado ao lado da caixa (botão) |
 | **Campo de texto longo** (`jc-campo-texto`) | `textarea`: rótulo acima, raio 12, sem ícone e sem altura fixa. `[folha]` para parecer e orientação (seção 7) |
-| **Passos da etapa** (`jc-stepper`) | Linha horizontal: círculo de 32 px com o rótulo ao lado (15 px) e, entre dois passos, uma linha que ocupa o espaço livre. Concluído: círculo `--jc-sucesso` com check, rótulo `--jc-texto-secundario`, linha sólida `--jc-trilha-feita`. Atual: círculo `--jc-primaria` com `--jc-atual-anel`, rótulo 900. Futuro: círculo `--jc-bloqueio-*`, linha tracejada `--jc-trilha-futura` |
+| **Passos da etapa** (`jc-stepper`) | Dentro do próprio painel do componente (padding `16px 28px`, raio 18), para toda tela desenhar igual. Linha horizontal: círculo de 32 px com o rótulo ao lado (15 px) e, entre dois passos, uma linha que ocupa o espaço livre. Concluído: círculo `--jc-sucesso` com check, rótulo `--jc-texto-secundario`, linha sólida `--jc-trilha-feita`. Atual: círculo `--jc-primaria` com `--jc-atual-anel`, rótulo 900. Futuro: círculo `--jc-bloqueio-*`, linha tracejada `--jc-trilha-futura` |
 | **Aviso** (`jc-aviso`) | `tipo` info, sucesso, alerta ou erro. Ícone de 18 px + texto de 14 px em caixa `--jc-{tipo}-fundo`, raio 12, padding `12px 16px`. O alerta leva borda tracejada `--jc-alerta-borda`. `role="alert"` no erro (anuncia na hora) e `role="status"` nos outros. `icone` troca o ícone padrão. O conteúdo entra por projeção e aceita botão |
 | **Pílula de XP** | Amarela, estrela, texto `#422006` 900 |
 | **Abas** (fila) | Grupo com fundo de painel; aba ativa azul `--jc-primaria`; contador laranja na aba de pendentes |
@@ -324,7 +330,7 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Modal** (`jc-modal`) | Véu `--jc-veu`, card 520 px, título 22 px 900, `destaque` opcional (faixa `--jc-chip` com o nome do que a ação afeta), corpo por projeção (`.jc-modal__calma` para o texto de apoio), botões à direita no slot `acoes` (secundário + principal/destrutivo). Fecha com Esc e clique no véu; o foco entra no modal ao abrir e volta ao botão que o abriu |
 | **Item de anexo** (`jc-item-anexo`) | Linha `--jc-chip`, raio 12, ícone de arquivo em quadrado azul de 36 px, nome 15 px 700, tamanho 13 px (`tamanhoLegivel`, vírgula decimal). Ações por projeção ("Baixar" é `jc-botao` secundário `[pequeno]`); barra de progresso e erro no slot `detalhe`; `[erro]` deixa a borda `--jc-erro` |
 | **Área de upload** (`.jc-area-upload`) | Classe global em volta de um `<input type="file">` escondido (`.jc-oculto`): borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa de 56 px, título 17 px 900, ajuda e um falso botão "Escolher arquivos" (o `<label>` é quem abre o seletor). Anel de foco na área inteira |
-| **Conversa (histórico)** | Fala do aluno em card com avatar turquesa e produção em folha; fala do professor recuada, avatar roxo, caixa de sucesso ou alerta conforme a decisão |
+| **Conversa (histórico)** (`jc-conversa-etapa`) | Balões (raio `4px 18px 18px 18px`) com avatar de iniciais de 40 px. Fala do aluno em painel com avatar turquesa, versão em `--jc-destaque`, "Vigente" e a produção em folha; fala do professor recuada 54 px, avatar roxo, caixa âmbar (revisão) ou verde (aprovado) com o selo. As iniciais vêm de `nomeAluno` / `nomeProfessor` (o rótulo pode ser "Você"); sem nome, do próprio rótulo |
 
 ### Gamificação
 

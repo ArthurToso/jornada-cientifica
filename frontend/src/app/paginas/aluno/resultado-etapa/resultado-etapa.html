@@ -12,9 +12,7 @@
     [voltarRotulo]="rotuloDoVoltarDaEtapa()"
   />
 
-  <div class="jc-stepper-caixa">
-    <jc-stepper [passos]="passos()" />
-  </div>
+  <jc-stepper [passos]="passos()" />
 
   <div class="jc-resultado">
     <!-- Tela 4: aguardando avaliação -->
@@ -68,11 +66,14 @@
             <jc-badge-estado estado="APROVADA" />
           </div>
           @if (faseConcluida()) {
-            <img
-              class="jc-aprovado__medalha"
-              [src]="imagemDaMedalha()"
-              [alt]="descricaoDaMedalha()"
-            />
+            <!-- Medalha grande com a aura amarela da recompensa (design.md secao 8). -->
+            <div class="jc-aprovado__vitrine">
+              <img
+                class="jc-aprovado__medalha"
+                [src]="imagemDaMedalha()"
+                [alt]="descricaoDaMedalha()"
+              />
+            </div>
             <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
             @if (emblema(); as emblemaDaFase) {
               <p class="jc-aprovado__texto">

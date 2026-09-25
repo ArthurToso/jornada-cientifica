@@ -1,113 +1,145 @@
-.jc-stepper-caixa {
-  max-width: 1040px;
-  margin-bottom: var(--jc-esp-5);
-  padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-painel);
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-}
-
+/* Missao (canvas Missao): palco do jogo + instrucoes ao lado, barra de estado embaixo. */
 .jc-missao {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: var(--jc-esp-5);
-  max-width: 1040px;
+  align-items: start;
 }
 
-.jc-missao__palco {
-  flex: 1 1 auto;
-  text-align: center;
-}
-
-/* Área reservada ao jogo. Proporção 16:9 fixa para o layout não pular quando o
-   iframe entrar no lugar do placeholder. */
+/*
+ * O palco e sempre uma tela escura de jogo, nos dois temas: e onde o iframe do RPG
+ * Paper Maker vai entrar. Por isso os textos daqui usam tokens fixos (--jc-jogo-*),
+ * e nao os que mudam com o tema.
+ */
 .jc-palco {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 9;
+  gap: 14px;
+  height: 460px;
+  box-sizing: border-box;
   padding: var(--jc-esp-6);
-  border: 2px dashed var(--jc-campo-borda);
+  overflow: hidden;
+  border: 3px solid var(--jc-atual);
   border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-painel);
+  background-color: var(--jc-jogo-fundo);
+  box-shadow: var(--jc-jogo-brilho);
+  text-align: center;
+}
+
+.jc-palco__janela {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.jc-palco__botao {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--jc-raio-pilula);
+}
+
+.jc-palco__botao--fechar {
+  background-color: var(--jc-janela-fechar);
+}
+
+.jc-palco__botao--minimizar {
+  background-color: var(--jc-janela-minimizar);
+}
+
+.jc-palco__botao--ampliar {
+  background-color: var(--jc-janela-ampliar);
 }
 
 .jc-palco__medalha {
   width: 120px;
-  margin-bottom: var(--jc-esp-4);
-  opacity: 0.9;
+  height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 24px var(--jc-atual-sombra));
 }
 
 .jc-palco__rotulo {
-  margin: 0 0 var(--jc-esp-2);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
+  margin: 0;
+  color: var(--jc-jogo-rotulo);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
   letter-spacing: var(--jc-espacamento-rotulo);
   text-transform: uppercase;
-  color: var(--jc-texto-secundario);
 }
 
 .jc-palco__texto {
-  max-width: 460px;
+  max-width: 520px;
   margin: 0;
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  color: var(--jc-jogo-texto);
+  font-size: 15px;
+  line-height: var(--jc-altura-corpo);
 }
 
 .jc-instrucoes {
-  flex: 0 0 260px;
-}
-
-.jc-instrucoes__caixa {
-  margin-top: var(--jc-esp-2);
-  padding: var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-  color: var(--jc-info-texto);
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  padding: 24px 28px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
 }
 
 .jc-instrucoes__titulo {
   display: flex;
   align-items: center;
   gap: var(--jc-esp-2);
-  margin: 0 0 var(--jc-esp-2);
-  font-weight: var(--jc-peso-forte);
+  margin: 0;
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-instrucoes__icone {
+  color: var(--jc-destaque);
 }
 
 .jc-instrucoes__texto {
   margin: 0;
-  font-size: var(--jc-texto-md);
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+  line-height: var(--jc-altura-corpo);
 }
 
 .jc-barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--jc-esp-5);
-  max-width: 1040px;
+  gap: var(--jc-esp-4);
   margin-top: var(--jc-esp-5);
-  padding: var(--jc-esp-4) var(--jc-esp-5);
+  padding: 14px 20px;
   border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
+  border-radius: 18px;
   background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
 }
 
 .jc-barra__estado {
   display: flex;
   align-items: center;
-  gap: var(--jc-esp-2);
+  gap: 10px;
   color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
+  font-size: 15px;
+  font-weight: var(--jc-peso-semi);
 }
 
 /* Ponto de estado: um circulo em CSS, e nao um caractere, para ter o mesmo tamanho
-   em qualquer fonte. */
+   em qualquer fonte. Amarelo com brilho enquanto a missao espera, como no canvas. */
 .jc-barra__ponto {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-atual);
+  background-color: var(--jc-recompensa);
+  box-shadow: var(--jc-recompensa-ponto);
 }
 
 .jc-barra__acoes {

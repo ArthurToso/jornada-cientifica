@@ -17,15 +17,18 @@
     <jc-aviso-revisita />
   }
 
-  <div class="jc-stepper-caixa">
-    <jc-stepper [passos]="passos()" />
-  </div>
+  <jc-stepper [passos]="passos()" />
 
   <div class="jc-missao">
     <section class="jc-missao__palco">
       <!-- Aqui entra o <iframe> do RPG Paper Maker quando a integração for validada.
            Até lá é um bloco estático: nada é carregado de fora. -->
       <div class="jc-palco">
+        <span class="jc-palco__janela" aria-hidden="true">
+          <span class="jc-palco__botao jc-palco__botao--fechar"></span>
+          <span class="jc-palco__botao jc-palco__botao--minimizar"></span>
+          <span class="jc-palco__botao jc-palco__botao--ampliar"></span>
+        </span>
         <img class="jc-palco__medalha" [src]="imagemDaMedalha()" alt="" />
         <p class="jc-palco__rotulo">Missão interativa — integração em validação</p>
         <p class="jc-palco__texto">
@@ -36,17 +39,14 @@
     </section>
 
     <aside class="jc-instrucoes">
-      <p class="jc-rotulo">Instruções</p>
-      <div class="jc-instrucoes__caixa">
-        <p class="jc-instrucoes__titulo">
-          <jc-icone nome="info" [tamanho]="18" />
-          Instruções
-        </p>
-        <p class="jc-instrucoes__texto">
-          Interaja com os elementos no painel central. Suas escolhas afetarão a pontuação
-          final desta etapa.
-        </p>
-      </div>
+      <h2 class="jc-instrucoes__titulo">
+        <jc-icone class="jc-instrucoes__icone" nome="info" [tamanho]="18" />
+        Instruções
+      </h2>
+      <p class="jc-instrucoes__texto">
+        Interaja com os elementos no painel central. Suas escolhas afetarão a pontuação
+        final desta etapa.
+      </p>
     </aside>
   </div>
 

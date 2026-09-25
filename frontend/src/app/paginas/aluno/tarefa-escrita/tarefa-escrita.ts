@@ -17,6 +17,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /**
  * Tarefa de escrita da etapa. RF20 (enunciado da etapa), RF21 (campo, contador e
@@ -50,12 +51,16 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 })
 export class TarefaEscrita implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
 
   private faseId = '';
   private etapaId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly etapa = signal<EtapaNaFase | null>(null);
   /** A fase da etapa: so o nome e a ordem, para o link de voltar do topo. */

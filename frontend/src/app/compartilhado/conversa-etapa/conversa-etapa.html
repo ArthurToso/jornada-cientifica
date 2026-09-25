@@ -1,9 +1,17 @@
+<!--
+  Conversa do historico (design.md secao 8, canvas HistoricoEtapa): cada fala e um
+  balao com avatar de iniciais. O aluno fala a esquerda (avatar turquesa) e a resposta
+  do professor vem recuada (avatar roxo), numa caixa ambar (revisao) ou verde (aprovado).
+-->
 <ol class="jc-conversa">
   @for (submissao of submissoes(); track submissao.id) {
-    <li class="jc-conversa__troca">
-      <article class="jc-conversa__fala jc-conversa__fala--aluno">
+    <li class="jc-conversa__fala">
+      <span class="jc-conversa__avatar jc-conversa__avatar--aluno" aria-hidden="true">
+        {{ iniciaisAluno() }}
+      </span>
+      <article class="jc-conversa__balao">
         <header class="jc-conversa__cabecalho">
-          <span class="jc-conversa__autor">{{ autorAluno() }}</span>
+          <strong class="jc-conversa__autor">{{ autorAluno() }}</strong>
           <span class="jc-conversa__versao">Versão {{ submissao.numeroVersao }}</span>
           @if (submissao.valorDoMomento) {
             <span class="jc-conversa__vigente">Vigente</span>
@@ -12,22 +20,25 @@
             {{ submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
           </span>
         </header>
-        <div class="jc-conversa__texto">
-          <jc-producao-submissao
-            [formato]="submissao.formato"
-            [conteudo]="submissao.conteudo"
-            [anexos]="submissao.arquivos"
-          />
-        </div>
+        <jc-producao-submissao
+          [formato]="submissao.formato"
+          [conteudo]="submissao.conteudo"
+          [anexos]="submissao.arquivos"
+        />
       </article>
+    </li>
 
-      @if (submissao.feedback; as feedback) {
+    @if (submissao.feedback; as feedback) {
+      <li class="jc-conversa__fala jc-conversa__fala--resposta">
+        <span class="jc-conversa__avatar jc-conversa__avatar--professor" aria-hidden="true">
+          {{ iniciaisProfessor() }}
+        </span>
         <article
-          class="jc-conversa__fala jc-conversa__fala--professor"
-          [class.jc-conversa__fala--aprovado]="feedback.decisao === 'APROVADO'"
+          class="jc-conversa__balao jc-conversa__balao--revisao"
+          [class.jc-conversa__balao--aprovado]="feedback.decisao === 'APROVADO'"
         >
           <header class="jc-conversa__cabecalho">
-            <span class="jc-conversa__autor">{{ autorProfessor() }}</span>
+            <strong class="jc-conversa__autor">{{ autorProfessor() }}</strong>
             <jc-badge-estado
               [estado]="feedback.decisao === 'APROVADO' ? 'APROVADA' : 'REVISAO_NECESSARIA'"
             />
@@ -35,17 +46,17 @@
               {{ feedback.avaliadoEm | date: 'dd/MM/yyyy HH:mm' }}
             </span>
           </header>
-          <p class="jc-conversa__texto">
+          <p class="jc-conversa__parecer">
             {{ feedback.comentario ?? 'Aprovado sem comentários.' }}
           </p>
         </article>
-      } @else {
-        <p class="jc-conversa__aguardando">
-          <jc-icone nome="relogio" [tamanho]="16" />
-          {{ avisoSemParecer() }}
-        </p>
-      }
-    </li>
+      </li>
+    } @else {
+      <li class="jc-conversa__aguardando">
+        <jc-icone nome="relogio" [tamanho]="16" />
+        {{ avisoSemParecer() }}
+      </li>
+    }
   } @empty {
     <li class="jc-conversa__vazio">Nenhuma versão enviada ainda.</li>
   }

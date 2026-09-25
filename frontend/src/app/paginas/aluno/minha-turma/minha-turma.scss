@@ -1,4 +1,6 @@
-:host {
+/* O limite de largura fica no card, e nao no :host: no :host ele espremeria tambem o
+   cabecalho da tela, e o XP e o seletor de tema iriam parar no meio. */
+jc-cartao {
   display: block;
   max-width: 640px;
 }

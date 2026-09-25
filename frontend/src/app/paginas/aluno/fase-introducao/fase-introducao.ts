@@ -236,6 +236,17 @@ export class FaseIntroducao implements OnInit {
   }
 
 
+  /**
+   * Largura da barra de etapas aprovadas. E so a proporcao de dois numeros que ja vieram
+   * do backend (aprovadas e total): a regra de quais etapas contam continua la.
+   */
+  percentualAprovado(aprovadas: number, total: number): number {
+    if (total === 0) {
+      return 0;
+    }
+    return (aprovadas / total) * 100;
+  }
+
   private carregar(faseId: string): void {
     this.carregando.set(true);
     this.erro.set(null);

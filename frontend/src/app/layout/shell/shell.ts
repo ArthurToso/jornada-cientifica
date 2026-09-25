@@ -18,6 +18,7 @@ import {
 } from '@angular/router';
 
 import { Icone, NomeIcone } from '../../compartilhado/icone/icone';
+import { iniciaisDoNome } from '../../compartilhado/iniciais';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
@@ -117,26 +118,4 @@ export class Shell implements OnInit {
     this.gamificacao.limpar();
     this.router.navigate(['/login']);
   }
-}
-
-/**
- * Iniciais para o avatar. Nome de uma palavra so da uma letra; nome vazio da vazio.
- * Fica fora da classe porque nao depende de nada do componente — e o teste chama direto.
- */
-export function iniciaisDoNome(nome: string): string {
-  const palavras: string[] = [];
-  for (const parte of nome.trim().split(' ')) {
-    if (parte !== '') {
-      palavras.push(parte);
-    }
-  }
-  if (palavras.length === 0) {
-    return '';
-  }
-  const primeira = palavras[0].charAt(0);
-  if (palavras.length === 1) {
-    return primeira.toUpperCase();
-  }
-  const ultima = palavras[palavras.length - 1].charAt(0);
-  return (primeira + ultima).toUpperCase();
 }

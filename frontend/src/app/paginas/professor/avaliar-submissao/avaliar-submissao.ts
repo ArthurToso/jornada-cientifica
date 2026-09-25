@@ -13,6 +13,7 @@ import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
@@ -45,10 +46,14 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 })
 export class AvaliarSubmissao implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly avaliacoes = inject(AvaliacaoService);
 
   private submissaoId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly detalhe = signal<DetalheAvaliacao | null>(null);
   readonly comentario = signal('');

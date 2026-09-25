@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Botao } from '../../../compartilhado/botao/botao';
@@ -8,6 +8,7 @@ import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { AuthService } from '../../../nucleo/auth/auth-service';
 
 /**
  * Todas as versões enviadas na etapa, com data, situação e o feedback recebido.
@@ -29,11 +30,15 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 })
 export class HistoricoEtapa implements OnInit {
   private readonly rota = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly submissoes = inject(SubmissaoService);
 
   private faseId = '';
   private etapaId = '';
+
+  /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
+  readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
 
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
   readonly carregando = signal(true);

@@ -1,8 +1,3 @@
-.jc-passos {
-  display: block;
-  margin-bottom: var(--jc-esp-5);
-}
-
 .jc-colunas {
   display: flex;
   align-items: flex-start;
@@ -45,17 +40,15 @@
   list-style: none;
 }
 
-.jc-divisor {
-  margin: var(--jc-esp-5) 0 var(--jc-esp-4);
-  border: none;
-  border-top: 1px solid var(--jc-linha);
-}
-
+/* Rodape do card de orientacao: tempo estimado a esquerda, acoes a direita. */
 .jc-cartao-rodape {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--jc-esp-4);
+  margin-top: var(--jc-esp-5);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-cartao-rodape__acoes {
@@ -64,11 +57,19 @@
 }
 
 .jc-meta {
-  color: var(--jc-texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
 }
 
+/* --- etapas desta fase (canvas: uma linha por etapa, em chip) --- */
+
 .jc-etapas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -79,87 +80,130 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--jc-esp-4);
-  padding: var(--jc-esp-3) 0;
-  border-bottom: 1px solid var(--jc-linha);
-}
-
-.jc-etapas__item:last-child {
-  border-bottom: none;
+  padding: 14px 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-chip);
 }
 
 /* A etapa em que o aluno esta agora — a mesma que o botao de acao da fase abre. */
 .jc-etapas__item--atual {
-  border-left: 3px solid var(--jc-atual);
-  padding-left: var(--jc-esp-3);
+  border-color: var(--jc-atual);
 }
 
 .jc-etapas__item--bloqueada {
-  opacity: 0.55;
+  background-color: var(--jc-painel-fraco);
 }
 
 .jc-etapas__nome {
   margin: 0;
-  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto);
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-etapas__item--bloqueada .jc-etapas__nome {
+  color: var(--jc-texto-secundario);
 }
 
 .jc-etapas__marca {
   margin-left: var(--jc-esp-2);
-  color: var(--jc-destaque);
+  padding: 2px 8px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual-forte);
+  color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-medio);
-  text-transform: uppercase;
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-etapas__enunciado {
+  margin: var(--jc-esp-1) 0 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
 }
 
 .jc-etapas__acoes {
   display: flex;
   align-items: center;
-  gap: var(--jc-esp-3);
+  flex-shrink: 0;
+  gap: 10px;
 }
 
 .jc-etapas__bloqueio {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--jc-esp-1);
   color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
   white-space: nowrap;
 }
 
-.jc-etapas__enunciado {
-  margin: 0;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
-}
+/* --- recompensa da fase --- */
 
 .jc-recompensa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jc-esp-3);
   text-align: center;
 }
 
 .jc-recompensa__medalha {
-  width: 160px;
-  margin-bottom: var(--jc-esp-3);
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 24px var(--jc-atual-sombra));
 }
 
 .jc-recompensa__nome {
-  margin: 0 0 var(--jc-esp-2);
+  margin: 0;
   font-size: var(--jc-texto-lg);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-recompensa__texto {
-  margin: 0 0 var(--jc-esp-4);
+  margin: 0;
   color: var(--jc-texto-secundario);
   font-size: var(--jc-texto-md);
+  line-height: 1.5;
 }
 
 .jc-recompensa__xp {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
   margin: 0;
-  padding: var(--jc-esp-2) var(--jc-esp-5);
+  padding: 6px 12px;
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-recompensa);
   color: var(--jc-recompensa-texto);
+  font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-titulo);
 }
 
 .jc-recompensa__progresso {
-  margin: var(--jc-esp-3) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.jc-recompensa__barra {
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-barra-xp-fundo);
+}
+
+.jc-recompensa__preenchimento {
+  height: 100%;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual);
+}
+
+.jc-recompensa__contagem {
   color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  font-size: var(--jc-texto-sm);
 }

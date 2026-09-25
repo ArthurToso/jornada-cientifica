@@ -11,13 +11,11 @@
     [voltarRotulo]="rotuloDoVoltarDaEtapa()"
   />
 
-  <div class="jc-stepper-caixa">
-    <jc-stepper [passos]="passos()" />
-  </div>
+  <jc-stepper [passos]="passos()" />
 
   @if (historico().length > 0) {
     <jc-cartao rotulo="Conversa desta etapa" titulo="Suas entregas e os pareceres do professor">
-      <jc-conversa-etapa [submissoes]="conversa()" />
+      <jc-conversa-etapa [submissoes]="conversa()" [nomeAluno]="nomeDoUsuario()" />
     </jc-cartao>
   }
 

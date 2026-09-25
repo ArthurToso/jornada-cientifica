@@ -1,10 +1,20 @@
-/* Passos da etapa (design.md secao 8), medidas do canvas (TarefaArquivos). */
+/* Passos da etapa (design.md secao 8), medidas do canvas (TarefaArquivos). O painel
+   em volta e do proprio componente: toda tela que mostra os passos mostra o painel. */
+:host {
+  display: block;
+  margin-bottom: var(--jc-esp-5);
+}
+
 .jc-stepper {
+  padding: var(--jc-esp-4) 28px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: 18px;
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
   display: flex;
   align-items: center;
   gap: var(--jc-esp-4);
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
