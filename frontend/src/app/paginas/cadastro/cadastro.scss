@@ -1,155 +1,127 @@
 /*
- * Tela de cadastro (docs/prototipos/tela_cadastro.png): duas colunas de mesma largura,
- * a vitrine ilustrada a esquerda e o formulario a direita. Como a plataforma e
- * desktop-only (RNF12), o layout nao reorganiza em telas estreitas — a pagina rola.
+ * Cadastro (canvas "Cadastro"): duas colunas sobre o fundo cheio. A esquerda, sem
+ * painel, a marca, o caminho com as cinco medalhas e o convite; a direita, uma coluna
+ * de 560px com o formulario no card de acesso (.jc-acesso__cartao, styles.scss).
+ * Desktop-only (RNF12): o layout nao reorganiza em telas estreitas — a pagina rola.
  */
 .jc-cadastro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   min-height: 100vh;
 }
 
-/* --- Coluna da esquerda: ilustracao --- */
+/* --- Coluna da esquerda --- */
 
 .jc-cadastro__vitrine {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: var(--jc-esp-6);
-  padding: var(--jc-esp-7);
+  gap: var(--jc-esp-5);
+  min-width: 0;
+  padding: 0 64px;
 }
 
-.jc-cadastro__moldura {
-  width: 100%;
-  max-width: 420px;
-  padding: var(--jc-esp-4);
-  background-color: var(--jc-painel);
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-painel-sombra);
-}
-
+/*
+ * A arte do canvas tem 700x480. Em 1280px de largura sobra menos que isso para esta
+ * coluna, entao a caixa guarda a proporcao (aspect-ratio) e encolhe; as medalhas usam
+ * posicao e largura em porcentagem da caixa (cadastro.ts), e o SVG estica junto.
+ */
 .jc-cadastro__arte {
-  display: block;
+  position: relative;
   width: 100%;
+  max-width: 700px;
+  aspect-ratio: 700 / 480;
+}
+
+.jc-cadastro__caminho {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.jc-cadastro__trilha {
+  fill: none;
+  stroke: var(--jc-trilha-futura);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+}
+
+.jc-cadastro__orbita {
+  fill: none;
+  stroke: var(--jc-lateral-borda);
+  stroke-width: 1.5;
+}
+
+.jc-cadastro__medalha {
+  position: absolute;
   height: auto;
+  object-fit: contain;
 }
 
-/* Cores da ilustracao, por papel na arte (ver comentario no cadastro.html). */
-.jc-arte-tinta {
-  fill: var(--jc-texto-secundario);
-}
-
-.jc-arte-contorno {
-  stroke: var(--jc-texto-secundario);
-}
-
-.jc-arte-papel {
-  fill: var(--jc-folha);
-}
-
-.jc-arte-capa {
-  fill: var(--jc-atual);
-}
-
-.jc-arte-lente {
-  fill: var(--jc-info-fundo);
-}
-
-.jc-arte-detalhe {
-  fill: var(--jc-texto-suave);
+.jc-cadastro__convite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-2);
 }
 
 .jc-cadastro__legenda {
   margin: 0;
-  font-size: var(--jc-texto-2xl);
-  font-weight: var(--jc-peso-titulo);
-  line-height: var(--jc-altura-titulo);
   color: var(--jc-texto);
+  font-size: 40px;
+  font-weight: var(--jc-peso-titulo);
+  line-height: 1.1;
+}
+
+.jc-cadastro__sublegenda {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: 18px;
 }
 
 /* --- Coluna da direita: formulario --- */
 
 .jc-cadastro__painel {
   display: flex;
+  flex: 0 0 560px;
   align-items: center;
   justify-content: center;
-  padding: var(--jc-esp-7);
-  background-color: var(--jc-painel);
-  border-left: 1px solid var(--jc-painel-borda);
+  box-sizing: border-box;
+  padding: 40px;
 }
 
 .jc-cadastro__formulario {
-  width: 100%;
-  max-width: 448px;
+  gap: var(--jc-esp-4);
+  padding: 32px 36px;
 }
 
-.jc-cadastro__titulo {
-  margin: 0;
-  font-size: var(--jc-texto-2xl);
-  color: var(--jc-texto);
-}
-
-.jc-cadastro__subtitulo {
-  margin: var(--jc-esp-2) 0 var(--jc-esp-6);
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-base);
-}
-
-/* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
+/* Erro de um campo especifico: sobe para junto do campo, logo abaixo dele. */
 .jc-cadastro__erro-campo {
-  margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
+  margin: -8px 0 0;
   color: var(--jc-erro-texto);
-  font-size: var(--jc-texto-md);
-}
-
-/* Erro da chamada inteira (e-mail em uso, API fora do ar). */
-.jc-cadastro__erro {
-  margin-bottom: var(--jc-esp-4);
-}
-
-.jc-cadastro__acao {
-  margin-top: var(--jc-esp-5);
-}
-
-.jc-cadastro__rodape {
-  margin: var(--jc-esp-5) 0 0;
-  text-align: center;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-base);
-}
-
-.jc-cadastro__rodape a {
+  font-size: var(--jc-texto-sm);
   font-weight: var(--jc-peso-semi);
 }
 
 .jc-cadastro__apoio {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--jc-esp-3);
-  margin-top: var(--jc-esp-6);
-  padding-top: var(--jc-esp-5);
+  justify-content: center;
+  gap: 14px;
+  padding-top: var(--jc-esp-3);
   border-top: 1px solid var(--jc-linha);
+  color: var(--jc-texto-suave);
 }
 
-.jc-cadastro__apoio .jc-rotulo {
-  margin: 0;
+.jc-cadastro__apoio-rotulo {
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
 }
 
 .jc-cadastro__apoio-marcas {
   display: flex;
-  gap: var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
-}
-
-.jc-cadastro__apoio-marcas svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  gap: var(--jc-esp-3);
 }

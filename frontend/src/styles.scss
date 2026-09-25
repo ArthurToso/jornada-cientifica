@@ -216,6 +216,94 @@ a:hover {
   font-weight: var(--jc-peso-forte);
 }
 
+/*
+ * Telas de acesso (login, cadastro, sem turma), design.md secao 6: sem shell, card
+ * sobre o fundo cheio, seletor de tema no canto. Classes globais porque as tres telas
+ * dividem a mesma moldura, marca e tipografia do card (medidas do canvas).
+ */
+.jc-acesso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: var(--jc-esp-6);
+}
+
+.jc-acesso__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 460px;
+  box-sizing: border-box;
+  padding: 36px 36px 32px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-xl);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+/* Os campos ja trazem margem de baixo; dentro do card quem espaca e o gap. */
+.jc-acesso__cartao jc-campo-linha,
+.jc-acesso__cartao jc-campo-senha {
+  margin-bottom: 0;
+}
+
+.jc-marca-acesso {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+}
+
+.jc-marca-acesso__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual);
+  box-shadow: var(--jc-atual-brilho);
+  color: var(--jc-texto-sobre-atual);
+}
+
+.jc-marca-acesso__nome {
+  color: var(--jc-texto);
+  font-size: 22px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-acesso__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jc-acesso__titulo {
+  margin: 0;
+  font-size: 30px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-acesso__subtitulo {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+}
+
+.jc-acesso__rodape {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+  text-align: center;
+}
+
+.jc-acesso__rodape a {
+  font-weight: var(--jc-peso-forte);
+}
+
 /* Seletor de tema nas telas sem shell (login, cadastro, sem turma): canto superior
    direito, por cima do conteudo (design.md secao 6). Fixed, e nao absolute, para nao
    depender de cada tela ter um ancestral com position. */

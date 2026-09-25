@@ -256,8 +256,16 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
   dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
   330 px.
-- **Telas sem shell** (login, cadastro, sem turma): card centralizado sobre o fundo cheio,
-  seletor de tema no canto superior direito.
+- **Telas sem shell** (login, cadastro, sem turma): sobre o fundo cheio, seletor de tema
+  no canto superior direito. Moldura, card (460 px, raio 24), marca (círculo turquesa
+  de 44 px + nome) e títulos (30 px 900) são as classes globais `.jc-acesso*`.
+  - **Login:** card centralizado, com a fileira das cinco medalhas acima e "Do título ao
+    artigo completo, uma fase por vez." abaixo.
+  - **Sem turma:** card de 620 px centralizado, ícone de formatura num círculo de 96 px.
+  - **Cadastro:** duas colunas, como no canvas (decisão de 25/09/2026). À esquerda, sem
+    painel, a marca, o caminho tracejado com as cinco medalhas em arco (arte de
+    700×480 que encolhe pela proporção) e "Explore o Conhecimento"; à direita, coluna
+    de 560 px com o formulário no card.
 
 ---
 
@@ -317,6 +325,9 @@ botão do formato já aplicado fica em `--jc-primaria`.
   (check verde, cadeado, cadeado roxo na Fase 5). A fase atual tem anel e brilho
   turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
   do banco (RNF14) — nunca fixas no código.
+- **Imagens das medalhas:** as do canvas, com fundo transparente, 256 px e ~110 KB cada
+  (as anteriores tinham fundo branco e ~1,2 MB). Nas telas públicas (login, cadastro)
+  as cinco aparecem como decoração, sem vir do banco, porque ainda não há sessão.
 - **Cards da trilha:** concluída (check verde + selo roxo "Emblema" + Revisitar),
   atual (destacado, selos das etapas, XP, botão principal), bloqueada (tracejado),
   Fase 5 (card roxo profundo "Boss Fight").

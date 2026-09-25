@@ -1,30 +1,43 @@
-<main class="jc-pagina">
+<main class="jc-acesso">
   <jc-seletor-tema class="jc-canto-tema" />
 
-  <section class="jc-painel">
-    <p class="jc-marca">Jornada Científica</p>
+  <section class="jc-acesso__cartao jc-sem-turma">
+    <div class="jc-marca-acesso">
+      <span class="jc-marca-acesso__icone" aria-hidden="true">
+        <jc-icone nome="livro" [tamanho]="22" />
+      </span>
+      <span class="jc-marca-acesso__nome">Jornada Científica</span>
+    </div>
 
-    <div class="jc-icone" aria-hidden="true"><jc-icone nome="formatura" [tamanho]="48" /></div>
+    <div class="jc-sem-turma__icone" aria-hidden="true">
+      <jc-icone nome="formatura" [tamanho]="44" />
+    </div>
 
-    <h1 class="jc-titulo">Falta você entrar em uma turma</h1>
+    <h1 class="jc-acesso__titulo">Falta você entrar em uma turma</h1>
 
-    <p class="jc-texto">
+    <p class="jc-sem-turma__texto">
       Sua conta está criada{{ usuario() ? ', ' + usuario()!.nomeCompleto : '' }}, mas a
       jornada só começa depois que um professor matricula você.
     </p>
 
-    <p class="jc-texto jc-texto--calma">
+    <p class="jc-sem-turma__texto jc-sem-turma__texto--calma">
       É a turma que define quem lê e avalia o que você escreve — por isso não dá para
       seguir sem uma. Procure seu professor e informe o e-mail do seu cadastro:
     </p>
 
     @if (usuario(); as eu) {
-      <p class="jc-email">{{ eu.emailInstitucional }}</p>
+      <p class="jc-sem-turma__email">{{ eu.emailInstitucional }}</p>
     }
 
-    <div class="jc-acoes">
-      <jc-botao (acionado)="tentarDeNovo()">Já fui matriculado, entrar</jc-botao>
-      <jc-botao variante="texto" (acionado)="sair()">Sair</jc-botao>
+    <div class="jc-sem-turma__acoes">
+      <jc-botao (acionado)="tentarDeNovo()">
+        Já fui matriculado, entrar
+        <jc-icone nome="seta-direita" [tamanho]="18" />
+      </jc-botao>
+      <jc-botao variante="texto" (acionado)="sair()">
+        <jc-icone nome="sair" [tamanho]="16" />
+        Sair
+      </jc-botao>
     </div>
   </section>
 </main>
