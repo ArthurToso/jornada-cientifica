@@ -21,9 +21,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * O catalogo semeado da Fase 3 (JC0037): a etapa Metodologia nasce com o formato e os
- * limites decididos na orientacao, e rodar o seed de novo nao a duplica — o seed roda a
- * cada subida do backend no perfil local.
+ * O catalogo semeado das Fases 3 e 4 (JC0037, JC0038): as etapas Metodologia e
+ * Resultados nascem com o formato e os limites decididos na orientacao, e rodar o seed de
+ * novo nao as duplica — o seed roda a cada subida do backend no perfil local.
  */
 class SeedCatalogoLocalTest {
 
@@ -39,13 +39,17 @@ class SeedCatalogoLocalTest {
 
         seed.run(new DefaultApplicationArguments());
 
-        Etapa metodologia = etapaSalvaNaFase(fase3.getId());
-        assertThat(metodologia.getNome()).isEqualTo("Metodologia");
-        assertThat(metodologia.getOrdem()).isEqualTo(1);
-        assertThat(metodologia.getTipoProducao()).isEqualTo(TipoProducao.TEXTO_RICO);
-        assertThat(metodologia.getTamanhoMinimo()).isEqualTo(1500);
-        assertThat(metodologia.getTamanhoMaximo()).isEqualTo(10000);
-        assertThat(metodologia.getDicas()).isNull();
+        conferirEtapaDeTextoRicoUnica(etapaSalvaNaFase(fase3.getId()), "Metodologia");
+    }
+
+    @Test
+    void deveCriarAEtapaResultadosNaFase4() {
+        Fase fase4 = faseComOrdem(4);
+        prepararCatalogoSemEtapas(fase4);
+
+        seed.run(new DefaultApplicationArguments());
+
+        conferirEtapaDeTextoRicoUnica(etapaSalvaNaFase(fase4.getId()), "Resultados");
     }
 
     @Test
@@ -61,17 +65,40 @@ class SeedCatalogoLocalTest {
         assertThat(etapasSalvasNaFase(fase3.getId())).isEmpty();
     }
 
-    /** Toda fase "ja existe" (a da ordem 3 e a do teste) e nenhuma tem etapa ainda. */
-    private void prepararCatalogoSemEtapas(Fase fase3) {
+    @Test
+    void naoDeveDuplicarOsResultadosQuandoOSeedRodaDeNovo() {
+        Fase fase4 = faseComOrdem(4);
+        prepararCatalogoSemEtapas(fase4);
+        Etapa jaExistente = new Etapa(
+                fase4.getId(), 1, "Resultados", "Enunciado.", null, TipoProducao.TEXTO_RICO, 1500, 10000, 60);
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase4.getId())).thenReturn(List.of(jaExistente));
+
+        seed.run(new DefaultApplicationArguments());
+
+        assertThat(etapasSalvasNaFase(fase4.getId())).isEmpty();
+    }
+
+    /** Toda fase "ja existe" (a do teste e as outras) e nenhuma tem etapa ainda. */
+    private void prepararCatalogoSemEtapas(Fase faseDoTeste) {
         when(faseRepository.findByOrdem(anyInt())).thenAnswer(chamada -> {
             int ordem = chamada.getArgument(0);
-            if (ordem == 3) {
-                return Optional.of(fase3);
+            if (ordem == faseDoTeste.getOrdem()) {
+                return Optional.of(faseDoTeste);
             }
             return Optional.of(faseComOrdem(ordem));
         });
         when(etapaRepository.findByFaseIdOrderByOrdem(any(UUID.class))).thenReturn(List.of());
         when(etapaRepository.save(any(Etapa.class))).thenAnswer(chamada -> chamada.getArgument(0));
+    }
+
+    /** Formato decidido na orientacao de 21/09/2026 para as fases 3 e 4. */
+    private void conferirEtapaDeTextoRicoUnica(Etapa etapa, String nome) {
+        assertThat(etapa.getNome()).isEqualTo(nome);
+        assertThat(etapa.getOrdem()).isEqualTo(1);
+        assertThat(etapa.getTipoProducao()).isEqualTo(TipoProducao.TEXTO_RICO);
+        assertThat(etapa.getTamanhoMinimo()).isEqualTo(1500);
+        assertThat(etapa.getTamanhoMaximo()).isEqualTo(10000);
+        assertThat(etapa.getDicas()).isNull();
     }
 
     private Fase faseComOrdem(int ordem) {

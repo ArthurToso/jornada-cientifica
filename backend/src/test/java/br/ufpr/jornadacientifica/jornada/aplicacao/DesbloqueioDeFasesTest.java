@@ -92,7 +92,7 @@ class DesbloqueioDeFasesTest {
     }
 
     /**
-     * Fase ainda sem etapa cadastrada (hoje, as fases 4 e 5). Sem esta guarda, a Fase 4 abriria
+     * Fase ainda sem etapa cadastrada (hoje, a Fase 5). Sem esta guarda, a Fase 4 abriria
      * sozinha atras de uma Fase 3 que ninguem tem como concluir.
      */
     @Test
