@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AvisoRevisita } from '../../../compartilhado/aviso-revisita/aviso-revisita';
-import { BadgeEstado } from '../../../compartilhado/badge-estado/badge-estado';
+import { BadgeEstado, rotuloDoEstado } from '../../../compartilhado/badge-estado/badge-estado';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
@@ -150,14 +150,32 @@ export class FaseIntroducao implements OnInit {
     return etapa.id === this.etapaPrincipal()?.id;
   }
 
+  readonly rotuloDoEstado = rotuloDoEstado;
+
+  /**
+   * A etapa imediatamente antes desta na lista, que ja vem ordenada. Serve so para a
+   * tela EXPLICAR um bloqueio ("abre após a aprovação de X"): quem decide se a etapa
+   * esta liberada e o backend, pela flag desbloqueada (SequenciaDeEtapas, JC0089).
+   */
+  etapaAnterior(etapa: EtapaNaFase): EtapaNaFase | null {
+    const fase = this.fase();
+    if (fase === null) {
+      return null;
+    }
+    const posicao = fase.etapas.findIndex((candidata) => candidata.id === etapa.id);
+    if (posicao <= 0) {
+      return null;
+    }
+    return fase.etapas[posicao - 1];
+  }
+
   /**
    * Abre uma etapa direto pela lista, sem passar pelo botao principal da fase.
    *
-   * Existe porque a etapa seguinte libera assim que a anterior e ENVIADA, e nao quando
-   * e aprovada: enquanto a anterior espera o parecer do professor, ela continua sendo a
-   * etapa atual e o botao principal aponta para ela. Sem esta porta, o aluno veria a
-   * proxima producao liberada na lista e nao teria como entrar nela — que e justamente
-   * a espera que a regra de liberacao quis evitar.
+   * Desde a JC0089 a etapa seguinte so libera quando a anterior foi aprovada, entao na
+   * maioria das vezes a etapa liberada e a propria etapa atual. A porta continua para
+   * dois casos: rever uma etapa ja entregue ("Ver") e a etapa que o aluno ja tinha
+   * comecado pela regra antiga, que segue liberada mesmo com a anterior em analise.
    */
   abrirEtapa(etapa: EtapaNaFase): void {
     const fase = this.fase();

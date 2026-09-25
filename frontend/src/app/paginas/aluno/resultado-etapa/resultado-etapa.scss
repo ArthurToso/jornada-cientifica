@@ -33,6 +33,14 @@
   font-size: var(--jc-texto-md);
 }
 
+/* O aviso da proxima etapa fechada: texto a esquerda, como todo jc-aviso, mesmo com o
+   resto do cartao centrado. */
+.jc-aguardando__proxima {
+  display: block;
+  margin: var(--jc-esp-4) 0 0;
+  text-align: left;
+}
+
 /* --- aprovado --- */
 /* Medidas do canvas (ResultadoEtapa): tudo centrado, selo no topo, medalha grande. */
 .jc-aprovado {

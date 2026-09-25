@@ -216,9 +216,27 @@ class ProgressoEtapaServiceTest {
         verify(progressoEtapaRepository, never()).save(any(ProgressoEtapa.class));
     }
 
+    /**
+     * JC0089: enviar a primeira nao basta. Com ela esperando o professor, o envio da
+     * segunda e recusado com 409, e a mensagem diz o que o aluno precisa esperar.
+     */
     @Test
-    void deveAceitarEnvioNaSegundaEtapaAssimQueAPrimeiraFoiEnviada() {
+    void deveRecusarEnvioNaSegundaEtapaComAPrimeiraAindaEmAnalise() {
         ProgressoEtapa progressoDaPrimeira = progressoEmAnalise(primeiraEtapa);
+        registrar(progressoDaPrimeira, primeiraEtapa);
+
+        assertThatThrownBy(() -> progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId()))
+                .isInstanceOf(ConflitoDeEstadoException.class)
+                .hasFieldOrPropertyWithValue("codigo", "ETAPA_BLOQUEADA")
+                .hasMessageContaining("aguarde a aprovacao da etapa anterior");
+
+        verify(progressoEtapaRepository, never()).save(any(ProgressoEtapa.class));
+    }
+
+    @Test
+    void deveAceitarEnvioNaSegundaEtapaDepoisQueAPrimeiraFoiAprovada() {
+        ProgressoEtapa progressoDaPrimeira = progressoEmAnalise(primeiraEtapa);
+        progressoDaPrimeira.aprovar();
         registrar(progressoDaPrimeira, primeiraEtapa);
 
         progressoEtapaService.registrarEnvio(jornadaId, segundaEtapa.getId());

@@ -126,20 +126,10 @@ export class ResultadoEtapa implements OnInit {
   });
 
   /**
-   * Enquanto esta etapa espera o professor (EM_ANALISE), a producao seguinte da fase,
-   * se o aluno ja pode trabalhar nela. Null quando nao ha o que oferecer.
-   *
-   * Por que nao reaproveitar proximaEtapa: aquela segue etapaAtualId, que so anda com
-   * APROVACAO — e com esta etapa em analise ela continua sendo a atual. Mas a etapa
-   * seguinte libera no ENVIO (SequenciaDeEtapas), e sem esta porta o aluno acabaria de
-   * enviar e so veria "Voltar ao inicio", tendo a proxima producao liberada.
-   *
-   * A tela nao decide se a seguinte esta liberada: le a flag desbloqueada que veio do
-   * backend. O que ela faz e so escolher a vizinha na lista, que ja vem ordenada.
-   * Etapa seguinte ja entregue (EM_ANALISE ou APROVADA) nao entra: ali nao ha o que
-   * continuar, e o caminho para ve-la e a lista da fase.
+   * A etapa seguinte a esta na lista da fase, que ja vem ordenada. Null quando esta e a
+   * ultima. A tela so escolhe a vizinha; se ela esta liberada, quem diz e o backend.
    */
-  readonly etapaSeguinteLiberada = computed<EtapaNaFase | null>(() => {
+  private readonly etapaSeguinte = computed<EtapaNaFase | null>(() => {
     const fase = this.fase();
     const atual = this.etapa();
     if (fase === null || atual === null) {
@@ -149,8 +139,37 @@ export class ResultadoEtapa implements OnInit {
     if (posicao === -1 || posicao === fase.etapas.length - 1) {
       return null;
     }
-    const seguinte = fase.etapas[posicao + 1];
-    if (!seguinte.desbloqueada) {
+    return fase.etapas[posicao + 1];
+  });
+
+  /**
+   * Enquanto esta etapa espera o professor, a seguinte ainda fechada: a tela avisa que
+   * ela abre depois da aprovacao (JC0089). Null quando nao ha seguinte ou quando ela ja
+   * esta liberada.
+   */
+  readonly etapaSeguinteAguardandoAprovacao = computed<EtapaNaFase | null>(() => {
+    const seguinte = this.etapaSeguinte();
+    if (seguinte === null || seguinte.desbloqueada) {
+      return null;
+    }
+    return seguinte;
+  });
+
+  /**
+   * Enquanto esta etapa espera o professor (EM_ANALISE), a producao seguinte da fase,
+   * se o aluno ja pode trabalhar nela. Null quando nao ha o que oferecer.
+   *
+   * Desde a JC0089 a seguinte so libera com esta aprovada, entao aqui, com esta em
+   * analise, ela quase nunca aparece. O caso que sobra e o de quem ja tinha comecado a
+   * seguinte pela regra antiga: ela continua liberada, e sem esta porta o aluno acabaria
+   * de enviar e so veria "Voltar ao inicio".
+   *
+   * Etapa seguinte ja entregue (EM_ANALISE ou APROVADA) nao entra: ali nao ha o que
+   * continuar, e o caminho para ve-la e a lista da fase.
+   */
+  readonly etapaSeguinteLiberada = computed<EtapaNaFase | null>(() => {
+    const seguinte = this.etapaSeguinte();
+    if (seguinte === null || !seguinte.desbloqueada) {
       return null;
     }
     if (seguinte.estado === 'EM_ANALISE' || seguinte.estado === 'APROVADA') {

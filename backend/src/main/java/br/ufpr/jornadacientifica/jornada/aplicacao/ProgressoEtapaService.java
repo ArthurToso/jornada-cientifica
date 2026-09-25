@@ -138,7 +138,7 @@ public class ProgressoEtapaService {
         if (!sequencia.liberada(etapaId)) {
             throw new ConflitoDeEstadoException(
                     "A etapa \"" + etapa.getNome()
-                            + "\" ainda nao foi liberada: envie a producao da etapa anterior primeiro.",
+                            + "\" ainda nao foi liberada: aguarde a aprovacao da etapa anterior.",
                     "ETAPA_BLOQUEADA");
         }
     }

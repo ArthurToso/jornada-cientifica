@@ -43,6 +43,13 @@
             </blockquote>
           }
 
+          @if (etapaSeguinteAguardandoAprovacao(); as seguinte) {
+            <jc-aviso class="jc-aguardando__proxima" icone="cadeado">
+              A próxima etapa, <strong>{{ seguinte.nome }}</strong>, abre depois que o professor
+              aprovar esta.
+            </jc-aviso>
+          }
+
           <div class="jc-acoes">
             <!-- <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao> -->
             @if (etapaSeguinteLiberada(); as seguinte) {

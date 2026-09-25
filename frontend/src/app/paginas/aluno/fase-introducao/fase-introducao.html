@@ -89,6 +89,14 @@
                   }
                 </p>
                 <p class="jc-etapas__enunciado">{{ etapa.enunciado }}</p>
+                @if (!etapa.desbloqueada) {
+                  @if (etapaAnterior(etapa); as anterior) {
+                    <p class="jc-etapas__dependencia">
+                      Abre após a aprovação de <strong>{{ anterior.nome }}</strong> ·
+                      {{ rotuloDoEstado(anterior.estado) }}
+                    </p>
+                  }
+                }
               </div>
               @if (etapa.desbloqueada) {
                 <div class="jc-etapas__acoes">
@@ -98,7 +106,7 @@
                   </jc-botao>
                 </div>
               } @else {
-                <span class="jc-etapas__bloqueio" title="Entregue a etapa anterior para liberar esta.">
+                <span class="jc-etapas__bloqueio">
                   <jc-icone nome="cadeado" [tamanho]="16" /> Bloqueada
                 </span>
               }
