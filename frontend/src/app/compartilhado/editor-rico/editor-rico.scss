@@ -17,7 +17,7 @@
    com o resto do sistema em vez de reescrever o tema inteiro. */
 :host ::ng-deep .ql-toolbar.ql-snow,
 :host ::ng-deep .ql-container.ql-snow {
-  border-color: var(--jc-borda);
+  border-color: var(--jc-painel-borda);
 }
 
 :host ::ng-deep .ql-toolbar.ql-snow {
@@ -40,7 +40,7 @@
 :host ::ng-deep .ql-editor blockquote {
   margin: var(--jc-esp-2) 0;
   padding-left: var(--jc-esp-3);
-  border-left: 3px solid var(--jc-borda);
+  border-left: 3px solid var(--jc-linha);
   color: var(--jc-texto-secundario);
 }
 
@@ -51,7 +51,7 @@
 }
 
 .jc-editor__contador--fora {
-  color: var(--jc-vermelho-500, #d33);
+  color: var(--jc-erro-texto);
 }
 
 .jc-editor__aviso {

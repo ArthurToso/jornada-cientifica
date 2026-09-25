@@ -1,74 +1,253 @@
 /*
- * Tokens visuais extraidos dos prototipos do Figma
- * (docs/prototipos/30-fase1-introducao.png, 32-fase1-escrita.png, 33-fase1-feedback.png).
+ * Tokens visuais da plataforma. Contrato: docs/design.md, secao 3 (JC0078).
  *
  * Sao custom properties CSS (nao variaveis Sass) de proposito: o estilo de cada
  * componente standalone e compilado isolado, entao uma variavel Sass exigiria um
- * @use em todo arquivo. Custom property declarada no :root vale no documento inteiro.
+ * @use em todo arquivo. Custom property declarada no :root vale no documento inteiro
+ * — e, diferente da variavel Sass, pode mudar em tempo de execucao, que e o que
+ * permite trocar o tema so trocando o atributo data-tema do <html>.
+ *
+ * Organizacao:
+ * 1) Escala: cores por nome. So existem para os tokens de funcao tirarem o valor
+ *    delas. Nenhum componente usa um token da escala direto.
+ * 2) Tokens de funcao que mudam com o tema (design.md 3.1): um bloco por tema.
+ * 3) Tokens fixos, iguais nos dois temas (design.md 3.2), e os que nao sao cor.
+ *
+ * Nenhuma cor hexadecimal fora deste arquivo. Mudou um valor aqui? Mude a linha do
+ * design.md no mesmo commit (secao 12 dele).
  */
+
+/* --- 1) Escala --- */
 :root {
-  /* --- Cor: marca --- */
-  --jc-azul-900: #1e3a8a; /* botao de acao principal, titulo da marca */
-  --jc-azul-700: #1d4ed8; /* primaria: item de menu ativo, links, destaques */
-  --jc-azul-500: #3b82f6; /* hover e barra de progresso */
-  --jc-azul-100: #e8eefc; /* fundo de citacao (texto submetido) */
-  --jc-azul-050: #eef3ff; /* chip "Modulo 1", rodape de card */
+  --jc-escala-marinho-950: #050a1c;
+  --jc-escala-marinho-900: #0b1533;
+  --jc-escala-marinho-700: #22346a;
+  --jc-escala-marinho-600: #3b4f86;
+  --jc-escala-lavanda-200: #c7d3f2;
+  --jc-escala-lavanda-300: #a9b8dd;
 
-  /* --- Cor: superficie --- */
-  --jc-fundo: #f5f7ff; /* fundo da area de conteudo */
-  --jc-superficie: #ffffff; /* card, painel */
-  --jc-lateral: #fdfdff; /* menu lateral */
-  --jc-borda: #e5e9f5; /* borda de card, divisor */
-  --jc-borda-forte: #cbd5e1; /* borda de campo de texto */
+  --jc-escala-azul-800: #1e3a8a;
+  --jc-escala-azul-700: #1d4ed8;
+  --jc-escala-azul-300: #93c5fd;
+  --jc-escala-azul-200: #bfdbfe;
 
-  /* --- Cor: texto --- */
-  --jc-texto: #0f172a;
-  --jc-texto-secundario: #475569;
-  --jc-texto-suave: #94a3b8;
-  --jc-texto-invertido: #ffffff;
+  --jc-escala-turquesa-700: #0f766e;
+  --jc-escala-turquesa-600: #0d9488;
+  --jc-escala-turquesa-500: #14b8a6;
+  --jc-escala-turquesa-300: #5eead4;
 
-  /* --- Cor: estado --- */
-  --jc-sucesso: #16a34a;
-  --jc-sucesso-fundo: #e8f6ee;
-  --jc-alerta: #b45309;
-  --jc-alerta-fundo: #fef6e0;
-  --jc-erro: #dc2626;
-  --jc-erro-fundo: #fef2f2;
-  --jc-neutro-fundo: #f1f5f9;
+  --jc-escala-laranja-400: #fb923c;
+  --jc-escala-laranja-700: #c2410c;
 
-  /* --- Cor: gamificacao --- */
-  --jc-xp: #f5b301; /* pilula de XP, estrela */
-  --jc-xp-texto: #7c4a03;
+  --jc-escala-amarelo-400: #facc15;
+  --jc-escala-amarelo-300: #fde047;
+  --jc-escala-amarelo-800: #854d0e;
+  --jc-escala-amarelo-950: #422006;
 
-  /* --- Tipografia --- */
-  --jc-fonte: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --jc-escala-roxo-950: #2e1065;
+  --jc-escala-roxo-700: #6d28d9;
+  --jc-escala-roxo-600: #7c3aed;
 
-  --jc-texto-xs: 12px; /* contador de caracteres, rotulo de secao */
-  --jc-texto-sm: 13px; /* meta do menu lateral */
-  --jc-texto-md: 14px; /* rotulo de stepper, corpo pequeno */
-  --jc-texto-base: 16px; /* corpo, item de menu */
+  --jc-escala-verde-600: #16a34a;
+  --jc-escala-verde-300: #86efac;
+  --jc-escala-verde-100: #dcfce7;
+  --jc-escala-verde-900: #14532d;
+
+  --jc-escala-ambar-600: #d97706;
+  --jc-escala-ambar-300: #fcd34d;
+  --jc-escala-ambar-100: #fef3c7;
+  --jc-escala-ambar-900: #78350f;
+
+  --jc-escala-vermelho-600: #dc2626;
+  --jc-escala-vermelho-300: #fca5a5;
+  --jc-escala-vermelho-100: #fee2e2;
+  --jc-escala-vermelho-800: #991b1b;
+
+  --jc-escala-ardosia-800: #1e293b;
+  --jc-escala-ardosia-700: #334155;
+  --jc-escala-ardosia-600: #475569;
+  --jc-escala-ardosia-500: #64748b;
+  --jc-escala-ardosia-400: #94a3b8;
+  --jc-escala-ardosia-300: #cbd5e1;
+  --jc-escala-ardosia-200: #e2e8f0;
+  --jc-escala-gelo-200: #d6e2f3;
+  --jc-escala-gelo-100: #eef2fa;
+  --jc-escala-gelo-050: #f5f7fc;
+  --jc-escala-branco: #ffffff;
+}
+
+/*
+ * --- 2a) Modo escuro (padrao) ---
+ * O seletor inclui o :root puro: se o <html> ainda nao tem data-tema (o JavaScript nao
+ * rodou), a tela ja nasce escura. :root[data-tema='claro'] tem especificidade maior que
+ * :root, entao o bloco do claro vence quando o atributo existe.
+ */
+:root,
+:root[data-tema='escuro'] {
+  --jc-fundo: var(--jc-escala-marinho-950);
+  --jc-texto: var(--jc-escala-branco);
+  --jc-texto-secundario: var(--jc-escala-lavanda-200);
+  --jc-texto-suave: var(--jc-escala-lavanda-300);
+  --jc-destaque: var(--jc-escala-turquesa-300);
+  --jc-link: var(--jc-escala-azul-300);
+
+  --jc-painel: rgba(17, 29, 64, 0.9);
+  --jc-painel-borda: var(--jc-escala-marinho-700);
+  --jc-painel-sombra: none;
+  --jc-painel-fraco: rgba(10, 18, 44, 0.78);
+  --jc-painel-fraco-borda: #2a3d73;
+
+  --jc-lateral: rgba(18, 32, 74, 0.78);
+  --jc-lateral-borda: rgba(94, 234, 212, 0.18);
+  --jc-menu-texto: var(--jc-escala-lavanda-200);
+
+  --jc-chip: #1b2a55;
+  --jc-chip-texto: var(--jc-escala-lavanda-200);
+  --jc-linha: var(--jc-escala-marinho-700);
+
+  --jc-campo: #0b1532;
+  --jc-campo-borda: var(--jc-escala-marinho-600);
+  --jc-campo-texto: var(--jc-escala-branco);
+  --jc-campo-placeholder: #8391b5;
+
+  --jc-folha: #e9eef8;
+  --jc-folha-texto: var(--jc-escala-ardosia-800);
+  --jc-folha-borda: rgba(94, 234, 212, 0.55);
+  --jc-folha-brilho: 0 0 28px rgba(94, 234, 212, 0.18);
+  --jc-folha-barra: #13224a;
+  --jc-folha-barra-texto: var(--jc-escala-lavanda-200);
+
+  --jc-sucesso-fundo: rgba(22, 163, 74, 0.2);
+  --jc-sucesso-texto: var(--jc-escala-verde-300);
+  --jc-alerta-fundo: rgba(217, 119, 6, 0.18);
+  --jc-alerta-texto: var(--jc-escala-ambar-300);
+  --jc-erro-fundo: rgba(220, 38, 38, 0.18);
+  --jc-erro-texto: var(--jc-escala-vermelho-300);
+  --jc-info-fundo: rgba(29, 78, 216, 0.22);
+  --jc-info-texto: var(--jc-escala-azul-200);
+
+  --jc-botao-sec-borda: var(--jc-escala-marinho-600);
+  --jc-botao-sec-texto: var(--jc-escala-azul-300);
+  --jc-botao-sec-fundo: transparent;
+
+  --jc-bloqueio-fundo: #1b2a55;
+  --jc-bloqueio-texto: var(--jc-escala-lavanda-300);
+
+  --jc-trilha-feita: var(--jc-escala-turquesa-300);
+  --jc-trilha-futura: #5b6fa8;
+
+  --jc-xp-texto: var(--jc-escala-amarelo-300);
+  --jc-veu: rgba(3, 6, 18, 0.72);
+}
+
+/* --- 2b) Modo claro --- */
+:root[data-tema='claro'] {
+  --jc-fundo: linear-gradient(160deg, #f4f8ff, #e8f1ff 45%, #fff3dc);
+  --jc-texto: var(--jc-escala-marinho-900);
+  --jc-texto-secundario: var(--jc-escala-ardosia-700);
+  --jc-texto-suave: var(--jc-escala-ardosia-600);
+  --jc-destaque: var(--jc-escala-turquesa-700);
+  --jc-link: var(--jc-escala-azul-700);
+
+  --jc-painel: var(--jc-escala-branco);
+  --jc-painel-borda: var(--jc-escala-gelo-200);
+  --jc-painel-sombra: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --jc-painel-fraco: rgba(255, 255, 255, 0.65);
+  --jc-painel-fraco-borda: var(--jc-escala-ardosia-300);
+
+  --jc-lateral: rgba(255, 255, 255, 0.8);
+  --jc-lateral-borda: var(--jc-escala-gelo-200);
+  --jc-menu-texto: var(--jc-escala-ardosia-700);
+
+  --jc-chip: var(--jc-escala-gelo-100);
+  --jc-chip-texto: var(--jc-escala-ardosia-600);
+  --jc-linha: var(--jc-escala-ardosia-200);
+
+  --jc-campo: var(--jc-escala-branco);
+  --jc-campo-borda: var(--jc-escala-ardosia-300);
+  --jc-campo-texto: var(--jc-escala-marinho-900);
+  --jc-campo-placeholder: var(--jc-escala-ardosia-500);
+
+  --jc-folha: var(--jc-escala-branco);
+  --jc-folha-texto: var(--jc-escala-ardosia-800);
+  --jc-folha-borda: var(--jc-escala-ardosia-300);
+  --jc-folha-brilho: none;
+  --jc-folha-barra: var(--jc-escala-gelo-050);
+  --jc-folha-barra-texto: var(--jc-escala-ardosia-700);
+
+  --jc-sucesso-fundo: var(--jc-escala-verde-100);
+  --jc-sucesso-texto: var(--jc-escala-verde-900);
+  --jc-alerta-fundo: var(--jc-escala-ambar-100);
+  --jc-alerta-texto: var(--jc-escala-ambar-900);
+  --jc-erro-fundo: var(--jc-escala-vermelho-100);
+  --jc-erro-texto: var(--jc-escala-vermelho-800);
+  --jc-info-fundo: #eaf1ff;
+  --jc-info-texto: var(--jc-escala-azul-800);
+
+  --jc-botao-sec-borda: #bfd0ea;
+  --jc-botao-sec-texto: var(--jc-escala-azul-700);
+  --jc-botao-sec-fundo: var(--jc-escala-branco);
+
+  --jc-bloqueio-fundo: var(--jc-escala-ardosia-200);
+  --jc-bloqueio-texto: var(--jc-escala-ardosia-500);
+
+  --jc-trilha-feita: var(--jc-escala-turquesa-600);
+  --jc-trilha-futura: var(--jc-escala-ardosia-400);
+
+  --jc-xp-texto: var(--jc-escala-amarelo-800);
+  --jc-veu: rgba(11, 21, 51, 0.45);
+}
+
+/* --- 3) Fixos e tokens que nao sao cor --- */
+:root {
+  /* Cor por funcao, igual nos dois temas (design.md 3.2 e 4). */
+  --jc-acao: var(--jc-escala-laranja-400); /* botao principal, um por area */
+  --jc-acao-texto: var(--jc-escala-marinho-900);
+  --jc-acao-sombra: var(--jc-escala-laranja-700); /* box-shadow 0 4px 0: botao de jogo */
+  --jc-recompensa: var(--jc-escala-amarelo-400); /* pilula de XP, barra de nivel */
+  --jc-recompensa-texto: var(--jc-escala-amarelo-950);
+  --jc-especial: var(--jc-escala-roxo-600); /* emblemas, Fase 5, subida de nivel */
+  --jc-especial-profundo: var(--jc-escala-roxo-950);
+  --jc-especial-borda: var(--jc-escala-roxo-700);
+  --jc-primaria: var(--jc-escala-azul-700); /* menu ativo, aba ativa, fase atual */
+  --jc-atual: var(--jc-escala-turquesa-500); /* posicao atual, area de upload */
+  --jc-atual-forte: var(--jc-escala-turquesa-700);
+  --jc-atual-brilho: 0 0 24px rgba(20, 184, 166, 0.25); /* card destacado */
+  --jc-sucesso: var(--jc-escala-verde-600); /* so icone e borda: 3,3:1 com branco */
+  --jc-erro: var(--jc-escala-vermelho-600);
+  --jc-alerta-borda: var(--jc-escala-ambar-600);
+  /* Texto branco sobre as cores fortes acima (primaria, especial, atual forte, erro). */
+  --jc-texto-sobre-cor: var(--jc-escala-branco);
+
+  /* --- Tipografia (design.md 3.3) --- */
+  --jc-fonte: 'Nunito', system-ui, sans-serif;
+  --jc-fonte-leitura: 'Literata', Georgia, serif;
+
+  --jc-texto-xs: 12px; /* rotulo em caixa alta, contador de caracteres */
+  --jc-texto-sm: 13px; /* metadados, datas */
+  --jc-texto-md: 14px; /* rotulo de campo, corpo pequeno */
+  --jc-texto-base: 16px; /* corpo, botao */
   --jc-texto-lg: 20px; /* titulo de card */
   --jc-texto-xl: 24px; /* marca, titulo de secao grande */
-  --jc-texto-2xl: 32px; /* H1 da tela */
+  --jc-texto-2xl: 38px; /* H1 da tela */
 
   --jc-peso-normal: 400;
-  --jc-peso-medio: 500;
-  --jc-peso-semi: 600;
-  --jc-peso-forte: 700;
+  --jc-peso-medio: 600;
+  --jc-peso-semi: 700;
+  --jc-peso-forte: 800;
+  --jc-peso-titulo: 900;
 
-  --jc-altura-corpo: 1.5;
+  --jc-altura-corpo: 1.6;
+  --jc-altura-leitura: 1.75;
   --jc-altura-titulo: 1.2;
-  --jc-espacamento-rotulo: 0.08em; /* rotulo em caixa alta */
+  --jc-espacamento-rotulo: 0.1em; /* rotulo em caixa alta */
 
-  /* --- Raio de borda --- */
-  --jc-raio-sm: 8px; /* campo de texto, chip pequeno */
-  --jc-raio-md: 12px; /* botao, item de menu */
-  --jc-raio-lg: 16px; /* card, painel */
-  --jc-raio-pilula: 999px; /* badge de estado, pilula de XP, barra */
-
-  /* --- Sombra --- */
-  --jc-sombra-card: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --jc-sombra-flutuante: 0 8px 24px rgba(15, 23, 42, 0.12);
+  /* --- Raio de borda (design.md 3.4) --- */
+  --jc-raio-sm: 12px; /* campo */
+  --jc-raio-md: 14px; /* botao, item de menu */
+  --jc-raio-lg: 20px; /* card */
+  --jc-raio-xl: 24px; /* painel grande */
+  --jc-raio-pilula: 999px; /* selo, pilula de XP, barra */
 
   /* --- Espacamento (escala de 4px) --- */
   --jc-esp-1: 4px;

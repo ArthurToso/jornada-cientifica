@@ -24,7 +24,10 @@ body {
   /* RNF12: a plataforma e desktop-only. Abaixo de 1280px a pagina rola na
      horizontal em vez de reorganizar o layout — nao ha versao mobile. */
   min-width: var(--jc-largura-minima);
-  background-color: var(--jc-fundo);
+  /* background (e nao background-color): no modo claro --jc-fundo e um gradiente.
+     fixed faz o fundo ficar parado enquanto o conteudo rola, como um ceu. */
+  background: var(--jc-fundo);
+  background-attachment: fixed;
   color: var(--jc-texto);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
@@ -36,12 +39,12 @@ h2,
 h3,
 h4 {
   line-height: var(--jc-altura-titulo);
-  font-weight: var(--jc-peso-forte);
+  font-weight: var(--jc-peso-titulo);
   color: var(--jc-texto);
 }
 
 a {
-  color: var(--jc-azul-700);
+  color: var(--jc-link);
   text-decoration: none;
 }
 
@@ -49,13 +52,22 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Rotulo de secao em caixa alta, repetido em varias telas do prototipo. */
+/* Foco de teclado (design.md secao 10): anel turquesa de 3px, afastado 2px.
+   :focus-visible, e nao :focus, para o anel aparecer na navegacao por teclado e nao
+   a cada clique de mouse num botao — em campo de texto o navegador mostra sempre.
+   Nenhuma tela pode tirar o outline sem pôr outro anel no lugar. */
+:focus-visible {
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
+}
+
+/* Rotulo de secao em caixa alta (design.md secao 8: rotulo de card). */
 .jc-rotulo {
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
   letter-spacing: var(--jc-espacamento-rotulo);
   text-transform: uppercase;
-  color: var(--jc-texto-suave);
+  color: var(--jc-destaque);
 }
 
 /* Texto que so existe para leitor de tela: sai do fluxo visual sem sair da
@@ -90,8 +102,8 @@ a:hover {
 
 .jc-erro {
   border: 1px solid var(--jc-erro);
-  border-radius: var(--jc-raio-md);
+  border-radius: var(--jc-raio-sm);
   background-color: var(--jc-erro-fundo);
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   padding: var(--jc-esp-4);
 }

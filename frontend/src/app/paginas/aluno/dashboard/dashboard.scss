@@ -15,17 +15,13 @@
   margin-bottom: var(--jc-esp-5);
   padding: var(--jc-esp-2) var(--jc-esp-4);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-alerta-fundo);
-  color: var(--jc-xp-texto);
-}
-
-.jc-xp-resumo__estrela {
-  color: var(--jc-xp);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
 }
 
 .jc-xp-resumo__valor {
   font-size: var(--jc-texto-lg);
-  font-weight: var(--jc-peso-forte);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-xp-resumo__texto {
@@ -51,21 +47,27 @@
   opacity: 0.6;
 }
 
-/* O filete azul do topo vem do proprio cartao ([destacado]). Aqui fica so o halo, e
-   ele mora no <li> porque estilo de componente nao atravessa a fronteira do
-   jc-cartao (encapsulamento emulado do Angular). O raio precisa ser o mesmo do
-   cartao para o halo acompanhar o canto arredondado. */
-.jc-trilha__item--atual {
+/* A borda turquesa e o brilho da fase atual vem do proprio cartao ([destacado]). */
+
+/* Boss Fight: o contorno roxo mora no <li>, e nao no cartao, porque estilo de
+   componente nao atravessa a fronteira do jc-cartao (encapsulamento emulado do
+   Angular). O raio precisa ser o mesmo do cartao para o contorno acompanhar o canto.
+   O card roxo profundo completo do design.md secao 8 fica para a JC0071. */
+.jc-trilha__item--final {
   border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-sombra-flutuante);
+  box-shadow: 0 0 0 2px var(--jc-especial-borda);
+}
+
+.jc-trilha__item--final .jc-fase__ordem {
+  background-color: var(--jc-especial);
 }
 
 .jc-fase__selo {
   margin-left: var(--jc-esp-2);
   padding: 2px var(--jc-esp-2);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-700);
+  background-color: var(--jc-atual-forte);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-fase {
@@ -81,15 +83,15 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-lg);
-  font-weight: var(--jc-peso-forte);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-trilha__item--bloqueada .jc-fase__ordem {
-  background-color: var(--jc-neutro-fundo);
-  color: var(--jc-texto-suave);
+  background-color: var(--jc-bloqueio-fundo);
+  color: var(--jc-bloqueio-texto);
 }
 
 .jc-fase__corpo {

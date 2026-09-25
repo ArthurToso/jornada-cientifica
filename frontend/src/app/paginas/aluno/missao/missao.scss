@@ -2,8 +2,8 @@
   max-width: 1040px;
   margin-bottom: var(--jc-esp-5);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-superficie);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
 }
 
@@ -38,9 +38,9 @@
   justify-content: center;
   aspect-ratio: 16 / 9;
   padding: var(--jc-esp-6);
-  border: 2px dashed var(--jc-borda-forte);
+  border: 2px dashed var(--jc-campo-borda);
   border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
 }
 
 .jc-palco__medalha {
@@ -72,9 +72,9 @@
 .jc-instrucoes__caixa {
   margin-top: var(--jc-esp-2);
   padding: var(--jc-esp-4);
-  border: 1px solid var(--jc-azul-500);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-azul-050);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
 }
 
 .jc-instrucoes__titulo {
@@ -82,13 +82,11 @@
   align-items: center;
   gap: var(--jc-esp-2);
   margin: 0 0 var(--jc-esp-2);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-azul-900);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-instrucoes__texto {
   margin: 0;
-  color: var(--jc-texto-secundario);
   font-size: var(--jc-texto-md);
 }
 
@@ -100,9 +98,9 @@
   max-width: 1040px;
   margin-top: var(--jc-esp-5);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
 }
 
 .jc-barra__estado {
@@ -114,7 +112,7 @@
 }
 
 .jc-barra__ponto {
-  color: var(--jc-azul-700);
+  color: var(--jc-atual);
   font-size: var(--jc-texto-xs);
 }
 

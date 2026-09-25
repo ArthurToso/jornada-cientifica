@@ -23,7 +23,7 @@
   gap: var(--jc-esp-2);
   max-width: 1100px;
   margin-bottom: var(--jc-esp-5);
-  border-bottom: 1px solid var(--jc-borda);
+  border-bottom: 1px solid var(--jc-linha);
 }
 
 .jc-aba {
@@ -46,21 +46,28 @@
   color: var(--jc-texto);
 }
 
+/* Aba ativa em azul primario com texto branco (design.md secao 8). */
 .jc-aba--ativa {
-  border-bottom-color: var(--jc-azul-700);
-  color: var(--jc-azul-700);
+  border-radius: var(--jc-raio-sm) var(--jc-raio-sm) 0 0;
+  border-bottom-color: var(--jc-primaria);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-aba--ativa:hover {
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-aba__contagem {
   padding: 0 var(--jc-esp-2);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   font-size: var(--jc-texto-xs);
 }
 
 .jc-aba--ativa .jc-aba__contagem {
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-700);
+  background-color: var(--jc-painel);
+  color: var(--jc-texto);
 }
 
 .jc-resumo {
@@ -73,8 +80,8 @@
 .jc-resumo__pilula {
   padding: var(--jc-esp-1) var(--jc-esp-4);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-700);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
   font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-semi);
 }
@@ -100,7 +107,7 @@ jc-cartao {
 
 .jc-tabela th {
   padding: 0 var(--jc-esp-3) var(--jc-esp-3);
-  border-bottom: 1px solid var(--jc-borda);
+  border-bottom: 1px solid var(--jc-linha);
   text-align: left;
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-semi);
@@ -112,7 +119,7 @@ jc-cartao {
 
 .jc-tabela td {
   padding: var(--jc-esp-4) var(--jc-esp-3);
-  border-bottom: 1px solid var(--jc-borda);
+  border-bottom: 1px solid var(--jc-linha);
   vertical-align: middle;
   color: var(--jc-texto-secundario);
 }
@@ -122,13 +129,17 @@ jc-cartao {
 }
 
 .jc-tabela tbody tr:hover {
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 /* Espera longa: a linha inteira ganha um filete à esquerda, para o professor
    varrer a coluna e achar os atrasados sem ler tempo por tempo. */
+.jc-tabela__linha--atrasada td {
+  background-color: var(--jc-alerta-fundo);
+}
+
 .jc-tabela__linha--atrasada td:first-child {
-  box-shadow: inset 3px 0 0 var(--jc-alerta);
+  box-shadow: inset 3px 0 0 var(--jc-alerta-borda);
 }
 
 .jc-tabela__aluno {
@@ -162,15 +173,30 @@ jc-cartao {
   display: inline-block;
   padding: var(--jc-esp-1) var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-semi);
   white-space: nowrap;
 }
 
+/* Alerta: icone + borda tracejada, para nao se confundir com o laranja da acao. */
 .jc-espera--longa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
+  border: 1.5px dashed var(--jc-alerta-borda);
   background-color: var(--jc-alerta-fundo);
-  color: var(--jc-alerta);
+  color: var(--jc-alerta-texto);
+}
+
+.jc-espera__icone {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .jc-vazio {
@@ -187,12 +213,12 @@ jc-cartao {
   margin-bottom: var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso);
+  color: var(--jc-sucesso-texto);
   font-size: var(--jc-texto-lg);
 }
 
 .jc-vazio__icone--neutro {
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   color: var(--jc-texto-suave);
 }
 

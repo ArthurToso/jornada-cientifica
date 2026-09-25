@@ -7,8 +7,8 @@
   max-width: 800px;
   margin-bottom: var(--jc-esp-5);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-superficie);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
 }
 
@@ -35,17 +35,18 @@ jc-cartao + jc-cartao {
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-3);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-900);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
   font-size: var(--jc-texto-md);
 }
 
+/* Area de upload (design.md secao 8): tracejado turquesa sobre fundo de informacao. */
 .jc-envio__campo {
   display: block;
   padding: var(--jc-esp-4);
-  border: 1px dashed var(--jc-borda);
+  border: 2px dashed var(--jc-atual);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-info-fundo);
 }
 
 .jc-envio__ajuda {
@@ -63,8 +64,9 @@ jc-cartao + jc-cartao {
 
 .jc-arquivos__item {
   padding: var(--jc-esp-3);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid transparent;
   border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
 }
 
 .jc-arquivos__item + .jc-arquivos__item {
@@ -72,7 +74,7 @@ jc-cartao + jc-cartao {
 }
 
 .jc-arquivos__item--erro {
-  border-color: var(--jc-vermelho-500, #d33);
+  border-color: var(--jc-erro);
 }
 
 .jc-arquivos__linha {
@@ -114,7 +116,7 @@ jc-cartao + jc-cartao {
 }
 
 .jc-arquivos__mensagem--pronto {
-  color: var(--jc-verde-700, #1a7f37);
+  color: var(--jc-sucesso-texto);
 }
 
 /* A barra e um div dentro de outro em vez de <progress>: <progress> quase nao
@@ -124,13 +126,13 @@ jc-cartao + jc-cartao {
   height: 6px;
   margin-top: var(--jc-esp-2);
   overflow: hidden;
-  border-radius: 999px;
-  background-color: var(--jc-borda);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-linha);
 }
 
 .jc-barra__preenchimento {
   height: 100%;
-  background-color: var(--jc-azul-500, #2f6fed);
+  background-color: var(--jc-atual);
   transition: width 120ms linear;
 }
 
@@ -141,7 +143,7 @@ jc-cartao + jc-cartao {
 }
 
 .jc-contador--ok {
-  color: var(--jc-verde-700, #1a7f37);
+  color: var(--jc-sucesso-texto);
 }
 
 .jc-tarefa__erro {

@@ -1,7 +1,7 @@
 /*
  * Leitura de conversa: um fio vertical liga as trocas, a fala do aluno vem
  * recuada com fundo de citacao e a resposta do professor logo abaixo, colorida
- * pela decisao (verde aprovou, vermelho pediu revisao).
+ * pela decisao (verde aprovou; ambar tracejado pediu revisao — vermelho e so erro).
  */
 .jc-conversa {
   display: flex;
@@ -10,7 +10,7 @@
   margin: 0;
   padding: 0 0 0 var(--jc-esp-5);
   list-style: none;
-  border-left: 2px solid var(--jc-borda);
+  border-left: 2px solid var(--jc-linha);
 }
 
 .jc-conversa__troca {
@@ -30,7 +30,7 @@
   width: 10px;
   height: 10px;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-500);
+  background-color: var(--jc-primaria);
 }
 
 .jc-conversa__fala {
@@ -39,15 +39,16 @@
 }
 
 .jc-conversa__fala--aluno {
-  background-color: var(--jc-azul-100);
+  background-color: var(--jc-chip);
 }
 
 .jc-conversa__fala--professor {
-  border-left: 4px solid var(--jc-erro);
-  background-color: var(--jc-erro-fundo);
+  border-left: 4px dashed var(--jc-alerta-borda);
+  background-color: var(--jc-alerta-fundo);
 }
 
 .jc-conversa__fala--aprovado {
+  border-left-style: solid;
   border-left-color: var(--jc-sucesso);
   background-color: var(--jc-sucesso-fundo);
 }
@@ -72,8 +73,8 @@
 .jc-conversa__vigente {
   padding: var(--jc-esp-1) var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-atual-forte);
+  color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-semi);
 }

@@ -52,20 +52,20 @@
 }
 
 .jc-lista-turmas__item:hover {
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 .jc-lista-turmas__item--ativo {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-azul-050);
+  border-color: var(--jc-atual);
+  background-color: var(--jc-chip);
 }
 
 .jc-lista-turmas__codigo {
   flex: 0 0 auto;
   padding: var(--jc-esp-1) var(--jc-esp-2);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-900);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-semi);
 }
@@ -106,17 +106,16 @@
 .jc-entrada {
   width: 100%;
   padding: var(--jc-esp-3);
-  border: 1px solid var(--jc-borda-forte);
+  border: 1px solid var(--jc-campo-borda);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-superficie);
-  color: var(--jc-texto);
+  background-color: var(--jc-campo);
+  color: var(--jc-campo-texto);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
 }
 
 .jc-entrada:focus {
-  outline: 2px solid var(--jc-azul-500);
-  outline-offset: 1px;
+  border-color: var(--jc-atual);
 }
 
 .jc-formulario__acoes {
@@ -136,7 +135,7 @@
 .jc-matricula {
   margin-top: var(--jc-esp-5);
   padding-top: var(--jc-esp-4);
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-matricula__linha {
@@ -172,7 +171,7 @@
   align-items: center;
   gap: var(--jc-esp-3);
   padding: var(--jc-esp-3) 0;
-  border-bottom: 1px solid var(--jc-borda);
+  border-bottom: 1px solid var(--jc-linha);
 }
 
 .jc-alunos__item:last-child {
@@ -185,7 +184,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
 }
 
 .jc-alunos__corpo {
@@ -213,10 +212,10 @@
 .jc-alunos__sair {
   flex: 0 0 auto;
   padding: var(--jc-esp-2) var(--jc-esp-3);
-  border: 1px solid var(--jc-borda-forte);
+  border: 1px solid var(--jc-campo-borda);
   border-radius: var(--jc-raio-md);
   background: none;
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-md);
   cursor: pointer;
@@ -241,7 +240,7 @@
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
   background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso);
+  color: var(--jc-sucesso-texto);
   font-size: var(--jc-texto-md);
 }
 
@@ -249,7 +248,7 @@
 .jc-modal__fundo {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: var(--jc-veu);
   z-index: 10;
 }
 
@@ -260,9 +259,10 @@
   transform: translate(-50%, -50%);
   width: 520px;
   z-index: 11;
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-sombra-flutuante);
+  box-shadow: var(--jc-painel-sombra);
   padding: var(--jc-esp-6);
 }
 
@@ -275,7 +275,7 @@
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   font-weight: var(--jc-peso-semi);
   overflow: hidden;
   text-overflow: ellipsis;

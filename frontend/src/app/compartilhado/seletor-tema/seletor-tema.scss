@@ -2,9 +2,9 @@
   display: inline-flex;
   gap: var(--jc-esp-1);
   padding: var(--jc-esp-1);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
 }
 
 .jc-seletor-tema__botao {
@@ -31,11 +31,11 @@
 
 /* O modo ativo fica preenchido: lua azul no escuro, sol amarelo no claro. */
 .jc-seletor-tema__botao--lua[aria-pressed='true'] {
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-seletor-tema__botao--sol[aria-pressed='true'] {
-  background-color: var(--jc-xp);
-  color: var(--jc-xp-texto);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
 }

@@ -7,8 +7,8 @@
   max-width: 800px;
   margin-bottom: var(--jc-esp-5);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-superficie);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
 }
 
@@ -73,11 +73,13 @@
   color: var(--jc-texto-secundario);
 }
 
+/* Resumo de XP: numero amarelo sobre chip, e nao caixa ambar — ambar e a cor de
+   alerta, e recompensa nao pode ser confundida com aviso (design.md secao 4). */
 .jc-xp {
   margin: var(--jc-esp-4) 0 0;
   padding: var(--jc-esp-4);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-alerta-fundo);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
   color: var(--jc-xp-texto);
 }
 
@@ -91,7 +93,7 @@
 .jc-xp__linha--total {
   margin-top: var(--jc-esp-2);
   padding-top: var(--jc-esp-2);
-  border-top: 1px solid rgba(124, 74, 3, 0.2);
+  border-top: 1px solid var(--jc-linha);
 }
 
 /* --- revisão --- */
@@ -117,7 +119,7 @@
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-100);
+  background-color: var(--jc-chip);
   text-align: left;
 }
 
@@ -125,7 +127,7 @@
   margin: 0 0 var(--jc-esp-1);
   font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-semi);
-  color: var(--jc-azul-900);
+  color: var(--jc-texto);
 }
 
 .jc-citacao__texto {
@@ -141,9 +143,36 @@
   text-align: left;
 }
 
+/* Pedido de revisao e alerta, nao erro: ambar com icone e borda tracejada. */
 .jc-comentario--revisao {
-  background-color: var(--jc-erro-fundo);
-  border-left: 4px solid var(--jc-erro);
+  background-color: var(--jc-alerta-fundo);
+  border-left: 4px dashed var(--jc-alerta-borda);
+}
+
+.jc-comentario--revisao .jc-comentario__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  color: var(--jc-alerta-texto);
+}
+
+.jc-icone-alerta {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Emblema e conteudo especial (design.md secao 4): selo roxo com texto branco. */
+.jc-emblema-selo {
+  padding: 2px var(--jc-esp-2);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-comentario--elogio {
@@ -184,14 +213,14 @@
 
 .jc-historico__item {
   padding: var(--jc-esp-3) var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-sm);
   margin-bottom: var(--jc-esp-3);
 }
 
 .jc-historico__item--vigente {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-azul-050);
+  border-color: var(--jc-atual);
+  background-color: var(--jc-chip);
 }
 
 .jc-historico__topo {
@@ -213,8 +242,8 @@
 .jc-historico__vigente {
   padding: 0 var(--jc-esp-2);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-atual-forte);
+  color: var(--jc-texto-sobre-cor);
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-semi);
 }
@@ -239,7 +268,7 @@
 .jc-modal__fundo {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: var(--jc-veu);
   z-index: 10;
 }
 
@@ -250,9 +279,10 @@
   transform: translate(-50%, -50%);
   width: 520px;
   z-index: 11;
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-sombra-flutuante);
+  box-shadow: var(--jc-painel-sombra);
   padding: var(--jc-esp-6);
 }
 

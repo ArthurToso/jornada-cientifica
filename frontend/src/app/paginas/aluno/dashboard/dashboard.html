@@ -23,6 +23,7 @@
         class="jc-trilha__item"
         [class.jc-trilha__item--bloqueada]="!fase.desbloqueada"
         [class.jc-trilha__item--atual]="ehFaseAtual(fase)"
+        [class.jc-trilha__item--final]="ehFaseFinal(fase)"
         [attr.aria-current]="ehFaseAtual(fase) ? 'step' : null"
         (click)="abrirFase(fase)"
       >

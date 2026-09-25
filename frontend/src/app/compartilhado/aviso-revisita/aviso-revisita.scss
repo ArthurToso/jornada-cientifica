@@ -6,14 +6,13 @@
   gap: var(--jc-esp-2) var(--jc-esp-4);
   margin-bottom: var(--jc-esp-4);
   padding: var(--jc-esp-2) var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-azul-050);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-info-fundo);
 }
 
 .jc-aviso-revisita__texto {
   margin: 0;
-  color: var(--jc-azul-900);
+  color: var(--jc-info-texto);
   font-size: var(--jc-texto-md);
 }
 

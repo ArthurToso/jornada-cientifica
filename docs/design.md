@@ -127,6 +127,13 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-sucesso` | `#16A34A` | Círculo de concluído com ícone branco (**só ícone**, 3,3:1) |
 | `--jc-erro` | `#DC2626` | Botão destrutivo confirmado no modal, borda de arquivo com erro |
 | `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
+| `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
+| `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
+
+Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
+(`--jc-escala-laranja-400`…), que nenhum componente usa direto. O bloco do modo escuro
+vale também para o `:root` sem atributo: antes de o JavaScript aplicar o tema, a tela
+já nasce escura.
 
 ### 3.3 Tipografia
 
@@ -136,13 +143,15 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-fonte-leitura` | `'Literata', Georgia, serif` — texto longo (seção 7) |
 
 Pesos da Nunito: 400, 600, 700, 800, 900. Literata: 400, 400 itálico, 700.
+Os tokens de peso seguem esses valores: `--jc-peso-normal` 400, `-medio` 600, `-semi`
+700, `-forte` 800, `-titulo` 900.
 As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.html`).
 **A Poppins sai.**
 
 | Uso | Tamanho | Peso |
 |---|---|---|
 | H1 do dashboard ("Minha jornada") | 44 px | 900 |
-| H1 das demais telas | 38 px | 900 |
+| H1 das demais telas | 38 px (`--jc-texto-2xl`) | 900 |
 | Título de card | 18–24 px | 900 |
 | Corpo | 15–16 px, altura 1.6 | 400 |
 | Texto de leitura (Literata) | 16–17 px, altura 1.75 | 400 |
@@ -245,7 +254,7 @@ digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMI
 | **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
 | **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
 | **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
-| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: fundo `--jc-erro`, texto branco |
+| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: `jc-botao variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
 | **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado:** borda 2 px `--jc-atual` + brilho. **Bloqueado:** `--jc-painel-fraco`, borda tracejada |
 | **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
 | **Campo** (`jc-campo-texto`, `jc-campo-senha`) | Altura 48, raio 12, borda 1.5 px; ícone à esquerda; olho à direita na senha. Rótulo acima em 14 px 800 |

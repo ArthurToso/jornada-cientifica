@@ -47,12 +47,12 @@
 }
 
 .jc-lista-fases__item:hover {
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 .jc-lista-fases__item--ativo {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-azul-050);
+  border-color: var(--jc-atual);
+  background-color: var(--jc-chip);
 }
 
 .jc-lista-fases__ordem {
@@ -62,14 +62,14 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-neutro-fundo);
-  color: var(--jc-texto-secundario);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
   font-weight: var(--jc-peso-semi);
 }
 
 .jc-lista-fases__item--ativo .jc-lista-fases__ordem {
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-lista-fases__corpo {
@@ -110,7 +110,7 @@
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
   background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso);
+  color: var(--jc-sucesso-texto);
   font-size: var(--jc-texto-md);
 }
 
@@ -121,7 +121,7 @@
   gap: var(--jc-esp-5);
   margin-top: var(--jc-esp-5);
   padding-top: var(--jc-esp-4);
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-rodape__aviso {
@@ -142,9 +142,9 @@
   gap: var(--jc-esp-3);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   margin-bottom: var(--jc-esp-2);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 .jc-anexos__item:last-child {
@@ -172,7 +172,7 @@
   border-radius: var(--jc-raio-md);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   background: none;
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
   font-weight: var(--jc-peso-semi);
@@ -198,7 +198,7 @@
 /* --- envio de novos anexos --- */
 .jc-envio {
   padding-top: var(--jc-esp-4);
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-envio__rotulo {
@@ -215,22 +215,21 @@
   font-size: var(--jc-texto-md);
 }
 
+/* Area de upload (design.md secao 8): tracejado turquesa sobre fundo de informacao. */
 .jc-envio__entrada {
   display: block;
   width: 100%;
   padding: var(--jc-esp-3);
-  border: 1px dashed var(--jc-borda-forte);
+  border: 2px dashed var(--jc-atual);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-info-fundo);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-md);
   color: var(--jc-texto-secundario);
 }
 
 .jc-envio__entrada:focus {
-  outline: none;
-  border-color: var(--jc-azul-700);
-  box-shadow: 0 0 0 3px var(--jc-azul-050);
+  border-style: solid;
 }
 
 .jc-envio__acoes {
@@ -252,7 +251,7 @@
   align-items: center;
   gap: var(--jc-esp-2);
   padding: var(--jc-esp-1) 0;
-  color: var(--jc-azul-900);
+  color: var(--jc-texto);
   font-size: var(--jc-texto-md);
 }
 
@@ -269,7 +268,7 @@
 .jc-modal__fundo {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: var(--jc-veu);
   z-index: 10;
 }
 
@@ -280,9 +279,10 @@
   transform: translate(-50%, -50%);
   width: 520px;
   z-index: 11;
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-sombra-flutuante);
+  box-shadow: var(--jc-painel-sombra);
   padding: var(--jc-esp-6);
 }
 
@@ -295,7 +295,7 @@
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   font-weight: var(--jc-peso-semi);
   overflow: hidden;
   text-overflow: ellipsis;

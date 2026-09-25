@@ -1,15 +1,16 @@
 .jc-cartao {
   position: relative;
-  background-color: var(--jc-superficie);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
-  box-shadow: var(--jc-sombra-card);
+  box-shadow: var(--jc-painel-sombra);
   padding: var(--jc-esp-5);
 }
 
-/* Filete azul no topo, como no card de tarefa do prototipo 32. */
+/* Card destacado (design.md secao 8): borda turquesa de "posicao atual" + brilho. */
 .jc-cartao--destacado {
-  border-top: 4px solid var(--jc-azul-900);
+  border: 2px solid var(--jc-atual);
+  box-shadow: var(--jc-atual-brilho);
 }
 
 .jc-cartao__rotulo {

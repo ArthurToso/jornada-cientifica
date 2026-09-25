@@ -3,21 +3,22 @@
   align-items: center;
   justify-content: center;
   gap: var(--jc-esp-2);
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: var(--jc-raio-md);
-  padding: var(--jc-esp-3) var(--jc-esp-5);
+  padding: 14px 26px;
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
   line-height: 1.2;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    filter 0.15s ease;
 }
 
 .jc-botao:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -25,33 +26,53 @@
   width: 100%;
 }
 
+/* Botao principal (design.md secao 8): laranja com texto marinho em qualquer tema.
+   A sombra solida embaixo imita botao de jogo; ao apertar, o botao "desce" 2px e a
+   sombra encolhe junto, para parecer que foi pressionado. */
 .jc-botao--primario {
-  background-color: var(--jc-azul-900);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-acao);
+  color: var(--jc-acao-texto);
+  box-shadow: 0 4px 0 var(--jc-acao-sombra);
 }
 
 .jc-botao--primario:hover:not(:disabled) {
-  background-color: var(--jc-azul-700);
+  filter: brightness(1.06);
+}
+
+.jc-botao--primario:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--jc-acao-sombra);
 }
 
 .jc-botao--secundario {
-  background-color: var(--jc-superficie);
-  border-color: var(--jc-borda-forte);
-  color: var(--jc-azul-900);
+  background-color: var(--jc-botao-sec-fundo);
+  border-color: var(--jc-botao-sec-borda);
+  color: var(--jc-botao-sec-texto);
 }
 
 .jc-botao--secundario:hover:not(:disabled) {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-azul-050);
+  border-color: var(--jc-botao-sec-texto);
 }
 
 .jc-botao--texto {
   background-color: transparent;
-  color: var(--jc-azul-700);
+  color: var(--jc-texto-secundario);
   padding-left: 0;
   padding-right: 0;
 }
 
 .jc-botao--texto:hover:not(:disabled) {
+  color: var(--jc-texto);
   text-decoration: underline;
+}
+
+/* Confirmacao de acao destrutiva no modal (excluir, desmatricular): vermelho so para
+   isto e para erro (design.md secao 4). */
+.jc-botao--destrutivo {
+  background-color: var(--jc-erro);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-botao--destrutivo:hover:not(:disabled) {
+  filter: brightness(1.08);
 }

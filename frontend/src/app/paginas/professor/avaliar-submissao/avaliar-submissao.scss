@@ -42,7 +42,7 @@
   margin: 0;
   padding: var(--jc-esp-5);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-100);
+  background-color: var(--jc-chip);
   color: var(--jc-texto);
   font-size: var(--jc-texto-lg);
   font-weight: var(--jc-peso-semi);
@@ -59,8 +59,8 @@
 .jc-aviso-avaliada {
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-900);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
   font-size: var(--jc-texto-md);
 }
 
@@ -68,7 +68,7 @@
 .jc-parecer-registrado {
   padding: var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
 }
 
 .jc-parecer-registrado__topo {
@@ -99,13 +99,13 @@
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
   background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso);
+  color: var(--jc-sucesso-texto);
   font-size: var(--jc-texto-md);
 }
 
 .jc-regra--pendente {
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-900);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
 }
 
 .jc-erro--interno {

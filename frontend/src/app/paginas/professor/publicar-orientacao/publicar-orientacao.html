@@ -191,7 +191,9 @@
       </p>
       <div class="jc-modal__acoes">
         <jc-botao variante="secundario" (acionado)="cancelarExclusao()">Cancelar</jc-botao>
-        <jc-botao (acionado)="confirmarExclusao()">Excluir definitivamente</jc-botao>
+        <jc-botao variante="destrutivo" (acionado)="confirmarExclusao()">
+          Excluir definitivamente
+        </jc-botao>
       </div>
     </div>
   }
