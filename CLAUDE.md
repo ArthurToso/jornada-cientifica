@@ -96,6 +96,7 @@ exigir violar uma delas, **pare e pergunte**.
 │       ├── submissao/          # submissões, versões, feedbacks, estados
 │       ├── arquivo/            # upload/armazenamento de PDFs e anexos
 │       ├── gamificacao/        # XP, níveis, emblemas
+│       ├── notificacao/        # central de notificações (sino), só escuta eventos
 │       ├── artigo/             # montagem e exportação LaTeX
 │       ├── biblioteca/         # materiais de apoio
 │       └── comunidade/         # fórum
@@ -315,3 +316,4 @@ alternativa em qualquer um destes assuntos.
 | [006](docs/decisoes/ADR-006-turma-como-dona-do-vinculo.md) | `turma` é dona do vínculo professor-aluno; a `TurmaFacade` só responde sim/não e o módulo não importa nenhum outro | aceito | Aluno em N turmas ao mesmo tempo; e jornada livre para aluno sem turma, sem avaliador |
 | [007](docs/decisoes/ADR-007-monolito-modular.md) | Backend como monólito modular: módulos por pacote, Facade pública, eventos em `api/evento/`, sem FK entre módulos | aceito (registro retroativo) | Monólito em camadas sem fronteiras de módulo; microsserviços; e Maven multi-module (não adotado por ora) |
 | [008](docs/decisoes/ADR-008-identidade-visual.md) | Identidade visual: tema espacial em modo escuro (padrão) e claro, cor por função, folha clara só no texto longo | aceito | Direções A (Céu aberto), B (Espaço profundo) e C (Mapa da expedição, cujo mapa foi aproveitado); e só modo escuro |
+| [010](docs/decisoes/ADR-010-central-de-notificacoes.md) | Central de notificações: módulo `notificacao` que só escuta eventos, texto gravado na criação, consulta a cada 60 s, só dentro do sistema | aceito | WebSocket/SSE; e-mail; cada módulo guardar as próprias notificações; montar o texto na leitura |

@@ -1,0 +1,91 @@
+# ADR-010 — Central de notificações como módulo próprio, alimentado por eventos
+
+- **Status:** aceito
+- **Data:** 2026-09-25
+- **Contexto:** JC0043 (RF79, RF29, RNF03), fatia base das notificações pedida na
+  reunião de orientação de 21/09/2026. Até aqui a única notificação da plataforma era a
+  de subida de nível (RF36), guardada pela `gamificacao` em `gam_notificacao_nivel` e
+  mostrada só na tela de Conquistas. O aluno não era avisado de que o professor avaliou
+  a entrega dele — e, desde a JC0089, a etapa seguinte só abre com essa avaliação.
+
+---
+
+## 1. Decisão
+
+**As notificações ficam num módulo próprio, `notificacao`, dono da tabela
+`ntf_notificacao`. Ele só escuta eventos de domínio de outros módulos, e nenhum módulo o
+importa.** É o mesmo desenho da `gamificacao` (ADR-005).
+
+```
+submissao  ──publica──▶  SubmissaoAvaliadaEvent  ──▶  notificacao
+                                                      (ntf_notificacao · sino)
+```
+
+O `submissao` não sabe que `notificacao` existe. Não há `NotificacaoFacade`: nenhum
+módulo chama este, e uma Facade sem chamador seria abstração morta.
+
+Cada notificação guarda destinatário, tipo, título, texto, link de destino, a origem
+(o que a gerou), a data em que foi lida e a data de criação. Uma restrição
+`UNIQUE (destinatario_id, tipo, origem_id)` impede que um evento repetido duplique o aviso.
+
+## 2. O evento: `SubmissaoAvaliadaEvent`, em toda avaliação
+
+O `submissao` passa a publicar `SubmissaoAvaliadaEvent` (em `submissao/api/evento/`,
+porque outro módulo escuta — CLAUDE.md seção 5) em **toda** avaliação, aprovada ou com
+revisão pedida. O evento leva o id do aluno, a etapa, o nome dela, a fase e a decisão.
+
+O `SubmissaoAprovadaEvent` continua como está, só para o XP. Os dois não se fundem:
+aquele só sai na **primeira** aprovação (a guarda do XP, regra 3), e o aluno precisa ser
+avisado de toda avaliação, inclusive das reaprovações e dos pedidos de revisão.
+
+## 3. Texto e link gravados na criação
+
+O ouvinte monta o título, o texto e o link no momento em que o evento chega, e grava
+tudo pronto. Abrir o sino é uma consulta a uma tabela só.
+
+**Alternativa descartada: guardar só o tipo e os ids, e montar o texto na leitura.**
+Abrir o sino — o que acontece a cada 60 segundos para cada usuário logado — chamaria as
+Facades de `jornada` e `submissao` para descobrir nome de etapa e fase. E o texto mudaria
+sozinho se a etapa fosse renomeada depois: a notificação deixaria de dizer o que
+aconteceu. Gravada na criação, ela é um registro do momento, como o feedback.
+
+## 4. Consulta periódica, e não tempo real
+
+O frontend pergunta quantas notificações não lidas existem ao trocar de tela e a cada
+60 segundos. A consulta usa o índice `(destinatario_id, lida_em)`.
+
+**Alternativa descartada: WebSocket ou Server-Sent Events.** Exigiria conexão aberta por
+usuário, reconexão, e outra configuração de segurança para autenticar a conexão. O que
+se avisa é uma avaliação humana, que leva horas ou dias: 60 segundos de atraso não fazem
+diferença para quem recebe.
+
+## 5. Só dentro do sistema
+
+**Alternativa descartada: e-mail.** Decisão da orientação. Além disso, e-mail exigiria
+servidor de envio, tratamento de falha e o aluno em dia com o e-mail institucional.
+
+## 6. Um módulo, e não um aviso por módulo
+
+**Alternativa descartada: cada módulo guardar as próprias notificações**, como a
+`gamificacao` já faz com `gam_notificacao_nivel`. O sino precisaria consultar N módulos
+e juntar os resultados na ordem certa, e cada módulo reimplementaria "lida", contador e
+paginação. A JC0086 migra o aviso de subida de nível para a central.
+
+## 7. Consequências
+
+- **Ouvinte após o commit.** O ouvinte usa `@TransactionalEventListener` (fase
+  AFTER_COMMIT) com `REQUIRES_NEW`, pela mesma armadilha descrita no ADR-005 §4: sem a
+  transação nova, nada do que ele grava persiste. Se gravar a notificação falhar, a
+  avaliação do professor já está commitada e não volta atrás — o parecer é o fato que
+  importa; o aviso é consequência.
+- **Idempotência do lado de quem escuta.** O service confere a trinca (destinatário,
+  tipo, origem) antes de gravar; a `UNIQUE` segura dois eventos iguais simultâneos.
+- **Regra 6.** Todo endpoint tira o destinatário do token. A notificação de outro usuário
+  responde 404, e não 403, para não confirmar que o id existe.
+- **Sem FK entre módulos.** `destinatario_id` e `origem_id` não referenciam tabelas de
+  outros módulos (CLAUDE.md seção 5).
+- **Custo aceito.** O texto gravado não acompanha uma renomeação posterior. É o que se
+  quer de um registro, e é o mesmo comportamento do feedback do professor.
+- **Próximos tipos.** Entrega recebida pelo professor (JC0083), matrícula (JC0084),
+  benefício (JC0085) e subida de nível (JC0086) entram como tipos novos, cada um com a
+  sua migration para o `CHECK` da coluna `tipo`.
