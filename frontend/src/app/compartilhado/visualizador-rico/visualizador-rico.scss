@@ -2,6 +2,10 @@
    sentido: o texto aparece dentro do cartao ou da conversa, que ja tem a sua. */
 :host ::ng-deep .ql-container.ql-snow {
   border: none;
+  /* O Quill fixa Helvetica 13px no container; aqui o texto herda de quem embrulha
+     (a folha, em Literata). Sem isto a producao sai pequena e na fonte errada. */
+  font-family: inherit;
+  font-size: inherit;
 }
 
 :host ::ng-deep .ql-editor {
@@ -14,6 +18,12 @@
 :host ::ng-deep .ql-editor blockquote {
   margin: var(--jc-esp-2) 0;
   padding-left: var(--jc-esp-3);
-  border-left: 3px solid var(--jc-borda);
-  color: var(--jc-texto-secundario);
+  border-left: 3px solid var(--jc-folha-borda);
+  color: var(--jc-folha-suave);
+}
+
+/* O visualizador so aparece dentro da folha (jc-producao-submissao): link em azul
+   primario, legivel sobre a superficie clara nos dois temas. */
+:host ::ng-deep .ql-editor a {
+  color: var(--jc-primaria);
 }

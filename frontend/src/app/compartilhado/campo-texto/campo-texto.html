@@ -6,6 +6,7 @@
   <textarea
     id="campo-texto"
     class="jc-campo__entrada"
+    [class.jc-campo__entrada--folha]="folha()"
     [class.jc-campo__entrada--invalida]="foraDoLimite()"
     [rows]="linhas()"
     [placeholder]="placeholder()"

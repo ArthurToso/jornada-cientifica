@@ -3,21 +3,21 @@
   place-items: center;
   min-height: 100vh;
   padding: var(--jc-esp-6);
-  background-color: var(--jc-fundo);
 }
 
 .jc-painel {
   width: 520px;
   padding: var(--jc-esp-7) var(--jc-esp-6);
-  border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-superficie);
-  box-shadow: var(--jc-sombra-card);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-xl);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
   text-align: center;
 }
 
 .jc-marca {
   margin: 0 0 var(--jc-esp-6);
-  color: var(--jc-azul-900);
+  color: var(--jc-texto);
   font-size: var(--jc-texto-xl);
   font-weight: var(--jc-peso-forte);
 }
@@ -46,7 +46,7 @@
   margin: var(--jc-esp-4) 0 0;
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
   font-weight: var(--jc-peso-semi);
 }
 

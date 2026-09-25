@@ -1,6 +1,23 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 
+import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
@@ -19,10 +36,14 @@ interface ItemDeMenu {
  * e nao mais da trilha: desde a migration V13 o XP e do modulo gamificacao (ADR-005).
  * O shell so garante que os dois estejam carregados uma vez; quem muda o progresso
  * (envio de submissao, parecer do professor) manda recarregar.
+ *
+ * O shell tambem decide o fundo calmo (design.md secao 5): quem sabe se a tela e de
+ * trabalho e a rota (`data: { fundoCalmo: true }` em app.routes.ts), e quem desenha o
+ * fundo e o shell. Assim nenhuma pagina precisa conhecer o fundo espacial.
  */
 @Component({
   selector: 'jc-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SeletorTema],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +53,9 @@ export class Shell implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly gamificacao = inject(GamificacaoService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly fundoCalmo = signal(false);
 
   readonly usuario = this.auth.usuario;
   readonly ehAluno = computed(() => this.auth.papel() === 'ALUNO');
@@ -64,10 +88,31 @@ export class Shell implements OnInit {
   });
 
   ngOnInit(): void {
+    this.fundoCalmo.set(this.rotaAtualPedeFundoCalmo());
+
+    // O shell continua na tela enquanto o aluno navega entre as rotas-filhas, entao o
+    // ngOnInit so roda uma vez: e o NavigationEnd que avisa cada troca de tela.
+    // takeUntilDestroyed encerra a inscricao quando o shell sai (no logout); sem ele,
+    // cada login deixaria uma inscricao a mais viva no Router.
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
+      if (evento instanceof NavigationEnd) {
+        this.fundoCalmo.set(this.rotaAtualPedeFundoCalmo());
+      }
+    });
+
     if (this.ehAluno()) {
       this.jornada.garantirTrilhaCarregada();
       this.gamificacao.garantirConquistasCarregadas();
     }
+  }
+
+  /** Desce ate a rota-filha mais funda, que e a tela aberta, e le o dado dela. */
+  private rotaAtualPedeFundoCalmo(): boolean {
+    let rota: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
+    while (rota.firstChild !== null) {
+      rota = rota.firstChild;
+    }
+    return rota.data['fundoCalmo'] === true;
   }
 
   sair(): void {

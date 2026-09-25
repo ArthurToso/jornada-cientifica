@@ -24,9 +24,9 @@
   width: 40px;
   height: 40px;
   border-radius: var(--jc-raio-pilula);
-  border: 1px solid var(--jc-borda-forte);
-  background-color: var(--jc-superficie);
-  color: var(--jc-texto-suave);
+  border: 1px solid var(--jc-bloqueio-fundo);
+  background-color: var(--jc-bloqueio-fundo);
+  color: var(--jc-bloqueio-texto);
   font-weight: var(--jc-peso-semi);
   z-index: 1;
 }
@@ -46,26 +46,27 @@
   left: calc(50% + 24px);
   width: calc(100% - 48px);
   height: 2px;
-  background-color: var(--jc-borda-forte);
+  background-color: var(--jc-trilha-futura);
 }
 
 .jc-stepper__passo--concluido .jc-stepper__marcador {
-  background-color: var(--jc-azul-700);
-  border-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-sucesso);
+  border-color: var(--jc-sucesso);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-stepper__passo--concluido .jc-stepper__linha {
-  background-color: var(--jc-azul-700);
+  background-color: var(--jc-trilha-feita);
 }
 
 .jc-stepper__passo--atual .jc-stepper__marcador {
-  background-color: var(--jc-azul-900);
-  border-color: var(--jc-azul-900);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  border-color: var(--jc-primaria);
+  box-shadow: 0 0 0 3px var(--jc-atual);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-stepper__passo--atual .jc-stepper__rotulo {
-  color: var(--jc-azul-700);
-  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto);
+  font-weight: var(--jc-peso-titulo);
 }

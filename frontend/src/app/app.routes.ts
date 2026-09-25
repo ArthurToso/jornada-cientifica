@@ -24,6 +24,10 @@ import { Turmas } from './paginas/professor/turmas/turmas';
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
  * rota-filha: /aluno/** exige papel ALUNO, /professor/** exige PROFESSOR.
  * Nao ha como esquecer de proteger uma tela nova — basta pendura-la aqui dentro.
+ *
+ * `data: { fundoCalmo: true }` marca as telas de trabalho (design.md secao 5): o Shell
+ * le esse dado e cobre as estrelas atras do conteudo. Tela nova de leitura ou escrita
+ * longa entra com ele; tela de celebracao (dashboard, conquistas, resultado) fica sem.
  */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -48,12 +52,24 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'conquistas', component: Conquistas },
       { path: 'turma', component: MinhaTurma },
-      { path: 'fases/:faseId', component: FaseIntroducao },
+      { path: 'fases/:faseId', component: FaseIntroducao, data: { fundoCalmo: true } },
       { path: 'fases/:faseId/missao', component: Missao },
-      { path: 'fases/:faseId/etapas/:etapaId/escrita', component: TarefaEscrita },
-      { path: 'fases/:faseId/etapas/:etapaId/arquivos', component: TarefaArquivos },
+      {
+        path: 'fases/:faseId/etapas/:etapaId/escrita',
+        component: TarefaEscrita,
+        data: { fundoCalmo: true },
+      },
+      {
+        path: 'fases/:faseId/etapas/:etapaId/arquivos',
+        component: TarefaArquivos,
+        data: { fundoCalmo: true },
+      },
       { path: 'fases/:faseId/etapas/:etapaId/resultado', component: ResultadoEtapa },
-      { path: 'fases/:faseId/etapas/:etapaId/historico', component: HistoricoEtapa },
+      {
+        path: 'fases/:faseId/etapas/:etapaId/historico',
+        component: HistoricoEtapa,
+        data: { fundoCalmo: true },
+      },
       // Mesma tela do professor, registrada nos dois ramos: assim o guard de papel
       // continua sendo o da rota-mae, sem um terceiro jeito de proteger tela.
       { path: 'configuracoes', component: Configuracoes },
@@ -66,9 +82,13 @@ export const routes: Routes = [
     canActivate: [exigePapel('PROFESSOR')],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'avaliacoes' },
-      { path: 'avaliacoes', component: FilaAvaliacao },
-      { path: 'avaliacoes/:submissaoId', component: AvaliarSubmissao },
-      { path: 'orientacoes', component: PublicarOrientacao },
+      { path: 'avaliacoes', component: FilaAvaliacao, data: { fundoCalmo: true } },
+      {
+        path: 'avaliacoes/:submissaoId',
+        component: AvaliarSubmissao,
+        data: { fundoCalmo: true },
+      },
+      { path: 'orientacoes', component: PublicarOrientacao, data: { fundoCalmo: true } },
       { path: 'turmas', component: Turmas },
       { path: 'configuracoes', component: Configuracoes },
     ],

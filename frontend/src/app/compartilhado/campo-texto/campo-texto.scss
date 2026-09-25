@@ -12,25 +12,39 @@
 
 .jc-campo__entrada {
   width: 100%;
-  border: 1px solid var(--jc-borda-forte);
+  border: 1px solid var(--jc-campo-borda);
   border-radius: var(--jc-raio-sm);
   padding: var(--jc-esp-4);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
   line-height: var(--jc-altura-corpo);
-  color: var(--jc-texto);
-  background-color: var(--jc-superficie);
+  color: var(--jc-campo-texto);
+  background-color: var(--jc-campo);
   resize: vertical;
 }
 
 .jc-campo__entrada::placeholder {
-  color: var(--jc-texto-suave);
+  color: var(--jc-campo-placeholder);
 }
 
 .jc-campo__entrada:focus {
-  outline: none;
-  border-color: var(--jc-azul-700);
-  box-shadow: 0 0 0 3px var(--jc-azul-050);
+  border-color: var(--jc-atual);
+}
+
+/* Folha (design.md secao 7), medidas do canvas (AvaliarSubmissao, Orientacoes). */
+.jc-campo__entrada--folha {
+  padding: 16px 18px;
+  border: 1.5px solid var(--jc-folha-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-folha);
+  box-shadow: var(--jc-folha-brilho);
+  color: var(--jc-folha-texto);
+  font-family: var(--jc-fonte-leitura);
+  line-height: var(--jc-altura-corpo);
+}
+
+.jc-campo__entrada--folha::placeholder {
+  color: var(--jc-folha-suave);
 }
 
 .jc-campo__entrada--invalida {
@@ -46,7 +60,7 @@
 }
 
 .jc-campo__aviso {
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
 }
 
 .jc-campo__contador {
@@ -54,6 +68,6 @@
 }
 
 .jc-campo__contador--invalido {
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   font-weight: var(--jc-peso-semi);
 }

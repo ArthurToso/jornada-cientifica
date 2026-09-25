@@ -43,7 +43,13 @@
     </button>
   </aside>
 
-  <main class="jc-conteudo">
+  <main class="jc-conteudo" [class.jc-conteudo--calmo]="fundoCalmo()">
+    <!-- Topo da area de conteudo (design.md secao 6). Por ora so o seletor de tema;
+         o sino de notificacoes entra a esquerda dele quando existir. -->
+    <div class="jc-conteudo__topo">
+      <jc-seletor-tema />
+    </div>
+
     <div class="jc-conteudo__faixa">
       <router-outlet />
     </div>

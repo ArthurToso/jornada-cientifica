@@ -6,42 +6,108 @@
   display: block;
   margin-bottom: var(--jc-esp-2);
   font-size: var(--jc-texto-md);
-  font-weight: 600;
+  font-weight: var(--jc-peso-forte);
 }
 
+/*
+ * Folha (design.md secao 7): o editor inteiro ganha a borda e o brilho da folha. A
+ * barra de ferramentas segue o tema, e so a area de digitacao e a superficie clara.
+ * O raio e o overflow ficam no conjunto, para a barra e a area dividirem o mesmo canto.
+ */
 .jc-editor__campo {
   display: block;
+  overflow: hidden;
+  border: 1.5px solid var(--jc-folha-borda);
+  border-radius: var(--jc-raio-md);
+  box-shadow: var(--jc-folha-brilho);
 }
 
-/* O tema snow do Quill desenha a propria borda e o proprio raio; alinhamos os dois
-   com o resto do sistema em vez de reescrever o tema inteiro. */
-:host ::ng-deep .ql-toolbar.ql-snow,
-:host ::ng-deep .ql-container.ql-snow {
-  border-color: var(--jc-borda);
-}
-
+/*
+ * O Quill desenha a barra e a caixa com o tema snow, fora do encapsulamento deste
+ * componente. ::ng-deep (sob :host, para nao vazar para outras telas) e o jeito de
+ * alcancar esses elementos. As bordas do snow saem: quem desenha a borda e o conjunto.
+ */
 :host ::ng-deep .ql-toolbar.ql-snow {
-  border-radius: var(--jc-raio-sm) var(--jc-raio-sm) 0 0;
+  border: none;
+  border-bottom: 1px solid var(--jc-folha-barra-linha);
+  padding: 8px 10px;
+  background-color: var(--jc-folha-barra);
+  font-family: var(--jc-fonte);
 }
 
 :host ::ng-deep .ql-container.ql-snow {
-  border-radius: 0 0 var(--jc-raio-sm) var(--jc-raio-sm);
+  border: none;
+  /* O Quill fixa Helvetica 13px aqui; a fonte certa vem do .ql-editor abaixo. */
+  font-family: var(--jc-fonte-leitura);
+}
+
+/*
+ * Os icones do Quill sao SVG com traco (.ql-stroke) e preenchimento (.ql-fill)
+ * proprios, em cinza escuro fixo — ilegiveis na barra do modo escuro. Aqui eles
+ * passam a seguir a cor da barra.
+ */
+:host ::ng-deep .ql-snow.ql-toolbar button {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--jc-folha-barra-texto);
+}
+
+:host ::ng-deep .ql-snow.ql-toolbar button .ql-stroke {
+  stroke: currentColor;
+}
+
+:host ::ng-deep .ql-snow.ql-toolbar button .ql-fill {
+  fill: currentColor;
+}
+
+:host ::ng-deep .ql-snow.ql-toolbar button:hover {
+  color: var(--jc-texto);
+}
+
+/* Botao ativo (o formato ja aplicado no trecho selecionado): azul primario. */
+:host ::ng-deep .ql-snow.ql-toolbar button.ql-active {
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
 }
 
 /* Escrita longa: a caixa precisa comportar varios paragrafos sem virar um campo de
    uma linha que rola o tempo todo. */
 :host ::ng-deep .ql-editor {
   min-height: 320px;
-  font-family: inherit;
-  font-size: var(--jc-texto-md);
-  line-height: 1.6;
+  padding: 24px 28px;
+  background-color: var(--jc-folha);
+  color: var(--jc-folha-texto);
+  font-family: var(--jc-fonte-leitura);
+  font-size: 17px;
+  line-height: var(--jc-altura-leitura);
+}
+
+:host ::ng-deep .ql-editor.ql-blank::before {
+  left: 28px;
+  right: 28px;
+  color: var(--jc-folha-suave);
+  font-style: normal;
 }
 
 :host ::ng-deep .ql-editor blockquote {
   margin: var(--jc-esp-2) 0;
   padding-left: var(--jc-esp-3);
-  border-left: 3px solid var(--jc-borda);
-  color: var(--jc-texto-secundario);
+  border-left: 3px solid var(--jc-folha-borda);
+  color: var(--jc-folha-suave);
+}
+
+:host ::ng-deep .ql-editor a {
+  color: var(--jc-primaria);
+}
+
+/* A caixa do link que o Quill abre fica sobre a folha: segue a folha. */
+:host ::ng-deep .ql-snow .ql-tooltip {
+  border-color: var(--jc-folha-borda);
+  background-color: var(--jc-folha);
+  color: var(--jc-folha-texto);
+  box-shadow: none;
 }
 
 .jc-editor__contador {
@@ -51,10 +117,10 @@
 }
 
 .jc-editor__contador--fora {
-  color: var(--jc-vermelho-500, #d33);
+  color: var(--jc-erro-texto);
 }
 
 .jc-editor__aviso {
   margin-left: var(--jc-esp-2);
-  font-weight: 600;
+  font-weight: var(--jc-peso-forte);
 }

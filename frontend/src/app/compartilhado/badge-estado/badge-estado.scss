@@ -13,23 +13,26 @@
   font-size: var(--jc-texto-xs);
 }
 
-.jc-badge--nao_iniciada,
-.jc-badge--em_andamento {
-  background-color: var(--jc-neutro-fundo);
-  color: var(--jc-texto-secundario);
+.jc-badge--nao_iniciada {
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
 }
 
+.jc-badge--em_andamento,
 .jc-badge--em_analise {
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-700);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
 }
 
 .jc-badge--aprovada {
   background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso);
+  color: var(--jc-sucesso-texto);
 }
 
+/* Alerta sempre com icone e borda tracejada: e o que separa o ambar da revisao do
+   laranja do botao principal (design.md secao 4). */
 .jc-badge--revisao_necessaria {
+  border: 1.5px dashed var(--jc-alerta-borda);
   background-color: var(--jc-alerta-fundo);
-  color: var(--jc-alerta);
+  color: var(--jc-alerta-texto);
 }

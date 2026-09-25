@@ -2,7 +2,8 @@
 
 Contrato visual do frontend. Toda tela nova, e toda tela já feita que for tocada,
 segue este documento. Ele responde **como** a interface deve parecer e se comportar;
-o **porquê** de cada cor (fundamentação bibliográfica) fica no ADR-008 (JC0078).
+o **porquê** de cada cor (fundamentação bibliográfica) fica no
+[ADR-008](decisoes/ADR-008-identidade-visual.md) (JC0078).
 
 - **Referência visual:** canvas "Jornada Científica — Identidade Visual" no Claude Design,
   páginas *Acesso*, *Aluno* e *Professor* (17 telas, cada uma com seletor de tema).
@@ -95,16 +96,18 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-campo-placeholder` | Placeholder | `#8391B5` | `#64748B` |
 | `--jc-folha` | Superfície de leitura/escrita (seção 7) | `#E9EEF8` | `#FFFFFF` |
 | `--jc-folha-texto` | Texto sobre a folha | `#1E293B` | `#1E293B` |
+| `--jc-folha-suave` | Placeholder e citação sobre a folha | `#475569` | `#475569` |
 | `--jc-folha-borda` | Borda da folha | `rgba(94,234,212,0.55)` | `#CBD5E1` |
 | `--jc-folha-brilho` | Brilho da folha | `0 0 28px rgba(94,234,212,0.18)` | `none` |
 | `--jc-folha-barra` | Barra de ferramentas do editor | `#13224A` | `#F5F7FC` |
 | `--jc-folha-barra-texto` | Ícones da barra do editor | `#C7D3F2` | `#334155` |
+| `--jc-folha-barra-linha` | Divisória entre a barra e a área de digitação | `rgba(94,234,212,0.35)` | `#E2E8F0` |
 | `--jc-sucesso-fundo` / `-texto` | Selo e aviso de aprovado | `rgba(22,163,74,0.2)` / `#86EFAC` | `#DCFCE7` / `#14532D` |
 | `--jc-alerta-fundo` / `-texto` | Selo e aviso de revisão, espera longa | `rgba(217,119,6,0.18)` / `#FCD34D` | `#FEF3C7` / `#78350F` |
 | `--jc-erro-fundo` / `-texto` | Mensagem de erro, ação destrutiva em texto | `rgba(220,38,38,0.18)` / `#FCA5A5` | `#FEE2E2` / `#991B1B` |
 | `--jc-info-fundo` / `-texto` | Aviso informativo, "em análise", área de upload | `rgba(29,78,216,0.22)` / `#BFDBFE` | `#EAF1FF` / `#1E3A8A` |
 | `--jc-botao-sec-borda` / `-texto` / `-fundo` | Botão secundário | `#3B4F86` / `#93C5FD` / `transparent` | `#BFD0EA` / `#1D4ED8` / `#FFFFFF` |
-| `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#64748B` |
+| `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#475569` |
 | `--jc-trilha-feita` / `-futura` | Caminho do mapa | `#5EEAD4` / `#5B6FA8` | `#0D9488` / `#94A3B8` |
 | `--jc-xp-texto` | Número de XP fora da pílula | `#FDE047` | `#854D0E` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
@@ -127,6 +130,13 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-sucesso` | `#16A34A` | Círculo de concluído com ícone branco (**só ícone**, 3,3:1) |
 | `--jc-erro` | `#DC2626` | Botão destrutivo confirmado no modal, borda de arquivo com erro |
 | `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
+| `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
+| `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
+
+Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
+(`--jc-escala-laranja-400`…), que nenhum componente usa direto. O bloco do modo escuro
+vale também para o `:root` sem atributo: antes de o JavaScript aplicar o tema, a tela
+já nasce escura.
 
 ### 3.3 Tipografia
 
@@ -136,13 +146,15 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-fonte-leitura` | `'Literata', Georgia, serif` — texto longo (seção 7) |
 
 Pesos da Nunito: 400, 600, 700, 800, 900. Literata: 400, 400 itálico, 700.
+Os tokens de peso seguem esses valores: `--jc-peso-normal` 400, `-medio` 600, `-semi`
+700, `-forte` 800, `-titulo` 900.
 As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.html`).
 **A Poppins sai.**
 
 | Uso | Tamanho | Peso |
 |---|---|---|
 | H1 do dashboard ("Minha jornada") | 44 px | 900 |
-| H1 das demais telas | 38 px | 900 |
+| H1 das demais telas | 38 px (`--jc-texto-2xl`) | 900 |
 | Título de card | 18–24 px | 900 |
 | Corpo | 15–16 px, altura 1.6 | 400 |
 | Texto de leitura (Literata) | 16–17 px, altura 1.75 | 400 |
@@ -198,9 +210,22 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   Introdução da fase, Tarefa de escrita, Envio de artigos, Histórico, Fila de avaliação,
   Avaliar submissão, Orientações. Dashboard, Missão, Conquistas, Resultado, Login e
   Cadastro usam o fundo cheio.
-- **Implementação:** o fundo vira **uma imagem por tema** (SVG ou PNG) no
-  `background` do shell — não centenas de elementos no DOM. O jogo em iframe já pesa
-  (RNF04). O menu lateral usa `backdrop-filter: blur(6px)`.
+- **Implementação:** o fundo vira **uma imagem por tema** no `background` do `body`,
+  não centenas de elementos no DOM, porque o jogo em iframe já pesa (RNF04). O menu
+  lateral usa `backdrop-filter: blur(6px)`.
+  - As imagens são `frontend/public/fundo-escuro.svg` e `fundo-claro.svg`, ~17 KB cada.
+    Elas são **geradas** por `frontend/scripts/gerar-fundo-espacial.mjs`, que copia do
+    canvas as camadas e o sorteio das estrelas (semente `20260923`, 200 estrelas).
+    Conferido pixel a pixel contra o canvas: diferença média abaixo de 0,2/255. Se o
+    canvas mudar, altere o script e rode de novo; não edite o SVG à mão.
+  - **Exceção à regra do hexadecimal:** os SVG têm as próprias cores, porque uma
+    imagem de fundo não lê custom property. Os tokens apontam para elas por
+    `--jc-fundo-imagem`.
+  - A imagem se prende ao rodapé (`center bottom / cover`), como no canvas, onde o
+    planeta e o sol ficam sempre 300 px acima da borda de baixo.
+  - **Fundo calmo:** a rota marca `data: { fundoCalmo: true }` (`app.routes.ts`), e o
+    shell desenha a mancha `--jc-fundo-calmo` a partir de 250 px da esquerda e 140 px
+    do topo (medidas da fila de avaliação no canvas).
 - **Sem planetas extras nem luas** além do planeta (escuro) e do sol (claro).
 
 ---
@@ -234,7 +259,17 @@ A **folha** (`--jc-folha`, fonte Literata) é a única superfície clara no modo
 | Campo de texto da orientação (professor) | Tabelas, listas, formulários curtos |
 
 No editor, a barra de ferramentas segue o tema (`--jc-folha-barra`) e só a área de
-digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`.
+digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`; o
+botão do formato já aplicado fica em `--jc-primaria`.
+
+**Onde mora no código:**
+
+- Editor: `jc-editor-rico`. Área de digitação em Literata 17 px, altura 1,75.
+- Produção enviada: `jc-producao-submissao`. Ele mesmo desenha a folha nos formatos
+  de texto, Literata 16 px, altura 1,75. Quem o embrulha não põe fundo próprio.
+- Parecer e texto da orientação: `jc-campo-texto` com `[folha]="true"`, em Literata
+  16 px, altura 1,6.
+- Medidas comuns: borda 1,5 px `--jc-folha-borda`, raio 14, brilho `--jc-folha-brilho`.
 
 ---
 
@@ -245,7 +280,7 @@ digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMI
 | **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
 | **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
 | **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
-| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: fundo `--jc-erro`, texto branco |
+| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: `jc-botao variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
 | **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado:** borda 2 px `--jc-atual` + brilho. **Bloqueado:** `--jc-painel-fraco`, borda tracejada |
 | **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
 | **Campo** (`jc-campo-texto`, `jc-campo-senha`) | Altura 48, raio 12, borda 1.5 px; ícone à esquerda; olho à direita na senha. Rótulo acima em 14 px 800 |
@@ -303,8 +338,9 @@ e ícones):
 | Alerta / fundo de alerta | 9,4 | 8,2 |
 | Erro / fundo de erro | 8,0 | 6,8 |
 | Info / fundo de info | 10,1 | 9,1 |
-| Texto da folha / folha | 12,6 | — |
+| Texto da folha / folha | 12,6 | 14,6 |
 | Placeholder / campo | 5,7 | 4,8 (`#64748B`) |
+| Bloqueio / fundo de bloqueio | 7,0 | 6,2 (`#475569`; era `#64748B`, 3,9) |
 
 | Par fixo | Razão |
 |---|---|
@@ -317,6 +353,7 @@ e ícones):
 | Sucesso: branco / `#16A34A` | 3,3 — **só ícone** |
 
 Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
+Cálculo e método no ADR-008, seção 2.c.
 
 - **Foco de teclado:** anel de 3 px em `--jc-destaque`, afastado 2 px (`outline-offset`).
   Nunca remover o `outline` sem substituto.
@@ -329,11 +366,9 @@ Painéis translúcidos foram medidos sobre `#050A1C`. Remedir se o fundo mudar.
 
 | Item | Situação |
 |---|---|
-| JC0078 pede "fila de avaliação com fundo claro" | No escuro, a tabela da fila fica em painel escuro; a folha é só para texto longo (seção 7). Ajustar o critério da issue |
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
-| ADR-008 | Fundamentação bibliográfica das cores (JC0078). Este documento não substitui |
-| Protótipos do Figma | Não serão atualizados; divergência registrada |
+| Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 
 ---
 

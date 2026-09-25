@@ -7,8 +7,8 @@
   max-width: 800px;
   margin-bottom: var(--jc-esp-5);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-superficie);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
 }
 
@@ -44,16 +44,16 @@ jc-cartao + jc-cartao {
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-3);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-900);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
   font-size: var(--jc-texto-md);
 }
 
 .jc-dicas {
   margin-top: var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 .jc-dicas__gatilho {
@@ -66,8 +66,8 @@ jc-cartao + jc-cartao {
   padding: var(--jc-esp-3) var(--jc-esp-4);
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-azul-700);
+  font-weight: var(--jc-peso-forte);
+  color: var(--jc-link);
   cursor: pointer;
 }
 
@@ -94,8 +94,8 @@ jc-cartao + jc-cartao {
   max-width: 800px;
   margin-top: var(--jc-esp-4);
   padding: var(--jc-esp-4) var(--jc-esp-5);
-  background-color: var(--jc-azul-050);
-  border: 1px solid var(--jc-borda);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-lg);
 }
 

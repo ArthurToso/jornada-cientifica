@@ -70,7 +70,8 @@
             <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
             @if (emblema(); as emblemaDaFase) {
               <p class="jc-aprovado__texto">
-                Você conquistou o emblema <strong>{{ emblemaDaFase.nome }}</strong>.
+                Você conquistou o emblema
+                <strong class="jc-emblema-selo">{{ emblemaDaFase.nome }}</strong>.
               </p>
             }
             @if (faseSeguinteLiberada(); as seguinte) {
@@ -157,7 +158,13 @@
           }
 
           <div class="jc-comentario jc-comentario--revisao">
-            <p class="jc-comentario__rotulo">Feedback construtivo</p>
+            <p class="jc-comentario__rotulo">
+              <svg class="jc-icone-alerta" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                <path d="M12 9v4M12 17h.01" />
+              </svg>
+              Feedback construtivo
+            </p>
             <p class="jc-comentario__texto">
               {{ comentarioDoProfessor() ?? 'O professor não deixou comentário.' }}
             </p>

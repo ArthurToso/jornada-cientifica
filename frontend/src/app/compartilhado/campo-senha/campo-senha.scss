@@ -21,15 +21,17 @@
   gap: var(--jc-esp-3);
   margin-bottom: var(--jc-esp-4);
   padding: 0 var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-fundo);
+  border: 1px solid var(--jc-campo-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-campo);
 }
 
+/* O input dentro do container nao desenha anel proprio (ver abaixo): o anel de foco
+   do design.md secao 10 fica no container inteiro, que inclui o icone e o olho. */
 .jc-campo-senha:focus-within {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-superficie);
-  box-shadow: 0 0 0 3px var(--jc-azul-050);
+  border-color: var(--jc-atual);
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
 }
 
 .jc-campo-senha__icone {
@@ -57,15 +59,15 @@
   padding: var(--jc-esp-4) 0;
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
-  color: var(--jc-texto);
+  color: var(--jc-campo-texto);
 }
 
 .jc-campo-senha__entrada::placeholder {
-  color: var(--jc-texto-suave);
+  color: var(--jc-campo-placeholder);
 }
 
 /* O anel de foco fica no container (via :focus-within), entao o input nao desenha o dele. */
-.jc-campo-senha__entrada:focus {
+.jc-campo-senha__entrada:focus-visible {
   outline: none;
 }
 

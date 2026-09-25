@@ -14,9 +14,10 @@
   gap: var(--jc-esp-3);
   margin-bottom: var(--jc-esp-4);
   padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-texto);
+  border-radius: var(--jc-raio-lg);
+  /* Subida de nivel e conteudo especial (design.md secao 4): banner roxo. */
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-aviso-nivel__icone {
@@ -33,12 +34,12 @@
   border: none;
   border-radius: var(--jc-raio-sm);
   background: transparent;
-  color: var(--jc-texto-secundario);
+  color: var(--jc-texto-sobre-cor);
   cursor: pointer;
 }
 
 .jc-aviso-nivel__fechar:hover {
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-especial-borda);
 }
 
 .jc-nivel__cabecalho {
@@ -66,14 +67,10 @@
   margin: 0;
   padding: var(--jc-esp-1) var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-alerta-fundo);
-  color: var(--jc-xp-texto);
-  font-weight: var(--jc-peso-forte);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
+  font-weight: var(--jc-peso-titulo);
   white-space: nowrap;
-}
-
-.jc-nivel__estrela {
-  color: var(--jc-xp);
 }
 
 /* A largura do preenchimento vem do percentual calculado no servidor — a mesma
@@ -83,13 +80,13 @@
   height: 12px;
   margin-top: var(--jc-esp-4);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-neutro-fundo);
+  background-color: var(--jc-chip);
 }
 
 .jc-barra__preenchimento {
   height: 100%;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-xp);
+  background-color: var(--jc-recompensa);
   transition: width 240ms ease-out;
 }
 
@@ -140,13 +137,15 @@
   align-items: flex-start;
   gap: var(--jc-esp-3);
   padding: var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
+  /* Emblema e conteudo especial: borda roxa no conquistado. */
+  border: 2px solid var(--jc-especial-borda);
   border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-superficie);
+  background-color: var(--jc-painel);
 }
 
 .jc-emblema--bloqueado {
-  background-color: var(--jc-neutro-fundo);
+  border: 2px dashed var(--jc-painel-fraco-borda);
+  background-color: var(--jc-painel-fraco);
   opacity: 0.7;
 }
 

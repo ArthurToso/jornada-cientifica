@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
+import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 
 /** Mesmo minimo exigido pelo backend em CadastroRequest. */
 const MINIMO_SENHA = 8;
@@ -22,7 +23,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-cadastro',
-  imports: [FormsModule, RouterLink, Botao, CampoSenha],
+  imports: [FormsModule, RouterLink, Botao, CampoSenha, SeletorTema],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

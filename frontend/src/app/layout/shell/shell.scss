@@ -9,15 +9,17 @@
   flex-direction: column;
   flex: 0 0 var(--jc-largura-menu);
   background-color: var(--jc-lateral);
-  border-right: 1px solid var(--jc-borda);
+  border-right: 1px solid var(--jc-lateral-borda);
+  /* O menu e translucido: o desfoque deixa as estrelas atras dele so como textura. */
+  backdrop-filter: blur(6px);
   padding: var(--jc-esp-5) var(--jc-esp-4);
 }
 
 .jc-menu__marca {
   margin: 0 0 var(--jc-esp-6);
   font-size: var(--jc-texto-xl);
-  font-weight: var(--jc-peso-forte);
-  color: var(--jc-azul-700);
+  font-weight: var(--jc-peso-titulo);
+  color: var(--jc-texto);
 }
 
 .jc-menu__perfil {
@@ -30,7 +32,7 @@
   height: 80px;
   margin: 0 auto var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,14 +58,10 @@
   margin: var(--jc-esp-2) 0 0;
   padding: var(--jc-esp-1) var(--jc-esp-3);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-alerta-fundo);
-  color: var(--jc-xp-texto);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
   font-size: var(--jc-texto-sm);
-  font-weight: var(--jc-peso-semi);
-}
-
-.jc-menu__xp-estrela {
-  color: var(--jc-xp);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-menu__nivel {
@@ -85,23 +83,23 @@
   gap: var(--jc-esp-3);
   padding: var(--jc-esp-3) var(--jc-esp-4);
   border-radius: var(--jc-raio-md);
-  color: var(--jc-texto-secundario);
-  font-weight: var(--jc-peso-medio);
+  color: var(--jc-menu-texto);
+  font-weight: var(--jc-peso-semi);
 }
 
 .jc-menu__item:hover {
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
   text-decoration: none;
 }
 
 .jc-menu__item--ativo {
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-menu__item--ativo:hover {
-  background-color: var(--jc-azul-700);
-  color: var(--jc-texto-invertido);
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
 }
 
 .jc-menu__sair {
@@ -109,7 +107,7 @@
   align-items: center;
   gap: var(--jc-esp-3);
   border: none;
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
   background: none;
   padding: var(--jc-esp-4) var(--jc-esp-4) 0;
   color: var(--jc-texto-secundario);
@@ -119,7 +117,7 @@
 }
 
 .jc-menu__sair:hover {
-  color: var(--jc-azul-700);
+  color: var(--jc-texto);
 }
 
 .jc-conteudo {
@@ -128,7 +126,36 @@
      este item flex alem da sobra e volte a empurrar o conteudo contra o menu. */
   min-width: 0;
   padding: var(--jc-esp-6) var(--jc-esp-7);
-  background-color: var(--jc-fundo);
+}
+
+/*
+ * Fundo calmo (design.md secao 5): uma mancha da cor do fundo cobre as estrelas atras
+ * do conteudo, e elas so aparecem nas bordas. Medidas do canvas (FilaAvaliacao):
+ * comeca 250px da esquerda e 140px do topo e vai alem da borda direita.
+ *
+ * fixed + z-index -1: a mancha fica parada como o ceu e e pintada logo acima do fundo
+ * do body, mas abaixo de todo o conteudo — z-index negativo desenha antes dos blocos
+ * sem position. Funciona porque nenhum ancestral (.jc-shell, .jc-conteudo) cria
+ * contexto de empilhamento; um transform ou z-index neles prenderia a mancha la dentro.
+ */
+.jc-conteudo--calmo::before {
+  content: '';
+  position: fixed;
+  left: 250px;
+  top: 140px;
+  width: calc(100vw - 200px);
+  height: 100vh;
+  background: var(--jc-fundo-calmo);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.jc-conteudo__topo {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-bottom: var(--jc-esp-4);
 }
 
 /* Centraliza o conteudo roteado na sobra a direita do menu. Sem esta faixa

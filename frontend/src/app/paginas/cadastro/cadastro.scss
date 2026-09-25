@@ -7,7 +7,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100vh;
-  background-color: var(--jc-superficie);
 }
 
 /* --- Coluna da esquerda: ilustracao --- */
@@ -19,16 +18,16 @@
   justify-content: center;
   gap: var(--jc-esp-6);
   padding: var(--jc-esp-7);
-  background-color: var(--jc-azul-050);
 }
 
 .jc-cadastro__moldura {
   width: 100%;
   max-width: 420px;
   padding: var(--jc-esp-4);
-  background-color: var(--jc-superficie);
-  border-radius: var(--jc-raio-sm);
-  box-shadow: var(--jc-sombra-flutuante);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  box-shadow: var(--jc-painel-sombra);
 }
 
 .jc-cadastro__arte {
@@ -37,10 +36,35 @@
   height: auto;
 }
 
+/* Cores da ilustracao, por papel na arte (ver comentario no cadastro.html). */
+.jc-arte-tinta {
+  fill: var(--jc-texto-secundario);
+}
+
+.jc-arte-contorno {
+  stroke: var(--jc-texto-secundario);
+}
+
+.jc-arte-papel {
+  fill: var(--jc-folha);
+}
+
+.jc-arte-capa {
+  fill: var(--jc-atual);
+}
+
+.jc-arte-lente {
+  fill: var(--jc-info-fundo);
+}
+
+.jc-arte-detalhe {
+  fill: var(--jc-texto-suave);
+}
+
 .jc-cadastro__legenda {
   margin: 0;
   font-size: var(--jc-texto-2xl);
-  font-weight: var(--jc-peso-forte);
+  font-weight: var(--jc-peso-titulo);
   line-height: var(--jc-altura-titulo);
   color: var(--jc-texto);
 }
@@ -52,6 +76,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--jc-esp-7);
+  background-color: var(--jc-painel);
+  border-left: 1px solid var(--jc-painel-borda);
 }
 
 .jc-cadastro__formulario {
@@ -91,15 +117,15 @@
   gap: var(--jc-esp-3);
   margin-bottom: var(--jc-esp-4);
   padding: 0 var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
-  border-radius: var(--jc-raio-md);
-  background-color: var(--jc-fundo);
+  border: 1px solid var(--jc-campo-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-campo);
 }
 
 .jc-campo:focus-within {
-  border-color: var(--jc-azul-700);
-  background-color: var(--jc-superficie);
-  box-shadow: 0 0 0 3px var(--jc-azul-050);
+  border-color: var(--jc-atual);
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
 }
 
 .jc-campo__icone {
@@ -126,22 +152,22 @@
   padding: var(--jc-esp-4) 0;
   font-family: var(--jc-fonte);
   font-size: var(--jc-texto-base);
-  color: var(--jc-texto);
+  color: var(--jc-campo-texto);
 }
 
 .jc-campo__entrada::placeholder {
-  color: var(--jc-texto-suave);
+  color: var(--jc-campo-placeholder);
 }
 
 /* O anel de foco fica no .jc-campo (via :focus-within), entao o input nao desenha o dele. */
-.jc-campo__entrada:focus {
+.jc-campo__entrada:focus-visible {
   outline: none;
 }
 
 /* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
 .jc-cadastro__erro-campo {
   margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   font-size: var(--jc-texto-md);
 }
 
@@ -150,7 +176,7 @@
   margin-bottom: var(--jc-esp-4);
   border-radius: var(--jc-raio-sm);
   background-color: var(--jc-erro-fundo);
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   padding: var(--jc-esp-3);
   font-size: var(--jc-texto-md);
 }
@@ -177,7 +203,7 @@
   gap: var(--jc-esp-3);
   margin-top: var(--jc-esp-6);
   padding-top: var(--jc-esp-5);
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-cadastro__apoio .jc-rotulo {

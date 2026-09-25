@@ -29,7 +29,7 @@
 /* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
 .jc-configuracoes__erro-campo {
   margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
-  color: var(--jc-erro);
+  color: var(--jc-erro-texto);
   font-size: var(--jc-texto-md);
 }
 

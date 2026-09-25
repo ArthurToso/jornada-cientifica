@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Botao } from '../../../compartilhado/botao/botao';
+import { SeletorTema } from '../../../compartilhado/seletor-tema/seletor-tema';
 import { AuthService } from '../../../nucleo/auth/auth-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
@@ -21,7 +22,7 @@ import { GamificacaoService } from '../../../nucleo/gamificacao-service';
  */
 @Component({
   selector: 'jc-sem-turma',
-  imports: [Botao],
+  imports: [Botao, SeletorTema],
   templateUrl: './sem-turma.html',
   styleUrl: './sem-turma.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

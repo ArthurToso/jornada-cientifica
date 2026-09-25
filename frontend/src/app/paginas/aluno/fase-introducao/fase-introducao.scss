@@ -3,8 +3,8 @@
   margin: 0 0 var(--jc-esp-4);
   padding: var(--jc-esp-1) var(--jc-esp-3);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
-  color: var(--jc-azul-700);
+  background-color: var(--jc-chip);
+  color: var(--jc-destaque);
   font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-semi);
 }
@@ -64,9 +64,9 @@
   gap: var(--jc-esp-3);
   margin-bottom: var(--jc-esp-2);
   padding: var(--jc-esp-3) var(--jc-esp-4);
-  border: 1px solid var(--jc-borda);
+  border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-azul-050);
+  background-color: var(--jc-chip);
 }
 
 .jc-anexo:last-child {
@@ -90,7 +90,7 @@
 .jc-divisor {
   margin: var(--jc-esp-5) 0 var(--jc-esp-4);
   border: none;
-  border-top: 1px solid var(--jc-borda);
+  border-top: 1px solid var(--jc-linha);
 }
 
 .jc-cartao-rodape {
@@ -122,7 +122,7 @@
   justify-content: space-between;
   gap: var(--jc-esp-4);
   padding: var(--jc-esp-3) 0;
-  border-bottom: 1px solid var(--jc-borda);
+  border-bottom: 1px solid var(--jc-linha);
 }
 
 .jc-etapas__item:last-child {
@@ -131,7 +131,7 @@
 
 /* A etapa em que o aluno esta agora — a mesma que o botao de acao da fase abre. */
 .jc-etapas__item--atual {
-  border-left: 3px solid var(--jc-azul-700);
+  border-left: 3px solid var(--jc-atual);
   padding-left: var(--jc-esp-3);
 }
 
@@ -146,7 +146,7 @@
 
 .jc-etapas__marca {
   margin-left: var(--jc-esp-2);
-  color: var(--jc-azul-700);
+  color: var(--jc-destaque);
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-medio);
   text-transform: uppercase;
@@ -195,9 +195,9 @@
   margin: 0;
   padding: var(--jc-esp-2) var(--jc-esp-5);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-xp);
-  color: var(--jc-xp-texto);
-  font-weight: var(--jc-peso-forte);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-recompensa__progresso {

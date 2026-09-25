@@ -53,6 +53,25 @@ export class Dashboard implements OnInit {
   }
 
   /**
+   * A ultima fase da trilha e o Boss Fight, que ganha a cor do que e especial
+   * (design.md secao 4). "Ultima" sai da maior ordem vinda do banco, e nao de um
+   * numero 5 fixo no codigo: a quantidade de fases e configuravel (RNF14).
+   */
+  ehFaseFinal(fase: FaseNaTrilha): boolean {
+    const trilha = this.trilha();
+    if (trilha === null) {
+      return false;
+    }
+    let maiorOrdem = 0;
+    for (const outra of trilha.fases) {
+      if (outra.ordem > maiorOrdem) {
+        maiorOrdem = outra.ordem;
+      }
+    }
+    return fase.ordem === maiorOrdem;
+  }
+
+  /**
    * O texto do botao de cada fase desbloqueada.
    *
    * "Continuar" na fase atual (RF11) e testado primeiro. Hoje isso nunca entra em

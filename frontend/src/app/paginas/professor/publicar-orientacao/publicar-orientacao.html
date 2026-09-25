@@ -66,6 +66,7 @@
             rotulo="Texto da orientação"
             placeholder="Explique ao aluno o que ele precisa saber para começar esta fase…"
             [linhas]="10"
+            [folha]="true"
             [desabilitado]="salvandoTexto()"
           />
 
@@ -191,7 +192,9 @@
       </p>
       <div class="jc-modal__acoes">
         <jc-botao variante="secundario" (acionado)="cancelarExclusao()">Cancelar</jc-botao>
-        <jc-botao (acionado)="confirmarExclusao()">Excluir definitivamente</jc-botao>
+        <jc-botao variante="destrutivo" (acionado)="confirmarExclusao()">
+          Excluir definitivamente
+        </jc-botao>
       </div>
     </div>
   }
