@@ -1,24 +1,26 @@
-/* --- abas --- */
+/* --- abas (design.md secao 8, canvas FilaAvaliacao) --- */
+/* Grupo com fundo de painel; a aba ativa e um botao azul dentro dele. */
 .jc-abas {
-  display: flex;
-  gap: var(--jc-esp-2);
-  max-width: 1100px;
+  display: inline-flex;
+  gap: 6px;
   margin-bottom: var(--jc-esp-5);
-  border-bottom: 1px solid var(--jc-linha);
+  padding: var(--jc-esp-1);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-painel);
 }
 
 .jc-aba {
   display: flex;
   align-items: center;
   gap: var(--jc-esp-2);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
+  padding: 10px 18px;
   border: none;
-  /* A borda de baixo existe sempre, transparente na aba inativa: se ela so
-     aparecesse na ativa, o texto pularia 2px a cada troca de aba. */
-  border-bottom: 2px solid transparent;
+  border-radius: 10px;
   background: none;
   color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-md);
+  font-family: var(--jc-fonte);
+  font-size: 15px;
   font-weight: var(--jc-peso-semi);
   cursor: pointer;
 }
@@ -27,28 +29,25 @@
   color: var(--jc-texto);
 }
 
-/* Aba ativa em azul primario com texto branco (design.md secao 8). */
-.jc-aba--ativa {
-  border-radius: var(--jc-raio-sm) var(--jc-raio-sm) 0 0;
-  border-bottom-color: var(--jc-primaria);
+.jc-aba--ativa,
+.jc-aba--ativa:hover {
   background-color: var(--jc-primaria);
   color: var(--jc-texto-sobre-cor);
-}
-
-.jc-aba--ativa:hover {
-  color: var(--jc-texto-sobre-cor);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-aba__contagem {
-  padding: 0 var(--jc-esp-2);
+  padding: 1px var(--jc-esp-2);
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-chip);
-  font-size: var(--jc-texto-xs);
+  color: var(--jc-chip-texto);
+  font-size: var(--jc-texto-sm);
 }
 
-.jc-aba--ativa .jc-aba__contagem {
-  background-color: var(--jc-painel);
-  color: var(--jc-texto);
+/* O contador de pendentes e laranja: e o que pede acao do professor (secao 8). */
+.jc-aba__contagem--pendentes {
+  background-color: var(--jc-acao);
+  color: var(--jc-acao-texto);
 }
 
 .jc-resumo {
@@ -59,17 +58,17 @@
 }
 
 .jc-resumo__pilula {
-  padding: var(--jc-esp-1) var(--jc-esp-4);
+  padding: 6px 14px;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-chip);
-  color: var(--jc-chip-texto);
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
   font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-resumo__texto {
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
 }
 
 jc-cartao {
@@ -86,12 +85,12 @@ jc-cartao {
   border-collapse: collapse;
 }
 
+/* Tabela (design.md secao 8): sem bordas verticais, cabecalho em caixa alta suave. */
 .jc-tabela th {
-  padding: 0 var(--jc-esp-3) var(--jc-esp-3);
-  border-bottom: 1px solid var(--jc-linha);
+  padding: 10px var(--jc-esp-3);
   text-align: left;
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
   letter-spacing: var(--jc-espacamento-rotulo);
   text-transform: uppercase;
   color: var(--jc-texto-suave);
@@ -99,15 +98,13 @@ jc-cartao {
 }
 
 .jc-tabela td {
-  padding: var(--jc-esp-4) var(--jc-esp-3);
-  border-bottom: 1px solid var(--jc-linha);
+  padding: 14px var(--jc-esp-3);
+  border-top: 1px solid var(--jc-linha);
   vertical-align: middle;
   color: var(--jc-texto-secundario);
+  font-size: 15px;
 }
 
-.jc-tabela tbody tr:last-child td {
-  border-bottom: none;
-}
 
 .jc-tabela tbody tr:hover {
   background-color: var(--jc-chip);
@@ -169,39 +166,3 @@ jc-cartao {
   background-color: var(--jc-alerta-fundo);
   color: var(--jc-alerta-texto);
 }
-
-
-.jc-vazio {
-  padding: var(--jc-esp-6) 0;
-  text-align: center;
-}
-
-.jc-vazio__icone {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--jc-esp-3);
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso-texto);
-  font-size: var(--jc-texto-lg);
-}
-
-.jc-vazio__icone--neutro {
-  background-color: var(--jc-chip);
-  color: var(--jc-texto-suave);
-}
-
-.jc-vazio__titulo {
-  margin: 0 0 var(--jc-esp-1);
-  font-weight: var(--jc-peso-semi);
-}
-
-.jc-vazio__texto {
-  margin: 0;
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-

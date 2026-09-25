@@ -5,8 +5,9 @@
   max-width: 1100px;
 }
 
+/* 330px: a largura das listas de selecao do professor (design.md secao 6). */
 .jc-coluna-lateral {
-  flex: 0 0 300px;
+  flex: 0 0 330px;
 }
 
 .jc-coluna-principal {
@@ -27,8 +28,8 @@
   gap: var(--jc-esp-3);
   width: 100%;
   margin-bottom: var(--jc-esp-2);
-  padding: var(--jc-esp-3);
-  border: 1px solid transparent;
+  padding: 12px 14px;
+  border: 2px solid transparent;
   border-radius: var(--jc-raio-md);
   background: none;
   text-align: left;
@@ -40,9 +41,11 @@
   background-color: var(--jc-chip);
 }
 
-.jc-lista-fases__item--ativo {
+/* Mesmo padrao da lista de turmas: a ativa em fundo de informacao, borda turquesa. */
+.jc-lista-fases__item--ativo,
+.jc-lista-fases__item--ativo:hover {
   border-color: var(--jc-atual);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-info-fundo);
 }
 
 .jc-lista-fases__ordem {

@@ -189,9 +189,11 @@
     <!-- Estados anteriores ao envio: o aluno chegou aqui pela URL, sem ter entregado -->
     @if (estado() === 'NAO_INICIADA' || estado() === 'EM_ANDAMENTO') {
       <jc-cartao>
-        <p>Você ainda não enviou nada nesta etapa.</p>
+        <jc-vazio icone="enviar" titulo="Você ainda não enviou nada nesta etapa." />
         <div class="jc-acoes">
-          <jc-botao (acionado)="tentarNovamente()">Ir para a tarefa</jc-botao>
+          <jc-botao (acionado)="tentarNovamente()">
+            Ir para a tarefa <jc-icone nome="seta-direita" [tamanho]="18" />
+          </jc-botao>
         </div>
       </jc-cartao>
     }

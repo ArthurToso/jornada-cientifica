@@ -1,0 +1,9 @@
+<div class="jc-vazio">
+  <span class="jc-vazio__icone" [class.jc-vazio__icone--positivo]="positivo()" aria-hidden="true">
+    <jc-icone [nome]="icone()" [tamanho]="22" />
+  </span>
+  <p class="jc-vazio__titulo">{{ titulo() }}</p>
+  <div class="jc-vazio__texto">
+    <ng-content />
+  </div>
+</div>

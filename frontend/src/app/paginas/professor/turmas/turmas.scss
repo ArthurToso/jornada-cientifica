@@ -5,8 +5,9 @@
   max-width: 1100px;
 }
 
+/* 330px: a largura das listas de selecao do professor (design.md secao 6). */
 .jc-coluna-lateral {
-  flex: 0 0 300px;
+  flex: 0 0 330px;
 }
 
 .jc-coluna-lateral jc-cartao + jc-cartao {
@@ -20,7 +21,12 @@
 }
 
 /* --- seletor de turma --- */
+/* Lista de turmas (canvas Turmas): codigo, nome e periodo empilhados; a ativa em
+   fundo de informacao com borda turquesa. */
 .jc-lista-turmas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0 0 var(--jc-esp-4);
   padding: 0;
   list-style: none;
@@ -28,16 +34,15 @@
 
 .jc-lista-turmas__item {
   display: flex;
-  align-items: center;
-  gap: var(--jc-esp-3);
+  flex-direction: column;
+  gap: 2px;
   width: 100%;
-  margin-bottom: var(--jc-esp-2);
-  padding: var(--jc-esp-3);
-  border: 1px solid transparent;
+  padding: 12px 14px;
+  border: 2px solid transparent;
   border-radius: var(--jc-raio-md);
   background: none;
-  text-align: left;
   font-family: var(--jc-fonte);
+  text-align: left;
   cursor: pointer;
 }
 
@@ -45,37 +50,35 @@
   background-color: var(--jc-chip);
 }
 
-.jc-lista-turmas__item--ativo {
+.jc-lista-turmas__item--ativo,
+.jc-lista-turmas__item--ativo:hover {
   border-color: var(--jc-atual);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-info-fundo);
 }
 
 .jc-lista-turmas__codigo {
-  flex: 0 0 auto;
-  padding: var(--jc-esp-1) var(--jc-esp-2);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-primaria);
-  color: var(--jc-texto-sobre-cor);
+  color: var(--jc-texto-suave);
   font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: 0.08em;
 }
 
-.jc-lista-turmas__corpo {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.jc-lista-turmas__item--ativo .jc-lista-turmas__codigo {
+  color: var(--jc-destaque);
 }
 
 .jc-lista-turmas__nome {
-  font-weight: var(--jc-peso-semi);
   overflow: hidden;
+  color: var(--jc-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-forte);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .jc-lista-turmas__meta {
   color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
+  font-size: var(--jc-texto-sm);
 }
 
 /* --- formulario --- */
@@ -104,7 +107,7 @@
   color: var(--jc-texto-secundario);
 }
 
-.jc-vazio {
+.jc-lista-vazia {
   margin: 0;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
@@ -129,13 +132,17 @@
   border-bottom: none;
 }
 
+/* Avatar de iniciais em turquesa, a cor do aluno no sistema (como na conversa). */
 .jc-alunos__avatar {
-  flex: 0 0 32px;
-  height: 32px;
   display: grid;
+  flex: 0 0 40px;
+  height: 40px;
   place-items: center;
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-atual);
+  color: var(--jc-texto-sobre-atual);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-alunos__corpo {

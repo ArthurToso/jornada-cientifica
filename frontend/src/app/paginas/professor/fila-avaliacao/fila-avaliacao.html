@@ -28,7 +28,7 @@
       (click)="abrirAba('pendentes')"
     >
       Pendentes
-      <span class="jc-aba__contagem">{{ total() }}</span>
+      <span class="jc-aba__contagem jc-aba__contagem--pendentes">{{ total() }}</span>
     </button>
     <button
       class="jc-aba"
@@ -57,11 +57,9 @@
 
     <jc-cartao>
       @if (total() === 0) {
-        <div class="jc-vazio">
-          <span class="jc-vazio__icone" aria-hidden="true"><jc-icone nome="check" [tamanho]="22" /></span>
-          <p class="jc-vazio__titulo">Nenhuma produção aguardando avaliação.</p>
-          <p class="jc-vazio__texto">Quando um aluno entregar, a submissão aparece aqui.</p>
-        </div>
+        <jc-vazio icone="check" [positivo]="true" titulo="Nenhuma produção aguardando avaliação.">
+          Quando um aluno entregar, a submissão aparece aqui.
+        </jc-vazio>
       } @else {
         <div class="jc-tabela-rolagem">
           <table class="jc-tabela">
@@ -110,13 +108,9 @@
   } @else {
     <jc-cartao>
       @if (totalAvaliadas() === 0) {
-        <div class="jc-vazio">
-          <span class="jc-vazio__icone jc-vazio__icone--neutro" aria-hidden="true"><jc-icone nome="avaliacoes" [tamanho]="22" /></span>
-          <p class="jc-vazio__titulo">Você ainda não avaliou nenhuma produção.</p>
-          <p class="jc-vazio__texto">
-            Os pareceres que você registrar aparecem aqui, do mais recente para o mais antigo.
-          </p>
-        </div>
+        <jc-vazio icone="avaliacoes" titulo="Você ainda não avaliou nenhuma produção.">
+          Os pareceres que você registrar aparecem aqui, do mais recente para o mais antigo.
+        </jc-vazio>
       } @else {
         <div class="jc-tabela-rolagem">
           <table class="jc-tabela">

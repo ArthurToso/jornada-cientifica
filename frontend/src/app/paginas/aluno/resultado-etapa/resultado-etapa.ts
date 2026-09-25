@@ -33,6 +33,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
  * O que o aluno ve depois de entregar. Uma tela so, tres situacoes, decididas
@@ -59,6 +60,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
     Aviso,
     Modal,
     CabecalhoTela,
+    Vazio,
   ],
   templateUrl: './resultado-etapa.html',
   styleUrl: './resultado-etapa.scss',

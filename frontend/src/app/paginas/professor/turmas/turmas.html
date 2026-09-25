@@ -13,7 +13,7 @@
     <aside class="jc-coluna-lateral">
       <jc-cartao rotulo="Minhas turmas">
         @if (lista().length === 0) {
-          <p class="jc-vazio">
+          <p class="jc-lista-vazia">
             Você ainda não tem turma nenhuma. Crie a primeira para poder matricular
             alunos.
           </p>
@@ -28,16 +28,14 @@
                   (click)="selecionarTurma(turma.id)"
                 >
                   <span class="jc-lista-turmas__codigo">{{ turma.codigo }}</span>
-                  <span class="jc-lista-turmas__corpo">
-                    <span class="jc-lista-turmas__nome">{{ turma.nome }}</span>
-                    <span class="jc-lista-turmas__meta">
-                      {{ turma.periodo }} ·
-                      @if (turma.quantidadeDeAlunos === 1) {
-                        1 aluno
-                      } @else {
-                        {{ turma.quantidadeDeAlunos }} alunos
-                      }
-                    </span>
+                  <span class="jc-lista-turmas__nome">{{ turma.nome }}</span>
+                  <span class="jc-lista-turmas__meta">
+                    {{ turma.periodo }} ·
+                    @if (turma.quantidadeDeAlunos === 1) {
+                      1 aluno
+                    } @else {
+                      {{ turma.quantidadeDeAlunos }} alunos
+                    }
                   </span>
                 </button>
               </li>
@@ -47,7 +45,8 @@
 
         @if (!formularioAberto()) {
           <jc-botao variante="secundario" [larguraTotal]="true" (acionado)="abrirFormulario()">
-            + Nova turma
+            <jc-icone nome="mais" [tamanho]="18" />
+            Nova turma
           </jc-botao>
         }
       </jc-cartao>
@@ -141,15 +140,14 @@
               <span>Carregando…</span>
             </div>
           } @else if (alunos().length === 0) {
-            <p class="jc-vazio">
-              Nenhum aluno nesta turma ainda. Enquanto isso, ninguém aparece na sua fila
-              de avaliação.
-            </p>
+            <jc-vazio icone="turma" titulo="Nenhum aluno nesta turma ainda.">
+              Enquanto isso, ninguém aparece na sua fila de avaliação.
+            </jc-vazio>
           } @else {
             <ul class="jc-alunos">
               @for (aluno of alunos(); track aluno.alunoId) {
                 <li class="jc-alunos__item">
-                  <span class="jc-alunos__avatar" aria-hidden="true"><jc-icone nome="usuario" [tamanho]="18" /></span>
+                  <span class="jc-alunos__avatar" aria-hidden="true">{{ iniciais(aluno.nomeCompleto) }}</span>
                   <span class="jc-alunos__corpo">
                     <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
                     <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>
@@ -170,7 +168,9 @@
           }
         </jc-cartao>
       } @else if (lista().length > 0) {
-        <p class="jc-vazio">Escolha uma turma à esquerda.</p>
+        <jc-cartao>
+          <jc-vazio icone="turma" titulo="Escolha uma turma à esquerda." />
+        </jc-cartao>
       } @else {
         <jc-cartao titulo="Comece criando uma turma">
           <p class="jc-descricao">

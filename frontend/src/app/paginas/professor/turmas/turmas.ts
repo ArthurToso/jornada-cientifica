@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 
 import { Botao } from '../../../compartilhado/botao/botao';
+import { iniciaisDoNome } from '../../../compartilhado/iniciais';
 import { CampoLinha } from '../../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
@@ -11,6 +12,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
  * Gestao das turmas do professor: criar, ver quem esta matriculado, matricular e
@@ -28,7 +30,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
  */
 @Component({
   selector: 'jc-turmas',
-  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal, CabecalhoTela],
+  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal, CabecalhoTela, Vazio],
   templateUrl: './turmas.html',
   styleUrl: './turmas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +53,9 @@ export class Turmas implements OnInit {
 
   /** Formulario de nova turma, aberto sob demanda para nao poluir a tela. */
   readonly formularioAberto = signal(false);
+  /** Iniciais do avatar de cada aluno na lista (canvas Turmas). */
+  readonly iniciais = iniciaisDoNome;
+
   readonly nome = signal('');
   readonly codigo = signal('');
   readonly periodo = signal('');

@@ -11,11 +11,11 @@
 } @else if (erro() !== null) {
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (lista().length === 0) {
-  <jc-cartao titulo="Você ainda não está em uma turma">
-    <p class="jc-descricao">
-      Procure seu professor e peça para ser matriculado com o e-mail institucional
-      que você usou no cadastro. Enquanto isso, a trilha fica fechada.
-    </p>
+  <jc-cartao>
+    <jc-vazio icone="turma" titulo="Você ainda não está em uma turma">
+      Procure seu professor e peça para ser matriculado com o e-mail institucional que
+      você usou no cadastro. Enquanto isso, a trilha fica fechada.
+    </jc-vazio>
   </jc-cartao>
 } @else {
   @for (turma of lista(); track turma.id) {
