@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
- * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 e 2 ja tem
- * etapa cadastrada; o conteudo das fases 3 a 5 ainda nao foi definido.
+ * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 a 3 ja tem
+ * etapa cadastrada; o conteudo das fases 4 e 5 ainda nao foi definido.
  */
 @Component
 @Profile("local")
@@ -71,12 +71,13 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 2000,
                 12000,
                 60);
-        criarFaseSeNaoExistir(
+        Fase fase3 = criarFaseSeNaoExistir(
                 3,
                 "Arquiteto de Metodologia",
                 "Descrição do método de pesquisa adotado no trabalho.",
                 120,
                 100);
+        criarEtapaMetodologiaSeNaoExistir(fase3);
         criarFaseSeNaoExistir(
                 4,
                 "Mestre de Resultados",
@@ -156,6 +157,31 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 maximoCaracteres,
                 xpConclusao);
         etapaRepository.save(etapa);
+    }
+
+    /**
+     * Etapa unica da Fase 3, definida na reuniao de orientacao de 21/09/2026: a secao de
+     * Metodologia, no mesmo editor rico da Fase 2, de 1.500 a 10.000 caracteres. JC0037.
+     *
+     * ATENCAO, dois valores provisorios:
+     * - dicas ficam nulas de proposito ("a definir"): com dicas nulas a tela nao mostra
+     *   o bloco, em vez de mostrar um texto que ninguem aprovou;
+     * - o XP (60) copia o das etapas de texto rico da Fase 2 ate existir um criterio de
+     *   calculo (JC0090, #127).
+     */
+    private void criarEtapaMetodologiaSeNaoExistir(Fase fase) {
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                1,
+                "Metodologia",
+                "Escreva a Metodologia do seu artigo: descreva o tipo de pesquisa, os "
+                        + "participantes ou o material analisado, os instrumentos e os "
+                        + "procedimentos, com detalhe suficiente para que outra pessoa "
+                        + "consiga repetir o estudo.",
+                null,
+                1500,
+                10000,
+                60);
     }
 
     private boolean jaTemEtapaNaOrdem(Fase fase, int ordem) {
