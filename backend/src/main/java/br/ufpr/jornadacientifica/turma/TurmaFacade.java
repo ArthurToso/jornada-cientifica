@@ -4,12 +4,13 @@ import br.ufpr.jornadacientifica.turma.aplicacao.MatriculaService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Unico ponto de entrada do modulo {@code turma} para os demais modulos.
  *
- * Expoe SO respostas de vinculo — booleano e lista de UUID. Nenhum DTO de turma sai
+ * Expoe SO respostas de vinculo — booleano ou UUID. Nenhum DTO de turma sai
  * por aqui, porque nenhum outro modulo precisa saber o nome ou o codigo da turma:
  * precisa saber se o professor pode ou nao. Expor menos hoje custa menos que tirar
  * depois.
@@ -18,6 +19,7 @@ import java.util.UUID;
  *   submissao — VerificacaoVinculoProfessorAluno (avaliar) e AvaliacaoService (fila)
  *   arquivo   — ArquivoService, para o download de producao de aluno (ADR-003, 3.b)
  *   jornada   — JornadaService, que so cria jornada para aluno com turma
+ *   submissao — VerificacaoVinculoProfessorAluno (quem avisar de uma entrega, RF80)
  *
  * ARMADILHA DE FRONTEIRA: este modulo depende so de {@code identidade}, e nenhum
  * outro. Se algum dia ele importar {@code arquivo}, {@code submissao} ou
@@ -45,6 +47,15 @@ public class TurmaFacade {
     /** Ids dos alunos com matricula ATIVA nas turmas deste professor. */
     public List<UUID> listarAlunosDoProfessor(UUID professorId) {
         return matriculaService.listarAlunosDoProfessor(professorId);
+    }
+
+    /**
+     * Quem avalia este aluno hoje, ou vazio se ele nao tem turma ativa. O inverso de
+     * listarAlunosDoProfessor: continua sendo resposta de vinculo, so com o id (ADR-006
+     * secao 2, nota de 25/09/2026).
+     */
+    public Optional<UUID> professorDoAluno(UUID alunoId) {
+        return matriculaService.professorDoAluno(alunoId);
     }
 
     /** O aluno esta matriculado em alguma turma hoje? */

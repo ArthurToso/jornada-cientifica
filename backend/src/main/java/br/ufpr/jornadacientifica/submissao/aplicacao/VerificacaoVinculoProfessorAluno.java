@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -40,5 +41,10 @@ public class VerificacaoVinculoProfessorAluno {
      */
     public List<UUID> alunosQueEsteProfessorAvalia(UUID professorId) {
         return turmaFacade.listarAlunosDoProfessor(professorId);
+    }
+
+    /** Quem avalia este aluno hoje; vazio sem turma ativa. E a quem avisar de uma entrega (RF80). */
+    public Optional<UUID> professorQueAvalia(UUID alunoId) {
+        return turmaFacade.professorDoAluno(alunoId);
     }
 }

@@ -86,6 +86,10 @@ paginação. A JC0086 migra o aviso de subida de nível para a central.
   outros módulos (CLAUDE.md seção 5).
 - **Custo aceito.** O texto gravado não acompanha uma renomeação posterior. É o que se
   quer de um registro, e é o mesmo comportamento do feedback do professor.
-- **Próximos tipos.** Entrega recebida pelo professor (JC0083), matrícula (JC0084),
-  benefício (JC0085) e subida de nível (JC0086) entram como tipos novos, cada um com a
-  sua migration para o `CHECK` da coluna `tipo`.
+- **Próximos tipos.** Matrícula (JC0084), benefício (JC0085) e subida de nível (JC0086)
+  entram como tipos novos, cada um com a sua migration para o `CHECK` da coluna `tipo`.
+- **Entrega recebida (JC0083, V21).** O `submissao` publica `SubmissaoRegistradaEvent` em
+  toda submissão, já com o professor da turma ativa (`TurmaFacade.professorDoAluno`, nota
+  no ADR-006 §2) e o nome do aluno. O ouvinte continua sem importar Facade: quem resolve
+  é quem publica, como no `SubmissaoAvaliadaEvent`. Professor nulo (aluno sem turma)
+  não gera aviso.

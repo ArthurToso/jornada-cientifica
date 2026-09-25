@@ -3,9 +3,12 @@ package br.ufpr.jornadacientifica.submissao.aplicacao;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
+import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoRegistradaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.ArquivoDaSubmissao;
 import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
@@ -14,6 +17,7 @@ import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.ArquivoDaSubmissaoRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,17 +53,27 @@ public class SubmissaoService {
      */
     private final ObjectMapper objectMapper;
 
+    private final VerificacaoVinculoProfessorAluno verificacaoVinculo;
+    private final IdentidadeFacade identidadeFacade;
+    private final ApplicationEventPublisher eventPublisher;
+
     public SubmissaoService(
             SubmissaoRepository submissaoRepository,
             ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository,
             JornadaFacade jornadaFacade,
             ArquivoFacade arquivoFacade,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            VerificacaoVinculoProfessorAluno verificacaoVinculo,
+            IdentidadeFacade identidadeFacade,
+            ApplicationEventPublisher eventPublisher) {
         this.submissaoRepository = submissaoRepository;
         this.arquivoDaSubmissaoRepository = arquivoDaSubmissaoRepository;
         this.jornadaFacade = jornadaFacade;
         this.arquivoFacade = arquivoFacade;
         this.objectMapper = objectMapper;
+        this.verificacaoVinculo = verificacaoVinculo;
+        this.identidadeFacade = identidadeFacade;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -84,6 +98,7 @@ public class SubmissaoService {
         submissaoRepository.save(submissao);
 
         jornadaFacade.registrarEnvio(jornadaId, etapaId);
+        publicarRegistro(submissao, etapa);
 
         return SubmissaoDTO.de(submissao);
     }
@@ -120,6 +135,7 @@ public class SubmissaoService {
         }
 
         jornadaFacade.registrarEnvio(jornadaId, etapaId);
+        publicarRegistro(submissao, etapa);
 
         return SubmissaoDTO.de(submissao, arquivos);
     }
@@ -226,6 +242,30 @@ public class SubmissaoService {
 
         throw new ConteudoInvalidoException(
                 "Esta etapa espera producao do tipo " + etapa.tipoProducao() + ".");
+    }
+
+    /**
+     * Avisa quem quiser reagir a uma entrega nova (hoje, notificacao avisa o professor,
+     * RF80). O evento so chega aos ouvintes depois do commit (@TransactionalEventListener):
+     * se esta transacao falhar, ninguem e avisado de uma entrega que nao existe.
+     *
+     * Professor e nome do aluno vao resolvidos no evento, e nao consultados por quem
+     * escuta: assim notificacao continua so escutando eventos (ADR-010).
+     */
+    private void publicarRegistro(Submissao submissao, EtapaDTO etapa) {
+        UUID alunoId = submissao.getEnviadaPor();
+        UUID professorId = verificacaoVinculo.professorQueAvalia(alunoId).orElse(null);
+        String alunoNome = identidadeFacade.obterUsuario(alunoId).map(UsuarioDTO::nomeCompleto).orElse("Aluno");
+
+        eventPublisher.publishEvent(new SubmissaoRegistradaEvent(
+                submissao.getId(),
+                alunoId,
+                alunoNome,
+                professorId,
+                submissao.getEtapaId(),
+                etapa.nome(),
+                submissao.getNumeroVersao(),
+                submissao.getEnviadaEm()));
     }
 
     private EtapaDTO buscarEtapa(UUID etapaId) {

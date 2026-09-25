@@ -132,6 +132,24 @@ public class MatriculaService {
         return alunoIds;
     }
 
+    /**
+     * Quem avalia este aluno hoje: o professor dono da turma em que ele tem matricula
+     * ATIVA. Vazio sem matricula ativa. Como o aluno tem no maximo uma turma ativa
+     * (ADR-006 secao 4), a resposta e um professor so, nunca uma lista.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> professorDoAluno(UUID alunoId) {
+        Optional<Matricula> ativa = matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA);
+        if (ativa.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Turma> turma = turmaRepository.findById(ativa.get().getTurmaId());
+        if (turma.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(turma.get().getProfessorId());
+    }
+
     @Transactional(readOnly = true)
     public boolean alunoTemTurmaAtiva(UUID alunoId) {
         return matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA).isPresent();

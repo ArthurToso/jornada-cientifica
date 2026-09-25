@@ -181,6 +181,27 @@ class MatriculaServiceTest {
         assertThat(alunos).containsExactlyInAnyOrder(alunoId, outroAlunoId);
     }
 
+    /** RF80: a quem avisar de uma entrega e o dono da turma em que o aluno esta ativo. */
+    @Test
+    void professorDoAlunoEODonoDaTurmaAtiva() {
+        when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
+                .thenReturn(Optional.of(new Matricula(turma.getId(), alunoId)));
+
+        assertThat(matriculaService.professorDoAluno(alunoId)).contains(professorId);
+    }
+
+    /**
+     * Sem matricula ATIVA — nunca matriculado ou desmatriculado (a linha fica INATIVA) —
+     * nao ha professor: a consulta so olha a matricula ativa.
+     */
+    @Test
+    void alunoSemMatriculaAtivaNaoTemProfessor() {
+        when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
+                .thenReturn(Optional.empty());
+
+        assertThat(matriculaService.professorDoAluno(alunoId)).isEmpty();
+    }
+
     @Test
     void professorSemTurmaNaoTemAluno() {
         when(turmaRepository.findByProfessorIdOrderByCriadaEmDesc(outroProfessorId)).thenReturn(List.of());

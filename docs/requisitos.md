@@ -288,6 +288,10 @@ e leva ao destino. Só dentro do sistema, sem e-mail. É o canal que atende o RF
 
 Toda submissão, em qualquer versão, notifica o professor da turma ativa do aluno.
 
+- Módulos: `submissao` publica `SubmissaoRegistradaEvent`; `notificacao` grava o aviso
+  `ENTREGA_RECEBIDA` ("{Aluno} enviou a versão {N} de {etapa}."), com link para
+  `/professor/avaliacoes/{submissaoId}`. O professor vem de `TurmaFacade.professorDoAluno`.
+
 ### RF81 — Aviso ao aluno quando é matriculado numa turma
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0084
 
