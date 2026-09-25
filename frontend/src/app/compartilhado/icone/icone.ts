@@ -13,6 +13,7 @@ export type NomeIcone =
   | 'baixar'
   | 'cadeado'
   | 'check'
+  | 'coroa'
   | 'chevron-baixo'
   | 'chevron-cima'
   | 'documento'

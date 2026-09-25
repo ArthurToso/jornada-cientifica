@@ -47,6 +47,8 @@
   --jc-escala-roxo-950: #2e1065;
   --jc-escala-roxo-700: #6d28d9;
   --jc-escala-roxo-600: #7c3aed;
+  --jc-escala-roxo-200: #ddd6fe;
+  --jc-escala-roxo-900: #4c1d95;
 
   --jc-escala-verde-600: #16a34a;
   --jc-escala-verde-300: #86efac;
@@ -147,6 +149,8 @@
 
   --jc-trilha-feita: var(--jc-escala-turquesa-300);
   --jc-trilha-futura: #5b6fa8;
+  --jc-borda-no: var(--jc-escala-marinho-950); /* aro do selinho da medalha no mapa */
+  --jc-especial-rotulo: var(--jc-escala-roxo-200); /* rotulo da ultima fase no mapa */
 
   --jc-xp-texto: var(--jc-escala-amarelo-300);
   --jc-veu: rgba(3, 6, 18, 0.72);
@@ -219,6 +223,8 @@
 
   --jc-trilha-feita: var(--jc-escala-turquesa-600);
   --jc-trilha-futura: var(--jc-escala-ardosia-400);
+  --jc-borda-no: var(--jc-escala-branco);
+  --jc-especial-rotulo: #5b21b6;
 
   --jc-xp-texto: var(--jc-escala-amarelo-800);
   --jc-veu: rgba(11, 21, 51, 0.45);
@@ -235,12 +241,19 @@
   --jc-especial: var(--jc-escala-roxo-600); /* emblemas, Fase 5, subida de nivel */
   --jc-especial-profundo: var(--jc-escala-roxo-950);
   --jc-especial-borda: var(--jc-escala-roxo-700);
+  --jc-especial-anel: var(--jc-escala-roxo-900); /* aro do circulo do Boss Fight */
+  --jc-especial-texto-suave: var(--jc-escala-roxo-200); /* texto de apoio no roxo profundo */
+  --jc-especial-brilho: 0 0 36px 6px rgba(124, 58, 237, 0.4); /* ultima fase: mapa e card */
   --jc-primaria: var(--jc-escala-azul-700); /* menu ativo, aba ativa, fase atual */
   --jc-atual: var(--jc-escala-turquesa-500); /* posicao atual, area de upload */
   --jc-atual-forte: var(--jc-escala-turquesa-700);
   --jc-atual-brilho: 0 0 24px rgba(20, 184, 166, 0.25); /* card destacado */
   /* Anel + brilho do passo atual (stepper) e da fase atual no mapa. */
   --jc-atual-anel: 0 0 0 4px rgba(94, 234, 212, 0.35), 0 0 18px rgba(94, 234, 212, 0.45);
+  --jc-medalha-atual-brilho: 0 0 0 6px rgba(94, 234, 212, 0.35), 0 0 40px 8px rgba(94, 234, 212, 0.4);
+  /* Aros dos circulos dos cards da trilha: fase concluida e fase atual. */
+  --jc-circulo-feito-anel: 0 0 0 5px rgba(22, 163, 74, 0.25);
+  --jc-circulo-atual-anel: 0 0 0 5px rgba(94, 234, 212, 0.3);
   --jc-sucesso: var(--jc-escala-verde-600); /* so icone e borda: 3,3:1 com branco */
   --jc-erro: var(--jc-escala-vermelho-600);
   --jc-alerta-borda: var(--jc-escala-ambar-600);

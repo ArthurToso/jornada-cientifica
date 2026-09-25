@@ -1,0 +1,51 @@
+<div class="jc-mapa" aria-hidden="true">
+  <svg class="jc-mapa__caminho" [attr.viewBox]="viewBox" preserveAspectRatio="none">
+    <path class="jc-mapa__caminho-futuro" [attr.d]="caminhoFuturo()" />
+    <path class="jc-mapa__caminho-feito" [attr.d]="caminhoFeito()" />
+  </svg>
+
+  @for (item of medalhas(); track item.medalha.fase.id) {
+    <div
+      class="jc-mapa__medalha"
+      [class]="'jc-mapa__medalha--' + item.medalha.situacao"
+      [class.jc-mapa__medalha--ultima]="item.medalha.ehUltima"
+      [style.left.%]="item.esquerda"
+      [style.top.%]="item.topo"
+      [style.width.%]="item.largura"
+    >
+      <img class="jc-mapa__imagem" [src]="item.imagem" alt="" />
+
+      @if (item.medalha.situacao === 'conquistada') {
+        <span class="jc-mapa__selinho jc-mapa__selinho--feito">
+          <jc-icone nome="check" [tamanho]="14" />
+        </span>
+      } @else if (item.medalha.situacao === 'bloqueada') {
+        <span class="jc-mapa__selinho jc-mapa__selinho--bloqueio">
+          <jc-icone nome="cadeado" [tamanho]="13" />
+        </span>
+      }
+    </div>
+
+    @if (item.medalha.situacao === 'atual') {
+      <span
+        class="jc-mapa__voce-esta-aqui"
+        [style.left.%]="item.rotuloEsquerda"
+        [style.top.%]="item.seloTopo"
+        [style.width.%]="item.rotuloLargura"
+      >
+        <span class="jc-mapa__voce-esta-aqui-texto">Você está aqui</span>
+      </span>
+    }
+
+    <span
+      class="jc-mapa__rotulo"
+      [class]="'jc-mapa__rotulo--' + item.medalha.situacao"
+      [class.jc-mapa__rotulo--ultima]="item.medalha.ehUltima"
+      [style.left.%]="item.rotuloEsquerda"
+      [style.top.%]="item.rotuloTopo"
+      [style.width.%]="item.rotuloLargura"
+    >
+      {{ item.medalha.fase.ordem }} · {{ item.medalha.fase.nome }}
+    </span>
+  }
+</div>

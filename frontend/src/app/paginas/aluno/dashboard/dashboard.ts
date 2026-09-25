@@ -2,16 +2,19 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { Router } from '@angular/router';
 
 import { Botao, VarianteBotao } from '../../../compartilhado/botao/botao';
-import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
-import { Icone } from '../../../compartilhado/icone/icone';
+import { EtapaNaTrilha, FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
+import { Icone, NomeIcone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { MapaTrilha } from '../mapa-trilha/mapa-trilha';
+import { SituacaoNoMapa, situacaoDaFase } from '../mapa-trilha/posicoes-do-mapa';
+import { emblemaDaFase } from '../medalha-da-fase';
 
 /**
- * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF11, RF12, RF49.
+ * Trilha das fases: o mapa com as medalhas e os cards de cada fase. RF09, RF10, RF11,
+ * RF12, RF49.
  *
  * Duas chamadas, dois modulos: as fases vem de GET /api/jornada e o XP de
  * GET /api/gamificacao/conquistas (ADR-005). O XP e opcional na tela — se a chamada
@@ -23,7 +26,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
  */
 @Component({
   selector: 'jc-dashboard',
-  imports: [Cartao, Botao, Icone, Aviso, CabecalhoTela],
+  imports: [Botao, Icone, Aviso, CabecalhoTela, MapaTrilha],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +39,6 @@ export class Dashboard implements OnInit {
   readonly trilha = signal<Trilha | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
-  readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
 
   /**
    * "Fase 2 de 5 em andamento", como no canvas. O total sai da trilha que veio do banco
@@ -139,6 +141,61 @@ export class Dashboard implements OnInit {
         return 'Em andamento';
       default:
         return 'Disponível';
+    }
+  }
+
+  /**
+   * Situacao da fase no card e no mapa — a mesma funcao para os dois, para o card
+   * nunca dizer "bloqueada" onde o mapa mostra a medalha colorida.
+   */
+  situacaoDe(fase: FaseNaTrilha): SituacaoNoMapa {
+    return situacaoDaFase(fase, this.trilha()?.faseAtualId ?? null);
+  }
+
+  /** "Fase 2 · Você está aqui", "Fase 1 · Concluída" (canvas). */
+  rotuloDoCard(fase: FaseNaTrilha): string {
+    const situacao = this.situacaoDe(fase);
+    if (situacao === 'atual') {
+      return `Fase ${fase.ordem} · Você está aqui`;
+    }
+    if (this.ehFaseFinal(fase) && situacao === 'bloqueada') {
+      return `Fase ${fase.ordem} · Fase final`;
+    }
+    return `Fase ${fase.ordem} · ${this.rotuloDoEstado(fase)}`;
+  }
+
+  /** Selo "Emblema" so na fase cujo emblema o aluno ja ganhou (vem da gamificacao). */
+  temEmblema(fase: FaseNaTrilha): boolean {
+    const emblema = emblemaDaFase(this.gamificacao.conquistas(), fase.ordem);
+    if (emblema === null) {
+      return false;
+    }
+    return emblema.obtido;
+  }
+
+  /** Icone do selo de cada etapa no card da fase atual (design.md secao 4). */
+  iconeDaEtapa(etapa: EtapaNaTrilha): NomeIcone | null {
+    switch (etapa.estado) {
+      case 'APROVADA':
+        return 'check';
+      case 'REVISAO_NECESSARIA':
+        return 'alerta';
+      case 'EM_ANALISE':
+        return 'relogio';
+      default:
+        return null;
+    }
+  }
+
+  /** O que vem depois do nome no selo da etapa: "Introdução · revisar", como no canvas. */
+  complementoDaEtapa(etapa: EtapaNaTrilha): string {
+    switch (etapa.estado) {
+      case 'REVISAO_NECESSARIA':
+        return ' · revisar';
+      case 'EM_ANALISE':
+        return ' · em análise';
+      default:
+        return '';
     }
   }
 

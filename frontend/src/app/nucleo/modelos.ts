@@ -60,6 +60,16 @@ export interface FaseNaTrilha {
   estado: EstadoFase;
   totalEtapas: number;
   etapasAprovadas: number;
+  /** Nome e estado de cada etapa, para o card da fase. Vazia em fase bloqueada. */
+  etapas: EtapaNaTrilha[];
+}
+
+/** jornada/api/EtapaNaTrilhaDTO — so o que o card da fase no dashboard mostra. */
+export interface EtapaNaTrilha {
+  id: string;
+  ordem: number;
+  nome: string;
+  estado: EstadoEtapa;
 }
 
 /**

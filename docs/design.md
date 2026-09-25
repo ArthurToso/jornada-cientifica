@@ -113,6 +113,8 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-bloqueio-fundo` / `-texto` | Círculo de passo futuro, cadeado | `#1B2A55` / `#A9B8DD` | `#E2E8F0` / `#475569` |
 | `--jc-trilha-feita` / `-futura` | Caminho do mapa | `#5EEAD4` / `#5B6FA8` | `#0D9488` / `#94A3B8` |
 | `--jc-xp-texto` | Número de XP fora da pílula | `#FDE047` | `#854D0E` |
+| `--jc-borda-no` | Aro do selinho da medalha no mapa | `#050A1C` | `#FFFFFF` |
+| `--jc-especial-rotulo` | Rótulo da última fase no mapa | `#DDD6FE` | `#5B21B6` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
 
 ### 3.2 Tokens fixos (iguais nos dois temas)
@@ -136,6 +138,10 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
 | `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
 | `--jc-texto-sobre-atual` | `#0B1533` | Ícone sobre o turquesa `--jc-atual` (círculo da área de upload) |
+| `--jc-medalha-atual-brilho` | `0 0 0 6px rgba(94,234,212,0.35), 0 0 40px 8px rgba(94,234,212,0.4)` | Medalha da fase atual no mapa |
+| `--jc-circulo-feito-anel` / `--jc-circulo-atual-anel` | `0 0 0 5px` verde 25% / turquesa 30% | Aros dos círculos dos cards da trilha |
+| `--jc-especial-brilho` | `0 0 36px 6px rgba(124,58,237,0.4)` | Última fase: medalha no mapa e card |
+| `--jc-especial-anel` / `--jc-especial-texto-suave` | `#4C1D95` / `#DDD6FE` | Aro e texto de apoio no card roxo profundo |
 | `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
 Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
@@ -319,8 +325,13 @@ botão do formato já aplicado fica em `--jc-primaria`.
 
 ### Gamificação
 
-- **Mapa da trilha (dashboard):** caminho sólido `--jc-trilha-feita` até a fase atual,
-  tracejado depois. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.png`):
+- **Mapa da trilha (dashboard, `jc-mapa-trilha`):** caminho sólido `--jc-trilha-feita`
+  até a fase atual, tracejado depois. Geometria em `posicoes-do-mapa.ts` (função pura,
+  testada com 3, 5 e 7 fases): medalhas a `158 + i × 868 ÷ (N − 1)` num `viewBox` de 1184,
+  altura em onda (290, 240, 295, 250…; a última em 275), curvas com alças horizontais de
+  41% do espaçamento. Tamanhos: atual 108, última 88, conquistada 80, bloqueada 72. Tudo
+  em % de uma caixa com `aspect-ratio`, que encolhe até caber em 1280 px. O mapa é
+  `aria-hidden`: a mesma informação está nos cards logo abaixo. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.png`):
   colorida se conquistada ou atual, **em tons de cinza** se bloqueada, com selinho
   (check verde, cadeado, cadeado roxo na Fase 5). A fase atual tem anel e brilho
   turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
@@ -328,9 +339,12 @@ botão do formato já aplicado fica em `--jc-primaria`.
 - **Imagens das medalhas:** as do canvas, com fundo transparente, 256 px e ~110 KB cada
   (as anteriores tinham fundo branco e ~1,2 MB). Nas telas públicas (login, cadastro)
   as cinco aparecem como decoração, sem vir do banco, porque ainda não há sessão.
-- **Cards da trilha:** concluída (check verde + selo roxo "Emblema" + Revisitar),
-  atual (destacado, selos das etapas, XP, botão principal), bloqueada (tracejado),
-  Fase 5 (card roxo profundo "Boss Fight").
+- **Cards da trilha:** concluída (check verde + selo roxo "Emblema", se o emblema da fase
+  foi obtido, + Revisitar), atual (destacado, selos das etapas com o estado de cada uma,
+  "+XP", botão principal), bloqueada (tracejado, "Fase N · Bloqueada"), última fase (card
+  roxo profundo com a coroa e "Liberada após a Fase N−1"). Um fio vertical liga os
+  círculos. As etapas vêm do `FaseNaTrilhaDTO.etapas` (nome e estado), vazias em fase
+  bloqueada.
 - **Conquistas:** banner roxo de subida de nível; card de nível com barra amarela e a
   escada dos níveis; grade de emblemas com as imagens das medalhas (as de cinza para os
   bloqueados). Emojis de `gam_emblema.icone` não aparecem na interface.
@@ -405,6 +419,8 @@ Cálculo e método no ADR-008, seção 2.c.
 | Botão de remover arquivo | O canvas desenha 36 px; ficou 40 px pela regra de alvo da seção 10 |
 | Sino de notificações | O canvas tem o sino no topo; não há notificação geral no sistema (só as de subida de nível, em Conquistas). Fora até existir para os dois papéis (decisão da JC0071) |
 | Voltar do histórico | O canvas volta para a fase; aqui volta para o resultado da etapa, como o botão de baixo, sem carregar a fase só para o rótulo |
+| Medalhas bloqueadas no mapa | O canvas usa PNGs em cinza separados; aqui é a mesma imagem com `filter: grayscale(1)`, como pede a JC0071 (sem arquivo extra) |
+| Posições do mapa | O canvas espaça 220, 220, 220, 210; aqui o espaçamento é uniforme para funcionar com qualquer quantidade de fases (diferença de até 9 unidades) |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 

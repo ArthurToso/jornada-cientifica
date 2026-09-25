@@ -120,6 +120,7 @@ describe('ResultadoEtapa', () => {
         estado: 'EM_ANDAMENTO',
         totalEtapas: 1,
         etapasAprovadas: 0,
+        etapas: [],
       };
     }
 
