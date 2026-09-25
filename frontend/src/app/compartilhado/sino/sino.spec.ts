@@ -117,6 +117,13 @@ describe('Sino', () => {
     expect(document.activeElement).toBe(tela().querySelector('.jc-sino__botao'));
   });
 
+  it('ver todas leva a pagina completa do papel de quem esta logado', () => {
+    abrirCom([]);
+
+    const link = tela().querySelector('.jc-sino__ver-todas') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/aluno/notificacoes');
+  });
+
   it('lista vazia mostra o estado vazio', () => {
     abrirCom([]);
 

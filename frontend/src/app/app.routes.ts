@@ -19,6 +19,7 @@ import { FilaAvaliacao } from './paginas/professor/fila-avaliacao/fila-avaliacao
 import { AvaliarSubmissao } from './paginas/professor/avaliar-submissao/avaliar-submissao';
 import { PublicarOrientacao } from './paginas/professor/publicar-orientacao/publicar-orientacao';
 import { Turmas } from './paginas/professor/turmas/turmas';
+import { Notificacoes } from './paginas/notificacoes/notificacoes';
 
 /**
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
@@ -73,6 +74,7 @@ export const routes: Routes = [
       // Mesma tela do professor, registrada nos dois ramos: assim o guard de papel
       // continua sendo o da rota-mae, sem um terceiro jeito de proteger tela.
       { path: 'configuracoes', component: Configuracoes },
+      { path: 'notificacoes', component: Notificacoes },
     ],
   },
 
@@ -91,6 +93,7 @@ export const routes: Routes = [
       { path: 'orientacoes', component: PublicarOrientacao, data: { fundoCalmo: true } },
       { path: 'turmas', component: Turmas },
       { path: 'configuracoes', component: Configuracoes },
+      { path: 'notificacoes', component: Notificacoes },
     ],
   },
 

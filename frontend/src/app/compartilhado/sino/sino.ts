@@ -7,8 +7,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { AuthService } from '../../nucleo/auth/auth-service';
 import { Notificacao } from '../../nucleo/modelos';
 import { NotificacaoService } from '../../nucleo/notificacao-service';
 import { Icone } from '../icone/icone';
@@ -32,7 +33,7 @@ const ITENS_NO_PAINEL = 10;
  */
 @Component({
   selector: 'jc-sino',
-  imports: [Icone, Vazio],
+  imports: [Icone, RouterLink, Vazio],
   templateUrl: './sino.html',
   styleUrl: './sino.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +45,7 @@ const ITENS_NO_PAINEL = 10;
 export class Sino {
   private readonly notificacoes = inject(NotificacaoService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly elemento = inject(ElementRef<HTMLElement>);
 
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
@@ -75,6 +77,17 @@ export class Sino {
   });
 
   readonly tempoDecorrido = tempoDecorrido;
+
+  /**
+   * A pagina completa existe dos dois lados (/aluno/notificacoes e
+   * /professor/notificacoes), como Configuracoes: o link segue o papel de quem esta logado.
+   */
+  readonly rotaDaPagina = computed(() => {
+    if (this.auth.papel() === 'PROFESSOR') {
+      return '/professor/notificacoes';
+    }
+    return '/aluno/notificacoes';
+  });
 
   alternar(): void {
     if (this.aberto()) {
@@ -128,7 +141,7 @@ export class Sino {
     this.fechar();
   }
 
-  private fechar(): void {
+  fechar(): void {
     this.aberto.set(false);
   }
 

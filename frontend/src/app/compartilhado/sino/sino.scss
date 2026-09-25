@@ -88,6 +88,17 @@
   cursor: pointer;
 }
 
+.jc-sino__ver-todas {
+  display: block;
+  margin-top: var(--jc-esp-2);
+  padding: var(--jc-esp-2);
+  border-top: 1px solid var(--jc-linha);
+  color: var(--jc-link);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  text-align: center;
+}
+
 .jc-sino__carregando {
   margin: 0;
   padding: var(--jc-esp-4) var(--jc-esp-2);
