@@ -440,7 +440,7 @@ Cálculo e método no ADR-008, seção 2.c.
 
 | Item | Situação |
 |---|---|
-| Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
+| Arte das medalhas 3 e 4 | Fases e emblemas já usam os nomes de 21/09/2026 ("Arquiteto de Metodologia" e "Mestre de Resultados", V17 e V18), mas `medalha-fase3.png` e `medalha-fase4.png` ainda têm os nomes antigos desenhados ("Mestre em Metodologia" e "Arquiteto de Testes", com tubos de ensaio). Precisam de arte nova |
 | Linha do stepper | O canvas usa uma cor própria para a linha dos passos; aqui ela usa os tokens do caminho do mapa (`--jc-trilha-*`), por ser o mesmo papel. Diferença pequena de tom, intencional |
 | Armadilha de foco no modal | O foco entra e volta, mas o Tab ainda pode sair do modal para trás do véu. Pendente |
 | "Arraste os PDFs para cá" | O canvas convida a arrastar arquivos; arrastar não está implementado nem pedido, então a área diz "Escolha" |

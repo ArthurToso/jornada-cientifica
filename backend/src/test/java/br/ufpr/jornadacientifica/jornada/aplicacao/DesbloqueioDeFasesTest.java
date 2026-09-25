@@ -97,8 +97,8 @@ class DesbloqueioDeFasesTest {
      */
     @Test
     void faseAnteriorSemEtapaCadastradaNaoAbreASeguinte() {
-        Fase fase3 = new Fase(3, "Mestre em Metodologia", "Ainda sem etapas.", 120, 100);
-        Fase fase4 = new Fase(4, "Arquiteto de Testes", "Ainda sem etapas.", 120, 100);
+        Fase fase3 = new Fase(3, "Arquiteto de Metodologia", "Ainda sem etapas.", 120, 100);
+        Fase fase4 = new Fase(4, "Mestre de Resultados", "Ainda sem etapas.", 120, 100);
         when(faseRepository.findByOrdem(3)).thenReturn(Optional.of(fase3));
         when(etapaRepository.findByFaseIdOrderByOrdem(fase3.getId())).thenReturn(List.of());
         progressosDaJornada();

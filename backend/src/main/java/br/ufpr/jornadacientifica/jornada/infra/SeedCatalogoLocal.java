@@ -73,14 +73,14 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 60);
         criarFaseSeNaoExistir(
                 3,
-                "Mestre em Metodologia",
+                "Arquiteto de Metodologia",
                 "Descrição do método de pesquisa adotado no trabalho.",
                 120,
                 100);
         criarFaseSeNaoExistir(
                 4,
-                "Arquiteto de Testes",
-                "Montagem da estrutura completa do artigo.",
+                "Mestre de Resultados",
+                "Escrita da seção de Resultados do artigo.",
                 150,
                 150);
         criarFaseSeNaoExistir(
