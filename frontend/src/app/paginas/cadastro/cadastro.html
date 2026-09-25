@@ -115,7 +115,7 @@
       }
 
       @if (erro() !== null) {
-        <p class="jc-cadastro__erro" role="alert">{{ erro() }}</p>
+        <jc-aviso tipo="erro" class="jc-cadastro__erro">{{ erro() }}</jc-aviso>
       }
 
       <!--

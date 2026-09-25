@@ -9,6 +9,7 @@ import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 import { Icone } from '../../compartilhado/icone/icone';
+import { Aviso } from '../../compartilhado/aviso/aviso';
 
 /** Mesmo minimo exigido pelo backend em CadastroRequest. */
 const MINIMO_SENHA = 8;
@@ -25,7 +26,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-cadastro',
-  imports: [FormsModule, RouterLink, Botao, CampoLinha, CampoSenha, SeletorTema, Icone],
+  imports: [FormsModule, RouterLink, Botao, CampoLinha, CampoSenha, SeletorTema, Icone, Aviso],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

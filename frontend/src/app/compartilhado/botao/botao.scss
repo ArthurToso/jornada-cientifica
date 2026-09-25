@@ -26,6 +26,15 @@
   width: 100%;
 }
 
+/* Medidas do canvas para o "Baixar" dentro de um item de anexo. */
+.jc-botao--pequeno {
+  gap: 6px;
+  padding: 8px 14px;
+  border-width: 1.5px;
+  border-radius: 10px;
+  font-size: var(--jc-texto-md);
+}
+
 /* Botao principal (design.md secao 8): laranja com texto marinho em qualquer tema.
    A sombra solida embaixo imita botao de jogo; ao apertar, o botao "desce" 2px e a
    sombra encolhe junto, para parecer que foi pressionado. */

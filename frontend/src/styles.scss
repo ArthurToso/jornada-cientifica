@@ -150,6 +150,72 @@ a:hover {
   opacity: 0.6;
 }
 
+/*
+ * Area de upload (design.md secao 8), medidas do canvas (Envio de artigos). Classe
+ * global, e nao componente: e so aparencia em volta de um <input type="file"> nativo,
+ * e cada tela trata o arquivo escolhido do seu jeito.
+ *
+ * O <label> inteiro abre o seletor de arquivos (comportamento nativo do navegador). O
+ * input fica escondido so visualmente (.jc-oculto) — continua focavel pelo Tab e lido
+ * pelo leitor de tela —, e o anel de foco passa para a area inteira (:focus-within).
+ */
+.jc-area-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px;
+  border: 2px dashed var(--jc-atual);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-info-fundo);
+  text-align: center;
+  cursor: pointer;
+}
+
+.jc-area-upload:focus-within {
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
+}
+
+.jc-area-upload--desabilitada {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.jc-area-upload__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual);
+  color: var(--jc-texto-sobre-atual);
+}
+
+.jc-area-upload__titulo {
+  color: var(--jc-texto);
+  font-size: 17px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-area-upload__ajuda {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+/* Parece botao, mas e texto: quem abre o seletor e o <label> em volta. Um <button> de
+   verdade aqui dentro seria um segundo controle focavel fazendo a mesma coisa. */
+.jc-area-upload__botao {
+  padding: 12px 20px;
+  border: 2px solid var(--jc-botao-sec-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-botao-sec-fundo);
+  color: var(--jc-botao-sec-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-forte);
+}
+
 /* Seletor de tema nas telas sem shell (login, cadastro, sem turma): canto superior
    direito, por cima do conteudo (design.md secao 6). Fixed, e nao absolute, para nao
    depender de cada tela ter um ancestral com position. */
@@ -169,10 +235,3 @@ a:hover {
   color: var(--jc-texto-secundario);
 }
 
-.jc-erro {
-  border: 1px solid var(--jc-erro);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-erro-fundo);
-  color: var(--jc-erro-texto);
-  padding: var(--jc-esp-4);
-}

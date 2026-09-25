@@ -4,6 +4,7 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { Conquistas as ConquistasDoAluno, EmblemaConquista } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
 
 /**
  * Tela de conquistas: XP, nivel com barra de progresso, e os emblemas obtidos e
@@ -15,7 +16,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-conquistas',
-  imports: [Cartao, Icone],
+  imports: [Cartao, Icone, Aviso],
   templateUrl: './conquistas.html',
   styleUrl: './conquistas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

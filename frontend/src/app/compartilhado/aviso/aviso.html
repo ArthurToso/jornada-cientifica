@@ -1,0 +1,6 @@
+<div class="jc-aviso" [class]="'jc-aviso--' + tipo()" [attr.role]="papel()">
+  <jc-icone class="jc-aviso__icone" [nome]="iconeDesenhado()" [tamanho]="18" />
+  <div class="jc-aviso__texto">
+    <ng-content />
+  </div>
+</div>

@@ -7,7 +7,7 @@
     <span>Carregando suas conquistas…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (conquistas(); as dados) {
   @for (aviso of dados.notificacoesNaoLidas; track aviso.id) {
     <div class="jc-aviso-nivel" role="status">

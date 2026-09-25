@@ -59,7 +59,7 @@
   }
 
   @if (erro() !== null) {
-    <p class="jc-erro jc-configuracoes__erro">{{ erro() }}</p>
+    <jc-aviso tipo="erro" class="jc-configuracoes__erro">{{ erro() }}</jc-aviso>
   }
 
   <jc-botao [carregando]="enviando()" (acionado)="alterarSenha()">Salvar nova senha</jc-botao>

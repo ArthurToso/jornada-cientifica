@@ -14,6 +14,7 @@ import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
 
 /**
  * Tarefa de escrita da etapa. RF20 (enunciado da etapa), RF21 (campo, contador e
@@ -30,7 +31,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-tarefa-escrita',
-  imports: [Cartao, Botao, CampoTexto, EditorRico, Stepper, ConversaEtapa, Icone],
+  imports: [Cartao, Botao, CampoTexto, EditorRico, Stepper, ConversaEtapa, Icone, Aviso],
   templateUrl: './tarefa-escrita.html',
   styleUrl: './tarefa-escrita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

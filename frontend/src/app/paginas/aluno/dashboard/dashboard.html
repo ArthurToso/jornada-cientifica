@@ -7,7 +7,7 @@
     <span>Carregando sua trilha…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (trilha(); as trilhaCarregada) {
   @if (xpTotal() !== null) {
     <div class="jc-xp-resumo">

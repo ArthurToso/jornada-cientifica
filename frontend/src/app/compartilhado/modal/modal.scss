@@ -1,0 +1,68 @@
+.jc-modal__veu {
+  position: fixed;
+  inset: 0;
+  background-color: var(--jc-veu);
+  z-index: 10;
+}
+
+/* Card de 520px, centralizado (design.md secao 8). */
+.jc-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 520px;
+  z-index: 11;
+  box-sizing: border-box;
+  padding: var(--jc-esp-6);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+/* O foco vai para a caixa ao abrir so para o leitor de tela e o teclado comecarem
+   ali; ela nao e um controle, entao nao desenha anel. */
+.jc-modal:focus-visible {
+  outline: none;
+}
+
+.jc-modal__titulo {
+  margin: 0 0 var(--jc-esp-3);
+  font-size: 22px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-modal__destaque {
+  margin: 0 0 var(--jc-esp-4);
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  overflow: hidden;
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
+  color: var(--jc-texto);
+  font-weight: var(--jc-peso-forte);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Os paragrafos do corpo vem da tela (projecao), e o encapsulamento do Angular nao
+ * deixaria estilo deste componente alcanca-los. ::ng-deep, sempre sob :host para nao
+ * vazar, e o jeito de dar a todo modal o mesmo espacamento.
+ */
+:host ::ng-deep .jc-modal__corpo p {
+  margin: 0 0 var(--jc-esp-3);
+  color: var(--jc-texto-secundario);
+}
+
+:host ::ng-deep .jc-modal__corpo .jc-modal__calma {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-modal__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-5);
+}

@@ -16,7 +16,7 @@
     <span>Carregando a fila…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else {
   <!-- role=tablist deixa o leitor de tela anunciar "aba 1 de 2"; sem isso os
        botões seriam lidos como dois botões soltos. -->

@@ -49,14 +49,6 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-aviso-avaliada {
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-  color: var(--jc-info-texto);
-  font-size: var(--jc-texto-md);
-}
-
 /* --- parecer ja registrado (modo consulta) --- */
 .jc-parecer-registrado {
   padding: var(--jc-esp-4);
@@ -85,21 +77,9 @@
 
 /* --- parecer --- */
 .jc-regra {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-2);
-  margin: var(--jc-esp-4) 0 0;
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-sucesso-fundo);
-  color: var(--jc-sucesso-texto);
-  font-size: var(--jc-texto-md);
+  margin-top: var(--jc-esp-4);
 }
 
-.jc-regra--pendente {
-  background-color: var(--jc-chip);
-  color: var(--jc-chip-texto);
-}
 
 .jc-erro--interno {
   margin-top: var(--jc-esp-4);

@@ -4,7 +4,7 @@
     <span>Carregando a missão…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (fase(); as faseCarregada) {
   @if (revisitando()) {
     <jc-aviso-revisita />

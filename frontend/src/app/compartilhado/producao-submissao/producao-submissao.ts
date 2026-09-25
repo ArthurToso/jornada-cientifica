@@ -4,6 +4,9 @@ import { Arquivo, FormatoConteudo } from '../../nucleo/modelos';
 import { ArquivoService } from '../../nucleo/arquivo-service';
 import { VisualizadorRico } from '../visualizador-rico/visualizador-rico';
 import { Icone } from '../icone/icone';
+import { Aviso } from '../aviso/aviso';
+import { ItemAnexo } from '../item-anexo/item-anexo';
+import { Botao } from '../botao/botao';
 
 /**
  * Desenha O QUE o aluno entregou numa submissao, seja qual for o formato.
@@ -20,7 +23,7 @@ import { Icone } from '../icone/icone';
  */
 @Component({
   selector: 'jc-producao-submissao',
-  imports: [VisualizadorRico, Icone],
+  imports: [VisualizadorRico, Icone, Aviso, ItemAnexo, Botao],
   templateUrl: './producao-submissao.html',
   styleUrl: './producao-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,13 +52,5 @@ export class ProducaoSubmissao {
         this.erro.set(`Não foi possível baixar "${anexo.nomeOriginal}".`);
       },
     });
-  }
-
-  tamanhoLegivel(bytes: number): string {
-    const kilobytes = bytes / 1024;
-    if (kilobytes < 1024) {
-      return `${kilobytes.toFixed(0)} KB`;
-    }
-    return `${(kilobytes / 1024).toFixed(1)} MB`;
   }
 }

@@ -236,6 +236,8 @@
   --jc-sucesso: var(--jc-escala-verde-600); /* so icone e borda: 3,3:1 com branco */
   --jc-erro: var(--jc-escala-vermelho-600);
   --jc-alerta-borda: var(--jc-escala-ambar-600);
+  /* Texto marinho sobre o turquesa de --jc-atual (circulo da area de upload). */
+  --jc-texto-sobre-atual: var(--jc-escala-marinho-900);
   /* Texto branco sobre as cores fortes acima (primaria, especial, atual forte, erro). */
   --jc-texto-sobre-cor: var(--jc-escala-branco);
 

@@ -12,6 +12,8 @@ import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size (RNF06). */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -40,7 +42,7 @@ interface ArquivoNaTela {
  */
 @Component({
   selector: 'jc-tarefa-arquivos',
-  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone],
+  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone, Aviso, ItemAnexo],
   templateUrl: './tarefa-arquivos.html',
   styleUrl: './tarefa-arquivos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,13 +166,6 @@ export class TarefaArquivos implements OnInit {
     this.router.navigate(['/aluno/fases', this.faseId]);
   }
 
-  tamanhoLegivel(bytes: number): string {
-    const kilobytes = bytes / 1024;
-    if (kilobytes < 1024) {
-      return `${kilobytes.toFixed(0)} KB`;
-    }
-    return `${(kilobytes / 1024).toFixed(1)} MB`;
-  }
 
   private subirUm(arquivo: File): void {
     if (arquivo.size > TAMANHO_MAXIMO_BYTES) {

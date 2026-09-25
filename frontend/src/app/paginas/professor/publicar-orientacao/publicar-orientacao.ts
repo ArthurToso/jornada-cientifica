@@ -9,6 +9,9 @@ import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { Arquivo, FaseParaProfessor } from '../../../nucleo/modelos';
 import { OrientacaoService } from '../../../nucleo/orientacao-service';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { Modal } from '../../../compartilhado/modal/modal';
+import { ItemAnexo, tamanhoLegivel } from '../../../compartilhado/item-anexo/item-anexo';
 
 /** 15 MB: o mesmo limite de spring.servlet.multipart.max-file-size no backend. */
 const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
@@ -26,7 +29,7 @@ const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
  */
 @Component({
   selector: 'jc-publicar-orientacao',
-  imports: [Cartao, Botao, CampoTexto, DatePipe, Icone],
+  imports: [Cartao, Botao, CampoTexto, DatePipe, Icone, Aviso, Modal, ItemAnexo],
   templateUrl: './publicar-orientacao.html',
   styleUrl: './publicar-orientacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,13 +220,8 @@ export class PublicarOrientacao implements OnInit {
 
   // --- apoio -------------------------------------------------------------
 
-  tamanhoLegivel(bytes: number): string {
-    const kilobytes = bytes / 1024;
-    if (kilobytes < 1024) {
-      return `${kilobytes.toFixed(0)} KB`;
-    }
-    return `${(kilobytes / 1024).toFixed(1)} MB`;
-  }
+  /** A lista de escolhidos (antes do envio) mostra o tamanho como os anexos. */
+  readonly tamanhoLegivel = tamanhoLegivel;
 
   /**
    * Troca a lista de anexos da fase aberta sem refazer GET /professor/fases.

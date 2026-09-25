@@ -26,10 +26,10 @@
     <p class="jc-tarefa__enunciado">{{ etapaCarregada.enunciado }}</p>
 
     @if (versaoAtual() !== null) {
-      <p class="jc-tarefa__versao">
+      <jc-aviso class="jc-tarefa__versao">
         Você já enviou {{ versaoAtual() }} versão(ões). Enviar de novo cria a versão
         {{ proximaVersao() }} — nada do que já foi enviado é apagado.
-      </p>
+      </jc-aviso>
     }
 
     @if (ehTextoRico()) {
@@ -81,7 +81,7 @@
     }
 
     @if (erro() !== null) {
-      <p class="jc-erro jc-tarefa__erro">{{ erro() }}</p>
+      <jc-aviso tipo="erro" class="jc-tarefa__erro">{{ erro() }}</jc-aviso>
     }
   </jc-cartao>
 
@@ -97,5 +97,5 @@
     </div>
   </div>
 } @else {
-  <p class="jc-erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</p>
+  <jc-aviso tipo="erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</jc-aviso>
 }

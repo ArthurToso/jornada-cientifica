@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+/* Medidas do canvas (Login, "Sua sessao expirou"). */
+.jc-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--jc-raio-sm);
+  font-size: var(--jc-texto-md);
+  line-height: 1.5;
+}
+
+/* O icone desce 1px para alinhar com a primeira linha do texto. */
+.jc-aviso__icone {
+  margin-top: 1px;
+}
+
+.jc-aviso__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.jc-aviso--info {
+  background-color: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
+}
+
+.jc-aviso--sucesso {
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso-texto);
+}
+
+/* Alerta sempre com borda tracejada: e o que o separa do laranja da acao (secao 4). */
+.jc-aviso--alerta {
+  border: 1.5px dashed var(--jc-alerta-borda);
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta-texto);
+}
+
+.jc-aviso--erro {
+  background-color: var(--jc-erro-fundo);
+  color: var(--jc-erro-texto);
+}

@@ -107,11 +107,6 @@
 /* Erro da chamada inteira (e-mail em uso, API fora do ar). */
 .jc-cadastro__erro {
   margin-bottom: var(--jc-esp-4);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-erro-fundo);
-  color: var(--jc-erro-texto);
-  padding: var(--jc-esp-3);
-  font-size: var(--jc-texto-md);
 }
 
 .jc-cadastro__acao {

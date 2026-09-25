@@ -4,7 +4,7 @@
     <span>Carregando a fase…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (fase(); as faseCarregada) {
   @if (revisitando()) {
     <jc-aviso-revisita />
@@ -34,19 +34,18 @@
           </p>
           <ul class="jc-anexos">
             @for (anexo of faseCarregada.anexos; track anexo.id) {
-              <li class="jc-anexo">
-                <jc-icone class="jc-anexo__icone" nome="anexo" [tamanho]="18" />
-                <span class="jc-anexo__nome" [title]="anexo.nomeOriginal">
-                  {{ anexo.nomeOriginal }}
-                </span>
-                <span class="jc-anexo__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
-                <jc-botao
-                  variante="secundario"
-                  [carregando]="baixandoAnexoId() === anexo.id"
-                  (acionado)="baixarAnexo(anexo)"
-                >
-                  Baixar
-                </jc-botao>
+              <li>
+                <jc-item-anexo [nome]="anexo.nomeOriginal" [tamanhoBytes]="anexo.tamanhoBytes">
+                  <jc-botao
+                    variante="secundario"
+                    [pequeno]="true"
+                    [carregando]="baixandoAnexoId() === anexo.id"
+                    (acionado)="baixarAnexo(anexo)"
+                  >
+                    <jc-icone nome="baixar" [tamanho]="16" />
+                    Baixar
+                  </jc-botao>
+                </jc-item-anexo>
               </li>
             }
           </ul>

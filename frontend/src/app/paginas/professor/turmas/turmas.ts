@@ -8,6 +8,8 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { Modal } from '../../../compartilhado/modal/modal';
 
 /**
  * Gestao das turmas do professor: criar, ver quem esta matriculado, matricular e
@@ -25,7 +27,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-turmas',
-  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone],
+  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal],
   templateUrl: './turmas.html',
   styleUrl: './turmas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -132,6 +132,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
 | `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
 | `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
+| `--jc-texto-sobre-atual` | `#0B1533` | Ícone sobre o turquesa `--jc-atual` (círculo da área de upload) |
 | `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
 Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
@@ -287,13 +288,13 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Campo de uma linha** (`jc-campo-linha`, `jc-campo-senha`) | Altura 48, raio 12, borda 1,5 px, ícone à esquerda opcional, texto 15 px; olho à direita na senha. Rótulo acima em 14 px 800. A caixa é a classe global `.jc-caixa-campo`, dividida pelos dois componentes. O `jc-campo-linha` aceita `ajuda` e conteúdo projetado ao lado da caixa (botão) |
 | **Campo de texto longo** (`jc-campo-texto`) | `textarea`: rótulo acima, raio 12, sem ícone e sem altura fixa. `[folha]` para parecer e orientação (seção 7) |
 | **Passos da etapa** (`jc-stepper`) | Linha horizontal: círculo de 32 px com o rótulo ao lado (15 px) e, entre dois passos, uma linha que ocupa o espaço livre. Concluído: círculo `--jc-sucesso` com check, rótulo `--jc-texto-secundario`, linha sólida `--jc-trilha-feita`. Atual: círculo `--jc-primaria` com `--jc-atual-anel`, rótulo 900. Futuro: círculo `--jc-bloqueio-*`, linha tracejada `--jc-trilha-futura` |
-| **Aviso** | Ícone + texto em caixa `--jc-{tipo}-fundo`, raio 12, `role="status"` |
+| **Aviso** (`jc-aviso`) | `tipo` info, sucesso, alerta ou erro. Ícone de 18 px + texto de 14 px em caixa `--jc-{tipo}-fundo`, raio 12, padding `12px 16px`. O alerta leva borda tracejada `--jc-alerta-borda`. `role="alert"` no erro (anuncia na hora) e `role="status"` nos outros. `icone` troca o ícone padrão. O conteúdo entra por projeção e aceita botão |
 | **Pílula de XP** | Amarela, estrela, texto `#422006` 900 |
 | **Abas** (fila) | Grupo com fundo de painel; aba ativa azul `--jc-primaria`; contador laranja na aba de pendentes |
 | **Tabela** | Sem bordas verticais; cabeçalho caixa alta 12 px `--jc-texto-suave`; linha atrasada com `--jc-alerta-fundo` |
-| **Modal** | Véu `--jc-veu`, card 520 px, título 22 px 900, botões à direita (secundário + principal/destrutivo) |
-| **Item de anexo** | Linha `--jc-chip`, ícone de arquivo em quadrado azul, nome, tamanho, ações |
-| **Área de upload** | Borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa |
+| **Modal** (`jc-modal`) | Véu `--jc-veu`, card 520 px, título 22 px 900, `destaque` opcional (faixa `--jc-chip` com o nome do que a ação afeta), corpo por projeção (`.jc-modal__calma` para o texto de apoio), botões à direita no slot `acoes` (secundário + principal/destrutivo). Fecha com Esc e clique no véu; o foco entra no modal ao abrir e volta ao botão que o abriu |
+| **Item de anexo** (`jc-item-anexo`) | Linha `--jc-chip`, raio 12, ícone de arquivo em quadrado azul de 36 px, nome 15 px 700, tamanho 13 px (`tamanhoLegivel`, vírgula decimal). Ações por projeção ("Baixar" é `jc-botao` secundário `[pequeno]`); barra de progresso e erro no slot `detalhe`; `[erro]` deixa a borda `--jc-erro` |
+| **Área de upload** (`.jc-area-upload`) | Classe global em volta de um `<input type="file">` escondido (`.jc-oculto`): borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa de 56 px, título 17 px 900, ajuda e um falso botão "Escolher arquivos" (o `<label>` é quem abre o seletor). Anel de foco na área inteira |
 | **Conversa (histórico)** | Fala do aluno em card com avatar turquesa e produção em folha; fala do professor recuada, avatar roxo, caixa de sucesso ou alerta conforme a decisão |
 
 ### Gamificação
@@ -376,6 +377,9 @@ Cálculo e método no ADR-008, seção 2.c.
 |---|---|
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
 | Linha do stepper | O canvas usa uma cor própria para a linha dos passos; aqui ela usa os tokens do caminho do mapa (`--jc-trilha-*`), por ser o mesmo papel. Diferença pequena de tom, intencional |
+| Armadilha de foco no modal | O foco entra e volta, mas o Tab ainda pode sair do modal para trás do véu. Pendente |
+| "Arraste os PDFs para cá" | O canvas convida a arrastar arquivos; arrastar não está implementado nem pedido, então a área diz "Escolha" |
+| Botão de remover arquivo | O canvas desenha 36 px; ficou 40 px pela regra de alvo da seção 10 |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 

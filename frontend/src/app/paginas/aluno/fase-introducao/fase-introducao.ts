@@ -21,6 +21,8 @@ import {
   telaDeProducao,
 } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -29,7 +31,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-fase-introducao',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita, Icone],
+  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita, Icone, Aviso, ItemAnexo],
   templateUrl: './fase-introducao.html',
   styleUrl: './fase-introducao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -222,13 +224,6 @@ export class FaseIntroducao implements OnInit {
     return 'Não foi possível carregar esta fase.';
   }
 
-  tamanhoLegivel(bytes: number): string {
-    const kilobytes = bytes / 1024;
-    if (kilobytes < 1024) {
-      return `${kilobytes.toFixed(0)} KB`;
-    }
-    return `${(kilobytes / 1024).toFixed(1)} MB`;
-  }
 
   private carregar(faseId: string): void {
     this.carregando.set(true);

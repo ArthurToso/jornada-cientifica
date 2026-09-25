@@ -1,0 +1,11 @@
+<div class="jc-item-anexo" [class.jc-item-anexo--erro]="erro()">
+  <div class="jc-item-anexo__linha">
+    <span class="jc-item-anexo__quadrado" aria-hidden="true">
+      <jc-icone nome="arquivo" [tamanho]="18" />
+    </span>
+    <span class="jc-item-anexo__nome" [title]="nome()">{{ nome() }}</span>
+    <span class="jc-item-anexo__tamanho">{{ tamanho() }}</span>
+    <ng-content />
+  </div>
+  <ng-content select="[detalhe]" />
+</div>

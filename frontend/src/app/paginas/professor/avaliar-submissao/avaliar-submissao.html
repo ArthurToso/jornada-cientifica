@@ -4,7 +4,7 @@
     <span>Carregando a submissão…</span>
   </div>
 } @else if (detalhe() === null) {
-  <p class="jc-erro">{{ erro() ?? 'Submissão não encontrada.' }}</p>
+  <jc-aviso tipo="erro">{{ erro() ?? 'Submissão não encontrada.' }}</jc-aviso>
 } @else if (detalhe(); as avaliacao) {
   <header class="jc-cabecalho">
     <div>
@@ -23,15 +23,15 @@
   </header>
 
   @if (jaAvaliada()) {
-    <p class="jc-aviso-versao jc-aviso-avaliada">
+    <jc-aviso class="jc-aviso-versao">
       Você já registrou um parecer nesta versão — a tela está em modo de consulta.
       Um novo parecer só depois que o aluno enviar outra versão.
-    </p>
+    </jc-aviso>
   } @else if (!avaliacao.ehAVersaoMaisRecente) {
-    <p class="jc-erro jc-aviso-versao">
+    <jc-aviso tipo="erro" class="jc-aviso-versao">
       O aluno enviou uma versão mais nova depois desta. Volte à fila e avalie a versão
       mais recente — esta não aceita mais parecer.
-    </p>
+    </jc-aviso>
   }
 
   <div class="jc-coluna">
@@ -87,15 +87,12 @@
           [desabilitado]="enviando() || !avaliavel()"
         />
 
-        <p class="jc-regra" [class.jc-regra--pendente]="!temComentario()">
-          @if (temComentario()) {
-            <jc-icone nome="check" [tamanho]="16" />
-            Você pode aprovar ou solicitar revisão.
-          }
-        </p>
+        @if (temComentario()) {
+          <jc-aviso tipo="sucesso" class="jc-regra">Você pode aprovar ou solicitar revisão.</jc-aviso>
+        }
 
         @if (erro() !== null) {
-          <p class="jc-erro jc-erro--interno">{{ erro() }}</p>
+          <jc-aviso tipo="erro" class="jc-erro--interno">{{ erro() }}</jc-aviso>
         }
 
         <div class="jc-acoes">

@@ -4,7 +4,7 @@
     <span>Carregando o resultado…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (etapa(); as etapaCarregada) {
   <h1 class="jc-titulo-tela">Avaliação: {{ etapaCarregada.nome }}</h1>
 
@@ -238,21 +238,19 @@
 
   <!-- Confirmação de edição de item aprovado (regra 3 do domínio) -->
   @if (confirmacaoAberta()) {
-    <div class="jc-modal__fundo" (click)="cancelarEdicao()"></div>
-    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao">
-      <h2 class="jc-modal__titulo" id="titulo-confirmacao">Editar um item já aprovado?</h2>
-      <p class="jc-modal__texto">
+    <jc-modal titulo="Editar um item já aprovado?" (fechar)="cancelarEdicao()">
+      <p>
         Você pode alterar sua produção quando quiser. Mas ao enviar uma nova versão, esta
         etapa <strong>deixa de estar aprovada</strong> e volta para análise, precisando de
         nova aprovação do professor.
       </p>
-      <p class="jc-modal__texto jc-modal__texto--calma">
+      <p class="jc-modal__calma">
         O XP que você já ganhou não é removido, e a versão aprovada continua no histórico.
       </p>
-      <div class="jc-acoes">
+      <ng-container acoes>
         <jc-botao variante="secundario" (acionado)="cancelarEdicao()">Cancelar</jc-botao>
         <jc-botao (acionado)="confirmarEdicao()">Entendi, quero editar</jc-botao>
-      </div>
-    </div>
+      </ng-container>
+    </jc-modal>
   }
 }

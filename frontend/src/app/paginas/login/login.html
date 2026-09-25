@@ -6,11 +6,11 @@
     <p class="jc-login__subtitulo">Entre com seu e-mail institucional.</p>
 
     @if (sessaoExpirou()) {
-      <p class="jc-login__aviso">Sua sessão expirou. Entre novamente.</p>
+      <jc-aviso icone="relogio" class="jc-login__aviso">Sua sessão expirou. Entre novamente.</jc-aviso>
     }
 
     @if (senhaAlterada()) {
-      <p class="jc-login__aviso">Senha alterada. Entre com a senha nova.</p>
+      <jc-aviso tipo="sucesso" class="jc-login__aviso">Senha alterada. Entre com a senha nova.</jc-aviso>
     }
 
     <jc-campo-linha

@@ -33,75 +33,34 @@ jc-cartao + jc-cartao {
 
 .jc-tarefa__versao {
   margin: 0 0 var(--jc-esp-4);
-  padding: var(--jc-esp-3);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-  color: var(--jc-info-texto);
-  font-size: var(--jc-texto-md);
-}
-
-/* Area de upload (design.md secao 8): tracejado turquesa sobre fundo de informacao. */
-.jc-envio__campo {
-  display: block;
-  padding: var(--jc-esp-4);
-  border: 2px dashed var(--jc-atual);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-info-fundo);
-}
-
-.jc-envio__ajuda {
-  display: block;
-  margin-top: var(--jc-esp-2);
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-sm);
 }
 
 .jc-arquivos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: var(--jc-esp-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.jc-arquivos__item {
-  padding: var(--jc-esp-3);
-  border: 1px solid transparent;
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-chip);
-}
-
-.jc-arquivos__item + .jc-arquivos__item {
-  margin-top: var(--jc-esp-2);
-}
-
-.jc-arquivos__item--erro {
-  border-color: var(--jc-erro);
-}
-
-.jc-arquivos__linha {
+/* Botao so com icone: 40px de alvo (design.md secao 10; o canvas desenha 36). */
+.jc-arquivos__remover {
   display: flex;
   align-items: center;
-  gap: var(--jc-esp-3);
-}
-
-.jc-arquivos__nome {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.jc-arquivos__tamanho {
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-sm);
-}
-
-.jc-arquivos__remover {
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   border: none;
+  border-radius: 10px;
   background: none;
-  color: var(--jc-texto-secundario);
+  color: var(--jc-texto-suave);
   cursor: pointer;
-  font-size: var(--jc-texto-md);
-  line-height: 1;
+}
+
+.jc-arquivos__remover:hover:not(:disabled) {
+  color: var(--jc-texto);
 }
 
 .jc-arquivos__remover:disabled {

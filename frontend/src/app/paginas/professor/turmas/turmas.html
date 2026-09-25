@@ -99,10 +99,10 @@
 
     <div class="jc-coluna-principal">
       @if (erro() !== null) {
-        <p class="jc-erro jc-mensagem">{{ erro() }}</p>
+        <jc-aviso tipo="erro" class="jc-mensagem">{{ erro() }}</jc-aviso>
       }
       @if (sucesso() !== null) {
-        <p class="jc-sucesso jc-mensagem">{{ sucesso() }}</p>
+        <jc-aviso tipo="sucesso" class="jc-mensagem">{{ sucesso() }}</jc-aviso>
       }
 
       @if (detalhe(); as turma) {
@@ -186,22 +186,23 @@
 
   <!-- Confirmação: não apaga nada, mas tira o acesso do aluno -->
   @if (alunoParaDesmatricular(); as aluno) {
-    <div class="jc-modal__fundo" (click)="cancelarSaida()"></div>
-    <div class="jc-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-saida">
-      <h2 class="jc-modal__titulo" id="titulo-saida">Desmatricular este aluno?</h2>
-      <p class="jc-modal__arquivo">{{ aluno.nomeCompleto }}</p>
-      <p class="jc-modal__texto">
+    <jc-modal
+      titulo="Desmatricular este aluno?"
+      [destaque]="aluno.nomeCompleto"
+      (fechar)="cancelarSaida()"
+    >
+      <p>
         Ele <strong>perde o acesso à jornada</strong> enquanto estiver fora de uma turma,
         e some da sua fila de avaliação.
       </p>
-      <p class="jc-modal__texto jc-modal__texto--calma">
+      <p class="jc-modal__calma">
         Nada do que ele escreveu é apagado. Matriculá-lo de novo — aqui ou em outra turma
         — devolve tudo como estava.
       </p>
-      <div class="jc-modal__acoes">
+      <ng-container acoes>
         <jc-botao variante="secundario" (acionado)="cancelarSaida()">Cancelar</jc-botao>
         <jc-botao variante="destrutivo" (acionado)="confirmarSaida()">Desmatricular</jc-botao>
-      </div>
-    </div>
+      </ng-container>
+    </jc-modal>
   }
 }

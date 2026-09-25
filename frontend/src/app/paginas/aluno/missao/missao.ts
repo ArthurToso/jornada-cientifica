@@ -15,6 +15,7 @@ import {
 } from '../passos-da-fase';
 import { imagemDaMedalha } from '../medalha-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
 
 /**
  * Missao interativa da fase: o passo 1 dos tres. RF15, RF49.
@@ -30,7 +31,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-missao',
-  imports: [Botao, Stepper, AvisoRevisita, Icone],
+  imports: [Botao, Stepper, AvisoRevisita, Icone, Aviso],
   templateUrl: './missao.html',
   styleUrl: './missao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

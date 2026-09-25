@@ -10,7 +10,7 @@
     <span>Carregando o histórico…</span>
   </div>
 } @else if (erro() !== null) {
-  <p class="jc-erro">{{ erro() }}</p>
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else {
   <div class="jc-historico-conversa">
     <jc-conversa-etapa [submissoes]="historico()" />

@@ -12,6 +12,7 @@ import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/pro
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
@@ -27,7 +28,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-avaliar-submissao',
-  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
+  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe, ProducaoSubmissao, Icone, Aviso],
   templateUrl: './avaliar-submissao.html',
   styleUrl: './avaliar-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

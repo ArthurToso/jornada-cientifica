@@ -18,6 +18,8 @@ export class Botao {
   readonly desabilitado = input(false);
   readonly carregando = input(false);
   readonly larguraTotal = input(false);
+  /** Botao de linha (Baixar num item de anexo): menor, para caber ao lado do nome. */
+  readonly pequeno = input(false);
 
   readonly acionado = output<void>();
 

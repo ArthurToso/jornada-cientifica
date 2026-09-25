@@ -8,10 +8,11 @@ import { Botao } from '../../compartilhado/botao/botao';
 import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
+import { Aviso } from '../../compartilhado/aviso/aviso';
 
 @Component({
   selector: 'jc-login',
-  imports: [FormsModule, RouterLink, Botao, SeletorTema, CampoLinha, CampoSenha],
+  imports: [FormsModule, RouterLink, Botao, SeletorTema, CampoLinha, CampoSenha, Aviso],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

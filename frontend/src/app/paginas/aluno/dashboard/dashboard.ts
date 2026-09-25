@@ -7,6 +7,7 @@ import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
 
 /**
  * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF11, RF12, RF49.
@@ -21,7 +22,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-dashboard',
-  imports: [Cartao, Botao, Icone],
+  imports: [Cartao, Botao, Icone, Aviso],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
