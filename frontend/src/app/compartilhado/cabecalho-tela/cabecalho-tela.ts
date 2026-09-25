@@ -5,12 +5,14 @@ import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { Icone } from '../icone/icone';
 import { SeletorTema } from '../seletor-tema/seletor-tema';
+import { Sino } from '../sino/sino';
 
 /**
  * Topo de toda tela autenticada (design.md secao 6), medidas do canvas.
  *
  * A esquerda: link de voltar, rotulo em caixa alta, H1 e subtitulo. A direita: a pilula
- * de XP (so para o aluno), o seletor de tema e as acoes da tela (slot `acoes`).
+ * de XP (so para o aluno), o seletor de tema, o sino (aluno e professor) e as acoes da
+ * tela (slot `acoes`).
  *
  * Mora na pagina, e nao no shell, porque metade dos titulos e dinamica (nome da fase,
  * da etapa, do aluno) e so a pagina os conhece. O XP e lido do mesmo signal que o menu
@@ -21,7 +23,7 @@ import { SeletorTema } from '../seletor-tema/seletor-tema';
  */
 @Component({
   selector: 'jc-cabecalho-tela',
-  imports: [RouterLink, Icone, SeletorTema],
+  imports: [RouterLink, Icone, SeletorTema, Sino],
   templateUrl: './cabecalho-tela.html',
   styleUrl: './cabecalho-tela.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

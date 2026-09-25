@@ -41,6 +41,7 @@ export type NomeIcone =
   | 'revisitar'
   | 'sair'
   | 'seta-direita'
+  | 'sino'
   | 'sol'
   | 'turma'
   | 'upload'

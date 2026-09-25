@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 import {
   ActivatedRouteSnapshot,
   NavigationEnd,
@@ -22,6 +23,10 @@ import { iniciaisDoNome } from '../../compartilhado/iniciais';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
+import { NotificacaoService } from '../../nucleo/notificacao-service';
+
+/** De quanto em quanto tempo o sino pergunta se ha aviso novo (ADR-010 secao 4). */
+const INTERVALO_DO_SINO_MS = 60 * 1000;
 
 interface ItemDeMenu {
   rotulo: string;
@@ -53,6 +58,7 @@ export class Shell implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly jornada = inject(JornadaService);
   private readonly gamificacao = inject(GamificacaoService);
+  private readonly notificacoes = inject(NotificacaoService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -94,8 +100,17 @@ export class Shell implements OnInit {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
       if (evento instanceof NavigationEnd) {
         this.fundoCalmo.set(this.rotaAtualPedeFundoCalmo());
+        this.notificacoes.atualizarContador();
       }
     });
+
+    // O sino tambem se atualiza sozinho, sem troca de tela. timer(0, 60s) dispara ja e
+    // depois a cada minuto; takeUntilDestroyed para o relogio quando o shell sai da
+    // tela (no logout), entao a consulta so roda com alguem logado. E consulta
+    // periodica de proposito, e nao WebSocket: ver ADR-010 secao 4.
+    timer(0, INTERVALO_DO_SINO_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notificacoes.atualizarContador());
 
     if (this.ehAluno()) {
       this.jornada.garantirTrilhaCarregada();
@@ -116,6 +131,7 @@ export class Shell implements OnInit {
     this.auth.sair();
     this.jornada.limpar();
     this.gamificacao.limpar();
+    this.notificacoes.limpar();
     this.router.navigate(['/login']);
   }
 }

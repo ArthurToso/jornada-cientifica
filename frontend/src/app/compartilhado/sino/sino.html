@@ -1,0 +1,54 @@
+<button
+  #botao
+  type="button"
+  class="jc-sino__botao"
+  [attr.aria-label]="rotuloDoBotao()"
+  [attr.aria-expanded]="aberto()"
+  aria-controls="jc-sino-painel"
+  (click)="alternar()"
+>
+  <jc-icone nome="sino" [tamanho]="20" />
+  @if (naoLidas() > 0) {
+    <span class="jc-sino__pastilha" aria-hidden="true">{{ textoDaPastilha() }}</span>
+  }
+</button>
+
+@if (aberto()) {
+  <div id="jc-sino-painel" class="jc-sino__painel" role="region" aria-label="Notificações">
+    <div class="jc-sino__topo">
+      <p class="jc-sino__titulo">Notificações</p>
+      @if (naoLidas() > 0) {
+        <button type="button" class="jc-sino__marcar-todas" (click)="marcarTodas()">
+          Marcar todas como lidas
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <p class="jc-sino__carregando">Carregando…</p>
+    } @else if (recentes().length === 0) {
+      <jc-vazio icone="sino" titulo="Nenhuma notificação por enquanto." />
+    } @else {
+      <ul class="jc-sino__lista">
+        @for (notificacao of recentes(); track notificacao.id) {
+          <li>
+            <button
+              type="button"
+              class="jc-sino__item"
+              [class.jc-sino__item--nao-lida]="!notificacao.lida"
+              (click)="abrirNotificacao(notificacao)"
+            >
+              @if (!notificacao.lida) {
+                <span class="jc-sino__marcador" aria-hidden="true"></span>
+                <span class="jc-oculto">Não lida.</span>
+              }
+              <span class="jc-sino__item-titulo">{{ notificacao.titulo }}</span>
+              <span class="jc-sino__item-texto">{{ notificacao.texto }}</span>
+              <span class="jc-sino__item-data">{{ tempoDecorrido(notificacao.criadaEm) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

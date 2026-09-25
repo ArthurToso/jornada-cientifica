@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
@@ -44,6 +44,19 @@ describe('Shell', () => {
 
     await harness.navigateByUrl('/trabalho');
     expect(conteudo(harness).classList).toContain('jc-conteudo--calmo');
+  });
+
+  // O sino se atualiza ao trocar de tela (alem do relogio de 60 s): cada NavigationEnd
+  // pede o contador de novo.
+  it('pede o contador do sino de novo a cada troca de tela', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create('/trabalho');
+    // Descarta o que a primeira navegacao tenha pedido, para contar so a da troca.
+    http.match('http://localhost:8080/api/notificacoes/nao-lidas');
+
+    await harness.navigateByUrl('/celebracao');
+
+    expect(http.match('http://localhost:8080/api/notificacoes/nao-lidas').length).toBe(1);
   });
 });
 
