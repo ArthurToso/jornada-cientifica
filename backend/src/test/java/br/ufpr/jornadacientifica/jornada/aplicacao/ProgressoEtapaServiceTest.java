@@ -134,7 +134,7 @@ class ProgressoEtapaServiceTest {
     }
 
     /**
-     * As fases 3 a 5 ainda nao tem etapa cadastrada. Sem esta guarda elas nasceriam
+     * Fase ainda sem etapa cadastrada (hoje, as fases 4 e 5). Sem esta guarda elas nasceriam
      * completas — nenhuma etapa obrigatoria pendente — e dariam emblema de graca.
      */
     @Test
