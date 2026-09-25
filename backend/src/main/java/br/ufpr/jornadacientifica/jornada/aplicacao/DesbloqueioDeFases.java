@@ -50,9 +50,9 @@ public class DesbloqueioDeFases {
      * se desfaz. Ver SequenciaDeEtapas.todasAsObrigatoriasJaAprovadas.
      *
      * Uma fase anterior sem nenhuma etapa obrigatoria cadastrada nunca abre a seguinte.
-     * Liberar seria dar de graca o que ninguem tem como concluir. Hoje a unica fase sem
-     * etapa e a 5, que e a ultima, entao a guarda nao segura nenhuma fase; ela continua
-     * valendo para qualquer fase cadastrada sem etapa no futuro.
+     * Liberar seria dar de graca o que ninguem tem como concluir. Hoje toda fase tem
+     * etapa, entao a guarda nao segura nenhuma; ela continua valendo para qualquer fase
+     * cadastrada sem etapa no futuro.
      *
      * Custo: uma consulta as etapas da fase anterior por fase perguntada. Montar a
      * trilha das 5 fases faz 5 dessas. E proposital — um metodo so, chamado pelos tres

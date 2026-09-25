@@ -92,8 +92,9 @@ class DesbloqueioDeFasesTest {
     }
 
     /**
-     * Fase ainda sem etapa cadastrada (hoje, a Fase 5). Sem esta guarda, a Fase 4 abriria
-     * sozinha atras de uma Fase 3 que ninguem tem como concluir.
+     * Fase cadastrada sem etapa (hoje nenhuma, mas a guarda fica para fase nova). Sem
+     * esta guarda, a Fase 4 abriria sozinha atras de uma Fase 3 que ninguem tem como
+     * concluir.
      */
     @Test
     void faseAnteriorSemEtapaCadastradaNaoAbreASeguinte() {

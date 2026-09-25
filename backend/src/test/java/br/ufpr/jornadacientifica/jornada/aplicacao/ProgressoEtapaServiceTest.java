@@ -134,8 +134,9 @@ class ProgressoEtapaServiceTest {
     }
 
     /**
-     * Fase ainda sem etapa cadastrada (hoje, a Fase 5). Sem esta guarda ela nasceria
-     * completa — nenhuma etapa obrigatoria pendente — e daria emblema de graca.
+     * Fase cadastrada sem etapa (hoje nenhuma, mas a guarda fica para fase nova). Sem
+     * esta guarda ela nasceria completa — nenhuma etapa obrigatoria pendente — e daria
+     * emblema de graca.
      */
     @Test
     void naoDeveConsiderarConcluidaUmaFaseSemEtapas() {
