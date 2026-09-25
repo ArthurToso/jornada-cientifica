@@ -89,35 +89,6 @@
 }
 
 /* --- formulario --- */
-.jc-campo {
-  display: block;
-  margin-top: var(--jc-esp-4);
-  margin-bottom: var(--jc-esp-1);
-  font-weight: var(--jc-peso-semi);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-campo__ajuda {
-  margin: 0 0 var(--jc-esp-2);
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-md);
-}
-
-.jc-entrada {
-  width: 100%;
-  padding: var(--jc-esp-3);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-campo);
-  color: var(--jc-campo-texto);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-}
-
-.jc-entrada:focus {
-  border-color: var(--jc-atual);
-}
-
 .jc-formulario__acoes {
   display: flex;
   justify-content: flex-end;
@@ -136,16 +107,6 @@
   margin-top: var(--jc-esp-5);
   padding-top: var(--jc-esp-4);
   border-top: 1px solid var(--jc-linha);
-}
-
-.jc-matricula__linha {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-3);
-}
-
-.jc-matricula__linha .jc-entrada {
-  flex: 1 1 auto;
 }
 
 .jc-descricao {
@@ -207,28 +168,6 @@
   flex: 0 0 auto;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
-}
-
-.jc-alunos__sair {
-  flex: 0 0 auto;
-  padding: var(--jc-esp-2) var(--jc-esp-3);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-md);
-  background: none;
-  color: var(--jc-erro-texto);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-md);
-  cursor: pointer;
-}
-
-.jc-alunos__sair:hover:not(:disabled) {
-  border-color: var(--jc-erro);
-  background-color: var(--jc-erro-fundo);
-}
-
-.jc-alunos__sair:disabled {
-  cursor: default;
-  opacity: 0.6;
 }
 
 /* --- mensagens --- */

@@ -1,10 +1,10 @@
-<label class="jc-campo-senha__rotulo" [attr.for]="idCampo()">{{ rotulo() }}</label>
+<label class="jc-rotulo-campo" [attr.for]="idCampo()">{{ rotulo() }}</label>
 
-<div class="jc-campo-senha">
-  <jc-icone class="jc-campo-senha__icone" nome="cadeado" [tamanho]="18" />
+<div class="jc-caixa-campo">
+  <jc-icone class="jc-caixa-campo__icone" nome="cadeado" [tamanho]="18" />
 
   <input
-    class="jc-campo-senha__entrada"
+    class="jc-caixa-campo__entrada"
     [id]="idCampo()"
     [name]="nome()"
     [attr.autocomplete]="autocomplete()"

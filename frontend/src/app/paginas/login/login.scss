@@ -35,34 +35,6 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-login__rotulo {
-  display: block;
-  margin-bottom: var(--jc-esp-2);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-texto-secundario);
-}
-
-.jc-login__entrada {
-  width: 100%;
-  margin-bottom: var(--jc-esp-4);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-sm);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-  background-color: var(--jc-campo);
-  color: var(--jc-campo-texto);
-}
-
-.jc-login__entrada::placeholder {
-  color: var(--jc-campo-placeholder);
-}
-
-.jc-login__entrada:focus {
-  border-color: var(--jc-atual);
-}
-
 .jc-login__erro {
   margin-bottom: var(--jc-esp-4);
   color: var(--jc-erro-texto);

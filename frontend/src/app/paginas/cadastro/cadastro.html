@@ -63,38 +63,29 @@
       <h1 class="jc-cadastro__titulo">Crie sua conta</h1>
       <p class="jc-cadastro__subtitulo">Comece sua jornada científica.</p>
 
-      <label class="jc-cadastro__rotulo" for="nome">Nome completo</label>
-      <div class="jc-campo">
-        <jc-icone class="jc-campo__icone" nome="usuario" [tamanho]="18" />
-        <input
-          id="nome"
-          class="jc-campo__entrada"
-          type="text"
-          name="nomeCompleto"
-          autocomplete="name"
-          placeholder="Ex: Ana Maria Silva"
-          [ngModel]="nomeCompleto()"
-          (ngModelChange)="nomeCompleto.set($event)"
-        />
-      </div>
+      <jc-campo-linha
+        [(valor)]="nomeCompleto"
+        idCampo="nome"
+        rotulo="Nome completo"
+        icone="usuario"
+        nome="nomeCompleto"
+        autocomplete="name"
+        placeholder="Ex: Ana Maria Silva"
+      />
       @if (tentouEnviar() && erroNome() !== null) {
         <p class="jc-cadastro__erro-campo">{{ erroNome() }}</p>
       }
 
-      <label class="jc-cadastro__rotulo" for="email">E-mail institucional</label>
-      <div class="jc-campo">
-        <jc-icone class="jc-campo__icone" nome="email" [tamanho]="18" />
-        <input
-          id="email"
-          class="jc-campo__entrada"
-          type="email"
-          name="email"
-          autocomplete="email"
-          placeholder="nome@universidade.edu"
-          [ngModel]="email()"
-          (ngModelChange)="email.set($event)"
-        />
-      </div>
+      <jc-campo-linha
+        [(valor)]="email"
+        idCampo="email"
+        rotulo="E-mail institucional"
+        icone="email"
+        tipo="email"
+        nome="email"
+        autocomplete="email"
+        placeholder="nome@universidade.edu"
+      />
       @if (tentouEnviar() && erroEmail() !== null) {
         <p class="jc-cadastro__erro-campo">{{ erroEmail() }}</p>
       }

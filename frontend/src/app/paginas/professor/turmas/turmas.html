@@ -55,43 +55,32 @@
 
       @if (formularioAberto()) {
         <jc-cartao rotulo="Nova turma">
-          <label class="jc-campo" for="nome-turma">Nome</label>
-          <input
-            id="nome-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="150"
+          <jc-campo-linha
+            [(valor)]="nome"
+            idCampo="nome-turma"
+            rotulo="Nome"
             placeholder="Metodologia Científica"
-            [value]="nome()"
-            [disabled]="criando()"
-            (input)="aoDigitarNome($event)"
+            [tamanhoMaximo]="150"
+            [desabilitado]="criando()"
           />
 
-          <label class="jc-campo" for="codigo-turma">Código</label>
-          <p class="jc-campo__ajuda">
-            Único no sistema inteiro. É por ele que o aluno reconhece a turma.
-          </p>
-          <input
-            id="codigo-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="30"
+          <jc-campo-linha
+            [(valor)]="codigo"
+            idCampo="codigo-turma"
+            rotulo="Código"
+            ajuda="Único no sistema inteiro. É por ele que o aluno reconhece a turma."
             placeholder="TADS-MC-2026-1"
-            [value]="codigo()"
-            [disabled]="criando()"
-            (input)="aoDigitarCodigo($event)"
+            [tamanhoMaximo]="30"
+            [desabilitado]="criando()"
           />
 
-          <label class="jc-campo" for="periodo-turma">Período</label>
-          <input
-            id="periodo-turma"
-            class="jc-entrada"
-            type="text"
-            maxlength="20"
+          <jc-campo-linha
+            [(valor)]="periodo"
+            idCampo="periodo-turma"
+            rotulo="Período"
             placeholder="2026/1"
-            [value]="periodo()"
-            [disabled]="criando()"
-            (input)="aoDigitarPeriodo($event)"
+            [tamanhoMaximo]="20"
+            [desabilitado]="criando()"
           />
 
           <div class="jc-formulario__acoes">
@@ -124,21 +113,17 @@
           </p>
 
           <div class="jc-matricula">
-            <label class="jc-campo" for="email-aluno">Matricular aluno</label>
-            <p class="jc-campo__ajuda">
-              Pelo e-mail institucional com que ele se cadastrou. Um aluno só pode estar
-              em uma turma por vez.
-            </p>
-            <div class="jc-matricula__linha">
-              <input
-                id="email-aluno"
-                class="jc-entrada"
-                type="email"
-                placeholder="aluno@ufpr.br"
-                [value]="emailDoAluno()"
-                [disabled]="matriculando()"
-                (input)="aoDigitarEmail($event)"
-              />
+            <!-- O botao entra por projecao: o jc-campo-linha o poe ao lado da caixa. -->
+            <jc-campo-linha
+              [(valor)]="emailDoAluno"
+              idCampo="email-aluno"
+              rotulo="Matricular aluno"
+              ajuda="Pelo e-mail institucional com que ele se cadastrou. Um aluno só pode estar em uma turma por vez."
+              icone="email"
+              tipo="email"
+              placeholder="aluno@ufpr.br"
+              [desabilitado]="matriculando()"
+            >
               <jc-botao
                 [desabilitado]="!podeMatricular()"
                 [carregando]="matriculando()"
@@ -146,7 +131,7 @@
               >
                 Matricular
               </jc-botao>
-            </div>
+            </jc-campo-linha>
           </div>
         </jc-cartao>
 
@@ -173,18 +158,13 @@
                   <span class="jc-alunos__desde">
                     desde {{ aluno.matriculadoEm | date: 'dd/MM/yyyy' }}
                   </span>
-                  <button
-                    class="jc-alunos__sair"
-                    type="button"
-                    [disabled]="desmatriculandoId() === aluno.alunoId"
-                    (click)="pedirConfirmacaoDeSaida(aluno)"
+                  <jc-botao
+                    variante="destrutivo-texto"
+                    [carregando]="desmatriculandoId() === aluno.alunoId"
+                    (acionado)="pedirConfirmacaoDeSaida(aluno)"
                   >
-                    @if (desmatriculandoId() === aluno.alunoId) {
-                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    } @else {
-                      Desmatricular
-                    }
-                  </button>
+                    Desmatricular
+                  </jc-botao>
                 </li>
               }
             </ul>

@@ -132,6 +132,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-alerta-borda` | `#D97706` | Borda tracejada de revisão |
 | `--jc-texto-sobre-cor` | `#FFFFFF` | Texto sobre `--jc-primaria`, `--jc-especial`, `--jc-atual-forte` e `--jc-erro` |
 | `--jc-atual-brilho` | `0 0 24px rgba(20,184,166,0.25)` | Brilho do card destacado (fase atual) |
+| `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
 Em `_tokens.scss`, os valores acima saem de uma **escala por nome de cor**
 (`--jc-escala-laranja-400`…), que nenhum componente usa direto. O bloco do modo escuro
@@ -280,11 +281,12 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
 | **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
 | **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
-| **Botão destrutivo** | Em lista: texto `--jc-erro-texto`. No modal de confirmação: `jc-botao variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
-| **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado:** borda 2 px `--jc-atual` + brilho. **Bloqueado:** `--jc-painel-fraco`, borda tracejada |
+| **Botão destrutivo** | Em lista: `jc-botao variante="destrutivo-texto"`, texto `--jc-erro-texto`, fundo `--jc-erro-fundo` no hover. No modal de confirmação: `variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
+| **Card** (`jc-cartao`) | `--jc-painel`, borda 1 px, raio 20. **Destacado** (`[destacado]`): borda 2 px `--jc-atual` + `--jc-atual-brilho`. **Bloqueado** (`[bloqueado]`): `--jc-painel-fraco`, borda 1,5 px tracejada `--jc-painel-fraco-borda`, sem `opacity` (apagaria o texto) |
 | **Rótulo de card** | Caixa alta 12 px 800, `--jc-destaque` |
-| **Campo** (`jc-campo-texto`, `jc-campo-senha`) | Altura 48, raio 12, borda 1.5 px; ícone à esquerda; olho à direita na senha. Rótulo acima em 14 px 800 |
-| **Passos da etapa** (`jc-stepper`) | Painel horizontal. Concluído: círculo verde com check + linha turquesa. Atual: círculo azul com anel turquesa + texto 900. Futuro: círculo `--jc-bloqueio-*` + linha tracejada |
+| **Campo de uma linha** (`jc-campo-linha`, `jc-campo-senha`) | Altura 48, raio 12, borda 1,5 px, ícone à esquerda opcional, texto 15 px; olho à direita na senha. Rótulo acima em 14 px 800. A caixa é a classe global `.jc-caixa-campo`, dividida pelos dois componentes. O `jc-campo-linha` aceita `ajuda` e conteúdo projetado ao lado da caixa (botão) |
+| **Campo de texto longo** (`jc-campo-texto`) | `textarea`: rótulo acima, raio 12, sem ícone e sem altura fixa. `[folha]` para parecer e orientação (seção 7) |
+| **Passos da etapa** (`jc-stepper`) | Linha horizontal: círculo de 32 px com o rótulo ao lado (15 px) e, entre dois passos, uma linha que ocupa o espaço livre. Concluído: círculo `--jc-sucesso` com check, rótulo `--jc-texto-secundario`, linha sólida `--jc-trilha-feita`. Atual: círculo `--jc-primaria` com `--jc-atual-anel`, rótulo 900. Futuro: círculo `--jc-bloqueio-*`, linha tracejada `--jc-trilha-futura` |
 | **Aviso** | Ícone + texto em caixa `--jc-{tipo}-fundo`, raio 12, `role="status"` |
 | **Pílula de XP** | Amarela, estrela, texto `#422006` 900 |
 | **Abas** (fila) | Grupo com fundo de painel; aba ativa azul `--jc-primaria`; contador laranja na aba de pendentes |
@@ -373,6 +375,7 @@ Cálculo e método no ADR-008, seção 2.c.
 | Item | Situação |
 |---|---|
 | Nomes dos emblemas | Banco e medalhas ainda dizem "Mestre em Metodologia" (Fase 3) e "Arquiteto de Testes" (Fase 4). Confirmar com o professor |
+| Linha do stepper | O canvas usa uma cor própria para a linha dos passos; aqui ela usa os tokens do caminho do mapa (`--jc-trilha-*`), por ser o mesmo papel. Diferença pequena de tom, intencional |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 

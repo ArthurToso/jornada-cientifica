@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Superficie branca com borda e raio de 16px, base de quase toda tela do
- * prototipo. `rotulo` e a linha em caixa alta do topo ("RECOMPENSA DA FASE").
+ * Card do sistema (design.md secao 8): painel do tema, borda de 1px, raio de 20px.
+ * `rotulo` e a linha em caixa alta do topo ("RECOMPENSA DA FASE").
+ *
+ * Variantes: `destacado` e a posicao atual (borda turquesa com brilho); `bloqueado`
+ * e o que ainda nao abriu (painel fraco, borda tracejada).
  */
 @Component({
   selector: 'jc-cartao',
@@ -14,4 +17,5 @@ export class Cartao {
   readonly rotulo = input<string | null>(null);
   readonly titulo = input<string | null>(null);
   readonly destacado = input(false);
+  readonly bloqueado = input(false);
 }

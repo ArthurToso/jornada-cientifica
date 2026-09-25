@@ -1,0 +1,26 @@
+<label class="jc-rotulo-campo" [attr.for]="idCampo()">{{ rotulo() }}</label>
+
+@if (ajuda() !== null) {
+  <p class="jc-campo-linha__ajuda">{{ ajuda() }}</p>
+}
+
+<div class="jc-campo-linha__linha">
+  <div class="jc-caixa-campo jc-campo-linha__caixa">
+    @if (icone(); as nomeDoIcone) {
+      <jc-icone class="jc-caixa-campo__icone" [nome]="nomeDoIcone" [tamanho]="18" />
+    }
+    <input
+      class="jc-caixa-campo__entrada"
+      [id]="idCampo()"
+      [type]="tipo()"
+      [attr.name]="nome()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.maxlength]="tamanhoMaximo()"
+      [placeholder]="placeholder()"
+      [disabled]="desabilitado()"
+      [value]="valor()"
+      (input)="aoDigitar($event)"
+    />
+  </div>
+  <ng-content />
+</div>

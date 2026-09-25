@@ -76,3 +76,17 @@
 .jc-botao--destrutivo:hover:not(:disabled) {
   filter: brightness(1.08);
 }
+
+/* Acao destrutiva em lista (Excluir, Desmatricular): so texto vermelho, porque a
+   confirmacao de verdade acontece no modal, com a variante destrutivo (design.md 8). */
+.jc-botao--destrutivo-texto {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--jc-erro-texto);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-botao--destrutivo-texto:hover:not(:disabled) {
+  background-color: var(--jc-erro-fundo);
+}

@@ -86,6 +86,70 @@ a:hover {
   white-space: nowrap;
 }
 
+/*
+ * Caixa de campo de uma linha (design.md secao 8), medidas do canvas: altura 48,
+ * raio 12, borda 1,5px, icone a esquerda. E global, e nao estilo de um componente,
+ * porque dois componentes desenham a mesma caixa: jc-campo-linha e jc-campo-senha
+ * (este tem o olho, e por isso e separado). Assim os dois nao divergem.
+ *
+ * O anel de foco fica na caixa inteira (:focus-within), que inclui o icone e o olho;
+ * o <input> la dentro nao desenha o dele.
+ */
+.jc-rotulo-campo {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+  color: var(--jc-texto);
+}
+
+.jc-caixa-campo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--jc-campo-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-campo);
+}
+
+.jc-caixa-campo:focus-within {
+  border-color: var(--jc-atual);
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
+}
+
+.jc-caixa-campo__icone {
+  color: var(--jc-texto-suave);
+}
+
+.jc-caixa-campo__entrada {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--jc-fonte);
+  font-size: 15px;
+  color: var(--jc-campo-texto);
+}
+
+.jc-caixa-campo__entrada::placeholder {
+  color: var(--jc-campo-placeholder);
+}
+
+.jc-caixa-campo__entrada:focus-visible {
+  outline: none;
+}
+
+.jc-caixa-campo__entrada:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* Seletor de tema nas telas sem shell (login, cadastro, sem turma): canto superior
    direito, por cima do conteudo (design.md secao 6). Fixed, e nao absolute, para nao
    depender de cada tela ter um ancestral com position. */

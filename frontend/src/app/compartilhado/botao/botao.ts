@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'destrutivo';
+export type VarianteBotao = 'primario' | 'secundario' | 'texto' | 'destrutivo' | 'destrutivo-texto';
 
 /**
  * Botao do sistema. `carregando` desabilita o clique e troca o rotulo por um

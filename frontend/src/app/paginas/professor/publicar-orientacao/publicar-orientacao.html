@@ -110,18 +110,13 @@
                   >
                     Baixar
                   </jc-botao>
-                  <button
-                    class="jc-anexos__excluir"
-                    type="button"
-                    [disabled]="excluindoId() === anexo.id"
-                    (click)="pedirConfirmacaoDeExclusao(anexo)"
+                  <jc-botao
+                    variante="destrutivo-texto"
+                    [carregando]="excluindoId() === anexo.id"
+                    (acionado)="pedirConfirmacaoDeExclusao(anexo)"
                   >
-                    @if (excluindoId() === anexo.id) {
-                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    } @else {
-                      Excluir
-                    }
-                  </button>
+                    Excluir
+                  </jc-botao>
                 </li>
               }
             </ul>

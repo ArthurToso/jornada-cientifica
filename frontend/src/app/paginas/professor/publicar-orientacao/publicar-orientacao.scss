@@ -166,29 +166,6 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-anexos__excluir {
-  flex: 0 0 auto;
-  border: 1px solid transparent;
-  border-radius: var(--jc-raio-md);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  background: none;
-  color: var(--jc-erro-texto);
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-  font-weight: var(--jc-peso-semi);
-  cursor: pointer;
-}
-
-.jc-anexos__excluir:hover:not(:disabled) {
-  border-color: var(--jc-erro);
-  background-color: var(--jc-erro-fundo);
-}
-
-.jc-anexos__excluir:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .jc-anexos__vazio {
   margin: 0 0 var(--jc-esp-5);
   color: var(--jc-texto-suave);

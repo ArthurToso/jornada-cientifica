@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 import { Icone } from '../../compartilhado/icone/icone';
@@ -24,7 +25,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-cadastro',
-  imports: [FormsModule, RouterLink, Botao, CampoSenha, SeletorTema, Icone],
+  imports: [FormsModule, RouterLink, Botao, CampoLinha, CampoSenha, SeletorTema, Icone],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,8 @@
-<section class="jc-cartao" [class.jc-cartao--destacado]="destacado()">
+<section
+  class="jc-cartao"
+  [class.jc-cartao--destacado]="destacado()"
+  [class.jc-cartao--bloqueado]="bloqueado()"
+>
   @if (rotulo() !== null) {
     <p class="jc-rotulo jc-cartao__rotulo">{{ rotulo() }}</p>
   }

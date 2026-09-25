@@ -231,6 +231,8 @@
   --jc-atual: var(--jc-escala-turquesa-500); /* posicao atual, area de upload */
   --jc-atual-forte: var(--jc-escala-turquesa-700);
   --jc-atual-brilho: 0 0 24px rgba(20, 184, 166, 0.25); /* card destacado */
+  /* Anel + brilho do passo atual (stepper) e da fase atual no mapa. */
+  --jc-atual-anel: 0 0 0 4px rgba(94, 234, 212, 0.35), 0 0 18px rgba(94, 234, 212, 0.45);
   --jc-sucesso: var(--jc-escala-verde-600); /* so icone e borda: 3,3:1 com branco */
   --jc-erro: var(--jc-escala-vermelho-600);
   --jc-alerta-borda: var(--jc-escala-ambar-600);

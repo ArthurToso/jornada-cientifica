@@ -5,11 +5,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
+import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
+import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 
 @Component({
   selector: 'jc-login',
-  imports: [FormsModule, RouterLink, Botao, SeletorTema],
+  imports: [FormsModule, RouterLink, Botao, SeletorTema, CampoLinha, CampoSenha],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 
 import { Botao } from '../../../compartilhado/botao/botao';
+import { CampoLinha } from '../../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
@@ -24,7 +25,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
  */
 @Component({
   selector: 'jc-turmas',
-  imports: [Cartao, Botao, DatePipe, Icone],
+  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone],
   templateUrl: './turmas.html',
   styleUrl: './turmas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,17 +97,7 @@ export class Turmas implements OnInit {
     this.periodo.set('');
   }
 
-  aoDigitarNome(evento: Event): void {
-    this.nome.set((evento.target as HTMLInputElement).value);
-  }
 
-  aoDigitarCodigo(evento: Event): void {
-    this.codigo.set((evento.target as HTMLInputElement).value);
-  }
-
-  aoDigitarPeriodo(evento: Event): void {
-    this.periodo.set((evento.target as HTMLInputElement).value);
-  }
 
   criarTurma(): void {
     if (!this.podeCriar()) {
@@ -138,10 +129,6 @@ export class Turmas implements OnInit {
   }
 
   // --- matricular --------------------------------------------------------
-
-  aoDigitarEmail(evento: Event): void {
-    this.emailDoAluno.set((evento.target as HTMLInputElement).value);
-  }
 
   matricular(): void {
     const turmaId = this.turmaSelecionadaId();

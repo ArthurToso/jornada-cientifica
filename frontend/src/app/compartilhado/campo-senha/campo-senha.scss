@@ -1,71 +1,25 @@
-.jc-campo-senha__rotulo {
-  display: block;
-  margin-bottom: var(--jc-esp-2);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
-  color: var(--jc-texto-secundario);
-}
-
 /*
- * Icone a esquerda, olho a direita. O :focus-within desenha o anel no container
- * inteiro quando o <input> la dentro recebe o foco — sem ele o anel ficaria so em
- * volta do texto, e nao da caixa que a pessoa ve.
- *
- * As regras repetem as do .jc-campo do cadastro em vez de reaproveita-las: o nome
- * .jc-campo ja existe com tres significados diferentes no projeto (campo-texto,
- * cadastro e turmas), entao promove-lo a global trocaria o visual dessas telas.
+ * A caixa, o rotulo e a entrada sao classes globais (styles.scss), divididas com o
+ * jc-campo-linha, para os dois campos terem sempre o mesmo desenho. Aqui fica so o
+ * olho, que e o que este componente tem de proprio.
  */
-.jc-campo-senha {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-3);
+:host {
+  display: block;
   margin-bottom: var(--jc-esp-4);
-  padding: 0 var(--jc-esp-4);
-  border: 1px solid var(--jc-campo-borda);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-campo);
 }
 
-/* O input dentro do container nao desenha anel proprio (ver abaixo): o anel de foco
-   do design.md secao 10 fica no container inteiro, que inclui o icone e o olho. */
-.jc-campo-senha:focus-within {
-  border-color: var(--jc-atual);
-  outline: 3px solid var(--jc-destaque);
-  outline-offset: 2px;
-}
-
-.jc-campo-senha__icone {
-  display: flex;
-  flex-shrink: 0;
-  color: var(--jc-texto-suave);
-}
-
-.jc-campo-senha__entrada {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: none;
-  padding: var(--jc-esp-4) 0;
-  font-family: var(--jc-fonte);
-  font-size: var(--jc-texto-base);
-  color: var(--jc-campo-texto);
-}
-
-.jc-campo-senha__entrada::placeholder {
-  color: var(--jc-campo-placeholder);
-}
-
-/* O anel de foco fica no container (via :focus-within), entao o input nao desenha o dele. */
-.jc-campo-senha__entrada:focus-visible {
-  outline: none;
-}
-
+/* 40px de alvo clicavel (design.md secao 10), dentro da caixa de 48. */
 .jc-campo-senha__olho {
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
   border: none;
+  border-radius: 10px;
   background: none;
-  padding: var(--jc-esp-1);
   cursor: pointer;
   color: var(--jc-texto-suave);
 }

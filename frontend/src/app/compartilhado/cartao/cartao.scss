@@ -13,6 +13,14 @@
   box-shadow: var(--jc-atual-brilho);
 }
 
+/* Bloqueado: ainda nao abriu. Painel mais apagado e borda tracejada, sem opacity —
+   opacity apagaria tambem o texto e derrubaria o contraste. */
+.jc-cartao--bloqueado {
+  border: 1.5px dashed var(--jc-painel-fraco-borda);
+  background-color: var(--jc-painel-fraco);
+  box-shadow: none;
+}
+
 .jc-cartao__rotulo {
   margin: 0 0 var(--jc-esp-3);
 }

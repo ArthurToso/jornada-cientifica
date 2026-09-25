@@ -27,7 +27,7 @@
         [attr.aria-current]="ehFaseAtual(fase) ? 'step' : null"
         (click)="abrirFase(fase)"
       >
-        <jc-cartao [destacado]="ehFaseAtual(fase)">
+        <jc-cartao [destacado]="ehFaseAtual(fase)" [bloqueado]="!fase.desbloqueada">
           <div class="jc-fase">
             <div class="jc-fase__ordem" aria-hidden="true">
               @if (fase.desbloqueada) {

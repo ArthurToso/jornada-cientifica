@@ -1,17 +1,30 @@
-<ol class="jc-stepper">
+<!--
+  Como no canvas: cada passo e um circulo com o rotulo ao lado, e entre dois passos uma
+  linha que ocupa o espaco que sobra. A linha e um <li> com aria-hidden: para quem usa
+  leitor de tela, a lista tem so os passos.
+-->
+<ol class="jc-stepper" aria-label="Passos desta etapa">
   @for (passo of passos(); track passo.rotulo; let indice = $index, ultimo = $last) {
-    <li class="jc-stepper__passo" [class]="'jc-stepper__passo--' + passo.estado.toLowerCase()">
+    <li
+      class="jc-stepper__passo"
+      [class]="'jc-stepper__passo--' + passo.estado.toLowerCase()"
+      [attr.aria-current]="passo.estado === 'ATUAL' ? 'step' : null"
+    >
       <span class="jc-stepper__marcador">
         @if (passo.estado === 'CONCLUIDO') {
-          <jc-icone nome="check" [tamanho]="18" />
+          <jc-icone nome="check" [tamanho]="16" />
         } @else {
           {{ indice + 1 }}
         }
       </span>
       <span class="jc-stepper__rotulo">{{ passo.rotulo }}</span>
-      @if (!ultimo) {
-        <span class="jc-stepper__linha" aria-hidden="true"></span>
-      }
     </li>
+    @if (!ultimo) {
+      <li
+        class="jc-stepper__linha"
+        [class.jc-stepper__linha--feita]="passo.estado === 'CONCLUIDO'"
+        aria-hidden="true"
+      ></li>
+    }
   }
 </ol>

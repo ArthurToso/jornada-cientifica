@@ -13,27 +13,23 @@
       <p class="jc-login__aviso">Senha alterada. Entre com a senha nova.</p>
     }
 
-    <label class="jc-login__rotulo" for="email">E-mail institucional</label>
-    <input
-      id="email"
-      class="jc-login__entrada"
-      type="email"
+    <jc-campo-linha
+      [(valor)]="email"
+      idCampo="email"
+      rotulo="E-mail institucional"
+      icone="email"
+      tipo="email"
+      nome="email"
       autocomplete="username"
       placeholder="aluno1@ufpr.br"
-      [ngModel]="email()"
-      (ngModelChange)="email.set($event)"
-      name="email"
     />
 
-    <label class="jc-login__rotulo" for="senha">Senha</label>
-    <input
-      id="senha"
-      class="jc-login__entrada"
-      type="password"
+    <jc-campo-senha
+      [(valor)]="senha"
+      idCampo="senha"
+      rotulo="Senha"
+      nome="senha"
       autocomplete="current-password"
-      [ngModel]="senha()"
-      (ngModelChange)="senha.set($event)"
-      name="senha"
     />
 
     @if (erro() !== null) {
