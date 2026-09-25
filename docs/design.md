@@ -207,9 +207,22 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   Introdução da fase, Tarefa de escrita, Envio de artigos, Histórico, Fila de avaliação,
   Avaliar submissão, Orientações. Dashboard, Missão, Conquistas, Resultado, Login e
   Cadastro usam o fundo cheio.
-- **Implementação:** o fundo vira **uma imagem por tema** (SVG ou PNG) no
-  `background` do shell — não centenas de elementos no DOM. O jogo em iframe já pesa
-  (RNF04). O menu lateral usa `backdrop-filter: blur(6px)`.
+- **Implementação:** o fundo vira **uma imagem por tema** no `background` do `body`,
+  não centenas de elementos no DOM, porque o jogo em iframe já pesa (RNF04). O menu
+  lateral usa `backdrop-filter: blur(6px)`.
+  - As imagens são `frontend/public/fundo-escuro.svg` e `fundo-claro.svg`, ~17 KB cada.
+    Elas são **geradas** por `frontend/scripts/gerar-fundo-espacial.mjs`, que copia do
+    canvas as camadas e o sorteio das estrelas (semente `20260923`, 200 estrelas).
+    Conferido pixel a pixel contra o canvas: diferença média abaixo de 0,2/255. Se o
+    canvas mudar, altere o script e rode de novo; não edite o SVG à mão.
+  - **Exceção à regra do hexadecimal:** os SVG têm as próprias cores, porque uma
+    imagem de fundo não lê custom property. Os tokens apontam para elas por
+    `--jc-fundo-imagem`.
+  - A imagem se prende ao rodapé (`center bottom / cover`), como no canvas, onde o
+    planeta e o sol ficam sempre 300 px acima da borda de baixo.
+  - **Fundo calmo:** a rota marca `data: { fundoCalmo: true }` (`app.routes.ts`), e o
+    shell desenha a mancha `--jc-fundo-calmo` a partir de 250 px da esquerda e 140 px
+    do topo (medidas da fila de avaliação no canvas).
 - **Sem planetas extras nem luas** além do planeta (escuro) e do sol (claro).
 
 ---

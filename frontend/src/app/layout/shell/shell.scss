@@ -10,6 +10,8 @@
   flex: 0 0 var(--jc-largura-menu);
   background-color: var(--jc-lateral);
   border-right: 1px solid var(--jc-lateral-borda);
+  /* O menu e translucido: o desfoque deixa as estrelas atras dele so como textura. */
+  backdrop-filter: blur(6px);
   padding: var(--jc-esp-5) var(--jc-esp-4);
 }
 
@@ -124,6 +126,28 @@
      este item flex alem da sobra e volte a empurrar o conteudo contra o menu. */
   min-width: 0;
   padding: var(--jc-esp-6) var(--jc-esp-7);
+}
+
+/*
+ * Fundo calmo (design.md secao 5): uma mancha da cor do fundo cobre as estrelas atras
+ * do conteudo, e elas so aparecem nas bordas. Medidas do canvas (FilaAvaliacao):
+ * comeca 250px da esquerda e 140px do topo e vai alem da borda direita.
+ *
+ * fixed + z-index -1: a mancha fica parada como o ceu e e pintada logo acima do fundo
+ * do body, mas abaixo de todo o conteudo — z-index negativo desenha antes dos blocos
+ * sem position. Funciona porque nenhum ancestral (.jc-shell, .jc-conteudo) cria
+ * contexto de empilhamento; um transform ou z-index neles prenderia a mancha la dentro.
+ */
+.jc-conteudo--calmo::before {
+  content: '';
+  position: fixed;
+  left: 250px;
+  top: 140px;
+  width: calc(100vw - 200px);
+  height: 100vh;
+  background: var(--jc-fundo-calmo);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .jc-conteudo__topo {

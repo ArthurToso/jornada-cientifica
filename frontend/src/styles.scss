@@ -24,9 +24,14 @@ body {
   /* RNF12: a plataforma e desktop-only. Abaixo de 1280px a pagina rola na
      horizontal em vez de reorganizar o layout — nao ha versao mobile. */
   min-width: var(--jc-largura-minima);
-  /* background (e nao background-color): no modo claro --jc-fundo e um gradiente.
-     fixed faz o fundo ficar parado enquanto o conteudo rola, como um ceu. */
-  background: var(--jc-fundo);
+  /* Duas camadas: a imagem do tema por cima e --jc-fundo por baixo, que aparece se o
+     SVG ainda nao carregou. background (e nao background-color) porque no modo claro
+     --jc-fundo e um gradiente. A imagem se prende ao rodape (center bottom) como no
+     canvas, onde planeta e sol ficam sempre 300px acima da borda de baixo; cover
+     escala para a janela sem distorcer. fixed deixa o ceu parado quando a tela rola. */
+  background:
+    var(--jc-fundo-imagem) center bottom / cover no-repeat,
+    var(--jc-fundo);
   background-attachment: fixed;
   color: var(--jc-texto);
   font-family: var(--jc-fonte);

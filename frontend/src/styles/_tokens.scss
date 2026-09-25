@@ -85,6 +85,12 @@
 :root,
 :root[data-tema='escuro'] {
   --jc-fundo: var(--jc-escala-marinho-950);
+  /* Ceu estrelado com planeta (design.md secao 5). O SVG e gerado por
+     scripts/gerar-fundo-espacial.mjs a partir do canvas e tem as proprias cores:
+     imagem de fundo nao le custom property (excecao aceita na JC0078). */
+  --jc-fundo-imagem: url('/fundo-escuro.svg');
+  /* Mancha que cobre as estrelas atras do conteudo nas telas de trabalho. */
+  --jc-fundo-calmo: radial-gradient(closest-side, rgba(5, 10, 28, 0.94) 55%, rgba(5, 10, 28, 0) 100%);
   --jc-texto: var(--jc-escala-branco);
   --jc-texto-secundario: var(--jc-escala-lavanda-200);
   --jc-texto-suave: var(--jc-escala-lavanda-300);
@@ -143,6 +149,12 @@
 /* --- 2b) Modo claro --- */
 :root[data-tema='claro'] {
   --jc-fundo: linear-gradient(160deg, #f4f8ff, #e8f1ff 45%, #fff3dc);
+  --jc-fundo-imagem: url('/fundo-claro.svg'); /* ceu diurno com sol */
+  --jc-fundo-calmo: radial-gradient(
+    closest-side,
+    rgba(244, 248, 255, 0.95) 55%,
+    rgba(244, 248, 255, 0) 100%
+  );
   --jc-texto: var(--jc-escala-marinho-900);
   --jc-texto-secundario: var(--jc-escala-ardosia-700);
   --jc-texto-suave: var(--jc-escala-ardosia-600);
