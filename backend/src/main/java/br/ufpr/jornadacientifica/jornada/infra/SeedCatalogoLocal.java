@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
- * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 a 4 ja tem
- * etapa cadastrada; o conteudo da Fase 5 ainda nao foi definido.
+ * semeadas porque a trilha (GET /api/jornada) mostra todas — toda fase ja tem etapa
+ * cadastrada. Da Fase 5 falta a terceira etapa, a edicao final (JC0066).
  */
 @Component
 @Profile("local")
@@ -85,12 +85,15 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 150,
                 150);
         criarEtapaResultadosSeNaoExistir(fase4);
-        criarFaseSeNaoExistir(
+        // A descricao mudou em 21/09/2026; banco ja semeado com a antiga e corrigido pela
+        // V19, porque este seed so insere.
+        Fase fase5 = criarFaseSeNaoExistir(
                 5,
                 "Boss Fight: O Criador de Artigos",
-                "Escrita do artigo final e exportação em LaTeX.",
+                "Escrita do Resumo e da Conclusão, e edição final do artigo completo, exportado em LaTeX.",
                 300,
                 200);
+        criarEtapasResumoEConclusaoSeNaoExistirem(fase5);
     }
 
     private Fase criarFaseSeNaoExistir(
@@ -203,6 +206,43 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 null,
                 1500,
                 10000,
+                60);
+    }
+
+    /**
+     * Etapas 1 e 2 da Fase 5, definidas na reuniao de orientacao de 21/09/2026: Resumo
+     * (500 a 1.500 caracteres) e Conclusao (1.000 a 6.000), no mesmo editor rico da Fase 2.
+     * JC0039, RF85.
+     *
+     * A terceira etapa, a edicao final do artigo, e da JC0066. Ate ela entrar, aprovar
+     * Resumo e Conclusao conclui a Fase 5 (XP da fase e emblema) — estado intermediario
+     * aceito na JC0039, que se resolve sozinho quando a terceira etapa for cadastrada.
+     *
+     * Mesmos provisorios das fases 3 e 4: dicas nulas ("a definir") e XP 60 ate o criterio
+     * de calculo da JC0090 (#127).
+     */
+    private void criarEtapasResumoEConclusaoSeNaoExistirem(Fase fase) {
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                1,
+                "Resumo",
+                "Escreva o Resumo do seu artigo: em um único parágrafo, apresente o "
+                        + "objetivo, o método, os principais resultados e a conclusão do "
+                        + "trabalho.",
+                null,
+                500,
+                1500,
+                60);
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                2,
+                "Conclusão",
+                "Escreva a Conclusão do seu artigo: retome o objetivo, diga o que os "
+                        + "resultados permitem afirmar, reconheça as limitações e indique "
+                        + "trabalhos futuros.",
+                null,
+                1000,
+                6000,
                 60);
     }
 

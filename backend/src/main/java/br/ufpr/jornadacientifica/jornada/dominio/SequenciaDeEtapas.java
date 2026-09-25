@@ -114,8 +114,9 @@ public class SequenciaDeEtapas {
      * reabre uma etapa aprovada (regra 3), a fase deixa de estar completa e volta a
      * ficar quando o professor reaprova.
      *
-     * Fase sem nenhuma etapa obrigatoria nao conta como concluida — senao a Fase 5,
-     * que ainda nao tem etapa cadastrada, nasceria completa e daria emblema de graca.
+     * Fase sem nenhuma etapa obrigatoria nao conta como concluida — senao uma fase
+     * cadastrada sem etapa nasceria completa e daria emblema de graca. Hoje toda fase tem
+     * etapa; a guarda fica para fase nova que entrar no catalogo antes do conteudo.
      */
     public boolean todasAsObrigatoriasAprovadas() {
         int obrigatorias = 0;
