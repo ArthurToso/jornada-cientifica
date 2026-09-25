@@ -277,10 +277,21 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   - **Login:** card centralizado, com a fileira das cinco medalhas acima e "Do título ao
     artigo completo, uma fase por vez." abaixo.
   - **Sem turma:** card de 620 px centralizado, ícone de formatura num círculo de 96 px.
-  - **Cadastro:** duas colunas, como no canvas (decisão de 25/09/2026). À esquerda, sem
-    painel, a marca, o caminho tracejado com as cinco medalhas em arco (arte de
-    700×480 que encolhe pela proporção) e "Explore o Conhecimento"; à direita, coluna
-    de 560 px com o formulário no card.
+  - **Cadastro:** cartão dividido, opção B do canvas (decisão de 25/09/2026, que
+    substitui as duas colunas soltas com as medalhas em arco). Um cartão de até
+    1120 px, raio 24, em duas metades:
+    - à esquerda, 480 px em `--jc-painel-fraco` com borda à direita: a marca, "N fases
+      até o artigo" (N é a quantidade que veio do banco), o subtítulo e a lista das
+      fases — medalha de 56 px, "FASE N" em `--jc-destaque` caixa alta, o nome da fase
+      e os nomes das etapas separados por " · ". Tudo vem de
+      `GET /api/fases/apresentacao`, público (RNF14). Se a chamada falhar, a lista some,
+      o título vira "Do título ao artigo completo" e o formulário segue funcionando;
+    - à direita, o formulário (padding 48 × 56), com os mesmos campos de antes. No HTML
+      ele vem antes das fases, para receber o Tab primeiro; o `order` do flex põe as
+      fases à esquerda;
+    - abaixo de 960 px o cartão empilha, formulário em cima.
+    O "Apoiado por" do canvas antigo saiu: os ícones genéricos não representavam
+    nenhuma instituição real.
 
 ---
 
@@ -348,8 +359,9 @@ botão do formato já aplicado fica em `--jc-primaria`.
   turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
   do banco (RNF14) — nunca fixas no código.
 - **Imagens das medalhas:** as do canvas, com fundo transparente, 256 px e ~110 KB cada
-  (as anteriores tinham fundo branco e ~1,2 MB). Nas telas públicas (login, cadastro)
-  as cinco aparecem como decoração, sem vir do banco, porque ainda não há sessão.
+  (as anteriores tinham fundo branco e ~1,2 MB). No login, as cinco aparecem como
+  decoração, sem vir do banco. No cadastro, cada medalha acompanha uma fase da lista
+  pública (`GET /api/fases/apresentacao`), pela ordem da fase.
 - **Cards da trilha:** concluída (check verde + selo roxo "Emblema", se o emblema da fase
   foi obtido, + Revisitar), atual (destacado, selos das etapas com o estado de cada uma,
   "+XP", botão principal), bloqueada (tracejado, "Fase N · Bloqueada"), última fase (card

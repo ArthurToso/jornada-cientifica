@@ -48,6 +48,16 @@ export interface Arquivo {
  */
 export type FormatoConteudo = 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS';
 
+/**
+ * jornada/api/FaseApresentadaDTO — GET /api/fases/apresentacao, publico. Uma fase como a
+ * tela de cadastro apresenta, para quem ainda nao tem conta: so nome e nomes das etapas.
+ */
+export interface FaseApresentada {
+  ordem: number;
+  nome: string;
+  etapas: string[];
+}
+
 /** jornada/api/FaseNaTrilhaDTO */
 export interface FaseNaTrilha {
   id: string;

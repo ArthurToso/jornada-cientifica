@@ -7,6 +7,7 @@ import {
 } from '@angular/common/http/testing';
 
 import { Cadastro } from './cadastro';
+import { FaseApresentada } from '../../nucleo/modelos';
 
 describe('Cadastro', () => {
   let http: HttpTestingController;
@@ -30,10 +31,28 @@ describe('Cadastro', () => {
     localStorage.clear();
   });
 
-  function montar() {
+  const URL_FASES = 'http://localhost:8080/api/fases/apresentacao';
+
+  const FASES: FaseApresentada[] = [
+    { ordem: 1, nome: 'Aprendiz de Título', etapas: ['Título'] },
+    {
+      ordem: 2,
+      nome: 'Especialista em Introdução e Fundamentação Teórica',
+      etapas: ['Artigos de Referência', 'Introdução', 'Fundamentação Teórica'],
+    },
+  ];
+
+  /* A tela busca as fases ao abrir; quem monta responde, senao o http.verify() reclama. */
+  function montarComFixture() {
     const fixture = TestBed.createComponent(Cadastro);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    http.expectOne(URL_FASES).flush(FASES);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function montar() {
+    return montarComFixture().componentInstance;
   }
 
   function preencherFormularioValido(tela: Cadastro) {
@@ -133,5 +152,38 @@ describe('Cadastro', () => {
 
     expect(tela.erro()).toBe('Já existe uma conta com este e-mail institucional.');
     expect(tela.enviando()).toBeFalse();
+  });
+
+  it('lista as fases do banco no painel, com as etapas separadas por ponto', () => {
+    const tela: HTMLElement = montarComFixture().nativeElement;
+
+    const fases = tela.querySelectorAll('.jc-cadastro__fase');
+    expect(fases.length).toBe(2);
+    expect(tela.querySelector('.jc-cadastro__titulo-fases')?.textContent).toContain('2 fases até o artigo');
+    expect(fases[1].textContent).toContain('Especialista em Introdução e Fundamentação Teórica');
+    expect(fases[1].textContent).toContain('Artigos de Referência · Introdução · Fundamentação Teórica');
+  });
+
+  it('continua cadastrando quando a lista de fases nao carrega', () => {
+    const fixture = TestBed.createComponent(Cadastro);
+    fixture.detectChanges();
+    http.expectOne(URL_FASES).flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    const tela: HTMLElement = fixture.nativeElement;
+    expect(tela.querySelector('.jc-cadastro__lista')).toBeNull();
+    expect(tela.querySelector('.jc-cadastro__titulo-fases')?.textContent).toContain('Do título ao artigo completo');
+
+    preencherFormularioValido(fixture.componentInstance);
+    fixture.componentInstance.criarConta();
+    http.expectOne('http://localhost:8080/api/auth/cadastro').flush({
+      token: 'token-fake',
+      usuario: {
+        id: 'id-fake',
+        nomeCompleto: 'Ana Maria Silva',
+        emailInstitucional: 'ana.silva@ufpr.br',
+        papel: 'ALUNO',
+      },
+    });
   });
 });

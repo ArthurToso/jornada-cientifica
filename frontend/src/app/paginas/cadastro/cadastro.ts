@@ -11,13 +11,15 @@ import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 import { Icone } from '../../compartilhado/icone/icone';
 import { Aviso } from '../../compartilhado/aviso/aviso';
 import { imagemDaMedalha } from '../aluno/medalha-da-fase';
+import { FaseApresentacaoService } from '../../nucleo/fase-apresentacao-service';
+import { FaseApresentada } from '../../nucleo/modelos';
 
-/** Posicao de uma medalha na arte do cadastro, em % da caixa de 700x480 do canvas. */
-interface MedalhaNaArte {
+/** Uma linha da lista de fases do painel esquerdo, ja pronta para o template. */
+interface FaseNoPainel {
   ordem: number;
-  esquerda: number;
-  topo: number;
-  largura: number;
+  nome: string;
+  imagem: string;
+  etapas: string;
 }
 
 /** Mesmo minimo exigido pelo backend em CadastroRequest. */
@@ -32,6 +34,10 @@ const MINIMO_SENHA = 8;
  *
  * A confirmacao de senha e validada so aqui: o backend recebe uma senha so, porque quem
  * conhece os dois campos digitados e esta tela.
+ *
+ * O painel da esquerda lista as fases vindas do banco (GET /api/fases/apresentacao,
+ * publico). Ele e apresentacao, nao pre-requisito: se a chamada falhar, a lista some e
+ * o formulario continua funcionando igual.
  */
 @Component({
   selector: 'jc-cadastro',
@@ -43,6 +49,7 @@ const MINIMO_SENHA = 8;
 export class Cadastro {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly faseApresentacao = inject(FaseApresentacaoService);
 
   readonly nomeCompleto = signal('');
   readonly email = signal('');
@@ -52,20 +59,17 @@ export class Cadastro {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
 
-  /*
-   * As cinco medalhas em arco, nas posicoes do canvas (px convertidos para % da caixa
-   * de 700x480, para a arte encolher inteira). Decoracao da tela publica: o cadastro
-   * acontece antes de qualquer chamada autenticada, entao as fases do banco nao estao
-   * disponiveis aqui, e as imagens sao as cinco que existem em frontend/public.
-   */
-  readonly medalhas: MedalhaNaArte[] = [
-    { ordem: 1, esquerda: (70 / 700) * 100, topo: (330 / 480) * 100, largura: (96 / 700) * 100 },
-    { ordem: 2, esquerda: (190 / 700) * 100, topo: (200 / 480) * 100, largura: (104 / 700) * 100 },
-    { ordem: 3, esquerda: (340 / 700) * 100, topo: (130 / 480) * 100, largura: (112 / 700) * 100 },
-    { ordem: 4, esquerda: (490 / 700) * 100, topo: (180 / 480) * 100, largura: (104 / 700) * 100 },
-    { ordem: 5, esquerda: (560 / 700) * 100, topo: (320 / 480) * 100, largura: (120 / 700) * 100 },
-  ];
-  readonly imagemDaMedalha = imagemDaMedalha;
+  private readonly fases = signal<FaseApresentada[]>([]);
+
+  readonly fasesNoPainel = computed<FaseNoPainel[]>(() =>
+    this.fases().map((fase) => ({
+      ordem: fase.ordem,
+      nome: fase.nome,
+      imagem: imagemDaMedalha(fase.ordem),
+      etapas: fase.etapas.join(' · '),
+    })),
+  );
+
   readonly tentouEnviar = signal(false);
 
   readonly erroNome = computed<string | null>(() => {
@@ -110,6 +114,16 @@ export class Cadastro {
       this.erroSenha() === null &&
       this.erroConfirmacao() === null,
   );
+
+  constructor() {
+    // A requisicao HTTP completa sozinha depois da resposta, entao nao ha inscricao
+    // para cancelar quando a tela sai. Sem tratamento de erro visivel de proposito:
+    // a lista vazia ja e o estado de falha (o painel mostra so o titulo).
+    this.faseApresentacao.listarFases().subscribe({
+      next: (fases) => this.fases.set(fases),
+      error: () => this.fases.set([]),
+    });
+  }
 
   criarConta(): void {
     // Trava de reentrada: enquanto uma chamada esta em voo, um segundo envio

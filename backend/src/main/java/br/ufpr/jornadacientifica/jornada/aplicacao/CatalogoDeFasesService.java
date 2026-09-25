@@ -1,6 +1,8 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
+import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
+import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
 import br.ufpr.jornadacientifica.jornada.infra.EtapaRepository;
@@ -14,7 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Catalogo de fases na visao do professor, com a orientacao ja publicada em cada uma.
+ * Catalogo de fases sem aluno no contexto: a visao do professor, com a orientacao ja
+ * publicada em cada uma, e a apresentacao publica da tela de cadastro.
  *
  * Separado de {@link TrilhaService} de proposito: a trilha e sempre relativa a um
  * aluno (estado da etapa, XP, desbloqueio), e aqui nao existe aluno no contexto.
@@ -49,6 +52,26 @@ public class CatalogoDeFasesService {
             resultado.add(montar(fase));
         }
         return resultado;
+    }
+
+    /** As fases na ordem, so com nome e nomes das etapas, para quem ainda nao tem conta. */
+    @Transactional(readOnly = true)
+    public List<FaseApresentadaDTO> listarParaApresentacao() {
+        List<Fase> fases = faseRepository.findAllByOrderByOrdem();
+        List<FaseApresentadaDTO> resultado = new ArrayList<>();
+        for (Fase fase : fases) {
+            resultado.add(new FaseApresentadaDTO(fase.getOrdem(), fase.getNome(), nomesDasEtapas(fase)));
+        }
+        return resultado;
+    }
+
+    private List<String> nomesDasEtapas(Fase fase) {
+        List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
+        List<String> nomes = new ArrayList<>();
+        for (Etapa etapa : etapas) {
+            nomes.add(etapa.getNome());
+        }
+        return nomes;
     }
 
     private FaseParaProfessorDTO montar(Fase fase) {
