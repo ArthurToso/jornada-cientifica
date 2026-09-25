@@ -1,0 +1,167 @@
+/*
+ * Sino (design.md secao 8), medidas do canvas "Dashboard": botao redondo de 48 px com o
+ * mesmo fundo e borda da pilula do seletor de tema. O canvas marca a novidade com um
+ * ponto laranja; aqui o ponto vira uma pastilha com o numero, porque a JC0043 pede o
+ * contador (divergencia registrada no design.md secao 11).
+ */
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.jc-sino__botao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-painel);
+  color: var(--jc-texto);
+  cursor: pointer;
+}
+
+.jc-sino__pastilha {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-acao);
+  color: var(--jc-acao-texto);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-titulo);
+  line-height: 20px;
+  text-align: center;
+}
+
+/*
+ * Painel ancorado embaixo do sino, alinhado pela direita (o sino e o ultimo item do
+ * topo). O fundo do painel e translucido no modo escuro; o desfoque garante a leitura
+ * por cima do conteudo da tela.
+ */
+.jc-sino__painel {
+  position: absolute;
+  top: calc(100% + var(--jc-esp-2));
+  right: 0;
+  z-index: 20;
+  width: 360px;
+  max-height: 480px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--jc-esp-3);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+  backdrop-filter: blur(14px);
+}
+
+.jc-sino__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-3);
+  padding: var(--jc-esp-1) var(--jc-esp-2) var(--jc-esp-2);
+}
+
+.jc-sino__titulo {
+  margin: 0;
+  color: var(--jc-texto);
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-sino__marcar-todas {
+  padding: var(--jc-esp-1) 0;
+  border: none;
+  background: none;
+  color: var(--jc-link);
+  font: inherit;
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  cursor: pointer;
+}
+
+.jc-sino__ver-todas {
+  display: block;
+  margin-top: var(--jc-esp-2);
+  padding: var(--jc-esp-2);
+  border-top: 1px solid var(--jc-linha);
+  color: var(--jc-link);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  text-align: center;
+}
+
+.jc-sino__carregando {
+  margin: 0;
+  padding: var(--jc-esp-4) var(--jc-esp-2);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-sino__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada aviso e um botao inteiro: o clique em qualquer ponto dele leva ao destino. */
+.jc-sino__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--jc-esp-3) var(--jc-esp-3) var(--jc-esp-3) 26px;
+  border: none;
+  border-radius: var(--jc-raio-sm);
+  background: none;
+  color: var(--jc-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jc-sino__item:hover {
+  background-color: var(--jc-chip);
+}
+
+.jc-sino__item--nao-lida {
+  background-color: var(--jc-info-fundo);
+}
+
+.jc-sino__marcador {
+  position: absolute;
+  top: 19px;
+  left: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-acao);
+}
+
+.jc-sino__item-titulo {
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-sino__item-texto {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-sm);
+}
+
+.jc-sino__item-data {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-xs);
+}

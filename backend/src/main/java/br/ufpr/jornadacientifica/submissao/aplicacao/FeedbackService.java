@@ -8,6 +8,7 @@ import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.FeedbackDTO;
 import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoAprovadaEvent;
+import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoAvaliadaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.Feedback;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
@@ -48,6 +49,11 @@ public class FeedbackService {
      * da etapa, tudo dentro da MESMA transacao (JornadaFacade roda com propagacao
      * REQUIRED) — o Feedback e o novo estado da etapa commitam juntos, ou nenhum dos
      * dois commita.
+     *
+     * Publica dois eventos independentes: SubmissaoAvaliadaEvent sempre (o aviso ao
+     * aluno, RF29) e SubmissaoAprovadaEvent so na primeira aprovacao (o XP). Os dois so
+     * chegam aos ouvintes depois do commit (@TransactionalEventListener): se esta
+     * transacao falhar, ninguem e avisado e nenhum XP e concedido.
      */
     @Transactional
     public FeedbackDTO avaliar(UUID submissaoId, UUID professorId, Decisao decisao, String comentario) {
@@ -73,6 +79,7 @@ public class FeedbackService {
         ResultadoAvaliacaoDTO resultado = jornadaFacade.registrarAvaliacao(
                 submissao.getJornadaId(), submissao.getEtapaId(), converter(decisao), etapa.xpConclusao());
 
+        publicarAvaliacao(submissao, etapa, feedback);
         if (decisao == Decisao.APROVADO && resultado.primeiraAprovacao()) {
             publicarAprovacao(submissao, etapa, feedback);
         }
@@ -119,6 +126,19 @@ public class FeedbackService {
                     "O aluno enviou uma versao mais recente. Avalie a versao "
                             + maisRecente.getNumeroVersao() + ".");
         }
+    }
+
+    /** O aluno e quem enviou a submissao: enviadaPor guarda o id do usuario. */
+    private void publicarAvaliacao(Submissao submissao, EtapaDTO etapa, Feedback feedback) {
+        SubmissaoAvaliadaEvent evento = new SubmissaoAvaliadaEvent(
+                submissao.getId(),
+                submissao.getEnviadaPor(),
+                submissao.getEtapaId(),
+                etapa.nome(),
+                etapa.faseId(),
+                feedback.getDecisao().name(),
+                feedback.getAvaliadoEm());
+        eventPublisher.publishEvent(evento);
     }
 
     private void publicarAprovacao(Submissao submissao, EtapaDTO etapa, Feedback feedback) {

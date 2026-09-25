@@ -1,0 +1,67 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+
+import { NotificacaoService } from './notificacao-service';
+
+describe('NotificacaoService', () => {
+  let service: NotificacaoService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    service = TestBed.inject(NotificacaoService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function contadorEm(naoLidas: number): void {
+    service.atualizarContador();
+    http.expectOne('http://localhost:8080/api/notificacoes/nao-lidas').flush({ naoLidas });
+  }
+
+  it('o contador vem da API', () => {
+    contadorEm(3);
+
+    expect(service.naoLidas()).toBe(3);
+  });
+
+  it('falha na consulta mantem o ultimo numero', () => {
+    contadorEm(2);
+    service.atualizarContador();
+    http.expectOne('http://localhost:8080/api/notificacoes/nao-lidas')
+      .flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(service.naoLidas()).toBe(2);
+  });
+
+  it('marcar uma como lida diminui o contador na hora', () => {
+    contadorEm(3);
+
+    service.marcarComoLida('n1').subscribe();
+    const requisicao = http.expectOne('http://localhost:8080/api/notificacoes/n1/lida');
+    expect(requisicao.request.method).toBe('POST');
+    requisicao.flush(null);
+
+    expect(service.naoLidas()).toBe(2);
+  });
+
+  it('marcar todas zera o contador', () => {
+    contadorEm(5);
+
+    service.marcarTodasComoLidas().subscribe();
+    http.expectOne('http://localhost:8080/api/notificacoes/lidas').flush(null);
+
+    expect(service.naoLidas()).toBe(0);
+  });
+
+  it('lista pede a pagina e o tamanho', () => {
+    service.listar(1, 20).subscribe();
+
+    const requisicao = http.expectOne((r) => r.url === 'http://localhost:8080/api/notificacoes');
+    expect(requisicao.request.params.get('pagina')).toBe('1');
+    expect(requisicao.request.params.get('tamanho')).toBe('20');
+    requisicao.flush({ itens: [], pagina: 1, tamanho: 20, total: 0 });
+  });
+});

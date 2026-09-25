@@ -1,0 +1,51 @@
+<jc-cabecalho-tela titulo="Notificações" subtitulo="Os avisos sobre a sua jornada e as suas turmas.">
+  @if (naoLidas() > 0) {
+    <jc-botao acoes variante="secundario" (acionado)="marcarTodas()">Marcar todas como lidas</jc-botao>
+  }
+</jc-cabecalho-tela>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando as notificações…</span>
+  </div>
+} @else if (erro() !== null) {
+  <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
+} @else {
+  <jc-cartao class="jc-notificacoes">
+    @if (itens().length === 0) {
+      <jc-vazio icone="sino" titulo="Nenhuma notificação por enquanto.">
+        Quando o professor avaliar uma entrega, o aviso aparece aqui e no sino.
+      </jc-vazio>
+    } @else {
+      <ul class="jc-notificacoes__lista">
+        @for (notificacao of itens(); track notificacao.id) {
+          <li>
+            <button
+              type="button"
+              class="jc-notificacoes__item"
+              [class.jc-notificacoes__item--nao-lida]="!notificacao.lida"
+              (click)="abrir(notificacao)"
+            >
+              @if (!notificacao.lida) {
+                <span class="jc-notificacoes__marcador" aria-hidden="true"></span>
+                <span class="jc-oculto">Não lida.</span>
+              }
+              <span class="jc-notificacoes__titulo">{{ notificacao.titulo }}</span>
+              <span class="jc-notificacoes__texto">{{ notificacao.texto }}</span>
+              <span class="jc-notificacoes__data">{{ tempoDecorrido(notificacao.criadaEm) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (temMais()) {
+        <div class="jc-notificacoes__mais">
+          <jc-botao variante="secundario" [carregando]="carregandoMais()" (acionado)="carregarMais()">
+            Carregar mais
+          </jc-botao>
+        </div>
+      }
+    }
+  </jc-cartao>
+}

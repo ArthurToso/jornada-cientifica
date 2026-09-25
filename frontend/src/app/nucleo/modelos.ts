@@ -362,3 +362,29 @@ export interface Matricula {
   estado: EstadoMatricula;
   matriculadoEm: string;
 }
+
+export type TipoNotificacao = 'AVALIACAO_APROVADA' | 'AVALIACAO_REVISAO';
+
+/** notificacao/api/NotificacaoDTO — RF79. link e a rota do frontend para onde o clique leva. */
+export interface Notificacao {
+  id: string;
+  tipo: TipoNotificacao;
+  titulo: string;
+  texto: string;
+  link: string;
+  lida: boolean;
+  criadaEm: string;
+}
+
+/** notificacao/api/PaginaDeNotificacoesDTO */
+export interface PaginaDeNotificacoes {
+  itens: Notificacao[];
+  pagina: number;
+  tamanho: number;
+  total: number;
+}
+
+/** notificacao/api/ContagemDeNaoLidasDTO */
+export interface ContagemDeNaoLidas {
+  naoLidas: number;
+}

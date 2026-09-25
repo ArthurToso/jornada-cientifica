@@ -76,10 +76,10 @@ public class AvaliacaoController {
 
     /**
      * Registra o parecer do professor sobre a submissao: aprova ou pede revisao, e move
-     * o estado da etapa. RF27, RF28.
+     * o estado da etapa, e o aluno e avisado no sino. RF27, RF28, RF29.
      *
-     * Publicar a aprovacao dispara um evento de dominio consumido por quem quiser
-     * reagir a ela — este modulo nao conhece nenhum consumidor.
+     * A avaliacao publica eventos de dominio consumidos por quem quiser reagir a ela (o
+     * XP, o aviso ao aluno) — este modulo nao conhece nenhum consumidor.
      */
     @PostMapping("/submissoes/{submissaoId}/feedback")
     @PreAuthorize("hasRole('PROFESSOR')")

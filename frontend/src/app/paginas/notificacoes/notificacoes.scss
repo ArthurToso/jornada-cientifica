@@ -1,0 +1,74 @@
+/*
+ * Lista completa de notificacoes: as mesmas linhas do painel do sino (design.md secao 8),
+ * mais largas e num card. Largura de leitura, como a de Configuracoes.
+ */
+.jc-notificacoes {
+  display: block;
+  max-width: 800px;
+}
+
+.jc-notificacoes__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada aviso e um botao inteiro: o clique em qualquer ponto dele leva ao destino. */
+.jc-notificacoes__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-1);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--jc-esp-4) var(--jc-esp-4) var(--jc-esp-4) 34px;
+  border: none;
+  border-radius: var(--jc-raio-md);
+  background: none;
+  color: var(--jc-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jc-notificacoes__item:hover {
+  background-color: var(--jc-chip);
+}
+
+.jc-notificacoes__item--nao-lida {
+  background-color: var(--jc-info-fundo);
+}
+
+.jc-notificacoes__marcador {
+  position: absolute;
+  top: 23px;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-acao);
+}
+
+.jc-notificacoes__titulo {
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-notificacoes__texto {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-notificacoes__data {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-sm);
+}
+
+.jc-notificacoes__mais {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--jc-esp-4);
+}

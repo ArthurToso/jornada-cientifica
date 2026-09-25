@@ -279,7 +279,9 @@ e a página `/notificacoes` com a lista completa. Clicar numa notificação marc
 e leva ao destino. Só dentro do sistema, sem e-mail. É o canal que atende o RF29
 (aviso de avaliação) e, com a JC0086, o RF36 (subida de nível).
 
-- Módulo: `notificacao` (ADR-010, a escrever), que só escuta eventos
+- Módulo: `notificacao` (ADR-010), que só escuta eventos · Rotas: `GET /api/notificacoes`,
+  `GET /api/notificacoes/nao-lidas`, `POST /api/notificacoes/{id}/lida`,
+  `POST /api/notificacoes/lidas`
 
 ### RF80 — Aviso ao professor quando o aluno envia uma entrega
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0083

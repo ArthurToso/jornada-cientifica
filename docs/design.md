@@ -267,7 +267,8 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   M"), Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
 - **Menu do professor:** marca, card de perfil (avatar roxo, nome, "Professor"),
   Avaliações, Orientações, Turmas, Configurações, Sair. Sem XP.
-- **Sino:** fica fora até existir notificação para os dois papéis (seção 11).
+- **Sino:** no topo de toda tela, à direita do seletor de tema, para aluno e professor
+  (`jc-sino`, seção 8). JC0043.
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
   dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
   330 px.
@@ -343,6 +344,7 @@ botão do formato já aplicado fica em `--jc-primaria`.
 | **Modal** (`jc-modal`) | Véu `--jc-veu`, card 520 px, título 22 px 900, `destaque` opcional (faixa `--jc-chip` com o nome do que a ação afeta), corpo por projeção (`.jc-modal__calma` para o texto de apoio), botões à direita no slot `acoes` (secundário + principal/destrutivo). Fecha com Esc e clique no véu; o foco entra no modal ao abrir e volta ao botão que o abriu |
 | **Item de anexo** (`jc-item-anexo`) | Linha `--jc-chip`, raio 12, ícone de arquivo em quadrado azul de 36 px, nome 15 px 700, tamanho 13 px (`tamanhoLegivel`, vírgula decimal). Ações por projeção ("Baixar" é `jc-botao` secundário `[pequeno]`); barra de progresso e erro no slot `detalhe`; `[erro]` deixa a borda `--jc-erro` |
 | **Área de upload** (`.jc-area-upload`) | Classe global em volta de um `<input type="file">` escondido (`.jc-oculto`): borda tracejada 2 px `--jc-atual`, fundo `--jc-info-fundo`, ícone de upload em círculo turquesa de 56 px, título 17 px 900, ajuda e um falso botão "Escolher arquivos" (o `<label>` é quem abre o seletor). Anel de foco na área inteira |
+| **Sino** (`jc-sino`) | Botão redondo de 48 px com o fundo e a borda de `--jc-painel`, ícone `sino` de 20 px. Não lidas numa pastilha `--jc-acao` (texto `--jc-acao-texto` 900, 20 px de altura) no canto; acima de 9, "9+", com o número exato no `aria-label`. O painel (360 px, raio 20, `--jc-painel` com desfoque) mostra as 10 mais recentes: cada aviso é um botão inteiro com título 14 px 800, texto 13 px e "há X" 12 px; o não lido tem fundo `--jc-info-fundo` e ponto laranja. "Marcar todas como lidas" em `--jc-link` e, no rodapé, "Ver todas" para `/{papel}/notificacoes` (a lista completa, em páginas de 20 com "Carregar mais", nas mesmas linhas do painel). Abrir não marca nada; o clique no aviso marca e navega. Esc e clique fora fecham, e o foco volta ao sino |
 | **Conversa (histórico)** (`jc-conversa-etapa`) | Balões (raio `4px 18px 18px 18px`) com avatar de iniciais de 40 px. Fala do aluno em painel com avatar turquesa, versão em `--jc-destaque`, "Vigente" e a produção em folha; fala do professor recuada 54 px, avatar roxo, caixa âmbar (revisão) ou verde (aprovado) com o selo. As iniciais vêm de `nomeAluno` / `nomeProfessor` (o rótulo pode ser "Você"); sem nome, do próprio rótulo |
 
 ### Gamificação
@@ -445,7 +447,7 @@ Cálculo e método no ADR-008, seção 2.c.
 | Armadilha de foco no modal | O foco entra e volta, mas o Tab ainda pode sair do modal para trás do véu. Pendente |
 | "Arraste os PDFs para cá" | O canvas convida a arrastar arquivos; arrastar não está implementado nem pedido, então a área diz "Escolha" |
 | Botão de remover arquivo | O canvas desenha 36 px; ficou 40 px pela regra de alvo da seção 10 |
-| Sino de notificações | O canvas tem o sino no topo; não há notificação geral no sistema (só as de subida de nível, em Conquistas). Fora até existir para os dois papéis (decisão da JC0071) |
+| Pastilha do sino | O canvas marca a novidade com um ponto laranja; aqui o ponto virou uma pastilha com o número de não lidas, porque a JC0043 pede o contador |
 | Voltar do histórico | O canvas volta para a fase; aqui volta para o resultado da etapa, como o botão de baixo, sem carregar a fase só para o rótulo |
 | Medalhas bloqueadas no mapa | O canvas usa PNGs em cinza separados; aqui é a mesma imagem com `filter: grayscale(1)`, como pede a JC0071 (sem arquivo extra) |
 | Posições do mapa | O canvas espaça 220, 220, 220, 210; aqui o espaçamento é uniforme para funcionar com qualquer quantidade de fases (diferença de até 9 unidades) |
