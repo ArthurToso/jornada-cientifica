@@ -2,46 +2,12 @@
   <jc-seletor-tema class="jc-canto-tema" />
 
   <!--
-    Coluna da esquerda do canvas: caminho tracejado com as cinco medalhas em arco e o
-    convite. E decoracao: aria-hidden tira tudo da leitura de tela, e quem usa leitor
-    cai direto no formulario, que e o conteudo util.
+    Opcao B do canvas ("cartao dividido"): um cartao so, em duas metades. O formulario
+    vem primeiro no HTML para ser o primeiro a receber o Tab e o leitor de tela; o
+    painel das fases e posto a esquerda pela ordem do flex (cadastro.scss).
   -->
-  <section class="jc-cadastro__vitrine" aria-hidden="true">
-    <div class="jc-marca-acesso">
-      <span class="jc-marca-acesso__icone">
-        <jc-icone nome="livro" [tamanho]="22" />
-      </span>
-      <span class="jc-marca-acesso__nome">Jornada Científica</span>
-    </div>
-
-    <div class="jc-cadastro__arte">
-      <svg class="jc-cadastro__caminho" viewBox="0 0 700 480" preserveAspectRatio="none">
-        <path
-          class="jc-cadastro__trilha"
-          d="M118 380 C 160 300, 200 250, 242 252 S 340 180, 396 186 S 500 220, 542 232 S 610 320, 620 380"
-        />
-        <ellipse class="jc-cadastro__orbita" cx="350" cy="300" rx="330" ry="150" />
-      </svg>
-      @for (medalha of medalhas; track medalha.ordem) {
-        <img
-          class="jc-cadastro__medalha"
-          [src]="imagemDaMedalha(medalha.ordem)"
-          alt=""
-          [style.left.%]="medalha.esquerda"
-          [style.top.%]="medalha.topo"
-          [style.width.%]="medalha.largura"
-        />
-      }
-    </div>
-
-    <div class="jc-cadastro__convite">
-      <p class="jc-cadastro__legenda">Explore o Conhecimento</p>
-      <p class="jc-cadastro__sublegenda">Cinco fases, cinco emblemas: do título ao artigo completo.</p>
-    </div>
-  </section>
-
-  <section class="jc-cadastro__painel">
-    <form class="jc-acesso__cartao jc-cadastro__formulario" (ngSubmit)="criarConta()">
+  <div class="jc-cadastro__cartao">
+    <form class="jc-cadastro__formulario" (ngSubmit)="criarConta()">
       <div class="jc-acesso__titulos">
         <h1 class="jc-acesso__titulo">Crie sua conta</h1>
         <p class="jc-acesso__subtitulo">Comece sua jornada científica.</p>
@@ -116,15 +82,45 @@
         Já tem uma conta?
         <a routerLink="/login">Entrar</a>
       </p>
-
-      <div class="jc-cadastro__apoio">
-        <span class="jc-cadastro__apoio-rotulo">Apoiado por</span>
-        <span class="jc-cadastro__apoio-marcas" aria-hidden="true">
-          <jc-icone nome="instituicao" />
-          <jc-icone nome="frasco" />
-          <jc-icone nome="documento" />
-        </span>
-      </div>
     </form>
-  </section>
+
+    <section class="jc-cadastro__fases" aria-labelledby="titulo-fases">
+      <div class="jc-marca-acesso">
+        <span class="jc-marca-acesso__icone" aria-hidden="true">
+          <jc-icone nome="livro" [tamanho]="22" />
+        </span>
+        <span class="jc-marca-acesso__nome">Jornada Científica</span>
+      </div>
+
+      <div class="jc-acesso__titulos">
+        <h2 id="titulo-fases" class="jc-cadastro__titulo-fases">
+          @if (fasesNoPainel().length > 0) {
+            {{ fasesNoPainel().length }} fases até o artigo
+          } @else {
+            Do título ao artigo completo
+          }
+        </h2>
+        <p class="jc-acesso__subtitulo">
+          Cada fase termina com um emblema e a avaliação do seu professor.
+        </p>
+      </div>
+
+      @if (fasesNoPainel().length > 0) {
+        <ol class="jc-cadastro__lista">
+          @for (fase of fasesNoPainel(); track fase.ordem) {
+            <li class="jc-cadastro__fase">
+              <img class="jc-cadastro__medalha" [src]="fase.imagem" alt="" />
+              <div class="jc-cadastro__fase-texto">
+                <span class="jc-cadastro__fase-rotulo">Fase {{ fase.ordem }}</span>
+                <span class="jc-cadastro__fase-nome">{{ fase.nome }}</span>
+                @if (fase.etapas !== '') {
+                  <span class="jc-cadastro__fase-etapas">{{ fase.etapas }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
 </main>
