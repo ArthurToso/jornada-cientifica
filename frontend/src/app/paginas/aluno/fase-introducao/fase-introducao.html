@@ -10,12 +10,15 @@
     <jc-aviso-revisita />
   }
 
-  <p class="jc-chip">Fase {{ faseCarregada.ordem }}</p>
+  <jc-cabecalho-tela
+    [titulo]="'Fase ' + faseCarregada.ordem + ': ' + faseCarregada.nome"
+    [subtitulo]="faseCarregada.descricao"
+    [rotulo]="'Fase ' + faseCarregada.ordem"
+    [voltarPara]="['/aluno/dashboard']"
+    voltarRotulo="Minha jornada"
+  />
 
-  <jc-stepper [passos]="passos()" />
-
-  <h1 class="jc-titulo-tela">Fase {{ faseCarregada.ordem }}: {{ faseCarregada.nome }}</h1>
-  <p class="jc-subtitulo-tela">{{ faseCarregada.descricao }}</p>
+  <jc-stepper class="jc-passos" [passos]="passos()" />
 
   <div class="jc-colunas">
     <div class="jc-coluna-principal">

@@ -8,12 +8,14 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
+import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size (RNF06). */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -42,7 +44,7 @@ interface ArquivoNaTela {
  */
 @Component({
   selector: 'jc-tarefa-arquivos',
-  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone, Aviso, ItemAnexo],
+  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone, Aviso, ItemAnexo, CabecalhoTela],
   templateUrl: './tarefa-arquivos.html',
   styleUrl: './tarefa-arquivos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +59,8 @@ export class TarefaArquivos implements OnInit {
   private etapaId = '';
 
   readonly etapa = signal<EtapaNaFase | null>(null);
+  /** A fase da etapa: so o nome e a ordem, para o link de voltar do topo. */
+  private readonly fase = signal<DetalheFase | null>(null);
   readonly versaoAtual = signal<number | null>(null);
 
   /** Como vem do backend: da versao mais recente para a mais antiga. */
@@ -162,6 +166,19 @@ export class TarefaArquivos implements OnInit {
     });
   }
 
+  /** Link de voltar do topo: a introducao da fase (design.md secao 6). */
+  destinoDoVoltar(): string[] {
+    return destinoVoltarParaFase(this.faseId);
+  }
+
+  rotuloDoVoltarDaEtapa(): string {
+    const fase = this.fase();
+    if (fase === null) {
+      return 'Voltar à fase';
+    }
+    return rotuloVoltarParaFase(fase);
+  }
+
   voltarParaOrientacao(): void {
     this.router.navigate(['/aluno/fases', this.faseId]);
   }
@@ -224,6 +241,7 @@ export class TarefaArquivos implements OnInit {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
         this.etapa.set(etapaDaRota);
+        this.fase.set(resultado.fase);
         this.historico.set(resultado.historico);
 
         if (resultado.historico.length > 0) {

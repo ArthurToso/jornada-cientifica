@@ -10,11 +10,13 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Tarefa de escrita da etapa. RF20 (enunciado da etapa), RF21 (campo, contador e
@@ -31,7 +33,17 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-tarefa-escrita',
-  imports: [Cartao, Botao, CampoTexto, EditorRico, Stepper, ConversaEtapa, Icone, Aviso],
+  imports: [
+    Cartao,
+    Botao,
+    CampoTexto,
+    EditorRico,
+    Stepper,
+    ConversaEtapa,
+    Icone,
+    Aviso,
+    CabecalhoTela,
+  ],
   templateUrl: './tarefa-escrita.html',
   styleUrl: './tarefa-escrita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +58,8 @@ export class TarefaEscrita implements OnInit {
   private etapaId = '';
 
   readonly etapa = signal<EtapaNaFase | null>(null);
+  /** A fase da etapa: so o nome e a ordem, para o link de voltar do topo. */
+  private readonly fase = signal<DetalheFase | null>(null);
   readonly versaoAtual = signal<number | null>(null);
 
   /** Como vem do backend: da versao mais recente para a mais antiga. */
@@ -170,6 +184,19 @@ export class TarefaEscrita implements OnInit {
     this.dicasAbertas.set(!this.dicasAbertas());
   }
 
+  /** Link de voltar do topo: a introducao da fase (design.md secao 6). */
+  destinoDoVoltar(): string[] {
+    return destinoVoltarParaFase(this.faseId);
+  }
+
+  rotuloDoVoltarDaEtapa(): string {
+    const fase = this.fase();
+    if (fase === null) {
+      return 'Voltar à fase';
+    }
+    return rotuloVoltarParaFase(fase);
+  }
+
   voltarParaOrientacao(): void {
     this.router.navigate(['/aluno/fases', this.faseId]);
   }
@@ -213,6 +240,7 @@ export class TarefaEscrita implements OnInit {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
         this.etapa.set(etapaDaRota);
+        this.fase.set(resultado.fase);
 
         this.historico.set(resultado.historico);
 

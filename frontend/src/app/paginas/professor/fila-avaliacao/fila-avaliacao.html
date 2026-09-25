@@ -1,14 +1,12 @@
-<header class="jc-cabecalho">
-  <div>
-    <h1 class="jc-titulo-tela">Fila de avaliação</h1>
-    <p class="jc-subtitulo-tela">
-      Produções aguardando seu parecer e o histórico do que você já avaliou.
-    </p>
-  </div>
-  <jc-botao variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
+<jc-cabecalho-tela
+  titulo="Fila de avaliação"
+  subtitulo="Produções aguardando seu parecer e o histórico do que você já avaliou."
+>
+  <jc-botao acoes variante="secundario" [carregando]="carregando()" (acionado)="atualizar()">
+    <jc-icone nome="revisitar" [tamanho]="16" />
     Atualizar fila
   </jc-botao>
-</header>
+</jc-cabecalho-tela>
 
 @if (carregando()) {
   <div class="jc-carregando">

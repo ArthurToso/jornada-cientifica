@@ -11,8 +11,8 @@ import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-et
 import { ProducaoSubmissao } from '../../../compartilhado/producao-submissao/producao-submissao';
 import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { Decisao, DetalheAvaliacao, SubmissaoNoHistorico } from '../../../nucleo/modelos';
-import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Parecer do professor sobre uma submissao. RF27, RF28.
@@ -28,7 +28,17 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-avaliar-submissao',
-  imports: [Cartao, Botao, CampoTexto, ConversaEtapa, BadgeEstado, DatePipe, ProducaoSubmissao, Icone, Aviso],
+  imports: [
+    Cartao,
+    Botao,
+    CampoTexto,
+    ConversaEtapa,
+    BadgeEstado,
+    DatePipe,
+    ProducaoSubmissao,
+    Aviso,
+    CabecalhoTela,
+  ],
   templateUrl: './avaliar-submissao.html',
   styleUrl: './avaliar-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,9 +130,6 @@ export class AvaliarSubmissao implements OnInit {
     this.avaliar('REVISAO_NECESSARIA');
   }
 
-  voltar(): void {
-    this.router.navigate(['/professor/avaliacoes']);
-  }
 
   private avaliar(decisao: Decisao): void {
     this.enviando.set(true);

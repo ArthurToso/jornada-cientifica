@@ -1,55 +1,86 @@
 <div class="jc-shell">
   <aside class="jc-menu">
-    <p class="jc-menu__marca">Jornada Científica</p>
+    <div class="jc-menu__marca">
+      <span class="jc-menu__marca-icone" aria-hidden="true">
+        <jc-icone nome="livro" [tamanho]="20" />
+      </span>
+      <span class="jc-menu__marca-nome">Jornada<br />Científica</span>
+    </div>
 
+    <!-- Card de perfil (design.md secao 6): o aluno ve nivel e XP; o professor, so o papel. -->
     <div class="jc-menu__perfil">
-      <div class="jc-menu__avatar" aria-hidden="true"><jc-icone nome="usuario" [tamanho]="32" /></div>
-      <p class="jc-menu__nome">{{ usuario()?.nomeCompleto }}</p>
-      <p class="jc-menu__papel">{{ papelPorExtenso() }}</p>
+      <div class="jc-menu__perfil-topo">
+        <span
+          class="jc-menu__avatar"
+          [class.jc-menu__avatar--professor]="!ehAluno()"
+          aria-hidden="true"
+        >
+          {{ iniciais() }}
+        </span>
+        <div class="jc-menu__identidade">
+          <span class="jc-menu__nome">{{ usuario()?.nomeCompleto }}</span>
+          @if (ehAluno()) {
+            @if (nivel(); as nivelAtual) {
+              <span class="jc-menu__papel">Nível {{ nivelAtual.numero }} · {{ nivelAtual.nome }}</span>
+            }
+          } @else {
+            <span class="jc-menu__papel">Professor</span>
+          }
+        </div>
+      </div>
 
       @if (ehAluno()) {
-        <p class="jc-menu__xp">
-          @if (xpTotal() === null) {
-            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-            <span>carregando XP…</span>
-          } @else {
-            <jc-icone nome="estrela" [tamanho]="14" />
-            <span>{{ xpTotal() }} XP</span>
-          }
-        </p>
-
         @if (nivel(); as nivelAtual) {
-          <p class="jc-menu__nivel">Nível {{ nivelAtual.numero }} · {{ nivelAtual.nome }}</p>
+          <!-- O percentual vem do servidor: a conta de quanto falta nao e refeita aqui. -->
+          <div
+            class="jc-menu__barra"
+            role="progressbar"
+            [attr.aria-valuenow]="nivelAtual.percentualParaOProximo"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Progresso para o próximo nível"
+          >
+            <div
+              class="jc-menu__barra-preenchimento"
+              [style.width.%]="nivelAtual.percentualParaOProximo"
+            ></div>
+          </div>
+          <div class="jc-menu__xp">
+            <span class="jc-menu__xp-valor">{{ xpTotal() }} XP</span>
+            @if (nivelAtual.xpMinimoDoProximoNivel !== null) {
+              <span class="jc-menu__xp-proximo">próximo: {{ nivelAtual.xpMinimoDoProximoNivel }}</span>
+            }
+          </div>
+        } @else {
+          <p class="jc-menu__carregando">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            carregando XP…
+          </p>
         }
       }
     </div>
 
-    <nav class="jc-menu__navegacao">
+    <nav class="jc-menu__navegacao" aria-label="Menu principal">
       @for (item of itens(); track item.rota) {
         <a
           class="jc-menu__item"
           routerLinkActive="jc-menu__item--ativo"
+          ariaCurrentWhenActive="page"
           [routerLink]="item.rota"
         >
-          <jc-icone class="jc-menu__icone" [nome]="item.icone" />
+          <jc-icone [nome]="item.icone" />
           {{ item.rotulo }}
         </a>
       }
     </nav>
 
     <button class="jc-menu__sair" type="button" (click)="sair()">
-      <jc-icone nome="sair" [tamanho]="18" />
+      <jc-icone nome="sair" />
       Sair
     </button>
   </aside>
 
   <main class="jc-conteudo" [class.jc-conteudo--calmo]="fundoCalmo()">
-    <!-- Topo da area de conteudo (design.md secao 6). Por ora so o seletor de tema;
-         o sino de notificacoes entra a esquerda dele quando existir. -->
-    <div class="jc-conteudo__topo">
-      <jc-seletor-tema />
-    </div>
-
     <div class="jc-conteudo__faixa">
       <router-outlet />
     </div>

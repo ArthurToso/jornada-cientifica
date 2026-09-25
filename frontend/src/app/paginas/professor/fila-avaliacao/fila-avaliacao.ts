@@ -10,6 +10,7 @@ import { AvaliacaoService } from '../../../nucleo/avaliacao-service';
 import { AvaliacaoRealizada, PendenteDeAvaliacao } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /** Espera a partir da qual a linha fica destacada como atrasada. */
 const MINUTOS_DE_ESPERA_LONGA = 60 * 24 * 3;
@@ -31,7 +32,7 @@ export type AbaDaFila = 'pendentes' | 'avaliadas';
  */
 @Component({
   selector: 'jc-fila-avaliacao',
-  imports: [Cartao, Botao, BadgeEstado, DatePipe, Icone, Aviso],
+  imports: [Cartao, Botao, BadgeEstado, DatePipe, Icone, Aviso, CabecalhoTela],
   templateUrl: './fila-avaliacao.html',
   styleUrl: './fila-avaliacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

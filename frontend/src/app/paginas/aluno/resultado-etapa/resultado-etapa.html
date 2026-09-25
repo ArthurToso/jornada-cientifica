@@ -6,7 +6,11 @@
 } @else if (erro() !== null) {
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (etapa(); as etapaCarregada) {
-  <h1 class="jc-titulo-tela">Avaliação: {{ etapaCarregada.nome }}</h1>
+  <jc-cabecalho-tela
+    [titulo]="'Avaliação: ' + etapaCarregada.nome"
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltarDaEtapa()"
+  />
 
   <div class="jc-stepper-caixa">
     <jc-stepper [passos]="passos()" />

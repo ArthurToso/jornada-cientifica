@@ -1,22 +1,6 @@
-.jc-chip {
-  display: inline-block;
-  margin: 0 0 var(--jc-esp-4);
-  padding: var(--jc-esp-1) var(--jc-esp-3);
-  border-radius: var(--jc-raio-sm);
-  background-color: var(--jc-chip);
-  color: var(--jc-destaque);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-semi);
-}
-
-.jc-titulo-tela {
-  margin: var(--jc-esp-5) 0 0;
-  font-size: var(--jc-texto-2xl);
-}
-
-.jc-subtitulo-tela {
-  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
+.jc-passos {
+  display: block;
+  margin-bottom: var(--jc-esp-5);
 }
 
 .jc-colunas {

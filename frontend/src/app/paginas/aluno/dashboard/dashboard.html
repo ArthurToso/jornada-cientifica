@@ -1,5 +1,9 @@
-<h1 class="jc-titulo-tela">Minha jornada</h1>
-<p class="jc-subtitulo-tela">Cinco fases para completar o curso.</p>
+<jc-cabecalho-tela
+  titulo="Minha jornada"
+  subtitulo="Siga a trilha do título ao artigo completo."
+  [rotulo]="rotuloDoTopo()"
+  [grande]="true"
+/>
 
 @if (carregando()) {
   <div class="jc-carregando">

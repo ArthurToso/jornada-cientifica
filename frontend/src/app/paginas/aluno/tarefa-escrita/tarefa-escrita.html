@@ -4,7 +4,12 @@
     <span>Carregando a tarefa…</span>
   </div>
 } @else if (etapa(); as etapaCarregada) {
-  <h1 class="jc-titulo-tela">{{ etapaCarregada.nome }}</h1>
+  <jc-cabecalho-tela
+    [titulo]="etapaCarregada.nome"
+    rotulo="Tarefa prática"
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltarDaEtapa()"
+  />
 
   <div class="jc-stepper-caixa">
     <jc-stepper [passos]="passos()" />

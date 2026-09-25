@@ -18,7 +18,6 @@ import {
 } from '@angular/router';
 
 import { Icone, NomeIcone } from '../../compartilhado/icone/icone';
-import { SeletorTema } from '../../compartilhado/seletor-tema/seletor-tema';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
@@ -44,7 +43,7 @@ interface ItemDeMenu {
  */
 @Component({
   selector: 'jc-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SeletorTema, Icone],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icone],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,12 +60,8 @@ export class Shell implements OnInit {
   readonly usuario = this.auth.usuario;
   readonly ehAluno = computed(() => this.auth.papel() === 'ALUNO');
 
-  readonly papelPorExtenso = computed(() => {
-    if (this.auth.papel() === 'PROFESSOR') {
-      return 'Professor';
-    }
-    return 'Aluno pesquisador';
-  });
+  /** Iniciais do avatar: primeira e ultima palavra do nome ("Ana Beatriz Souza" -> "AS"). */
+  readonly iniciais = computed(() => iniciaisDoNome(this.usuario()?.nomeCompleto ?? ''));
 
   readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
   readonly nivel = computed(() => this.gamificacao.conquistas()?.nivel ?? null);
@@ -122,4 +117,26 @@ export class Shell implements OnInit {
     this.gamificacao.limpar();
     this.router.navigate(['/login']);
   }
+}
+
+/**
+ * Iniciais para o avatar. Nome de uma palavra so da uma letra; nome vazio da vazio.
+ * Fica fora da classe porque nao depende de nada do componente — e o teste chama direto.
+ */
+export function iniciaisDoNome(nome: string): string {
+  const palavras: string[] = [];
+  for (const parte of nome.trim().split(' ')) {
+    if (parte !== '') {
+      palavras.push(parte);
+    }
+  }
+  if (palavras.length === 0) {
+    return '';
+  }
+  const primeira = palavras[0].charAt(0);
+  if (palavras.length === 1) {
+    return primeira.toUpperCase();
+  }
+  const ultima = palavras[palavras.length - 1].charAt(0);
+  return (primeira + ultima).toUpperCase();
 }

@@ -87,6 +87,9 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-lateral` | Fundo do menu lateral | `rgba(18,32,74,0.78)` | `rgba(255,255,255,0.8)` |
 | `--jc-lateral-borda` | Borda direita do menu | `rgba(94,234,212,0.18)` | `#D6E2F3` |
 | `--jc-menu-texto` | Item de menu inativo | `#C7D3F2` | `#334155` |
+| `--jc-menu-ativo-brilho` | Brilho do item de menu ativo | `0 0 18px rgba(29,78,216,0.55)` | `0 6px 16px rgba(29,78,216,0.3)` |
+| `--jc-perfil` / `-borda` | Card de perfil no menu | `rgba(10,22,51,0.75)` / `#22346A` | `#F1F6FF` / `#D6E2F3` |
+| `--jc-barra-xp-fundo` | Trilho da barra de XP | `#22346A` | `#DCE6F7` |
 | `--jc-chip` | Fundo de chip, item de lista, linha de anexo | `#1B2A55` | `#EEF2FA` |
 | `--jc-chip-texto` | Texto do chip | `#C7D3F2` | `#475569` |
 | `--jc-linha` | Divisores, linha da trilha | `#22346A` | `#E2E8F0` |
@@ -234,13 +237,22 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 
 ## 6. Layout
 
-- **Shell:** menu lateral de 256 px + área de conteúdo. Topo de cada tela: à esquerda
-  link de voltar (turquesa) + rótulo + H1 + subtítulo; à direita pílula de XP (só aluno),
-  seletor de tema e sino.
-- **Menu do aluno:** marca, card de perfil (avatar com iniciais, nome, nível, barra de XP),
-  Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
+- **Shell:** menu lateral de 256 px + área de conteúdo (padding `32px 56px 40px`).
+- **Topo de cada tela** (`jc-cabecalho-tela`, usado pela página): à esquerda link de
+  voltar (`<a routerLink>` turquesa, 14 px 700), rótulo em caixa alta, H1 (38 px, 44 px
+  no dashboard com `[grande]`) e subtítulo; à direita o slot `acoes` (botões da tela),
+  a pílula de XP (só aluno, mesmo signal do menu) e o seletor de tema. O cabeçalho mora
+  na página, e não no shell, porque os títulos dinâmicos (fase, etapa, aluno) só a
+  página conhece. Subtítulo com negrito ou data entra por projeção.
+- **Voltar das telas de dentro da fase:** "Fase N · {nome}" para a introdução da fase
+  (`voltar-para-fase.ts`). O histórico volta para o resultado da etapa.
+- **Menu do aluno:** marca (círculo turquesa com livro + "Jornada / Científica"), card
+  de perfil (avatar turquesa com as iniciais da primeira e da última palavra, nome,
+  "Nível N · nome", barra de XP de 8 px com o percentual do servidor, "N XP · próximo:
+  M"), Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
 - **Menu do professor:** marca, card de perfil (avatar roxo, nome, "Professor"),
   Avaliações, Orientações, Turmas, Configurações, Sair. Sem XP.
+- **Sino:** fica fora até existir notificação para os dois papéis (seção 11).
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
   dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
   330 px.
@@ -380,6 +392,8 @@ Cálculo e método no ADR-008, seção 2.c.
 | Armadilha de foco no modal | O foco entra e volta, mas o Tab ainda pode sair do modal para trás do véu. Pendente |
 | "Arraste os PDFs para cá" | O canvas convida a arrastar arquivos; arrastar não está implementado nem pedido, então a área diz "Escolha" |
 | Botão de remover arquivo | O canvas desenha 36 px; ficou 40 px pela regra de alvo da seção 10 |
+| Sino de notificações | O canvas tem o sino no topo; não há notificação geral no sistema (só as de subida de nível, em Conquistas). Fora até existir para os dois papéis (decisão da JC0071) |
+| Voltar do histórico | O canvas volta para a fase; aqui volta para o resultado da etapa, como o botão de baixo, sem carregar a fase só para o rótulo |
 | Rascunho automático no editor | Aparece no primeiro mockup, mas não é requisito — não implementar sem pedido |
 | Protótipos do Figma | Não serão atualizados; divergência registrada no ADR-008, seção 4 |
 

@@ -6,21 +6,20 @@
 } @else if (detalhe() === null) {
   <jc-aviso tipo="erro">{{ erro() ?? 'Submissão não encontrada.' }}</jc-aviso>
 } @else if (detalhe(); as avaliacao) {
-  <header class="jc-cabecalho">
-    <div>
-      <p class="jc-rotulo">Avaliação de produção</p>
-      <h1 class="jc-titulo-tela">{{ avaliacao.etapaNome }}</h1>
-      <p class="jc-subtitulo-tela">
-        Produção de <strong>{{ avaliacao.alunoNome }}</strong> · versão
-        {{ avaliacao.submissao.numeroVersao }} · enviada em
-        {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
-      </p>
-    </div>
-    <jc-botao variante="texto" (acionado)="voltar()">
-        <jc-icone nome="voltar" [tamanho]="16" />
-        Voltar à fila
-      </jc-botao>
-  </header>
+  <!-- O subtitulo tem negrito e data formatada, entao entra por projecao, e nao pelo
+       input subtitulo (que so aceita texto puro). -->
+  <jc-cabecalho-tela
+    [titulo]="avaliacao.etapaNome"
+    rotulo="Avaliação de produção"
+    [voltarPara]="['/professor/avaliacoes']"
+    voltarRotulo="Voltar à fila"
+  >
+    <p class="jc-subtitulo-tela">
+      Produção de <strong>{{ avaliacao.alunoNome }}</strong> · versão
+      {{ avaliacao.submissao.numeroVersao }} · enviada em
+      {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
+    </p>
+  </jc-cabecalho-tela>
 
   @if (jaAvaliada()) {
     <jc-aviso class="jc-aviso-versao">

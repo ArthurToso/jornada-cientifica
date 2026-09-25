@@ -7,6 +7,7 @@ import { SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Todas as versões enviadas na etapa, com data, situação e o feedback recebido.
@@ -21,7 +22,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-historico-etapa',
-  imports: [Botao, ConversaEtapa, Icone, Aviso],
+  imports: [Botao, ConversaEtapa, Icone, Aviso, CabecalhoTela],
   templateUrl: './historico-etapa.html',
   styleUrl: './historico-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +49,11 @@ export class HistoricoEtapa implements OnInit {
     this.faseId = faseId;
     this.etapaId = etapaId;
     this.carregar();
+  }
+
+  /** Link de voltar do topo: o resultado da etapa, o mesmo destino do botao de baixo. */
+  destinoDoVoltar(): string[] {
+    return ['/aluno/fases', this.faseId, 'etapas', this.etapaId, 'resultado'];
   }
 
   voltar(): void {

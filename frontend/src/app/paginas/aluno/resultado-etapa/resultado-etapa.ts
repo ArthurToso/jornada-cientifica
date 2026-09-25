@@ -31,6 +31,8 @@ import {
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
+import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * O que o aluno ve depois de entregar. Uma tela so, tres situacoes, decididas
@@ -46,7 +48,18 @@ import { Modal } from '../../../compartilhado/modal/modal';
  */
 @Component({
   selector: 'jc-resultado-etapa',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, DatePipe, ProducaoSubmissao, Icone, Aviso, Modal],
+  imports: [
+    Cartao,
+    Botao,
+    Stepper,
+    BadgeEstado,
+    DatePipe,
+    ProducaoSubmissao,
+    Icone,
+    Aviso,
+    Modal,
+    CabecalhoTela,
+  ],
   templateUrl: './resultado-etapa.html',
   styleUrl: './resultado-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -207,6 +220,19 @@ export class ResultadoEtapa implements OnInit {
 
   atualizar(): void {
     this.carregar();
+  }
+
+  /** Link de voltar do topo: a introducao da fase (design.md secao 6). */
+  destinoDoVoltar(): string[] {
+    return destinoVoltarParaFase(this.faseId);
+  }
+
+  rotuloDoVoltarDaEtapa(): string {
+    const fase = this.fase();
+    if (fase === null) {
+      return 'Voltar à fase';
+    }
+    return rotuloVoltarParaFase(fase);
   }
 
   voltarAoMapa(): void {

@@ -16,6 +16,8 @@ import {
 import { imagemDaMedalha } from '../medalha-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Missao interativa da fase: o passo 1 dos tres. RF15, RF49.
@@ -31,7 +33,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-missao',
-  imports: [Botao, Stepper, AvisoRevisita, Icone, Aviso],
+  imports: [Botao, Stepper, AvisoRevisita, Icone, Aviso, CabecalhoTela],
   templateUrl: './missao.html',
   styleUrl: './missao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +80,15 @@ export class Missao implements OnInit {
     }
     this.faseId = faseId;
     this.carregar();
+  }
+
+  /** Link de voltar do topo: a introducao da fase (design.md secao 6). */
+  destinoDoVoltar(): string[] {
+    return destinoVoltarParaFase(this.faseId);
+  }
+
+  rotuloDoVoltar(fase: DetalheFase): string {
+    return rotuloVoltarParaFase(fase);
   }
 
   voltarParaOrientacao(): void {

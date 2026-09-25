@@ -7,6 +7,7 @@ import { Botao } from '../../compartilhado/botao/botao';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { Cartao } from '../../compartilhado/cartao/cartao';
 import { Aviso } from '../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /** Mesmo minimo exigido pelo backend em AlterarSenhaRequest. */
 const MINIMO_SENHA = 8;
@@ -26,7 +27,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-configuracoes',
-  imports: [Cartao, Botao, CampoSenha, Aviso],
+  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela],
   templateUrl: './configuracoes.html',
   styleUrl: './configuracoes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

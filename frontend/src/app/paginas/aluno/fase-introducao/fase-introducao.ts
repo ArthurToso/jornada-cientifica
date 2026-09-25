@@ -23,6 +23,7 @@ import {
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -31,7 +32,17 @@ import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
  */
 @Component({
   selector: 'jc-fase-introducao',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita, Icone, Aviso, ItemAnexo],
+  imports: [
+    Cartao,
+    Botao,
+    Stepper,
+    BadgeEstado,
+    AvisoRevisita,
+    Icone,
+    Aviso,
+    ItemAnexo,
+    CabecalhoTela,
+  ],
   templateUrl: './fase-introducao.html',
   styleUrl: './fase-introducao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

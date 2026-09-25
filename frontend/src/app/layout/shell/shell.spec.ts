@@ -5,7 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { Shell } from './shell';
+import { Shell, iniciaisDoNome } from './shell';
 
 @Component({ template: '<p>tela</p>' })
 class TelaDeTeste {}
@@ -43,5 +43,17 @@ describe('Shell', () => {
 
     await harness.navigateByUrl('/trabalho');
     expect(conteudo(harness).classList).toContain('jc-conteudo--calmo');
+  });
+});
+
+describe('iniciaisDoNome', () => {
+  it('usa a primeira e a ultima palavra do nome', () => {
+    expect(iniciaisDoNome('Ana Beatriz Souza')).toBe('AS');
+    expect(iniciaisDoNome('  bruno   aluno ')).toBe('BA');
+  });
+
+  it('da uma letra para nome de uma palavra e vazio para nome vazio', () => {
+    expect(iniciaisDoNome('Carlos')).toBe('C');
+    expect(iniciaisDoNome('')).toBe('');
   });
 });

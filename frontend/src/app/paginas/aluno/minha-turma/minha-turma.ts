@@ -5,6 +5,7 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { TurmaDoAluno } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * A turma do aluno e quem o avalia. RF03.
@@ -22,7 +23,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-minha-turma',
-  imports: [Cartao, DatePipe, Aviso],
+  imports: [Cartao, DatePipe, Aviso, CabecalhoTela],
   templateUrl: './minha-turma.html',
   styleUrl: './minha-turma.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

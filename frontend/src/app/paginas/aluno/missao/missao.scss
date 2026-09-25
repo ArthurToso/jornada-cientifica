@@ -19,16 +19,6 @@
   text-align: center;
 }
 
-.jc-missao__titulo {
-  margin: 0;
-  font-size: var(--jc-texto-xl);
-}
-
-.jc-missao__subtitulo {
-  margin: var(--jc-esp-2) 0 var(--jc-esp-5);
-  color: var(--jc-texto-secundario);
-}
-
 /* Área reservada ao jogo. Proporção 16:9 fixa para o layout não pular quando o
    iframe entrar no lugar do placeholder. */
 .jc-palco {

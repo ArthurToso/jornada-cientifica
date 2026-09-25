@@ -8,6 +8,7 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
  * Trilha das 5 fases com o XP acumulado. RF09, RF10, RF11, RF12, RF49.
@@ -22,7 +23,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
  */
 @Component({
   selector: 'jc-dashboard',
-  imports: [Cartao, Botao, Icone, Aviso],
+  imports: [Cartao, Botao, Icone, Aviso, CabecalhoTela],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +37,27 @@ export class Dashboard implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
+
+  /**
+   * "Fase 2 de 5 em andamento", como no canvas. O total sai da trilha que veio do banco
+   * (RNF14), nunca de um 5 fixo. Sem fase atual (tudo concluido), nao ha rotulo.
+   */
+  readonly rotuloDoTopo = computed<string | null>(() => {
+    const trilha = this.trilha();
+    if (trilha === null) {
+      return null;
+    }
+    let ordemAtual = 0;
+    for (const fase of trilha.fases) {
+      if (fase.id === trilha.faseAtualId) {
+        ordemAtual = fase.ordem;
+      }
+    }
+    if (ordemAtual === 0) {
+      return null;
+    }
+    return `Fase ${ordemAtual} de ${trilha.fases.length} em andamento`;
+  });
 
   ngOnInit(): void {
     this.carregar();

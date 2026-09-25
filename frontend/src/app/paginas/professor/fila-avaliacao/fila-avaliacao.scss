@@ -1,22 +1,3 @@
-.jc-cabecalho {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--jc-esp-5);
-  max-width: 1100px;
-  margin-bottom: var(--jc-esp-5);
-}
-
-.jc-titulo-tela {
-  margin: 0;
-  font-size: var(--jc-texto-2xl);
-}
-
-.jc-subtitulo-tela {
-  margin: var(--jc-esp-2) 0 0;
-  color: var(--jc-texto-secundario);
-}
-
 /* --- abas --- */
 .jc-abas {
   display: flex;

@@ -12,6 +12,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
 import { ItemAnexo, tamanhoLegivel } from '../../../compartilhado/item-anexo/item-anexo';
+import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /** 15 MB: o mesmo limite de spring.servlet.multipart.max-file-size no backend. */
 const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
@@ -29,7 +30,7 @@ const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
  */
 @Component({
   selector: 'jc-publicar-orientacao',
-  imports: [Cartao, Botao, CampoTexto, DatePipe, Icone, Aviso, Modal, ItemAnexo],
+  imports: [Cartao, Botao, CampoTexto, DatePipe, Icone, Aviso, Modal, ItemAnexo, CabecalhoTela],
   templateUrl: './publicar-orientacao.html',
   styleUrl: './publicar-orientacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

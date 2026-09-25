@@ -6,6 +6,13 @@
 } @else if (erro() !== null) {
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (fase(); as faseCarregada) {
+  <jc-cabecalho-tela
+    [titulo]="'Missão Interativa — ' + faseCarregada.nome"
+    subtitulo="Complete a simulação para avançar na sua jornada."
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltar(faseCarregada)"
+  />
+
   @if (revisitando()) {
     <jc-aviso-revisita />
   }
@@ -16,9 +23,6 @@
 
   <div class="jc-missao">
     <section class="jc-missao__palco">
-      <h1 class="jc-missao__titulo">Missão Interativa — {{ faseCarregada.nome }}</h1>
-      <p class="jc-missao__subtitulo">Complete a simulação para avançar na sua jornada.</p>
-
       <!-- Aqui entra o <iframe> do RPG Paper Maker quando a integração for validada.
            Até lá é um bloco estático: nada é carregado de fora. -->
       <div class="jc-palco">
