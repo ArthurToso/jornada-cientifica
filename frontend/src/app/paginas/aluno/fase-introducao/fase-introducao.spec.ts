@@ -73,4 +73,26 @@ describe('FaseIntroducao', () => {
     expect(tela.revisitando()).toBeFalse();
     expect(tela.rotuloDaAcao()).toBe('Ver situação da entrega');
   });
+
+  // JC0089: a etapa bloqueada explica de qual aprovacao depende e em que pe ela esta.
+  // A tela nao decide o bloqueio: le desbloqueada, que vem do backend.
+  it('explica que a etapa bloqueada depende da aprovacao da anterior', () => {
+    const fixture = TestBed.createComponent(FaseIntroducao);
+    const artigos = { ...etapa('e1', 1, 'EM_ANALISE'), nome: 'Artigos de Referência' };
+    const introducao = { ...etapa('e2', 2, 'NAO_INICIADA'), desbloqueada: false };
+    fixture.componentInstance.fase.set(fase([artigos, introducao], 'e1'));
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    const dependencia = (fixture.nativeElement as HTMLElement).querySelector('.jc-etapas__dependencia');
+    expect(dependencia?.textContent).toContain('Abre após a aprovação de Artigos de Referência');
+    expect(dependencia?.textContent).toContain('Em análise');
+  });
+
+  it('nao mostra dependencia em etapa liberada nem na primeira da fase', () => {
+    tela.fase.set(fase([etapa('e1', 1, 'APROVADA'), etapa('e2', 2, 'NAO_INICIADA')], 'e2'));
+
+    expect(tela.etapaAnterior(etapa('e1', 1, 'APROVADA'))).toBeNull();
+    expect(tela.etapaAnterior(etapa('e2', 2, 'NAO_INICIADA'))?.id).toBe('e1');
+  });
 });

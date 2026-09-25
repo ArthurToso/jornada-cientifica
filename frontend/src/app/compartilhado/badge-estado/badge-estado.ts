@@ -4,9 +4,26 @@ import { EstadoEtapa } from '../../nucleo/modelos';
 import { Icone, NomeIcone } from '../icone/icone';
 
 /**
- * Pilula com o estado da etapa. Traduz o enum do backend para o texto que o
- * aluno le — a traducao mora aqui e em nenhum outro lugar.
+ * O texto que o aluno le para cada estado da etapa. A traducao mora aqui e em nenhum
+ * outro lugar: o selo abaixo usa esta funcao, e quem precisa do texto sem o selo (a
+ * tela da fase, ao explicar de qual aprovacao uma etapa depende) tambem.
  */
+export function rotuloDoEstado(estado: EstadoEtapa): string {
+  switch (estado) {
+    case 'NAO_INICIADA':
+      return 'Não iniciada';
+    case 'EM_ANDAMENTO':
+      return 'Em andamento';
+    case 'EM_ANALISE':
+      return 'Em análise';
+    case 'APROVADA':
+      return 'Aprovado';
+    case 'REVISAO_NECESSARIA':
+      return 'Revisão necessária';
+  }
+}
+
+/** Pilula com o estado da etapa, com o texto de rotuloDoEstado. */
 @Component({
   selector: 'jc-badge-estado',
   imports: [Icone],
@@ -17,20 +34,7 @@ import { Icone, NomeIcone } from '../icone/icone';
 export class BadgeEstado {
   readonly estado = input.required<EstadoEtapa>();
 
-  readonly rotulo = computed(() => {
-    switch (this.estado()) {
-      case 'NAO_INICIADA':
-        return 'Não iniciada';
-      case 'EM_ANDAMENTO':
-        return 'Em andamento';
-      case 'EM_ANALISE':
-        return 'Em análise';
-      case 'APROVADA':
-        return 'Aprovado';
-      case 'REVISAO_NECESSARIA':
-        return 'Revisão necessária';
-    }
-  });
+  readonly rotulo = computed(() => rotuloDoEstado(this.estado()));
 
   /**
    * Icone de cada estado (design.md secao 4). "Nao iniciada" e "Em andamento" nao tem

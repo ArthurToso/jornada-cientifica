@@ -129,6 +129,13 @@
   gap: 10px;
 }
 
+/* Por que a etapa esta fechada: de qual aprovacao ela depende e em que pe esta. */
+.jc-etapas__dependencia {
+  margin: var(--jc-esp-1) 0 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-sm);
+}
+
 .jc-etapas__bloqueio {
   display: inline-flex;
   align-items: center;
