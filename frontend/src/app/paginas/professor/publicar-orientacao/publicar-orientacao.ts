@@ -8,6 +8,7 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { Arquivo, FaseParaProfessor } from '../../../nucleo/modelos';
 import { OrientacaoService } from '../../../nucleo/orientacao-service';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /** 15 MB: o mesmo limite de spring.servlet.multipart.max-file-size no backend. */
 const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
@@ -25,7 +26,7 @@ const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
  */
 @Component({
   selector: 'jc-publicar-orientacao',
-  imports: [Cartao, Botao, CampoTexto, DatePipe],
+  imports: [Cartao, Botao, CampoTexto, DatePipe, Icone],
   templateUrl: './publicar-orientacao.html',
   styleUrl: './publicar-orientacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

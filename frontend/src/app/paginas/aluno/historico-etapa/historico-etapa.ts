@@ -5,6 +5,7 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /**
  * Todas as versões enviadas na etapa, com data, situação e o feedback recebido.
@@ -19,7 +20,7 @@ import { SubmissaoService } from '../../../nucleo/submissao-service';
  */
 @Component({
   selector: 'jc-historico-etapa',
-  imports: [Botao, ConversaEtapa],
+  imports: [Botao, ConversaEtapa, Icone],
   templateUrl: './historico-etapa.html',
   styleUrl: './historico-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

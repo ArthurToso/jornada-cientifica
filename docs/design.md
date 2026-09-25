@@ -316,8 +316,14 @@ botão do formato já aplicado fica em `--jc-primaria`.
 ## 9. Ícones
 
 - Traço, grade 24×24, `stroke-width: 2`, cantos arredondados (estilo Lucide),
-  SVG inline com `currentColor`.
-- **Sem emoji na interface.** Os de hoje (🔒 📎 🎓 👤 💡 ⏱ 🎉 ⏳ ★ ⏻) viram ícones.
+  SVG inline com `currentColor`. Os desenhos são os do canvas.
+- **Componente `jc-icone`** (`compartilhado/icone/`): `<jc-icone nome="cadeado" />`,
+  com `tamanho` opcional (padrão 20). O `nome` tem um tipo fechado (`NomeIcone`), e um
+  nome errado quebra o build. Ícone novo = um nome no tipo + um `@case` no template.
+  Não há biblioteca de ícones (decisão da JC0071).
+- O ícone é sempre `aria-hidden`: quem dá nome é o texto ao lado ou o `aria-label`
+  do botão. A estrela do XP é o único ícone preenchido.
+- **Sem emoji na interface.** O `gam_emblema.icone` do banco não aparece na tela.
 - Botão só com ícone tem `aria-label`.
 
 ---

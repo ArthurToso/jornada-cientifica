@@ -17,7 +17,7 @@
     @if (estado() === 'EM_ANALISE') {
       <jc-cartao>
         <div class="jc-aguardando">
-          <span class="jc-aguardando__icone" aria-hidden="true">⏳</span>
+          <jc-icone class="jc-aguardando__icone" nome="relogio" [tamanho]="40" />
           <jc-badge-estado estado="EM_ANALISE" />
           <h2 class="jc-aguardando__titulo">Entrega enviada. Aguardando avaliação.</h2>
           <p class="jc-aguardando__texto">
@@ -45,7 +45,9 @@
             <!-- <jc-botao variante="secundario" (acionado)="atualizar()">Atualizar</jc-botao> -->
             @if (etapaSeguinteLiberada(); as seguinte) {
               <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
-              <jc-botao (acionado)="irParaEtapaSeguinte()">Continuar para: {{ seguinte.nome }} ▷</jc-botao>
+              <jc-botao (acionado)="irParaEtapaSeguinte()">
+                  Continuar para: {{ seguinte.nome }} <jc-icone nome="seta-direita" [tamanho]="18" />
+                </jc-botao>
             } @else {
               <jc-botao (acionado)="voltarAoMapa()">Voltar ao início</jc-botao>
             }
@@ -123,7 +125,9 @@
             </jc-botao>
             @if (proximaEtapa() !== null) {
               <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
-              <jc-botao (acionado)="irParaProximaEtapa()">{{ rotuloDaProximaEtapa() }} ▷</jc-botao>
+              <jc-botao (acionado)="irParaProximaEtapa()">
+                  {{ rotuloDaProximaEtapa() }} <jc-icone nome="seta-direita" [tamanho]="18" />
+                </jc-botao>
             } @else {
               <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
             }
@@ -159,10 +163,7 @@
 
           <div class="jc-comentario jc-comentario--revisao">
             <p class="jc-comentario__rotulo">
-              <svg class="jc-icone-alerta" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                <path d="M12 9v4M12 17h.01" />
-              </svg>
+              <jc-icone nome="alerta" [tamanho]="18" />
               Feedback construtivo
             </p>
             <p class="jc-comentario__texto">
@@ -229,7 +230,7 @@
 
       <div class="jc-acoes jc-acoes--esquerda">
         <jc-botao variante="texto" (acionado)="verHistorico()">
-          Ver histórico completo →
+          Ver histórico completo <jc-icone nome="seta-direita" [tamanho]="16" />
         </jc-botao>
       </div>
     </jc-cartao>

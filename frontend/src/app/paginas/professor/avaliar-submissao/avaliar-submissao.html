@@ -16,7 +16,10 @@
         {{ avaliacao.submissao.enviadaEm | date: 'dd/MM/yyyy HH:mm' }}
       </p>
     </div>
-    <jc-botao variante="texto" (acionado)="voltar()">← Voltar à fila</jc-botao>
+    <jc-botao variante="texto" (acionado)="voltar()">
+        <jc-icone nome="voltar" [tamanho]="16" />
+        Voltar à fila
+      </jc-botao>
   </header>
 
   @if (jaAvaliada()) {
@@ -86,7 +89,7 @@
 
         <p class="jc-regra" [class.jc-regra--pendente]="!temComentario()">
           @if (temComentario()) {
-            <span aria-hidden="true">✓</span>
+            <jc-icone nome="check" [tamanho]="16" />
             Você pode aprovar ou solicitar revisão.
           }
         </p>

@@ -11,7 +11,7 @@
 } @else if (trilha(); as trilhaCarregada) {
   @if (xpTotal() !== null) {
     <div class="jc-xp-resumo">
-      <span class="jc-xp-resumo__estrela" aria-hidden="true">★</span>
+      <jc-icone nome="estrela" [tamanho]="18" />
       <span class="jc-xp-resumo__valor">{{ xpTotal() }} XP</span>
       <span class="jc-xp-resumo__texto">acumulados durante o curso</span>
     </div>
@@ -33,7 +33,7 @@
               @if (fase.desbloqueada) {
                 {{ fase.ordem }}
               } @else {
-                🔒
+                <jc-icone nome="cadeado" />
               }
             </div>
 
@@ -47,11 +47,11 @@
               <h2 class="jc-fase__nome">{{ fase.nome }}</h2>
               <p class="jc-fase__descricao">{{ fase.descricao }}</p>
               <!-- <p class="jc-fase__meta">
-                ⏱ {{ fase.tempoEstimadoMinutos }} min · ★ {{ fase.xpConclusao }} XP ·
+                {{ fase.tempoEstimadoMinutos }} min · {{ fase.xpConclusao }} XP ·
                 {{ fase.etapasAprovadas }}/{{ fase.totalEtapas }} etapas aprovadas
               </p> -->
               <p class="jc-fase__meta">
-                ★ {{ fase.xpConclusao }} XP 
+                <jc-icone nome="estrela" [tamanho]="14" /> {{ fase.xpConclusao }} XP
               </p>
             </div>
 
@@ -61,6 +61,7 @@
               @if (fase.desbloqueada) {
                 <jc-botao [variante]="varianteDaAcao(fase)" (acionado)="abrirFase(fase)">
                   {{ rotuloDaAcao(fase) }}
+                  <jc-icone nome="seta-direita" [tamanho]="18" />
                   <!-- Sem este trecho os cinco botoes da trilha sao lidos so pelo verbo
                        ("Continuar", "Revisitar"), e quem navega por leitor de tela nao
                        sabe de qual fase cada um e. -->

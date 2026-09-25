@@ -152,17 +152,6 @@
   color: var(--jc-alerta-texto);
 }
 
-.jc-icone-alerta {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Emblema e conteudo especial (design.md secao 4): selo roxo com texto branco. */
 .jc-emblema-selo {
   padding: 2px var(--jc-esp-2);

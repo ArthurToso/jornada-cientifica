@@ -28,6 +28,7 @@ import {
   rotuloDaProducao,
   telaDeProducao,
 } from '../passos-da-fase';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /**
  * O que o aluno ve depois de entregar. Uma tela so, tres situacoes, decididas
@@ -43,7 +44,7 @@ import {
  */
 @Component({
   selector: 'jc-resultado-etapa',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, DatePipe, ProducaoSubmissao],
+  imports: [Cartao, Botao, Stepper, BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
   templateUrl: './resultado-etapa.html',
   styleUrl: './resultado-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

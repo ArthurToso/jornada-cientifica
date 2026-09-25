@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { Arquivo, FormatoConteudo } from '../../nucleo/modelos';
 import { ArquivoService } from '../../nucleo/arquivo-service';
 import { VisualizadorRico } from '../visualizador-rico/visualizador-rico';
+import { Icone } from '../icone/icone';
 
 /**
  * Desenha O QUE o aluno entregou numa submissao, seja qual for o formato.
@@ -19,7 +20,7 @@ import { VisualizadorRico } from '../visualizador-rico/visualizador-rico';
  */
 @Component({
   selector: 'jc-producao-submissao',
-  imports: [VisualizadorRico],
+  imports: [VisualizadorRico, Icone],
   templateUrl: './producao-submissao.html',
   styleUrl: './producao-submissao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

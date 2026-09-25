@@ -16,5 +16,8 @@
     <jc-conversa-etapa [submissoes]="historico()" />
   </div>
 
-  <jc-botao variante="texto" (acionado)="voltar()">← Voltar ao resultado da etapa</jc-botao>
+  <jc-botao variante="texto" (acionado)="voltar()">
+    <jc-icone nome="voltar" [tamanho]="16" />
+    Voltar ao resultado da etapa
+  </jc-botao>
 }

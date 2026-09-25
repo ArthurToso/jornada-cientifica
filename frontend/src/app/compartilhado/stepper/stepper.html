@@ -3,7 +3,7 @@
     <li class="jc-stepper__passo" [class]="'jc-stepper__passo--' + passo.estado.toLowerCase()">
       <span class="jc-stepper__marcador">
         @if (passo.estado === 'CONCLUIDO') {
-          ✓
+          <jc-icone nome="check" [tamanho]="18" />
         } @else {
           {{ indice + 1 }}
         }

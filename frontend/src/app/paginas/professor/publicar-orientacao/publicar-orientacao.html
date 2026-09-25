@@ -98,7 +98,7 @@
             <ul class="jc-anexos">
               @for (anexo of anexos(); track anexo.id) {
                 <li class="jc-anexos__item">
-                  <span class="jc-anexos__icone" aria-hidden="true">📎</span>
+                  <jc-icone class="jc-anexos__icone" nome="anexo" [tamanho]="18" />
                   <span class="jc-anexos__nome" [title]="anexo.nomeOriginal">
                     {{ anexo.nomeOriginal }}
                   </span>
@@ -149,7 +149,7 @@
               <ul class="jc-escolhidos">
                 @for (arquivo of arquivosEscolhidos(); track arquivo.name) {
                   <li class="jc-escolhidos__item">
-                    <span aria-hidden="true">↥</span>
+                    <jc-icone nome="upload" [tamanho]="18" />
                     {{ arquivo.name }}
                     <span class="jc-escolhidos__tamanho">
                       {{ tamanhoLegivel(arquivo.size) }}

@@ -111,9 +111,13 @@
   font-size: var(--jc-texto-md);
 }
 
+/* Ponto de estado: um circulo em CSS, e nao um caractere, para ter o mesmo tamanho
+   em qualquer fonte. */
 .jc-barra__ponto {
-  color: var(--jc-atual);
-  font-size: var(--jc-texto-xs);
+  width: 8px;
+  height: 8px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual);
 }
 
 .jc-barra__acoes {

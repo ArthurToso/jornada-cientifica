@@ -71,7 +71,7 @@ describe('Dashboard', () => {
     tela.trilha.set(trilha(atual.id, [reaberta, atual]));
 
     expect(tela.ehFaseAtual(reaberta)).toBeFalse();
-    expect(tela.rotuloDaAcao(reaberta)).toBe('Abrir fase →');
+    expect(tela.rotuloDaAcao(reaberta)).toBe('Abrir fase');
     expect(tela.varianteDaAcao(reaberta)).toBe('secundario');
   });
 

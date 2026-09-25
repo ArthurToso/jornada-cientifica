@@ -11,7 +11,7 @@
 } @else if (conquistas(); as dados) {
   @for (aviso of dados.notificacoesNaoLidas; track aviso.id) {
     <div class="jc-aviso-nivel" role="status">
-      <span class="jc-aviso-nivel__icone" aria-hidden="true">🎉</span>
+      <jc-icone class="jc-aviso-nivel__icone" nome="festa" [tamanho]="24" />
       <p class="jc-aviso-nivel__texto">
         Você subiu para o nível {{ aviso.nivelNumero }} —
         <strong>{{ aviso.nivelNome }}</strong>!
@@ -22,7 +22,7 @@
         aria-label="Dispensar aviso"
         (click)="dispensarNotificacao(aviso.id)"
       >
-        ✕
+        <jc-icone nome="fechar" [tamanho]="18" />
       </button>
     </div>
   }
@@ -35,7 +35,7 @@
           <h2 class="jc-nivel__nome">{{ dados.nivel.nome }}</h2>
         </div>
         <p class="jc-nivel__xp">
-          <span class="jc-nivel__estrela" aria-hidden="true">★</span>
+          <jc-icone nome="estrela" [tamanho]="16" />
           {{ dados.xpTotal }} XP
         </p>
       </div>
@@ -80,7 +80,7 @@
       <ul class="jc-emblemas">
         @for (emblema of obtidos(); track emblema.codigo) {
           <li class="jc-emblema">
-            <span class="jc-emblema__icone" aria-hidden="true">{{ emblema.icone }}</span>
+            <jc-icone class="jc-emblema__icone" nome="medalha" [tamanho]="28" />
             <div class="jc-emblema__corpo">
               <p class="jc-emblema__nome">{{ emblema.nome }}</p>
               <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>
@@ -95,7 +95,7 @@
       <ul class="jc-emblemas">
         @for (emblema of bloqueados(); track emblema.codigo) {
           <li class="jc-emblema jc-emblema--bloqueado">
-            <span class="jc-emblema__icone" aria-hidden="true">🔒</span>
+            <jc-icone class="jc-emblema__icone" nome="cadeado" [tamanho]="28" />
             <div class="jc-emblema__corpo">
               <p class="jc-emblema__nome">{{ emblema.nome }}</p>
               <p class="jc-emblema__descricao">{{ emblema.descricao }}</p>

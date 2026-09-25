@@ -6,6 +6,7 @@ import { SeletorTema } from '../../../compartilhado/seletor-tema/seletor-tema';
 import { AuthService } from '../../../nucleo/auth/auth-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /**
  * A tradução do 409 `ALUNO_SEM_TURMA` (ADR-006, seção 5).
@@ -22,7 +23,7 @@ import { GamificacaoService } from '../../../nucleo/gamificacao-service';
  */
 @Component({
   selector: 'jc-sem-turma',
-  imports: [Botao, SeletorTema],
+  imports: [Botao, SeletorTema, Icone],
   templateUrl: './sem-turma.html',
   styleUrl: './sem-turma.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -134,16 +134,6 @@
   color: var(--jc-texto-suave);
 }
 
-.jc-campo__icone svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .jc-campo__entrada {
   flex: 1;
   min-width: 0;

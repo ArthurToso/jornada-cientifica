@@ -165,7 +165,7 @@
             <ul class="jc-alunos">
               @for (aluno of alunos(); track aluno.alunoId) {
                 <li class="jc-alunos__item">
-                  <span class="jc-alunos__avatar" aria-hidden="true">👤</span>
+                  <span class="jc-alunos__avatar" aria-hidden="true"><jc-icone nome="usuario" [tamanho]="18" /></span>
                   <span class="jc-alunos__corpo">
                     <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
                     <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>

@@ -35,7 +35,7 @@
       <p class="jc-rotulo">Instruções</p>
       <div class="jc-instrucoes__caixa">
         <p class="jc-instrucoes__titulo">
-          <span aria-hidden="true">ⓘ</span>
+          <jc-icone nome="info" [tamanho]="18" />
           Instruções
         </p>
         <p class="jc-instrucoes__texto">
@@ -48,7 +48,7 @@
 
   <div class="jc-barra">
     <span class="jc-barra__estado">
-      <span class="jc-barra__ponto" aria-hidden="true">●</span>
+      <span class="jc-barra__ponto" aria-hidden="true"></span>
       @if (revisitando()) {
         Missão já concluída
       } @else {
@@ -58,9 +58,11 @@
 
     <div class="jc-barra__acoes">
       <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
-        ← Voltar à orientação
+        <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
       </jc-botao>
-      <jc-botao (acionado)="irParaEscrita()">{{ rotuloDaEscrita() }} ▷</jc-botao>
+      <jc-botao (acionado)="irParaEscrita()">
+        {{ rotuloDaEscrita() }} <jc-icone nome="seta-direita" [tamanho]="18" />
+      </jc-botao>
     </div>
   </div>
 }

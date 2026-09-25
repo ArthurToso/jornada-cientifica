@@ -2,7 +2,7 @@
   <ul class="jc-producao-arquivos">
     @for (anexo of anexos(); track anexo.id) {
       <li class="jc-producao-arquivos__item">
-        <span class="jc-producao-arquivos__icone" aria-hidden="true">📄</span>
+        <jc-icone class="jc-producao-arquivos__icone" nome="arquivo" [tamanho]="18" />
         <span class="jc-producao-arquivos__nome">{{ anexo.nomeOriginal }}</span>
         <span class="jc-producao-arquivos__tamanho">{{ tamanhoLegivel(anexo.tamanhoBytes) }}</span>
         <button

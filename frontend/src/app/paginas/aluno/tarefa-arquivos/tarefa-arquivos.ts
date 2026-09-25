@@ -11,6 +11,7 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size (RNF06). */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -39,7 +40,7 @@ interface ArquivoNaTela {
  */
 @Component({
   selector: 'jc-tarefa-arquivos',
-  imports: [Cartao, Botao, ConversaEtapa, Stepper],
+  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone],
   templateUrl: './tarefa-arquivos.html',
   styleUrl: './tarefa-arquivos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

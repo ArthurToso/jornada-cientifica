@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { Icone } from '../icone/icone';
+
 export type EstadoPasso = 'CONCLUIDO' | 'ATUAL' | 'PENDENTE';
 
 export interface PassoStepper {
@@ -14,6 +16,7 @@ export interface PassoStepper {
  */
 @Component({
   selector: 'jc-stepper',
+  imports: [Icone],
   templateUrl: './stepper.html',
   styleUrl: './stepper.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

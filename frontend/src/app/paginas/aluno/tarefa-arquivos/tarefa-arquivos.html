@@ -57,7 +57,7 @@
                 (click)="removerDaLista(arquivo.nome)"
                 [attr.aria-label]="'Remover ' + arquivo.nome + ' da lista'"
               >
-                ✕
+                <jc-icone nome="fechar" [tamanho]="16" />
               </button>
             </div>
 
@@ -76,7 +76,7 @@
               <p class="jc-arquivos__mensagem">Enviando… {{ arquivo.percentual }}%</p>
             } @else {
               <p class="jc-arquivos__mensagem jc-arquivos__mensagem--pronto">
-                <span aria-hidden="true">✓</span> Enviado
+                <jc-icone nome="check" [tamanho]="16" /> Enviado
               </p>
             }
           </li>
@@ -98,12 +98,12 @@
 
   <div class="jc-tarefa__rodape">
     <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
-      ← Voltar à orientação
+      <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
     </jc-botao>
 
     <div class="jc-tarefa__acoes">
       <jc-botao [desabilitado]="!podeEntregar()" [carregando]="enviando()" (acionado)="entregar()">
-        {{ rotuloDoEnvio() }} ▷
+        {{ rotuloDoEnvio() }} <jc-icone nome="enviar" [tamanho]="18" />
       </jc-botao>
     </div>
   </div>

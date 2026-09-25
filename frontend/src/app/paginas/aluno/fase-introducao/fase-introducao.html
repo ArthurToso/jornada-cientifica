@@ -35,7 +35,7 @@
           <ul class="jc-anexos">
             @for (anexo of faseCarregada.anexos; track anexo.id) {
               <li class="jc-anexo">
-                <span class="jc-anexo__icone" aria-hidden="true">📎</span>
+                <jc-icone class="jc-anexo__icone" nome="anexo" [tamanho]="18" />
                 <span class="jc-anexo__nome" [title]="anexo.nomeOriginal">
                   {{ anexo.nomeOriginal }}
                 </span>
@@ -55,12 +55,14 @@
         <hr class="jc-divisor" />
 
         <div class="jc-cartao-rodape">
-          <span class="jc-meta">⏱ Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min</span>
+          <span class="jc-meta"><jc-icone nome="relogio" [tamanho]="16" /> Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min</span>
           <div class="jc-cartao-rodape__acoes">
             @if (podeReverMissao()) {
               <jc-botao variante="secundario" (acionado)="irParaMissao()">Rever missão</jc-botao>
             }
-            <jc-botao (acionado)="irParaProximoPasso()">{{ rotuloDaAcao() }} ▷</jc-botao>
+            <jc-botao (acionado)="irParaProximoPasso()">
+              {{ rotuloDaAcao() }} <jc-icone nome="seta-direita" [tamanho]="18" />
+            </jc-botao>
           </div>
         </div>
       </jc-cartao>
@@ -91,7 +93,7 @@
                 </div>
               } @else {
                 <span class="jc-etapas__bloqueio" title="Entregue a etapa anterior para liberar esta.">
-                  🔒 Bloqueada
+                  <jc-icone nome="cadeado" [tamanho]="16" /> Bloqueada
                 </span>
               }
             </li>
@@ -113,7 +115,7 @@
             Conclua as {{ faseCarregada.totalEtapas }} etapa(s) desta fase para desbloquear
             este emblema.
           </p>
-          <p class="jc-recompensa__xp">★ +{{ faseCarregada.xpConclusao }} XP</p>
+          <p class="jc-recompensa__xp"><jc-icone nome="estrela" [tamanho]="16" /> +{{ faseCarregada.xpConclusao }} XP</p>
           <p class="jc-recompensa__progresso">
             {{ faseCarregada.etapasAprovadas }} de {{ faseCarregada.totalEtapas }} aprovadas
           </p>

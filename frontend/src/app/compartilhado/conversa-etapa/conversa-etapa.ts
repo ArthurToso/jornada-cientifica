@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { BadgeEstado } from '../badge-estado/badge-estado';
 import { ProducaoSubmissao } from '../producao-submissao/producao-submissao';
 import { SubmissaoNoHistorico } from '../../nucleo/modelos';
+import { Icone } from '../icone/icone';
 
 /**
  * Historico de uma etapa desenhado como conversa: cada versao que o aluno
@@ -21,7 +22,7 @@ import { SubmissaoNoHistorico } from '../../nucleo/modelos';
  */
 @Component({
   selector: 'jc-conversa-etapa',
-  imports: [BadgeEstado, DatePipe, ProducaoSubmissao],
+  imports: [BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
   templateUrl: './conversa-etapa.html',
   styleUrl: './conversa-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

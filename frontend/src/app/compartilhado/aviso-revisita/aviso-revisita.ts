@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Botao } from '../botao/botao';
+import { Icone } from '../icone/icone';
 
 /**
  * Faixa que avisa o aluno de que ele esta revisitando uma fase ja concluida (RF49).
@@ -13,7 +14,7 @@ import { Botao } from '../botao/botao';
  */
 @Component({
   selector: 'jc-aviso-revisita',
-  imports: [Botao],
+  imports: [Botao, Icone],
   templateUrl: './aviso-revisita.html',
   styleUrl: './aviso-revisita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

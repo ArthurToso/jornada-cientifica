@@ -3,7 +3,7 @@
     <p class="jc-menu__marca">Jornada Científica</p>
 
     <div class="jc-menu__perfil">
-      <div class="jc-menu__avatar" aria-hidden="true">👤</div>
+      <div class="jc-menu__avatar" aria-hidden="true"><jc-icone nome="usuario" [tamanho]="32" /></div>
       <p class="jc-menu__nome">{{ usuario()?.nomeCompleto }}</p>
       <p class="jc-menu__papel">{{ papelPorExtenso() }}</p>
 
@@ -13,7 +13,7 @@
             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
             <span>carregando XP…</span>
           } @else {
-            <span class="jc-menu__xp-estrela" aria-hidden="true">★</span>
+            <jc-icone nome="estrela" [tamanho]="14" />
             <span>{{ xpTotal() }} XP</span>
           }
         </p>
@@ -31,14 +31,14 @@
           routerLinkActive="jc-menu__item--ativo"
           [routerLink]="item.rota"
         >
-          <span class="jc-menu__icone" aria-hidden="true">{{ item.icone }}</span>
+          <jc-icone class="jc-menu__icone" [nome]="item.icone" />
           {{ item.rotulo }}
         </a>
       }
     </nav>
 
     <button class="jc-menu__sair" type="button" (click)="sair()">
-      <span aria-hidden="true">⏻</span>
+      <jc-icone nome="sair" [tamanho]="18" />
       Sair
     </button>
   </aside>

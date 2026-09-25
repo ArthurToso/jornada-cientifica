@@ -66,9 +66,13 @@
           aria-controls="jc-dicas-texto"
           (click)="alternarDicas()"
         >
-          <span aria-hidden="true">💡</span>
+          <jc-icone nome="lampada" [tamanho]="18" />
           Dicas para esta produção
-          <span class="jc-dicas__seta" aria-hidden="true">{{ dicasAbertas() ? '▲' : '▼' }}</span>
+          @if (dicasAbertas()) {
+          <jc-icone class="jc-dicas__seta" nome="chevron-cima" [tamanho]="18" />
+        } @else {
+          <jc-icone class="jc-dicas__seta" nome="chevron-baixo" [tamanho]="18" />
+        }
         </button>
         @if (dicasAbertas()) {
           <p class="jc-dicas__texto" id="jc-dicas-texto">{{ etapaCarregada.dicas }}</p>
@@ -83,12 +87,12 @@
 
   <div class="jc-tarefa__rodape">
     <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
-      ← Voltar à orientação
+      <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
     </jc-botao>
 
     <div class="jc-tarefa__acoes">
       <jc-botao [desabilitado]="!podeEnviar()" [carregando]="enviando()" (acionado)="enviar()">
-        {{ rotuloDoEnvio() }} ▷
+        {{ rotuloDoEnvio() }} <jc-icone nome="enviar" [tamanho]="18" />
       </jc-botao>
     </div>
   </div>

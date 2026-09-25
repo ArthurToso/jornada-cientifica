@@ -20,6 +20,7 @@ import {
   rotuloDaProducao,
   telaDeProducao,
 } from '../passos-da-fase';
+import { Icone } from '../../../compartilhado/icone/icone';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -28,7 +29,7 @@ import {
  */
 @Component({
   selector: 'jc-fase-introducao',
-  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita],
+  imports: [Cartao, Botao, Stepper, BadgeEstado, AvisoRevisita, Icone],
   templateUrl: './fase-introducao.html',
   styleUrl: './fase-introducao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
