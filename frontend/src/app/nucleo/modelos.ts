@@ -255,6 +255,13 @@ export interface ProgressoDeNivel {
   percentualParaOProximo: number;
 }
 
+/** gamificacao/api/NivelDTO — um degrau da escada de niveis. RF06, RF08 */
+export interface NivelDaEscada {
+  numero: number;
+  nome: string;
+  xpMinimo: number;
+}
+
 /** gamificacao/api/EmblemaDTO — RF35 */
 export interface EmblemaConquista {
   codigo: string;
@@ -281,6 +288,8 @@ export interface Conquistas {
   jornadaId: string;
   xpTotal: number;
   nivel: ProgressoDeNivel;
+  /** A escada inteira, em ordem, para a tela desenhar os degraus. */
+  niveis: NivelDaEscada[];
   emblemas: EmblemaConquista[];
   emblemasObtidos: number;
   totalDeEmblemas: number;

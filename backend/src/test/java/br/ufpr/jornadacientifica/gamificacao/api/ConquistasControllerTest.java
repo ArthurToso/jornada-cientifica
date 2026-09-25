@@ -67,6 +67,10 @@ class ConquistasControllerTest {
                 90,
                 new ProgressoDeNivelDTO(2, "Aprendiz", 70, 200, "Pesquisador", 110, 15),
                 List.of(
+                        new NivelDTO(1, "Iniciante", 0),
+                        new NivelDTO(2, "Aprendiz", 70),
+                        new NivelDTO(3, "Pesquisador", 200)),
+                List.of(
                         new EmblemaDTO(
                                 "APRENDIZ_DE_TITULO", "Aprendiz de Título", "Concluiu a Fase 1.",
                                 "🏅", 1, true, java.time.Instant.now()),
@@ -84,6 +88,9 @@ class ConquistasControllerTest {
                 .andExpect(jsonPath("$.nivel.numero").value(2))
                 .andExpect(jsonPath("$.nivel.nomeDoProximoNivel").value("Pesquisador"))
                 .andExpect(jsonPath("$.nivel.percentualParaOProximo").value(15))
+                .andExpect(jsonPath("$.niveis.length()").value(3))
+                .andExpect(jsonPath("$.niveis[2].nome").value("Pesquisador"))
+                .andExpect(jsonPath("$.niveis[2].xpMinimo").value(200))
                 .andExpect(jsonPath("$.emblemasObtidos").value(1))
                 .andExpect(jsonPath("$.totalDeEmblemas").value(2))
                 .andExpect(jsonPath("$.emblemas[0].obtido").value(true))

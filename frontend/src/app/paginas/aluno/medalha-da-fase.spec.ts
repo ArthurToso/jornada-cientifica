@@ -18,6 +18,7 @@ function conquistas(emblemas: EmblemaConquista[]): Conquistas {
     jornadaId: 'j1',
     xpTotal: 0,
     nivel: {} as Conquistas['nivel'],
+    niveis: [],
     emblemas,
     emblemasObtidos: 0,
     totalDeEmblemas: emblemas.length,

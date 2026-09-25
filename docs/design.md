@@ -141,6 +141,9 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-medalha-atual-brilho` | `0 0 0 6px rgba(94,234,212,0.35), 0 0 40px 8px rgba(94,234,212,0.4)` | Medalha da fase atual no mapa |
 | `--jc-circulo-feito-anel` / `--jc-circulo-atual-anel` | `0 0 0 5px` verde 25% / turquesa 30% | Aros dos círculos dos cards da trilha |
 | `--jc-especial-brilho` | `0 0 36px 6px rgba(124,58,237,0.4)` | Última fase: medalha no mapa e card |
+| `--jc-recompensa-brilho` | `0 0 12px rgba(250,204,21,0.5)` | Brilho da barra de nível |
+| `--jc-especial-sombra` | `rgba(124,58,237,0.5)` | `drop-shadow` da medalha conquistada |
+| `--jc-sobre-cor-translucido` | `rgba(255,255,255,0.12)` | Botão discreto sobre cor forte (dispensar o banner) |
 | `--jc-especial-anel` / `--jc-especial-texto-suave` | `#4C1D95` / `#DDD6FE` | Aro e texto de apoio no card roxo profundo |
 | `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
@@ -345,9 +348,14 @@ botão do formato já aplicado fica em `--jc-primaria`.
   roxo profundo com a coroa e "Liberada após a Fase N−1"). Um fio vertical liga os
   círculos. As etapas vêm do `FaseNaTrilhaDTO.etapas` (nome e estado), vazias em fase
   bloqueada.
-- **Conquistas:** banner roxo de subida de nível; card de nível com barra amarela e a
-  escada dos níveis; grade de emblemas com as imagens das medalhas (as de cinza para os
-  bloqueados). Emojis de `gam_emblema.icone` não aparecem na interface.
+- **Conquistas:** banner de subida de nível em gradiente roxo (ícone de festa num círculo
+  amarelo, botão de dispensar translúcido); card de nível com o nome em 32 px, barra
+  amarela de 12 px com brilho e a **escada** (um degrau por nível de `gam_nivel`, vindo em
+  `ConquistasDTO.niveis`: passados em `--jc-sucesso-*`, o atual em `--jc-primaria`, os
+  próximos em `--jc-chip`); grade de emblemas em ordem de fase, uma coluna por emblema
+  (até 5 por linha), cada um com a medalha da fase em 110 px — conquistado com borda e
+  brilho roxos e selo "Conquistado", bloqueado tracejado com a medalha em
+  `grayscale(1)`. Emojis de `gam_emblema.icone` não aparecem na interface.
 - **Fase concluída (resultado):** medalha grande com brilho amarelo, "Fase concluída!",
   emblema conquistado e fase liberada.
 

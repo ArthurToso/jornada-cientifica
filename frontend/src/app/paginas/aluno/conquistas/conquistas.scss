@@ -1,122 +1,211 @@
+/* Tela de conquistas (design.md secao 8, "Gamificacao"), medidas do canvas. */
+
 .jc-aviso-nivel {
   display: flex;
   align-items: center;
-  gap: var(--jc-esp-3);
+  gap: 14px;
   margin-bottom: var(--jc-esp-4);
-  padding: var(--jc-esp-3) var(--jc-esp-4);
-  border-radius: var(--jc-raio-lg);
-  /* Subida de nivel e conteudo especial (design.md secao 4): banner roxo. */
-  background-color: var(--jc-especial);
+  padding: 14px 18px;
+  border-radius: var(--jc-raio-md);
+  background: linear-gradient(90deg, var(--jc-especial-anel), var(--jc-especial-borda));
+  box-shadow: var(--jc-especial-brilho);
   color: var(--jc-texto-sobre-cor);
 }
 
 .jc-aviso-nivel__icone {
-  font-size: var(--jc-texto-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-recompensa);
+  color: var(--jc-recompensa-texto);
 }
 
 .jc-aviso-nivel__texto {
   flex: 1;
   margin: 0;
+  font-size: var(--jc-texto-base);
 }
 
 .jc-aviso-nivel__fechar {
-  padding: var(--jc-esp-1) var(--jc-esp-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   border: none;
-  border-radius: var(--jc-raio-sm);
-  background: transparent;
+  border-radius: 10px;
+  background-color: var(--jc-sobre-cor-translucido);
   color: var(--jc-texto-sobre-cor);
   cursor: pointer;
 }
 
-.jc-aviso-nivel__fechar:hover {
-  background-color: var(--jc-especial-borda);
+/* --- nivel atual --- */
+
+.jc-nivel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+  padding: 24px 28px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+.jc-nivel .jc-rotulo {
+  margin: 0;
 }
 
 .jc-nivel__cabecalho {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--jc-esp-4);
 }
 
+.jc-nivel__identidade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .jc-nivel__numero {
-  margin: 0;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-sm);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
 }
 
 .jc-nivel__nome {
-  margin: var(--jc-esp-1) 0 0;
-  font-size: var(--jc-texto-xl);
+  margin: 0;
+  font-size: 32px;
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-nivel__xp {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--jc-esp-1);
-  margin: 0;
-  padding: var(--jc-esp-1) var(--jc-esp-3);
+  padding: 6px 12px;
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-recompensa);
   color: var(--jc-recompensa-texto);
+  font-size: var(--jc-texto-md);
   font-weight: var(--jc-peso-titulo);
   white-space: nowrap;
 }
 
-/* A largura do preenchimento vem do percentual calculado no servidor — a mesma
-   conta nao e refeita aqui, para nao existirem duas versoes dela. */
 .jc-barra {
   overflow: hidden;
   height: 12px;
-  margin-top: var(--jc-esp-4);
   border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-chip);
+  background-color: var(--jc-barra-xp-fundo);
 }
 
 .jc-barra__preenchimento {
   height: 100%;
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-recompensa);
+  box-shadow: var(--jc-recompensa-brilho);
   transition: width 240ms ease-out;
 }
 
-.jc-nivel__falta {
-  margin: var(--jc-esp-2) 0 0;
-  color: var(--jc-texto-secundario);
-  font-size: var(--jc-texto-sm);
+.jc-barra__preenchimento--cheia {
+  width: 100%;
 }
 
+.jc-nivel__falta {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+}
+
+.jc-nivel__falta strong {
+  color: var(--jc-texto);
+}
+
+/* Escada: um degrau por nivel, lado a lado. Passados em verde, o atual em azul. */
+.jc-escada {
+  display: flex;
+  gap: var(--jc-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-escada__degrau {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
+  color: var(--jc-texto-suave);
+}
+
+.jc-escada__degrau--passado {
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso-texto);
+}
+
+.jc-escada__degrau--atual {
+  background-color: var(--jc-primaria);
+  box-shadow: var(--jc-menu-ativo-brilho);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-escada__numero {
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-escada__nome {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--jc-peso-titulo);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-escada__xp {
+  font-size: var(--jc-texto-xs);
+}
+
+/* --- emblemas --- */
+
 .jc-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-top: var(--jc-esp-6);
 }
 
 .jc-secao__titulo {
   display: flex;
-  align-items: baseline;
-  gap: var(--jc-esp-3);
-  margin: 0 0 var(--jc-esp-4);
-  font-size: var(--jc-texto-xl);
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-secao__contagem {
-  color: var(--jc-texto-secundario);
+  padding: 2px 10px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
   font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-normal);
 }
 
-.jc-rotulo {
-  margin: var(--jc-esp-4) 0 var(--jc-esp-2);
-  color: var(--jc-texto-suave);
-  font-size: var(--jc-texto-xs);
-  font-weight: var(--jc-peso-semi);
-  letter-spacing: var(--jc-espacamento-rotulo);
-  text-transform: uppercase;
-}
-
+/* As colunas saem da quantidade de emblemas do banco (conquistas.ts). */
 .jc-emblemas {
   display: grid;
-  gap: var(--jc-esp-3);
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -124,37 +213,62 @@
 
 .jc-emblema {
   display: flex;
-  align-items: flex-start;
-  gap: var(--jc-esp-3);
-  padding: var(--jc-esp-4);
-  /* Emblema e conteudo especial: borda roxa no conquistado. */
-  border: 2px solid var(--jc-especial-borda);
-  border-radius: var(--jc-raio-lg);
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px;
+  border: 2px solid var(--jc-especial);
+  border-radius: 18px;
   background-color: var(--jc-painel);
+  box-shadow: var(--jc-especial-brilho);
+  text-align: center;
 }
 
 .jc-emblema--bloqueado {
-  border: 2px dashed var(--jc-painel-fraco-borda);
+  border: 1px dashed var(--jc-painel-fraco-borda);
   background-color: var(--jc-painel-fraco);
-  opacity: 0.7;
+  box-shadow: none;
 }
 
-.jc-emblema__icone {
-  font-size: var(--jc-texto-2xl);
-  line-height: 1;
+.jc-emblema__imagem {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px var(--jc-especial-sombra));
 }
 
-.jc-emblema__corpo {
-  flex: 1;
+/* Bloqueado: a mesma medalha em tons de cinza, por filtro — sem arquivo extra. */
+.jc-emblema--bloqueado .jc-emblema__imagem {
+  filter: grayscale(1);
+  opacity: 0.75;
 }
 
 .jc-emblema__nome {
-  margin: 0;
-  font-weight: var(--jc-peso-forte);
+  color: var(--jc-texto);
+  font-size: 15px;
+  font-weight: var(--jc-peso-titulo);
 }
 
 .jc-emblema__descricao {
-  margin: var(--jc-esp-1) 0 0;
   color: var(--jc-texto-secundario);
   font-size: var(--jc-texto-sm);
+  line-height: 1.45;
+}
+
+.jc-emblema__selo {
+  padding: 3px 10px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-emblema__bloqueio {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
 }

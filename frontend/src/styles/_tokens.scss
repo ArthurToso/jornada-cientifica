@@ -238,12 +238,14 @@
   --jc-acao-sombra: var(--jc-escala-laranja-700); /* box-shadow 0 4px 0: botao de jogo */
   --jc-recompensa: var(--jc-escala-amarelo-400); /* pilula de XP, barra de nivel */
   --jc-recompensa-texto: var(--jc-escala-amarelo-950);
+  --jc-recompensa-brilho: 0 0 12px rgba(250, 204, 21, 0.5); /* barra de nivel */
   --jc-especial: var(--jc-escala-roxo-600); /* emblemas, Fase 5, subida de nivel */
   --jc-especial-profundo: var(--jc-escala-roxo-950);
   --jc-especial-borda: var(--jc-escala-roxo-700);
   --jc-especial-anel: var(--jc-escala-roxo-900); /* aro do circulo do Boss Fight */
   --jc-especial-texto-suave: var(--jc-escala-roxo-200); /* texto de apoio no roxo profundo */
   --jc-especial-brilho: 0 0 36px 6px rgba(124, 58, 237, 0.4); /* ultima fase: mapa e card */
+  --jc-especial-sombra: rgba(124, 58, 237, 0.5); /* drop-shadow da medalha conquistada */
   --jc-primaria: var(--jc-escala-azul-700); /* menu ativo, aba ativa, fase atual */
   --jc-atual: var(--jc-escala-turquesa-500); /* posicao atual, area de upload */
   --jc-atual-forte: var(--jc-escala-turquesa-700);
@@ -261,6 +263,8 @@
   --jc-texto-sobre-atual: var(--jc-escala-marinho-900);
   /* Texto branco sobre as cores fortes acima (primaria, especial, atual forte, erro). */
   --jc-texto-sobre-cor: var(--jc-escala-branco);
+  /* Botao discreto sobre fundo de cor forte (dispensar o banner de nivel). */
+  --jc-sobre-cor-translucido: rgba(255, 255, 255, 0.12);
 
   /* --- Tipografia (design.md 3.3) --- */
   --jc-fonte: 'Nunito', system-ui, sans-serif;
