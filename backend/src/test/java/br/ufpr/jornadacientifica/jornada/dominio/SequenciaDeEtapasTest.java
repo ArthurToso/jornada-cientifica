@@ -53,20 +53,54 @@ class SequenciaDeEtapasTest {
         assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
     }
 
+    /**
+     * O ponto da JC0089: enviar nao basta. Com os artigos so entregues e esperando o
+     * professor, a Introducao continua fechada.
+     */
     @Test
-    void aSegundaEtapaLiberaAssimQueAPrimeiraEEnviada() {
-        SequenciaDeEtapas sequencia = sequenciaCom(enviada(artigos));
+    void aSegundaEtapaFicaBloqueadaComAPrimeiraAindaEmAnalise() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
+
+        assertThat(progressoDosArtigos.getEstado()).isEqualTo(EstadoProgressoEtapa.EM_ANALISE);
+        assertThat(sequencia.liberada(introducao.getId())).isFalse();
+    }
+
+    @Test
+    void aSegundaEtapaFicaBloqueadaComAPrimeiraEmRevisaoENuncaAprovada() {
+        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        progressoDosArtigos.solicitarRevisao();
+
+        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
+
+        assertThat(sequencia.liberada(introducao.getId())).isFalse();
+    }
+
+    @Test
+    void aSegundaEtapaLiberaQuandoAPrimeiraEAprovada() {
+        SequenciaDeEtapas sequencia = sequenciaCom(aprovada(artigos));
 
         assertThat(sequencia.liberada(introducao.getId())).isTrue();
     }
 
+    @Test
+    void aTerceiraEtapaSegueBloqueadaQuandoSoAPrimeiraFoiAprovada() {
+        SequenciaDeEtapas sequencia = sequenciaCom(aprovada(artigos));
+
+        assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
+    }
+
     /**
-     * O ponto da regra: o aluno nao espera o professor. Com os artigos so entregues, a
-     * Introducao ja abre — a avaliacao humana e assincrona e pode demorar dias.
+     * Regra 3 do CLAUDE.md: o aluno pode reabrir uma etapa ja aprovada. Como a liberacao
+     * olha "ja foi aprovada ALGUMA VEZ" — e disso nao se volta —, reabrir a primeira nao
+     * fecha a porta da segunda. Aqui a segunda nem foi comecada, entao quem segura a
+     * porta aberta e so a aprovacao antiga da primeira.
      */
     @Test
-    void aSegundaEtapaLiberaMesmoComAPrimeiraAindaEmAnalise() {
-        ProgressoEtapa progressoDosArtigos = enviada(artigos);
+    void reabrirAPrimeiraEtapaNaoRetrancaASegunda() {
+        ProgressoEtapa progressoDosArtigos = aprovada(artigos);
+        progressoDosArtigos.registrarEnvio();
 
         SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
 
@@ -74,38 +108,20 @@ class SequenciaDeEtapasTest {
         assertThat(sequencia.liberada(introducao.getId())).isTrue();
     }
 
-    @Test
-    void aSegundaEtapaContinuaLiberadaQuandoAPrimeiraPrecisaDeRevisao() {
-        ProgressoEtapa progressoDosArtigos = enviada(artigos);
-        progressoDosArtigos.solicitarRevisao();
-
-        SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos);
-
-        assertThat(sequencia.liberada(introducao.getId())).isTrue();
-    }
-
-    @Test
-    void aTerceiraEtapaSegueBloqueadaQuandoSoAPrimeiraFoiEnviada() {
-        SequenciaDeEtapas sequencia = sequenciaCom(enviada(artigos));
-
-        assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
-    }
-
     /**
-     * Regra 3 do CLAUDE.md: o aluno pode reabrir uma etapa ja aprovada. Como a liberacao
-     * olha "ja saiu de NAO_INICIADA" — e disso nao se volta —, reabrir a primeira nao
-     * pode fechar a porta de uma etapa em que o aluno ja estava trabalhando.
+     * Protecao de quem avancou pela regra antiga (JC0075, "basta enviar"): a Introducao
+     * foi enviada com os artigos ainda em analise. Ela continua liberada, senao o aluno
+     * perderia acesso a uma producao que ja entregou.
      */
     @Test
-    void reabrirAPrimeiraEtapaNaoRetrancaASegunda() {
+    void etapaQueJaTemSubmissaoContinuaLiberadaMesmoSemAAnteriorAprovada() {
         ProgressoEtapa progressoDosArtigos = enviada(artigos);
-        progressoDosArtigos.aprovar();
-        progressoDosArtigos.registrarEnvio();
         ProgressoEtapa progressoDaIntroducao = enviada(introducao);
 
         SequenciaDeEtapas sequencia = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
 
         assertThat(sequencia.liberada(introducao.getId())).isTrue();
+        assertThat(sequencia.liberada(fundamentacao.getId())).isFalse();
     }
 
     @Test
@@ -202,25 +218,31 @@ class SequenciaDeEtapasTest {
     }
 
     /**
-     * O percurso inteiro da Fase 2 (JC0024), na ordem em que o aluno o faz: cada envio
-     * libera a etapa seguinte, cada aprovacao move a etapa atual, e so a aprovacao da
-     * ultima fecha a fase. Os casos acima testam cada passo isolado; este garante que
+     * O percurso inteiro da Fase 2 (JC0024), na ordem em que o aluno o faz: cada
+     * aprovacao libera a etapa seguinte e move a etapa atual, e so a aprovacao da ultima
+     * fecha a fase. Os casos acima testam cada passo isolado; este garante que
      * eles encaixam um no outro.
      */
     @Test
     void umAlunoPercorreAFaseDeTresEtapasAteConcluir() {
         ProgressoEtapa progressoDosArtigos = enviada(artigos);
+        SequenciaDeEtapas comOsArtigosEmAnalise = sequenciaCom(progressoDosArtigos);
+        assertThat(comOsArtigosEmAnalise.liberada(introducao.getId())).isFalse();
+
+        progressoDosArtigos.aprovar();
         SequenciaDeEtapas depoisDosArtigos = sequenciaCom(progressoDosArtigos);
         assertThat(depoisDosArtigos.liberada(introducao.getId())).isTrue();
         assertThat(depoisDosArtigos.liberada(fundamentacao.getId())).isFalse();
 
-        progressoDosArtigos.aprovar();
         ProgressoEtapa progressoDaIntroducao = enviada(introducao);
-        SequenciaDeEtapas depoisDaIntroducao = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
-        assertThat(depoisDaIntroducao.liberada(fundamentacao.getId())).isTrue();
-        assertThat(depoisDaIntroducao.etapaAtual()).isEqualTo(introducao.getId());
+        SequenciaDeEtapas comAIntroducaoEmAnalise = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
+        assertThat(comAIntroducaoEmAnalise.liberada(fundamentacao.getId())).isFalse();
+        assertThat(comAIntroducaoEmAnalise.etapaAtual()).isEqualTo(introducao.getId());
 
         progressoDaIntroducao.aprovar();
+        SequenciaDeEtapas depoisDaIntroducao = sequenciaCom(progressoDosArtigos, progressoDaIntroducao);
+        assertThat(depoisDaIntroducao.liberada(fundamentacao.getId())).isTrue();
+
         ProgressoEtapa progressoDaFundamentacao = enviada(fundamentacao);
         SequenciaDeEtapas comAUltimaEmAnalise =
                 sequenciaCom(progressoDosArtigos, progressoDaIntroducao, progressoDaFundamentacao);

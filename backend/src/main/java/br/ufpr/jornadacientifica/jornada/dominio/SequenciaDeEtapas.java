@@ -16,15 +16,24 @@ import java.util.UUID;
  * Classe de dominio pura: recebe os dados prontos, nao conhece repository nem Spring, e
  * por isso o teste dela e um JUnit sem contexto.
  *
- * REGRA DE LIBERACAO: a etapa seguinte abre quando a anterior ja foi ENVIADA ao menos
- * uma vez, e nao quando ela foi aprovada. O fluxo de avaliacao e assincrono e humano —
- * travar o aluno ate o professor responder deixaria ele dias sem poder escrever. A fase
- * so CONCLUI com todas as obrigatorias aprovadas, e essa regra e outra, mora em
- * ProgressoEtapaService.
+ * REGRA DE LIBERACAO (JC0089): a etapa seguinte abre quando a anterior ja foi APROVADA
+ * ao menos uma vez pelo professor. Decisao da reuniao de orientacao de 21/09/2026: o
+ * aluno nao deve construir a etapa seguinte em cima de uma base que o professor ainda
+ * vai pedir para revisar. Custo aceito: o aluno espera a avaliacao, que e humana e
+ * assincrona. Antes (JC0075) bastava a anterior ter sido ENVIADA, justamente para ele nao
+ * ficar dias sem poder escrever; a orientacao preferiu o contrario.
  *
- * Consequencia util: a regra e monotonica. Uma etapa que saiu de NAO_INICIADA nunca
- * volta pra la, entao etapa liberada nunca volta a travar — nem quando o aluno reabre
- * uma etapa ja aprovada (regra 3 do CLAUDE.md).
+ * Por que "aprovada ALGUMA VEZ", e nao "aprovada agora": o aluno pode reabrir uma etapa
+ * aprovada (regra 3 do CLAUDE.md). Com "aprovada agora", reabrir a primeira travaria de
+ * novo a segunda, em que ele ja estava trabalhando. Com "alguma vez" a regra continua
+ * monotonica — etapa liberada nunca volta a travar.
+ *
+ * Protecao de quem avancou pela regra antiga: uma etapa que ja tem submissao continua
+ * liberada, mesmo que a anterior nunca tenha sido aprovada. Sem isso, o aluno perderia
+ * acesso a uma producao que ja entregou.
+ *
+ * A fase so CONCLUI com todas as obrigatorias aprovadas; essa regra e outra, e mora em
+ * ProgressoEtapaService.
  */
 public class SequenciaDeEtapas {
 
@@ -84,8 +93,16 @@ public class SequenciaDeEtapas {
         if (posicao == 0) {
             return true;
         }
+        if (jaTemSubmissao(etapaId)) {
+            return true;
+        }
         Etapa anterior = etapasOrdenadas.get(posicao - 1);
-        return estadoDe(anterior.getId()) != EstadoProgressoEtapa.NAO_INICIADA;
+        return jaFoiAprovada(anterior.getId());
+    }
+
+    /** Uma etapa que saiu de NAO_INICIADA ja recebeu pelo menos um envio. */
+    private boolean jaTemSubmissao(UUID etapaId) {
+        return estadoDe(etapaId) != EstadoProgressoEtapa.NAO_INICIADA;
     }
 
     /**
