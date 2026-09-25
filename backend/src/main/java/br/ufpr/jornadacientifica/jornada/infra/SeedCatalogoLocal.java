@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
- * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 a 3 ja tem
- * etapa cadastrada; o conteudo das fases 4 e 5 ainda nao foi definido.
+ * semeadas porque a trilha (GET /api/jornada) mostra todas — as fases 1 a 4 ja tem
+ * etapa cadastrada; o conteudo da Fase 5 ainda nao foi definido.
  */
 @Component
 @Profile("local")
@@ -78,12 +78,13 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 120,
                 100);
         criarEtapaMetodologiaSeNaoExistir(fase3);
-        criarFaseSeNaoExistir(
+        Fase fase4 = criarFaseSeNaoExistir(
                 4,
                 "Mestre de Resultados",
                 "Escrita da seção de Resultados do artigo.",
                 150,
                 150);
+        criarEtapaResultadosSeNaoExistir(fase4);
         criarFaseSeNaoExistir(
                 5,
                 "Boss Fight: O Criador de Artigos",
@@ -178,6 +179,27 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                         + "participantes ou o material analisado, os instrumentos e os "
                         + "procedimentos, com detalhe suficiente para que outra pessoa "
                         + "consiga repetir o estudo.",
+                null,
+                1500,
+                10000,
+                60);
+    }
+
+    /**
+     * Etapa unica da Fase 4, definida na reuniao de orientacao de 21/09/2026: a secao de
+     * Resultados, no mesmo editor rico da Fase 2, de 1.500 a 10.000 caracteres. JC0038.
+     *
+     * Mesmos dois valores provisorios da Metodologia: dicas nulas ("a definir") e XP 60
+     * ate o criterio de calculo da JC0090 (#127).
+     */
+    private void criarEtapaResultadosSeNaoExistir(Fase fase) {
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                1,
+                "Resultados",
+                "Escreva os Resultados do seu artigo: apresente o que a pesquisa "
+                        + "encontrou, na ordem dos objetivos, com os dados que sustentam "
+                        + "cada achado, sem ainda interpretá-los à luz da literatura.",
                 null,
                 1500,
                 10000,
