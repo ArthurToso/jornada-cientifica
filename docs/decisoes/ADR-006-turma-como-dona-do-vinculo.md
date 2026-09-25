@@ -39,6 +39,14 @@ boolean alunoTemTurmaAtiva(UUID alunoId);
 Nenhum DTO de turma atravessa a fronteira. Os outros módulos não precisam saber o nome
 nem o código da turma — precisam saber se pode ou não.
 
+> **Nota de 25/09/2026 (JC0083):** entrou um quarto método,
+> `Optional<UUID> professorDoAluno(UUID alunoId)` — quem avalia este aluno hoje, para
+> avisar o professor de uma entrega (RF80). É o inverso de `listarAlunosDoProfessor` e
+> segue a mesma regra: resposta de vínculo, só com ids; nenhum nome ou código de turma
+> sai. A direção da dependência não muda (`turma` continua importando só `identidade`),
+> e quem o chama dentro de `submissao` é a mesma `VerificacaoVinculoProfessorAluno`
+> (seção 3).
+
 ## 3. A direção da dependência, e por que não é o ciclo do ADR-003 §3.a
 
 Três módulos passaram a chamar a `TurmaFacade`: `submissao`, `arquivo` e `jornada`.

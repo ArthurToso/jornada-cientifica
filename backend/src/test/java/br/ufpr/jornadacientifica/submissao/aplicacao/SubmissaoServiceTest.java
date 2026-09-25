@@ -3,9 +3,12 @@ package br.ufpr.jornadacientifica.submissao.aplicacao;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
+import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoRegistradaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRicoInvalidoException;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
@@ -15,6 +18,8 @@ import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 
 import java.util.List;
@@ -42,6 +47,9 @@ class SubmissaoServiceTest {
             mock(ArquivoDaSubmissaoRepository.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final ArquivoFacade arquivoFacade = mock(ArquivoFacade.class);
+    private final VerificacaoVinculoProfessorAluno verificacaoVinculo = mock(VerificacaoVinculoProfessorAluno.class);
+    private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     // ObjectMapper real, e nao mock: e uma biblioteca de serializacao sem estado nem
     // efeito colateral — mocka-lo so obrigaria a reimplementar o parser de JSON no teste.
     private final SubmissaoService submissaoService = new SubmissaoService(
@@ -49,11 +57,15 @@ class SubmissaoServiceTest {
             arquivoDaSubmissaoRepository,
             jornadaFacade,
             arquivoFacade,
-            new ObjectMapper());
+            new ObjectMapper(),
+            verificacaoVinculo,
+            identidadeFacade,
+            eventPublisher);
 
     private final UUID jornadaId = UUID.randomUUID();
     private final UUID etapaId = UUID.randomUUID();
     private final UUID alunoId = UUID.randomUUID();
+    private final UUID professorId = UUID.randomUUID();
 
     private EtapaDTO etapaTextoCurto;
 
@@ -395,5 +407,59 @@ class SubmissaoServiceTest {
         assertThatThrownBy(() ->
                 submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, "texto solto, sem Delta"))
                 .isInstanceOf(ConteudoRicoInvalidoException.class);
+    }
+
+    /** RF80: toda entrega avisa o professor da turma ativa do aluno, com nome e versao. */
+    @Test
+    void entregaDeTextoPublicaORegistroComProfessorENomeDoAluno() {
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.of(Submissao.deTextoCurto(jornadaId, etapaId, 1, "Primeiro titulo", alunoId)));
+        when(verificacaoVinculo.professorQueAvalia(alunoId)).thenReturn(Optional.of(professorId));
+        when(identidadeFacade.obterUsuario(alunoId))
+                .thenReturn(Optional.of(new UsuarioDTO(alunoId, "Ana Souza", "ana@ufpr.br", "ALUNO")));
+
+        SubmissaoDTO resultado = submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, "Meu Titulo");
+
+        SubmissaoRegistradaEvent evento = registroPublicado();
+        assertThat(evento.submissaoId()).isEqualTo(resultado.id());
+        assertThat(evento.professorId()).isEqualTo(professorId);
+        assertThat(evento.alunoNome()).isEqualTo("Ana Souza");
+        assertThat(evento.etapaNome()).isEqualTo("Titulo do Artigo");
+        assertThat(evento.numeroVersao()).isEqualTo(2);
+    }
+
+    @Test
+    void entregaDeArquivosTambemPublicaORegistro() {
+        when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(etapaDeArquivos()));
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.empty());
+        when(verificacaoVinculo.professorQueAvalia(alunoId)).thenReturn(Optional.of(professorId));
+        List<UUID> ids = registrarPdfs(pdfDoAluno("a.pdf"), pdfDoAluno("b.pdf"), pdfDoAluno("c.pdf"));
+
+        submissaoService.registrarSubmissaoDeArquivos(jornadaId, etapaId, alunoId, ids);
+
+        SubmissaoRegistradaEvent evento = registroPublicado();
+        assertThat(evento.professorId()).isEqualTo(professorId);
+        assertThat(evento.etapaNome()).isEqualTo("Artigos de Referência");
+        assertThat(evento.numeroVersao()).isEqualTo(1);
+    }
+
+    /** Sem turma ativa nao ha quem avaliar (ADR-006 secao 5): o professor vai nulo. */
+    @Test
+    void alunoSemTurmaPublicaORegistroSemProfessor() {
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.empty());
+        when(verificacaoVinculo.professorQueAvalia(alunoId)).thenReturn(Optional.empty());
+
+        submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, "Meu Titulo");
+
+        assertThat(registroPublicado().professorId()).isNull();
+    }
+
+    private SubmissaoRegistradaEvent registroPublicado() {
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(eventPublisher).publishEvent(captor.capture());
+        assertThat(captor.getValue()).isInstanceOf(SubmissaoRegistradaEvent.class);
+        return (SubmissaoRegistradaEvent) captor.getValue();
     }
 }

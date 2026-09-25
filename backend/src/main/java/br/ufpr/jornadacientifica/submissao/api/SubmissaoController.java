@@ -70,7 +70,8 @@ public class SubmissaoController {
     }
 
     /**
-     * Submete uma nova producao do aluno para avaliacao do professor. RF24.
+     * Submete uma nova producao do aluno para avaliacao do professor, que e avisado no
+     * sino. RF24, RF80.
      *
      * Sempre cria uma nova versao — nunca sobrescreve a anterior — e leva a etapa para
      * EM_ANALISE, inclusive quando ela ja estava APROVADA.
@@ -111,7 +112,8 @@ public class SubmissaoController {
     }
 
     /**
-     * Submete os arquivos de referencia do aluno para avaliacao do professor. RF20, RF24.
+     * Submete os arquivos de referencia do aluno para avaliacao do professor, que e
+     * avisado no sino. RF20, RF24, RF80.
      *
      * Mesma regra do envio de texto: sempre cria uma nova versao — nunca sobrescreve a
      * anterior — e leva a etapa para EM_ANALISE, inclusive quando ela ja estava APROVADA.
