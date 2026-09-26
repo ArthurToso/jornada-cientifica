@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.identidade.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
+import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
@@ -9,12 +10,15 @@ import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** Cobre a troca de senha (RF59): senha atual conferida antes, e nunca senha em texto puro. */
@@ -85,6 +89,20 @@ class UsuarioServiceTest {
         assertThatThrownBy(() ->
                 usuarioService.alterarSenha(desconhecido, new AlterarSenhaRequest(SENHA_ATUAL, SENHA_NOVA)))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    /**
+     * RF75: a lista de alunos sem turma parte desta consulta. Professor nunca entra,
+     * porque o filtro pelo papel e feito no banco, e nao depois.
+     */
+    @Test
+    void listarAlunosPedeAoBancoSoQuemTemPapelAluno() {
+        when(usuarioRepository.findByPapelOrderByNomeCompletoAsc(Papel.ALUNO)).thenReturn(List.of(usuario));
+
+        List<UsuarioDTO> alunos = usuarioService.listarAlunos();
+
+        assertThat(alunos).extracting(UsuarioDTO::emailInstitucional).containsExactly("aluno1@ufpr.br");
+        verify(usuarioRepository, never()).findByPapelOrderByNomeCompletoAsc(Papel.PROFESSOR);
     }
 
     private void prepararUsuarioEncontrado() {

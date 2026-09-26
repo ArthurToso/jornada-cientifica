@@ -65,7 +65,20 @@ public class TurmaController {
         return turmaService.obterDetalhe(turmaId, usuarioAutenticado.id());
     }
 
-    /** Matricula um aluno na turma, pelo e-mail institucional dele. RF03. */
+    /**
+     * Alunos cadastrados que nao estao em turma nenhuma, para o professor matricular
+     * com um clique. RF75.
+     *
+     * A rota literal convive com {@code GET /{turmaId}}: o Spring escolhe o padrao
+     * mais especifico, entao "alunos-sem-turma" nunca e lido como um UUID.
+     */
+    @GetMapping("/alunos-sem-turma")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<AlunoSemTurmaDTO> listarAlunosSemTurma() {
+        return matriculaService.listarAlunosSemTurma();
+    }
+
+    /** Matricula na turma um aluno escolhido na lista de alunos sem turma. RF03, RF75. */
     @PostMapping("/{turmaId}/matriculas")
     @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -73,7 +86,7 @@ public class TurmaController {
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @PathVariable UUID turmaId,
             @Valid @RequestBody NovaMatriculaRequest requisicao) {
-        return matriculaService.matricular(turmaId, usuarioAutenticado.id(), requisicao.emailDoAluno());
+        return matriculaService.matricular(turmaId, usuarioAutenticado.id(), requisicao.alunoId());
     }
 
     /**

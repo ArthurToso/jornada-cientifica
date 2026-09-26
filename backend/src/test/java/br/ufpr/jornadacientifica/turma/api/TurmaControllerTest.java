@@ -108,20 +108,62 @@ class TurmaControllerTest {
     }
 
     @Test
-    void deveMatricularPeloEmailDoAluno() throws Exception {
+    void deveMatricularPeloIdDoAluno() throws Exception {
         Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
         String token = jwtService.gerarToken(professor);
         UUID turmaId = UUID.randomUUID();
         UUID alunoId = UUID.randomUUID();
-        given(matriculaService.matricular(eq(turmaId), eq(professor.getId()), eq("aluno1@ufpr.br")))
+        given(matriculaService.matricular(eq(turmaId), eq(professor.getId()), eq(alunoId)))
                 .willReturn(new MatriculaDTO(
                         UUID.randomUUID(), turmaId, alunoId, "Aluno Um", "aluno1@ufpr.br", "ATIVA", Instant.now()));
 
         mockMvc.perform(post("/api/professor/turmas/" + turmaId + "/matriculas")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"emailDoAluno\":\"aluno1@ufpr.br\"}"))
+                        .content("{\"alunoId\":\"" + alunoId + "\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("ATIVA"));
+    }
+
+    @Test
+    void deveRecusarMatriculaSemAlunoId() throws Exception {
+        Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+
+        mockMvc.perform(post("/api/professor/turmas/" + UUID.randomUUID() + "/matriculas")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // --- alunos sem turma (RF75) -------------------------------------------
+
+    @Test
+    void deveListarAlunosSemTurmaParaOProfessor() throws Exception {
+        Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+        given(matriculaService.listarAlunosSemTurma()).willReturn(List.of(
+                new AlunoSemTurmaDTO(UUID.randomUUID(), "Aluno Novo", "novo@ufpr.br")));
+
+        mockMvc.perform(get("/api/professor/turmas/alunos-sem-turma").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nomeCompleto").value("Aluno Novo"))
+                .andExpect(jsonPath("$[0].emailInstitucional").value("novo@ufpr.br"));
+    }
+
+    @Test
+    void deveRecusarAlunoNaListaDeAlunosSemTurma() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(get("/api/professor/turmas/alunos-sem-turma").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveResponderQuatroZeroUmNaListaDeAlunosSemTurmaSemToken() throws Exception {
+        mockMvc.perform(get("/api/professor/turmas/alunos-sem-turma"))
+                .andExpect(status().isUnauthorized());
     }
 }

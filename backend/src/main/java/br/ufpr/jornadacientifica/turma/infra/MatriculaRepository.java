@@ -25,4 +25,7 @@ public interface MatriculaRepository extends JpaRepository<Matricula, UUID> {
      * alunos de um professor sem uma consulta por turma.
      */
     List<Matricula> findByTurmaIdInAndEstado(List<UUID> turmaIds, EstadoMatricula estado);
+
+    /** Todas as matriculas ativas do sistema — usado para saber quem esta sem turma. */
+    List<Matricula> findByEstado(EstadoMatricula estado);
 }

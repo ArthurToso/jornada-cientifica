@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
+import br.ufpr.jornadacientifica.turma.api.AlunoSemTurmaDTO;
 import br.ufpr.jornadacientifica.turma.api.MatriculaDTO;
 import br.ufpr.jornadacientifica.turma.dominio.EstadoMatricula;
 import br.ufpr.jornadacientifica.turma.dominio.Matricula;
@@ -12,6 +13,7 @@ import br.ufpr.jornadacientifica.turma.infra.MatriculaRepository;
 import br.ufpr.jornadacientifica.turma.infra.TurmaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +21,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -46,8 +49,6 @@ class MatriculaServiceTest {
     void configurarCenario() {
         turma = new Turma("Metodologia Cientifica", "TADS-MC-2026-1", "2026/1", professorId);
         when(turmaRepository.findById(turma.getId())).thenReturn(Optional.of(turma));
-        when(identidadeFacade.obterUsuarioPorEmail("aluno1@ufpr.br")).thenReturn(Optional.of(
-                new UsuarioDTO(alunoId, "Aluno Um", "aluno1@ufpr.br", "ALUNO")));
         when(identidadeFacade.obterUsuario(alunoId)).thenReturn(Optional.of(
                 new UsuarioDTO(alunoId, "Aluno Um", "aluno1@ufpr.br", "ALUNO")));
     }
@@ -58,7 +59,7 @@ class MatriculaServiceTest {
                 .thenReturn(Optional.empty());
         when(matriculaRepository.findByTurmaIdAndAlunoId(turma.getId(), alunoId)).thenReturn(Optional.empty());
 
-        MatriculaDTO matricula = matriculaService.matricular(turma.getId(), professorId, "aluno1@ufpr.br");
+        MatriculaDTO matricula = matriculaService.matricular(turma.getId(), professorId, alunoId);
 
         assertThat(matricula.estado()).isEqualTo("ATIVA");
         assertThat(matricula.alunoId()).isEqualTo(alunoId);
@@ -68,7 +69,7 @@ class MatriculaServiceTest {
     /** Ter o papel PROFESSOR nao basta: tem que ser o dono da turma. */
     @Test
     void naoDeveMatricularEmTurmaDeOutroProfessor() {
-        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), outroProfessorId, "aluno1@ufpr.br"))
+        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), outroProfessorId, alunoId))
                 .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
 
         verify(matriculaRepository, never()).save(org.mockito.ArgumentMatchers.any());
@@ -77,20 +78,82 @@ class MatriculaServiceTest {
     @Test
     void naoDeveMatricularQuemNaoEAluno() {
         UUID professorAlvo = UUID.randomUUID();
-        when(identidadeFacade.obterUsuarioPorEmail("outro.prof@ufpr.br")).thenReturn(Optional.of(
+        when(identidadeFacade.obterUsuario(professorAlvo)).thenReturn(Optional.of(
                 new UsuarioDTO(professorAlvo, "Outro Professor", "outro.prof@ufpr.br", "PROFESSOR")));
 
-        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, "outro.prof@ufpr.br"))
+        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, professorAlvo))
                 .isInstanceOf(MatriculaInvalidaException.class)
                 .hasMessageContaining("ALUNO");
     }
 
     @Test
-    void naoDeveMatricularEmailQueNaoExiste() {
-        when(identidadeFacade.obterUsuarioPorEmail("ninguem@ufpr.br")).thenReturn(Optional.empty());
+    void naoDeveMatricularAlunoQueNaoExiste() {
+        UUID ninguem = UUID.randomUUID();
+        when(identidadeFacade.obterUsuario(ninguem)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, "ninguem@ufpr.br"))
-                .isInstanceOf(MatriculaInvalidaException.class);
+        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, ninguem))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    /**
+     * Dois professores clicam em Matricular no mesmo aluno ao mesmo tempo: os dois
+     * passam pela checagem previa, e so o indice unico parcial da V14 barra o segundo.
+     * O erro do banco tem de virar 409, e nao 500.
+     */
+    @Test
+    void corridaEntreDoisProfessoresViraConflitoEmVezDeErroInterno() {
+        when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
+                .thenReturn(Optional.empty());
+        when(matriculaRepository.findByTurmaIdAndAlunoId(turma.getId(), alunoId)).thenReturn(Optional.empty());
+        when(matriculaRepository.saveAndFlush(any(Matricula.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_trm_matricula_aluno_ativa"));
+
+        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, alunoId))
+                .isInstanceOf(ConflitoDeEstadoException.class)
+                .hasMessageContaining("outra turma");
+    }
+
+    // --- alunos sem turma (RF75) -------------------------------------------
+
+    @Test
+    void alunoRecemCadastradoApareceNaListaDeSemTurma() {
+        UsuarioDTO novo = new UsuarioDTO(alunoId, "Aluno Um", "aluno1@ufpr.br", "ALUNO");
+        when(identidadeFacade.listarAlunos()).thenReturn(List.of(novo));
+        when(matriculaRepository.findByEstado(EstadoMatricula.ATIVA)).thenReturn(List.of());
+
+        List<AlunoSemTurmaDTO> semTurma = matriculaService.listarAlunosSemTurma();
+
+        assertThat(semTurma).containsExactly(new AlunoSemTurmaDTO(alunoId, "Aluno Um", "aluno1@ufpr.br"));
+    }
+
+    @Test
+    void alunoComMatriculaAtivaNaoApareceNaListaDeSemTurma() {
+        UUID matriculadoId = UUID.randomUUID();
+        when(identidadeFacade.listarAlunos()).thenReturn(List.of(
+                new UsuarioDTO(alunoId, "Aluno Um", "aluno1@ufpr.br", "ALUNO"),
+                new UsuarioDTO(matriculadoId, "Aluno Dois", "aluno2@ufpr.br", "ALUNO")));
+        when(matriculaRepository.findByEstado(EstadoMatricula.ATIVA))
+                .thenReturn(List.of(new Matricula(turma.getId(), matriculadoId)));
+
+        List<AlunoSemTurmaDTO> semTurma = matriculaService.listarAlunosSemTurma();
+
+        assertThat(semTurma).extracting(AlunoSemTurmaDTO::alunoId).containsExactly(alunoId);
+    }
+
+    /**
+     * Desmatriculado = so matriculas INATIVA. Ele volta a estar sem turma. A consulta
+     * so pede as ATIVA ao repositorio, entao a linha INATIVA nem chega aqui.
+     */
+    @Test
+    void alunoDesmatriculadoVoltaAAparecerNaListaDeSemTurma() {
+        when(identidadeFacade.listarAlunos()).thenReturn(List.of(
+                new UsuarioDTO(alunoId, "Aluno Um", "aluno1@ufpr.br", "ALUNO")));
+        when(matriculaRepository.findByEstado(EstadoMatricula.ATIVA)).thenReturn(List.of());
+
+        List<AlunoSemTurmaDTO> semTurma = matriculaService.listarAlunosSemTurma();
+
+        assertThat(semTurma).extracting(AlunoSemTurmaDTO::alunoId).containsExactly(alunoId);
+        verify(matriculaRepository).findByEstado(EstadoMatricula.ATIVA);
     }
 
     /**
@@ -104,7 +167,7 @@ class MatriculaServiceTest {
         when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
                 .thenReturn(Optional.of(new Matricula(outraTurma.getId(), alunoId)));
 
-        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, "aluno1@ufpr.br"))
+        assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, alunoId))
                 .isInstanceOf(ConflitoDeEstadoException.class)
                 .hasMessageContaining("TADS-OUTRA-2026-1");
     }
@@ -121,11 +184,11 @@ class MatriculaServiceTest {
                 .thenReturn(Optional.empty());
         when(matriculaRepository.findByTurmaIdAndAlunoId(turma.getId(), alunoId)).thenReturn(Optional.of(antiga));
 
-        MatriculaDTO matricula = matriculaService.matricular(turma.getId(), professorId, "aluno1@ufpr.br");
+        MatriculaDTO matricula = matriculaService.matricular(turma.getId(), professorId, alunoId);
 
         assertThat(matricula.id()).isEqualTo(antiga.getId());
         assertThat(matricula.estado()).isEqualTo("ATIVA");
-        verify(matriculaRepository, never()).save(org.mockito.ArgumentMatchers.any());
+        verify(matriculaRepository).saveAndFlush(antiga);
     }
 
     /** Desmatricular nao apaga: a linha continua, com estado INATIVA. */

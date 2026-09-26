@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.aplicacao.UsuarioService;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,5 +34,13 @@ public class IdentidadeFacade {
      */
     public Optional<UsuarioDTO> obterUsuarioPorEmail(String emailInstitucional) {
         return usuarioService.buscarPorEmailSeExistir(emailInstitucional);
+    }
+
+    /**
+     * Todos os alunos cadastrados, em ordem alfabetica. Quem esta ou nao em turma e
+     * pergunta do modulo {@code turma}: aqui so se responde quem tem o papel ALUNO.
+     */
+    public List<UsuarioDTO> listarAlunos() {
+        return usuarioService.listarAlunos();
     }
 }
