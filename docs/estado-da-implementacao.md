@@ -161,8 +161,10 @@ módulo pode ser importado daqui, e `TurmaSemDependenciasTest` falha se for.
   `EstadoMatricula` (`ATIVA`/`INATIVA`). Desmatricular não apaga a linha.
 - Um aluno tem no máximo **uma** matrícula ativa, garantido por índice único
   parcial no Postgres (`WHERE estado = 'ATIVA'`). Um professor tem N turmas.
-- Matricular é pelo e-mail institucional, resolvido via `IdentidadeFacade`; só
-  usuário com papel `ALUNO` entra.
+- Matricular é pelo id do aluno, escolhido na lista de alunos sem matrícula ATIVA
+  (RF75, JC0077), que `turma` monta cruzando `IdentidadeFacade.listarAlunos()` com as
+  próprias matrículas, sem JOIN entre módulos. Só usuário com papel `ALUNO` entra; dois
+  professores matriculando o mesmo aluno ao mesmo tempo dão 409, não 500.
 - `TurmaFacade` expõe três respostas de vínculo — `professorEnsinaAluno`,
   `listarAlunosDoProfessor`, `alunoTemTurmaAtiva` — e nenhum DTO de turma.
 - **Sem turma não há jornada:** `JornadaService` exige matrícula ativa, e os
@@ -173,7 +175,8 @@ módulo pode ser importado daqui, e `TurmaSemDependenciasTest` falha se for.
 | POST | `/api/professor/turmas` | PROFESSOR | RF03 |
 | GET | `/api/professor/turmas` | PROFESSOR | RF03 |
 | GET | `/api/professor/turmas/{turmaId}` | PROFESSOR (dono) | RF03 |
-| POST | `/api/professor/turmas/{turmaId}/matriculas` | PROFESSOR (dono) | RF03 |
+| GET | `/api/professor/turmas/alunos-sem-turma` | PROFESSOR | RF75 |
+| POST | `/api/professor/turmas/{turmaId}/matriculas` | PROFESSOR (dono) | RF03, RF75 |
 | DELETE | `/api/professor/turmas/{turmaId}/matriculas/{alunoId}` | PROFESSOR (dono) | RF03 |
 | GET | `/api/aluno/turmas` | ALUNO | RF03 |
 
