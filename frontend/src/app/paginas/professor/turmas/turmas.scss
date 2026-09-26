@@ -10,7 +10,8 @@
   flex: 0 0 330px;
 }
 
-.jc-coluna-lateral jc-cartao + jc-cartao {
+.jc-coluna-lateral jc-cartao + jc-cartao,
+.jc-coluna-principal jc-cartao + jc-cartao {
   display: block;
   margin-top: var(--jc-esp-4);
 }
@@ -96,12 +97,6 @@
   font-size: var(--jc-texto-md);
 }
 
-.jc-matricula {
-  margin-top: var(--jc-esp-5);
-  padding-top: var(--jc-esp-4);
-  border-top: 1px solid var(--jc-linha);
-}
-
 .jc-descricao {
   margin: 0;
   color: var(--jc-texto-secundario);
@@ -165,6 +160,13 @@
   flex: 0 0 auto;
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-md);
+}
+
+/* --- alunos sem turma (RF75) --- */
+/* A busca fica acima da lista; a lista reaproveita as linhas de .jc-alunos. */
+.jc-sem-turma__nenhum,
+jc-campo-linha + .jc-alunos {
+  margin-top: var(--jc-esp-4);
 }
 
 /* --- mensagens --- */

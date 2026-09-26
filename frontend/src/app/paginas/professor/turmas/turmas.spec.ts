@@ -1,18 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 import { Turmas } from './turmas';
-import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
+import { AlunoNaTurma, AlunoSemTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
 
 describe('Turmas', () => {
   let tela: Turmas;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Turmas],
-      providers: [provideHttpClient(), provideRouter([])],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
 
     // Sem detectChanges de proposito: ngOnInit so roda na primeira deteccao de
     // mudanca, e aqui queremos o componente sem nenhuma chamada HTTP disparada.
@@ -36,14 +40,6 @@ describe('Turmas', () => {
     tela.periodo.set('2026/1');
 
     expect(tela.podeCriar()).toBeFalse();
-  });
-
-  it('so libera a matricula com e-mail preenchido', () => {
-    expect(tela.podeMatricular()).toBeFalse();
-
-    tela.emailDoAluno.set('aluno1@ufpr.br');
-
-    expect(tela.podeMatricular()).toBeTrue();
   });
 
   it('fechar o formulario limpa o que estava digitado', () => {
@@ -93,20 +89,100 @@ describe('Turmas', () => {
     expect(tela.alunoParaDesmatricular()).toBeNull();
   });
 
-  it('trocar de turma limpa o e-mail digitado e as mensagens da anterior', () => {
+  it('trocar de turma limpa as mensagens da anterior', () => {
     tela.lista.set([turma('t1'), turma('t2')]);
-    tela.emailDoAluno.set('aluno1@ufpr.br');
     tela.erro.set('erro antigo');
     tela.sucesso.set('sucesso antigo');
 
     tela.selecionarTurma('t2');
 
     expect(tela.turmaSelecionadaId()).toBe('t2');
-    expect(tela.emailDoAluno()).toBe('');
     expect(tela.erro()).toBeNull();
     expect(tela.sucesso()).toBeNull();
   });
+
+  // --- alunos sem turma (RF75) -------------------------------------------
+
+  it('sem busca, mostra todos os alunos sem turma', () => {
+    tela.alunosSemTurma.set([semTurma('a1', 'Ana Souza'), semTurma('a2', 'Bruno Lima')]);
+
+    expect(tela.alunosSemTurmaFiltrados().length).toBe(2);
+  });
+
+  it('busca pelo nome sem diferenciar maiuscula nem acento', () => {
+    tela.alunosSemTurma.set([semTurma('a1', 'João Pereira'), semTurma('a2', 'Bruno Lima')]);
+
+    tela.busca.set('  JOAO ');
+
+    expect(tela.alunosSemTurmaFiltrados().map((aluno) => aluno.alunoId)).toEqual(['a1']);
+  });
+
+  it('busca tambem pelo e-mail', () => {
+    tela.alunosSemTurma.set([semTurma('a1', 'Ana Souza'), semTurma('a2', 'Bruno Lima')]);
+
+    tela.busca.set('a2@');
+
+    expect(tela.alunosSemTurmaFiltrados().map((aluno) => aluno.alunoId)).toEqual(['a2']);
+  });
+
+  it('matricular tira o aluno da lista e o poe na turma sem recarregar a pagina', () => {
+    tela.turmaSelecionadaId.set('t1');
+    tela.lista.set([turma('t1')]);
+    const alvo = semTurma('a1', 'Ana Souza');
+    tela.alunosSemTurma.set([alvo, semTurma('a2', 'Bruno Lima')]);
+
+    tela.matricular(alvo);
+
+    const post = http.expectOne('http://localhost:8080/api/professor/turmas/t1/matriculas');
+    expect(post.request.body).toEqual({ alunoId: 'a1' });
+    post.flush(matricula('a1', 'Ana Souza'));
+
+    expect(tela.alunosSemTurma().map((aluno) => aluno.alunoId)).toEqual(['a2']);
+    expect(tela.lista()[0].quantidadeDeAlunos).toBe(3);
+    expect(tela.sucesso()).toContain('Ana Souza');
+    // O detalhe da turma e recarregado para o aluno aparecer em "Quem esta matriculado".
+    http.expectOne('http://localhost:8080/api/professor/turmas/t1').flush(detalhe([aluno('a1', 'Ana Souza')]));
+    expect(tela.alunos().length).toBe(1);
+  });
+
+  /**
+   * Outro professor matriculou o aluno antes: o servidor responde 409 com o texto
+   * pronto, e a lista daqui, que estava velha, e recarregada.
+   */
+  it('no 409 mostra a mensagem do servidor e recarrega a lista', () => {
+    tela.turmaSelecionadaId.set('t1');
+    const alvo = semTurma('a1', 'Ana Souza');
+    tela.alunosSemTurma.set([alvo]);
+
+    tela.matricular(alvo);
+
+    http.expectOne('http://localhost:8080/api/professor/turmas/t1/matriculas').flush(
+      { detail: 'Este aluno acabou de ser matriculado em outra turma. A lista foi atualizada.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+
+    expect(tela.erro()).toContain('outra turma');
+    expect(tela.matriculandoId()).toBeNull();
+    http.expectOne('http://localhost:8080/api/professor/turmas/alunos-sem-turma').flush([]);
+    expect(tela.alunosSemTurma()).toEqual([]);
+  });
 });
+
+function semTurma(alunoId: string, nomeCompleto: string): AlunoSemTurma {
+  return { alunoId, nomeCompleto, emailInstitucional: `${alunoId}@ufpr.br` };
+}
+
+function matricula(alunoId: string, nomeDoAluno: string) {
+  return {
+    id: 'm1',
+    turmaId: 't1',
+    alunoId,
+    nomeDoAluno,
+    emailDoAluno: `${alunoId}@ufpr.br`,
+    estado: 'ATIVA',
+    matriculadoEm: '2026-09-26T12:00:00Z',
+  };
+}
 
 function turma(id: string): Turma {
   return {

@@ -324,6 +324,13 @@ export interface AlunoNaTurma {
   matriculadoEm: string;
 }
 
+/** turma/api/AlunoSemTurmaDTO — aluno cadastrado sem matrícula ativa. RF75 */
+export interface AlunoSemTurma {
+  alunoId: string;
+  nomeCompleto: string;
+  emailInstitucional: string;
+}
+
 /** turma/api/DetalheTurmaDTO — a turma com os alunos ativos. RF03 */
 export interface DetalheTurma {
   id: string;

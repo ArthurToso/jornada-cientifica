@@ -6,7 +6,7 @@ import { Botao } from '../../../compartilhado/botao/botao';
 import { iniciaisDoNome } from '../../../compartilhado/iniciais';
 import { CampoLinha } from '../../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
-import { AlunoNaTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
+import { AlunoNaTurma, AlunoSemTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
 import { TurmaService } from '../../../nucleo/turma-service';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -22,11 +22,10 @@ import { Vazio } from '../../../compartilhado/vazio/vazio';
  * ADR-006, sem matricula ativa o aluno nao tem jornada — entao quem nao aparece aqui
  * nao consegue usar a plataforma.
  *
- * Duas regras do servidor aparecem como mensagem, e nao como campo desabilitado,
- * porque a tela nao tem como saber a resposta antes de perguntar:
- *   - o aluno so pode estar em UMA turma ativa (409 dizendo em qual ele esta);
- *   - so usuario com papel ALUNO pode ser matriculado (400).
- * Em ambos o servidor manda o texto pronto e a tela apenas o exibe.
+ * O professor matricula escolhendo o aluno no cartao "Alunos sem turma" (RF75),
+ * e nao digitando o e-mail. A lista e a mesma para todos os professores; por isso
+ * outro professor pode matricular o aluno enquanto ela esta aberta aqui. O servidor
+ * responde 409 com o texto pronto, a tela o exibe e recarrega a lista.
  */
 @Component({
   selector: 'jc-turmas',
@@ -45,8 +44,14 @@ export class Turmas implements OnInit {
   readonly carregando = signal(true);
   readonly carregandoDetalhe = signal(false);
   readonly criando = signal(false);
-  readonly matriculando = signal(false);
   readonly desmatriculandoId = signal<string | null>(null);
+
+  /** Alunos sem matricula ativa (RF75). Nao depende da turma aberta. */
+  readonly alunosSemTurma = signal<AlunoSemTurma[]>([]);
+  readonly carregandoSemTurma = signal(true);
+  readonly busca = signal('');
+  /** Aluno da lista cujo botao Matricular esta girando. */
+  readonly matriculandoId = signal<string | null>(null);
 
   readonly erro = signal<string | null>(null);
   readonly sucesso = signal<string | null>(null);
@@ -60,8 +65,6 @@ export class Turmas implements OnInit {
   readonly codigo = signal('');
   readonly periodo = signal('');
 
-  readonly emailDoAluno = signal('');
-
   /** Aluno que o professor pediu para desmatricular e ainda nao confirmou. */
   readonly alunoParaDesmatricular = signal<AlunoNaTurma | null>(null);
 
@@ -72,19 +75,34 @@ export class Turmas implements OnInit {
       this.periodo().trim().length > 0,
   );
 
-  readonly podeMatricular = computed(() => this.emailDoAluno().trim().length > 0);
-
   readonly alunos = computed<AlunoNaTurma[]>(() => this.detalhe()?.alunos ?? []);
+
+  /**
+   * A busca e feita aqui, sobre a lista ja carregada, e nao no servidor: com a escala
+   * do projeto (RNF: 100 usuarios) a lista inteira cabe na tela, e filtrar a cada
+   * tecla sem nova requisicao e mais simples e mais rapido.
+   */
+  readonly alunosSemTurmaFiltrados = computed<AlunoSemTurma[]>(() => {
+    const termo = normalizar(this.busca().trim());
+    if (termo.length === 0) {
+      return this.alunosSemTurma();
+    }
+    return this.alunosSemTurma().filter(
+      (aluno) =>
+        normalizar(aluno.nomeCompleto).includes(termo) ||
+        normalizar(aluno.emailInstitucional).includes(termo),
+    );
+  });
 
   ngOnInit(): void {
     this.carregar();
+    this.carregarAlunosSemTurma();
   }
 
   // --- lista de turmas ---------------------------------------------------
 
   selecionarTurma(turmaId: string): void {
     this.turmaSelecionadaId.set(turmaId);
-    this.emailDoAluno.set('');
     this.erro.set(null);
     this.sucesso.set(null);
     this.carregarDetalhe(turmaId);
@@ -138,27 +156,31 @@ export class Turmas implements OnInit {
 
   // --- matricular --------------------------------------------------------
 
-  matricular(): void {
+  /** Matricula na turma aberta um aluno da lista de sem turma. RF03, RF75. */
+  matricular(aluno: AlunoSemTurma): void {
     const turmaId = this.turmaSelecionadaId();
-    if (turmaId === null || !this.podeMatricular()) {
+    if (turmaId === null || this.matriculandoId() !== null) {
       return;
     }
 
-    this.matriculando.set(true);
+    this.matriculandoId.set(aluno.alunoId);
     this.erro.set(null);
     this.sucesso.set(null);
 
-    this.turmas.matricular(turmaId, this.emailDoAluno().trim()).subscribe({
+    this.turmas.matricular(turmaId, aluno.alunoId).subscribe({
       next: (matricula) => {
-        this.matriculando.set(false);
-        this.emailDoAluno.set('');
+        this.matriculandoId.set(null);
+        this.tirarDaListaDeSemTurma(aluno.alunoId);
         this.sucesso.set(`${matricula.nomeDoAluno} entrou na turma e já pode começar a jornada.`);
         this.carregarDetalhe(turmaId);
         this.atualizarContagem(turmaId, 1);
       },
       error: (erro: unknown) => {
-        this.matriculando.set(false);
+        this.matriculandoId.set(null);
         this.erro.set(mensagemDeErro(erro, 'Não foi possível matricular o aluno.'));
+        // Num 409 a lista daqui esta velha: outro professor matriculou o aluno
+        // enquanto ela estava aberta. Recarregar tira quem ja tem turma.
+        this.carregarAlunosSemTurma();
       },
     });
   }
@@ -196,6 +218,8 @@ export class Turmas implements OnInit {
         this.sucesso.set(`${aluno.nomeCompleto} saiu da turma. O trabalho dele continua guardado.`);
         this.carregarDetalhe(turmaId);
         this.atualizarContagem(turmaId, -1);
+        // Sem matricula ativa, ele volta a ser um aluno sem turma.
+        this.carregarAlunosSemTurma();
       },
       error: (erro: unknown) => {
         this.desmatriculandoId.set(null);
@@ -219,6 +243,25 @@ export class Turmas implements OnInit {
         return { ...turma, quantidadeDeAlunos: turma.quantidadeDeAlunos + variacao };
       }),
     );
+  }
+
+  /** Tira o aluno recem-matriculado da lista local, sem nova requisicao. */
+  tirarDaListaDeSemTurma(alunoId: string): void {
+    this.alunosSemTurma.set(this.alunosSemTurma().filter((aluno) => aluno.alunoId !== alunoId));
+  }
+
+  private carregarAlunosSemTurma(): void {
+    this.carregandoSemTurma.set(true);
+    this.turmas.listarAlunosSemTurma().subscribe({
+      next: (alunos) => {
+        this.alunosSemTurma.set(alunos);
+        this.carregandoSemTurma.set(false);
+      },
+      error: () => {
+        this.carregandoSemTurma.set(false);
+        this.erro.set('Não foi possível carregar os alunos sem turma.');
+      },
+    });
   }
 
   private carregarDetalhe(turmaId: string): void {
@@ -262,6 +305,14 @@ export class Turmas implements OnInit {
  * que qualquer frase genérica daqui — "este aluno já está matriculado na turma X"
  * diz o que fazer; "não foi possível matricular" não diz nada.
  */
+/**
+ * Minusculas e sem acento, para "joao" achar "João". O NFD separa cada letra
+ * acentuada em letra + acento, e a faixa U+0300–U+036F e a dos acentos soltos.
+ */
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
 function mensagemDeErro(erro: unknown, padrao: string): string {
   if (erro instanceof HttpErrorResponse && typeof erro.error?.detail === 'string') {
     return erro.error.detail;
