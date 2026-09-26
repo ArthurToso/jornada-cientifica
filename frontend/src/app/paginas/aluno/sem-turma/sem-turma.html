@@ -22,12 +22,9 @@
 
     <p class="jc-sem-turma__texto jc-sem-turma__texto--calma">
       É a turma que define quem lê e avalia o que você escreve — por isso não dá para
-      seguir sem uma. Procure seu professor e informe o e-mail do seu cadastro:
+      seguir sem uma. Seu professor já encontra você pelo nome, na lista de alunos sem
+      turma. Avise que o seu cadastro está pronto.
     </p>
-
-    @if (usuario(); as eu) {
-      <p class="jc-sem-turma__email">{{ eu.emailInstitucional }}</p>
-    }
 
     <div class="jc-sem-turma__acoes">
       <jc-botao (acionado)="tentarDeNovo()">

@@ -109,28 +109,6 @@
             Período {{ turma.periodo }} · criada em
             {{ turma.criadaEm | date: 'dd/MM/yyyy' }}
           </p>
-
-          <div class="jc-matricula">
-            <!-- O botao entra por projecao: o jc-campo-linha o poe ao lado da caixa. -->
-            <jc-campo-linha
-              [(valor)]="emailDoAluno"
-              idCampo="email-aluno"
-              rotulo="Matricular aluno"
-              ajuda="Pelo e-mail institucional com que ele se cadastrou. Um aluno só pode estar em uma turma por vez."
-              icone="email"
-              tipo="email"
-              placeholder="aluno@ufpr.br"
-              [desabilitado]="matriculando()"
-            >
-              <jc-botao
-                [desabilitado]="!podeMatricular()"
-                [carregando]="matriculando()"
-                (acionado)="matricular()"
-              >
-                Matricular
-              </jc-botao>
-            </jc-campo-linha>
-          </div>
         </jc-cartao>
 
         <jc-cartao rotulo="Alunos" titulo="Quem está matriculado">
@@ -165,6 +143,53 @@
                 </li>
               }
             </ul>
+          }
+        </jc-cartao>
+
+        <!-- RF75: quem se cadastrou e ainda nao esta em turma nenhuma. -->
+        <jc-cartao rotulo="Alunos sem turma" [titulo]="'Matricular em ' + turma.codigo">
+          @if (carregandoSemTurma()) {
+            <div class="jc-carregando">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              <span>Carregando…</span>
+            </div>
+          } @else if (alunosSemTurma().length === 0) {
+            <jc-vazio icone="usuario" titulo="Todo aluno cadastrado já está em uma turma." [positivo]="true">
+              Quem se cadastrar depois aparece aqui.
+            </jc-vazio>
+          } @else {
+            <jc-campo-linha
+              [(valor)]="busca"
+              idCampo="busca-aluno"
+              rotulo="Buscar"
+              ajuda="Por nome ou e-mail. Um aluno só pode estar em uma turma por vez."
+              placeholder="Nome ou e-mail do aluno"
+            />
+
+            @if (alunosSemTurmaFiltrados().length === 0) {
+              <p class="jc-lista-vazia jc-sem-turma__nenhum">Nenhum aluno sem turma com “{{ busca().trim() }}”.</p>
+            } @else {
+              <ul class="jc-alunos">
+                @for (aluno of alunosSemTurmaFiltrados(); track aluno.alunoId) {
+                  <li class="jc-alunos__item">
+                    <span class="jc-alunos__avatar" aria-hidden="true">{{ iniciais(aluno.nomeCompleto) }}</span>
+                    <span class="jc-alunos__corpo">
+                      <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
+                      <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>
+                    </span>
+                    <jc-botao
+                      variante="secundario"
+                      [pequeno]="true"
+                      [carregando]="matriculandoId() === aluno.alunoId"
+                      [desabilitado]="matriculandoId() !== null && matriculandoId() !== aluno.alunoId"
+                      (acionado)="matricular(aluno)"
+                    >
+                      Matricular
+                    </jc-botao>
+                  </li>
+                }
+              </ul>
+            }
           }
         </jc-cartao>
       } @else if (lista().length > 0) {

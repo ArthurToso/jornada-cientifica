@@ -74,8 +74,13 @@ public class SeedDemoTurma implements ApplicationRunner {
         }
 
         TurmaDTO turma = turmaService.criar(professora.get().id(), NOME, CODIGO, PERIODO);
+        // A matricula e pelo id desde a JC0077; a seed so conhece o e-mail, entao
+        // resolve pela IdentidadeFacade. Aluno que nao existe e pulado, como a professora.
         for (String email : EMAILS_DOS_ALUNOS) {
-            matriculaService.matricular(turma.id(), professora.get().id(), email);
+            Optional<UsuarioDTO> aluno = identidadeFacade.obterUsuarioPorEmail(email);
+            if (aluno.isPresent()) {
+                matriculaService.matricular(turma.id(), professora.get().id(), aluno.get().id());
+            }
         }
     }
 }

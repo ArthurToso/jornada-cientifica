@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.identidade.aplicacao;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
+import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
@@ -10,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -67,5 +70,16 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public Optional<UsuarioDTO> buscarPorEmailSeExistir(String emailInstitucional) {
         return usuarioRepository.findByEmailInstitucional(emailInstitucional).map(UsuarioDTO::de);
+    }
+
+    /** Todos os usuarios com papel ALUNO, em ordem alfabetica de nome. */
+    @Transactional(readOnly = true)
+    public List<UsuarioDTO> listarAlunos() {
+        List<Usuario> alunos = usuarioRepository.findByPapelOrderByNomeCompletoAsc(Papel.ALUNO);
+        List<UsuarioDTO> resultado = new ArrayList<>();
+        for (Usuario aluno : alunos) {
+            resultado.add(UsuarioDTO.de(aluno));
+        }
+        return resultado;
     }
 }

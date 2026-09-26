@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { API_BASE } from './api';
-import { DetalheTurma, Matricula, Turma, TurmaDoAluno } from './modelos';
+import { AlunoSemTurma, DetalheTurma, Matricula, Turma, TurmaDoAluno } from './modelos';
 
 /**
  * Turmas e matriculas. RF03.
@@ -30,10 +30,15 @@ export class TurmaService {
     return this.http.post<Turma>(`${API_BASE}/professor/turmas`, { nome, codigo, periodo });
   }
 
-  /** Matricula pelo e-mail institucional: e o dado que o professor tem na mao. */
-  matricular(turmaId: string, emailDoAluno: string): Observable<Matricula> {
+  /** Alunos cadastrados que nao estao em turma nenhuma, em ordem de nome. RF75 */
+  listarAlunosSemTurma(): Observable<AlunoSemTurma[]> {
+    return this.http.get<AlunoSemTurma[]>(`${API_BASE}/professor/turmas/alunos-sem-turma`);
+  }
+
+  /** Matricula pelo id, escolhido na lista de alunos sem turma. RF03, RF75 */
+  matricular(turmaId: string, alunoId: string): Observable<Matricula> {
     return this.http.post<Matricula>(`${API_BASE}/professor/turmas/${turmaId}/matriculas`, {
-      emailDoAluno,
+      alunoId,
     });
   }
 
