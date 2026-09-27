@@ -1,27 +1,30 @@
 package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
+import br.ufpr.jornadacientifica.gamificacao.api.evento.SubidaDeNivelEvent;
 import br.ufpr.jornadacientifica.gamificacao.dominio.CreditoXp;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Nivel;
-import br.ufpr.jornadacientifica.gamificacao.dominio.NotificacaoDeNivel;
 import br.ufpr.jornadacientifica.gamificacao.dominio.OrigemDoXp;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Pontuacao;
 import br.ufpr.jornadacientifica.gamificacao.infra.CreditoXpRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.NivelRepository;
-import br.ufpr.jornadacientifica.gamificacao.infra.NotificacaoDeNivelRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.PontuacaoRepository;
+import br.ufpr.jornadacientifica.jornada.JornadaFacade;
+import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -40,20 +43,22 @@ class ConcessaoDeXpServiceTest {
     private final CreditoXpRepository creditoXpRepository = mock(CreditoXpRepository.class);
     private final PontuacaoRepository pontuacaoRepository = mock(PontuacaoRepository.class);
     private final NivelRepository nivelRepository = mock(NivelRepository.class);
-    private final NotificacaoDeNivelRepository notificacaoDeNivelRepository =
-            mock(NotificacaoDeNivelRepository.class);
+    private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final ConcessaoDeXpService concessaoDeXpService = new ConcessaoDeXpService(
-            creditoXpRepository, pontuacaoRepository, nivelRepository, notificacaoDeNivelRepository);
+            creditoXpRepository, pontuacaoRepository, nivelRepository, jornadaFacade, eventPublisher);
 
     private final UUID jornadaId = UUID.randomUUID();
+    private final UUID alunoId = UUID.randomUUID();
     private final UUID etapaId = UUID.randomUUID();
+    private final Nivel aprendiz = new Nivel(2, "Aprendiz", 70);
 
     @BeforeEach
     void configurarEscadaDeNiveis() {
         when(nivelRepository.findAllByOrderByNumero()).thenReturn(List.of(
                 new Nivel(1, "Iniciante", 0),
-                new Nivel(2, "Aprendiz", 70),
+                aprendiz,
                 new Nivel(3, "Pesquisador", 200)));
     }
 
@@ -90,7 +95,7 @@ class ConcessaoDeXpServiceTest {
         assertThat(creditou).isFalse();
         verify(creditoXpRepository, never()).save(any(CreditoXp.class));
         verify(pontuacaoRepository, never()).save(any(Pontuacao.class));
-        verify(notificacaoDeNivelRepository, never()).save(any(NotificacaoDeNivel.class));
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     /**
@@ -163,47 +168,60 @@ class ConcessaoDeXpServiceTest {
         assertThat(pontuacao.getXpTotal()).isEqualTo(70);
     }
 
+    // --- subida de nivel (RF36): o aviso sai como evento, para o sino -------
+
     @Test
-    void deveNotificarQuandoOCreditoFazSubirDeNivel() {
-        when(creditoXpRepository.existsByJornadaIdAndOrigemAndOrigemId(jornadaId, OrigemDoXp.ETAPA, etapaId))
-                .thenReturn(false);
-        when(pontuacaoRepository.findByJornadaId(jornadaId)).thenReturn(Optional.empty());
-        when(notificacaoDeNivelRepository.existsByJornadaIdAndNivelNumero(any(UUID.class), anyInt()))
-                .thenReturn(false);
+    void subirDeNivelPublicaOEventoParaOAlunoDonoDaJornada() {
+        prepararPrimeiroCredito();
 
         concessaoDeXpService.creditar(jornadaId, OrigemDoXp.ETAPA, etapaId, 70);
 
-        ArgumentCaptor<NotificacaoDeNivel> captor = ArgumentCaptor.forClass(NotificacaoDeNivel.class);
-        verify(notificacaoDeNivelRepository).save(captor.capture());
-        assertThat(captor.getValue().getNivelNumero()).isEqualTo(2);
-        assertThat(captor.getValue().getNivelNome()).isEqualTo("Aprendiz");
+        ArgumentCaptor<SubidaDeNivelEvent> captor = ArgumentCaptor.forClass(SubidaDeNivelEvent.class);
+        verify(eventPublisher).publishEvent(captor.capture());
+        SubidaDeNivelEvent evento = captor.getValue();
+        assertThat(evento.alunoId()).isEqualTo(alunoId);
+        assertThat(evento.nivelId()).isEqualTo(aprendiz.getId());
+        assertThat(evento.nivelNumero()).isEqualTo(2);
+        assertThat(evento.nivelNome()).isEqualTo("Aprendiz");
     }
 
     @Test
-    void naoDeveNotificarQuandoOCreditoNaoFazSubirDeNivel() {
-        when(creditoXpRepository.existsByJornadaIdAndOrigemAndOrigemId(jornadaId, OrigemDoXp.ETAPA, etapaId))
-                .thenReturn(false);
-        when(pontuacaoRepository.findByJornadaId(jornadaId)).thenReturn(Optional.empty());
+    void creditoSemSubidaNaoPublicaEvento() {
+        prepararPrimeiroCredito();
 
         concessaoDeXpService.creditar(jornadaId, OrigemDoXp.ETAPA, etapaId, 20);
 
-        verify(notificacaoDeNivelRepository, never()).save(any(NotificacaoDeNivel.class));
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     /** Um credito grande pode pular dois degraus, e cada um rende o seu aviso. */
     @Test
-    void deveNotificarCadaNivelAtravessadoNumCreditoUnico() {
-        when(creditoXpRepository.existsByJornadaIdAndOrigemAndOrigemId(jornadaId, OrigemDoXp.ETAPA, etapaId))
-                .thenReturn(false);
-        when(pontuacaoRepository.findByJornadaId(jornadaId)).thenReturn(Optional.empty());
-        when(notificacaoDeNivelRepository.existsByJornadaIdAndNivelNumero(any(UUID.class), anyInt()))
-                .thenReturn(false);
+    void cadaNivelAtravessadoNumCreditoUnicoPublicaOSeuEvento() {
+        prepararPrimeiroCredito();
 
         concessaoDeXpService.creditar(jornadaId, OrigemDoXp.ETAPA, etapaId, 250);
 
-        ArgumentCaptor<NotificacaoDeNivel> captor = ArgumentCaptor.forClass(NotificacaoDeNivel.class);
-        verify(notificacaoDeNivelRepository, org.mockito.Mockito.times(2)).save(captor.capture());
-        assertThat(captor.getAllValues()).extracting(NotificacaoDeNivel::getNivelNumero)
-                .containsExactly(2, 3);
+        ArgumentCaptor<SubidaDeNivelEvent> captor = ArgumentCaptor.forClass(SubidaDeNivelEvent.class);
+        verify(eventPublisher, times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues()).extracting(SubidaDeNivelEvent::nivelNumero).containsExactly(2, 3);
+    }
+
+    /** Reaprovar nao credita, entao tambem nao pode avisar de nivel nenhum. */
+    @Test
+    void reaprovacaoNaoPublicaEvento() {
+        when(creditoXpRepository.existsByJornadaIdAndOrigemAndOrigemId(jornadaId, OrigemDoXp.ETAPA, etapaId))
+                .thenReturn(true);
+
+        concessaoDeXpService.creditar(jornadaId, OrigemDoXp.ETAPA, etapaId, 250);
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    private void prepararPrimeiroCredito() {
+        when(creditoXpRepository.existsByJornadaIdAndOrigemAndOrigemId(jornadaId, OrigemDoXp.ETAPA, etapaId))
+                .thenReturn(false);
+        when(pontuacaoRepository.findByJornadaId(jornadaId)).thenReturn(Optional.empty());
+        when(jornadaFacade.obterJornadaPorId(jornadaId))
+                .thenReturn(Optional.of(new JornadaDTO(jornadaId, alunoId, Instant.now())));
     }
 }

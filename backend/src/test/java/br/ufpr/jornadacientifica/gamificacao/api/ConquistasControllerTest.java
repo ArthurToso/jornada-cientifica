@@ -78,8 +78,7 @@ class ConquistasControllerTest {
                                 "ESPECIALISTA_EM_INTRODUCAO", "Especialista em Introdução",
                                 "Concluiu a Fase 2.", "📚", 2, false, null)),
                 1,
-                2,
-                List.of());
+                2);
         given(conquistasService.obterConquistas(aluno.getId())).willReturn(conquistas);
 
         mockMvc.perform(get("/api/gamificacao/conquistas").header("Authorization", "Bearer " + token))

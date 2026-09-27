@@ -19,6 +19,5 @@ public record ConquistasDTO(
         List<NivelDTO> niveis,
         List<EmblemaDTO> emblemas,
         int emblemasObtidos,
-        int totalDeEmblemas,
-        List<NotificacaoDeNivelDTO> notificacoesNaoLidas) {
+        int totalDeEmblemas) {
 }

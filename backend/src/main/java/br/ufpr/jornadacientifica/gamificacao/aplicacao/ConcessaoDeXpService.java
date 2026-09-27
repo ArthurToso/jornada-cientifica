@@ -1,20 +1,23 @@
 package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
+import br.ufpr.jornadacientifica.gamificacao.api.evento.SubidaDeNivelEvent;
 import br.ufpr.jornadacientifica.gamificacao.dominio.CreditoXp;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Nivel;
-import br.ufpr.jornadacientifica.gamificacao.dominio.NotificacaoDeNivel;
 import br.ufpr.jornadacientifica.gamificacao.dominio.OrigemDoXp;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Pontuacao;
 import br.ufpr.jornadacientifica.gamificacao.dominio.SubidaDeNivel;
 import br.ufpr.jornadacientifica.gamificacao.dominio.TabelaDeNiveis;
 import br.ufpr.jornadacientifica.gamificacao.infra.CreditoXpRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.NivelRepository;
-import br.ufpr.jornadacientifica.gamificacao.infra.NotificacaoDeNivelRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.PontuacaoRepository;
+import br.ufpr.jornadacientifica.jornada.JornadaFacade;
+import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -31,17 +34,20 @@ public class ConcessaoDeXpService {
     private final CreditoXpRepository creditoXpRepository;
     private final PontuacaoRepository pontuacaoRepository;
     private final NivelRepository nivelRepository;
-    private final NotificacaoDeNivelRepository notificacaoDeNivelRepository;
+    private final JornadaFacade jornadaFacade;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ConcessaoDeXpService(
             CreditoXpRepository creditoXpRepository,
             PontuacaoRepository pontuacaoRepository,
             NivelRepository nivelRepository,
-            NotificacaoDeNivelRepository notificacaoDeNivelRepository) {
+            JornadaFacade jornadaFacade,
+            ApplicationEventPublisher eventPublisher) {
         this.creditoXpRepository = creditoXpRepository;
         this.pontuacaoRepository = pontuacaoRepository;
         this.nivelRepository = nivelRepository;
-        this.notificacaoDeNivelRepository = notificacaoDeNivelRepository;
+        this.jornadaFacade = jornadaFacade;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -91,21 +97,30 @@ public class ConcessaoDeXpService {
     }
 
     /**
-     * Uma notificacao por nivel atravessado (RF36) — um credito grande pode pular mais
-     * de um degrau de uma vez.
+     * Um SubidaDeNivelEvent por nivel atravessado (RF36) — um credito grande pode pular
+     * mais de um degrau de uma vez. Quem grava o aviso e o modulo notificacao (JC0086,
+     * ADR-010); a protecao contra aviso repetido do mesmo nivel mora la, na UNIQUE da
+     * central, com o nivelId como origem.
      *
-     * A checagem de existsBy protege o caso de o mesmo nivel ser alcancado de novo
-     * depois de uma correcao manual de XP no banco; sem ela o aluno veria a mesma
-     * notificacao duas vezes.
+     * QUANDO O AVISO SAI: este metodo roda dentro do ouvinte de XP, que ja e um
+     * "depois do commit" da aprovacao, numa transacao nova (REQUIRES_NEW). O evento
+     * publicado aqui espera o commit DESSA transacao nova. Se o credito de XP der
+     * rollback, o aluno nao e avisado de um nivel que nao ganhou.
      */
     private void notificarSubida(UUID jornadaId, TabelaDeNiveis tabelaDeNiveis, SubidaDeNivel subida) {
+        // A central avisa usuarios, e este modulo so conhece a jornada. Jornada que nao
+        // existe nao acontece na pratica (o credito veio de um evento dela); se
+        // acontecer, o XP fica e so o aviso nao sai.
+        Optional<JornadaDTO> jornada = jornadaFacade.obterJornadaPorId(jornadaId);
+        if (jornada.isEmpty()) {
+            return;
+        }
+        UUID alunoId = jornada.get().alunoId();
+
         List<Nivel> alcancados = tabelaDeNiveis.niveisAlcancadosEntre(subida.de(), subida.para());
         for (Nivel nivel : alcancados) {
-            if (notificacaoDeNivelRepository.existsByJornadaIdAndNivelNumero(jornadaId, nivel.getNumero())) {
-                continue;
-            }
-            notificacaoDeNivelRepository.save(
-                    new NotificacaoDeNivel(jornadaId, nivel.getNumero(), nivel.getNome()));
+            eventPublisher.publishEvent(
+                    new SubidaDeNivelEvent(alunoId, nivel.getId(), nivel.getNumero(), nivel.getNome()));
         }
     }
 }
