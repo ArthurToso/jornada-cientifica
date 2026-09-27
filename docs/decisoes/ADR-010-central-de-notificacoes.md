@@ -69,7 +69,7 @@ servidor de envio, tratamento de falha e o aluno em dia com o e-mail institucion
 **Alternativa descartada: cada módulo guardar as próprias notificações**, como a
 `gamificacao` já faz com `gam_notificacao_nivel`. O sino precisaria consultar N módulos
 e juntar os resultados na ordem certa, e cada módulo reimplementaria "lida", contador e
-paginação. A JC0086 migra o aviso de subida de nível para a central.
+paginação. A JC0086 migrou o aviso de subida de nível para a central (ver §7).
 
 ## 7. Consequências
 
@@ -102,3 +102,15 @@ paginação. A JC0086 migra o aviso de subida de nível para a central.
   evento reentregue tem o mesmo `eventoId` e continua sem duplicar. Alternativa
   descartada: um contador de ativações em `trm_matricula`, que mexeria no esquema da
   `turma` só para servir a central.
+- **Subida de nível (JC0086, V23 e V24).** A `gamificacao` deixou de guardar o aviso: a
+  V24 apaga `gam_notificacao_nivel`, sem migrar as linhas antigas (aviso não é histórico
+  acadêmico; banco de demonstração descartável, como no ADR-006 §7). O
+  `ConcessaoDeXpService` publica `SubidaDeNivelEvent` (em `gamificacao/api/evento/`) por
+  nível atravessado. Como a `gamificacao` só conhece o `jornadaId`, o `alunoId` do
+  destinatário vem da nova `JornadaFacade.obterJornadaPorId` — a dependência
+  `gamificacao → jornada` já existia (ADR-005). A origem do aviso é o id do nível
+  (`gam_nivel.id`), o que mantém a regra da tabela antiga: um aviso por aluno por nível.
+  O aviso sai depois do commit do crédito de XP, que por sua vez já roda depois do
+  commit da aprovação. Alternativa descartada: pôr o `alunoId` no
+  `SubmissaoAprovadaEvent` e no `FaseConcluidaEvent`, que mudaria o contrato de dois
+  eventos e de quem os publica.

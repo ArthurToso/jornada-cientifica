@@ -36,7 +36,6 @@ function dados(): ConquistasDoAluno {
     ],
     emblemasObtidos: 1,
     totalDeEmblemas: 2,
-    notificacoesNaoLidas: [],
   };
 }
 

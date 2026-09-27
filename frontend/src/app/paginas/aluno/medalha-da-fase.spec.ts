@@ -22,7 +22,6 @@ function conquistas(emblemas: EmblemaConquista[]): Conquistas {
     emblemas,
     emblemasObtidos: 0,
     totalDeEmblemas: emblemas.length,
-    notificacoesNaoLidas: [],
   };
 }
 

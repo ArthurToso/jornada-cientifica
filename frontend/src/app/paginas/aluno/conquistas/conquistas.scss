@@ -1,48 +1,5 @@
 /* Tela de conquistas (design.md secao 8, "Gamificacao"), medidas do canvas. */
 
-.jc-aviso-nivel {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: var(--jc-esp-4);
-  padding: 14px 18px;
-  border-radius: var(--jc-raio-md);
-  background: linear-gradient(90deg, var(--jc-especial-anel), var(--jc-especial-borda));
-  box-shadow: var(--jc-especial-brilho);
-  color: var(--jc-texto-sobre-cor);
-}
-
-.jc-aviso-nivel__icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-recompensa);
-  color: var(--jc-recompensa-texto);
-}
-
-.jc-aviso-nivel__texto {
-  flex: 1;
-  margin: 0;
-  font-size: var(--jc-texto-base);
-}
-
-.jc-aviso-nivel__fechar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 10px;
-  background-color: var(--jc-sobre-cor-translucido);
-  color: var(--jc-texto-sobre-cor);
-  cursor: pointer;
-}
-
 /* --- nivel atual --- */
 
 .jc-nivel {

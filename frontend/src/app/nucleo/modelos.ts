@@ -284,15 +284,6 @@ export interface EmblemaConquista {
   conquistadoEm: string | null;
 }
 
-/** gamificacao/api/NotificacaoDeNivelDTO — RF36 */
-export interface NotificacaoDeNivel {
-  id: string;
-  nivelNumero: number;
-  nivelNome: string;
-  lida: boolean;
-  criadaEm: string;
-}
-
 /** gamificacao/api/ConquistasDTO — RF07 */
 export interface Conquistas {
   jornadaId: string;
@@ -303,7 +294,6 @@ export interface Conquistas {
   emblemas: EmblemaConquista[];
   emblemasObtidos: number;
   totalDeEmblemas: number;
-  notificacoesNaoLidas: NotificacaoDeNivel[];
 }
 
 /** turma/api/TurmaDTO — a turma na lista do professor. RF03 */
@@ -370,12 +360,13 @@ export interface Matricula {
   matriculadoEm: string;
 }
 
-/** notificacao/dominio/TipoNotificacao — espelha o CHECK de ntf_notificacao.tipo (V22). */
+/** notificacao/dominio/TipoNotificacao — espelha o CHECK de ntf_notificacao.tipo (V23). */
 export type TipoNotificacao =
   | 'AVALIACAO_APROVADA'
   | 'AVALIACAO_REVISAO'
   | 'ENTREGA_RECEBIDA'
-  | 'MATRICULA_REALIZADA';
+  | 'MATRICULA_REALIZADA'
+  | 'NIVEL_ALCANCADO';
 
 /** notificacao/api/NotificacaoDTO — RF79. link e a rota do frontend para onde o clique leva. */
 export interface Notificacao {

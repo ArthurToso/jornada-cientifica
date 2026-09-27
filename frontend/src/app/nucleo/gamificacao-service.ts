@@ -59,11 +59,4 @@ export class GamificacaoService {
       .get<Conquistas>(`${API_BASE}/gamificacao/conquistas`)
       .pipe(tap((conquistas) => this.conquistasAtuais.set(conquistas)));
   }
-
-  marcarNotificacaoComoLida(notificacaoId: string): Observable<void> {
-    return this.http.post<void>(
-      `${API_BASE}/gamificacao/notificacoes/${notificacaoId}/lida`,
-      null,
-    );
-  }
 }

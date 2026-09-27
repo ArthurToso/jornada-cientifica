@@ -149,7 +149,6 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-recompensa-ponto` | `0 0 10px rgba(250,204,21,0.8)` | Ponto de "aguardando" da missão |
 | `--jc-recompensa-brilho` | `0 0 12px rgba(250,204,21,0.5)` | Brilho da barra de nível |
 | `--jc-especial-sombra` | `rgba(124,58,237,0.5)` | `drop-shadow` da medalha conquistada |
-| `--jc-sobre-cor-translucido` | `rgba(255,255,255,0.12)` | Botão discreto sobre cor forte (dispensar o banner) |
 | `--jc-especial-anel` / `--jc-especial-texto-suave` | `#4C1D95` / `#DDD6FE` | Aro e texto de apoio no card roxo profundo |
 | `--jc-atual-anel` | `0 0 0 4px rgba(94,234,212,0.35), 0 0 18px rgba(94,234,212,0.45)` | Anel do passo atual (stepper) e da fase atual no mapa |
 
@@ -201,7 +200,7 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 | **Sucesso / aprovado** | Verde | Selo "Aprovado", fase concluída, arquivo enviado | Em botão |
 | **Alerta / revisão** | Âmbar, **sempre com ícone e borda tracejada** | "Revisão necessária", espera longa na fila, aviso de que salvar substitui | Sem ícone (precisa se distinguir do laranja da ação) |
 | **Recompensa** | Amarelo `--jc-recompensa` | XP, barra de nível | Em texto corrido |
-| **Especial** | Roxo `--jc-especial` | Emblemas, Fase 5 (Boss Fight), aviso de subida de nível | Em estado de etapa |
+| **Especial** | Roxo `--jc-especial` | Emblemas, Fase 5 (Boss Fight) | Em estado de etapa |
 | **Erro / destrutivo** | Vermelho | Mensagem de erro, "Excluir", "Desmatricular" | Em qualquer outra coisa |
 | **Informação** | Azul claro `--jc-info-*` | Aviso de versão, "Em análise", sessão expirada | Para ação |
 
@@ -370,14 +369,16 @@ botão do formato já aplicado fica em `--jc-primaria`.
   roxo profundo com a coroa e "Liberada após a Fase N−1"). Um fio vertical liga os
   círculos. As etapas vêm do `FaseNaTrilhaDTO.etapas` (nome e estado), vazias em fase
   bloqueada.
-- **Conquistas:** banner de subida de nível em gradiente roxo (ícone de festa num círculo
-  amarelo, botão de dispensar translúcido); card de nível com o nome em 32 px, barra
+- **Conquistas:** card de nível com o nome em 32 px, barra
   amarela de 12 px com brilho e a **escada** (um degrau por nível de `gam_nivel`, vindo em
   `ConquistasDTO.niveis`: passados em `--jc-sucesso-*`, o atual em `--jc-primaria`, os
   próximos em `--jc-chip`); grade de emblemas em ordem de fase, uma coluna por emblema
   (até 5 por linha), cada um com a medalha da fase em 110 px — conquistado com borda e
   brilho roxos e selo "Conquistado", bloqueado tracejado com a medalha em
-  `grayscale(1)`. Emojis de `gam_emblema.icone` não aparecem na interface.
+  `grayscale(1)`. Emojis de `gam_emblema.icone` não aparecem na interface. O aviso de
+  subida de nível não fica mais aqui: desde a JC0086 ele vai para o sino, como as outras
+  notificações, e o banner roxo saiu (com o token `--jc-sobre-cor-translucido`, que só
+  ele usava).
 - **Fase concluída (resultado):** medalha grande com brilho amarelo, "Fase concluída!",
   emblema conquistado e fase liberada.
 
