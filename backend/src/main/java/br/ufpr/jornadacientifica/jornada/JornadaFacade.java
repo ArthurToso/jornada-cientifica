@@ -40,6 +40,11 @@ public class JornadaFacade {
         return jornadaService.obterOuIniciarJornada(alunoId);
     }
 
+    /** A jornada pelo id, com o alunoId dono dela; vazio se o id nao existe. */
+    public Optional<JornadaDTO> obterJornadaPorId(UUID jornadaId) {
+        return jornadaService.obterJornadaPorId(jornadaId);
+    }
+
     public Optional<EtapaDTO> obterEtapa(UUID etapaId) {
         return etapaService.obterEtapa(etapaId);
     }

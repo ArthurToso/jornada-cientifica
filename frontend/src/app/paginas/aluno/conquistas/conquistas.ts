@@ -11,7 +11,8 @@ export type SituacaoDoNivel = 'passado' | 'atual' | 'futuro';
 
 /**
  * Tela de conquistas: XP, nivel com barra de progresso, e os emblemas obtidos e
- * bloqueados. RF06, RF07, RF35, RF36.
+ * bloqueados. RF06, RF07, RF35. O aviso de subida de nivel (RF36) saiu daqui e foi
+ * para o sino (JC0086).
  *
  * Os emblemas bloqueados aparecem de proposito, esmaecidos e com a descricao visivel:
  * e o que diz ao aluno o que ainda da para conquistar. Esconde-los transformaria a
@@ -63,29 +64,6 @@ export class Conquistas implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-  }
-
-  /**
-   * Some com o aviso na hora, sem esperar o servidor: se o POST falhar, a notificacao
-   * volta a aparecer no proximo carregamento da tela. E o comportamento certo para um
-   * aviso — insistir num erro de rede aqui atrapalharia mais que ajudaria.
-   */
-  dispensarNotificacao(notificacaoId: string): void {
-    const atual = this.conquistas();
-    if (atual === null) {
-      return;
-    }
-    this.conquistas.set({
-      ...atual,
-      notificacoesNaoLidas: atual.notificacoesNaoLidas.filter(
-        (notificacao) => notificacao.id !== notificacaoId,
-      ),
-    });
-    this.gamificacao.marcarNotificacaoComoLida(notificacaoId).subscribe({
-      error: () => {
-        // Silencioso de proposito: ver o comentario acima.
-      },
-    });
   }
 
   private carregar(): void {

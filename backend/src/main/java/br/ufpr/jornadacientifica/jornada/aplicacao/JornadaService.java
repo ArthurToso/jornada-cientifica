@@ -7,6 +7,7 @@ import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -48,5 +49,16 @@ public class JornadaService {
         Jornada jornada = jornadaRepository.findByAlunoId(alunoId)
                 .orElseGet(() -> jornadaRepository.save(new Jornada(alunoId)));
         return JornadaDTO.de(jornada);
+    }
+
+    /**
+     * A jornada pelo proprio id, sem a checagem de turma de obterOuIniciarJornada: e
+     * uma consulta de quem e o dono, nao uma porta de entrada do aluno. Existe para a
+     * gamificacao, que so conhece o jornadaId, descobrir a quem avisar da subida de
+     * nivel (JC0086).
+     */
+    @Transactional(readOnly = true)
+    public Optional<JornadaDTO> obterJornadaPorId(UUID jornadaId) {
+        return jornadaRepository.findById(jornadaId).map(JornadaDTO::de);
     }
 }

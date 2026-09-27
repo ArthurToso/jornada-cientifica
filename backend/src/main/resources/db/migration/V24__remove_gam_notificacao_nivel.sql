@@ -1,0 +1,12 @@
+-- O aviso de subida de nivel saiu da gamificacao e foi para a central de notificacoes
+-- (JC0086, ADR-010 secao 6). A tabela criada na V11 deixa de ter dono no codigo.
+--
+-- As linhas antigas NAO sao migradas para ntf_notificacao, de proposito: aviso nao e
+-- historico academico (a regra 2 do CLAUDE.md trata de submissoes e feedbacks), e o
+-- banco de demonstracao e descartavel — o mesmo precedente do ADR-006 secao 7. Um
+-- aluno que ja subiu de nivel antes desta migration simplesmente nao ve esse aviso
+-- antigo no sino.
+--
+-- Separada da V23 porque cada migration mexe nas tabelas de um modulo so: a V23 e do
+-- notificacao, esta e da gamificacao.
+DROP TABLE gam_notificacao_nivel;

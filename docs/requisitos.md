@@ -41,7 +41,7 @@ código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
 | RF27 | Abre uma submissão específica com todo o histórico do aluno naquela etapa, para o professor avaliar a evolução, e registra o parecer | `submissao` | `GET /api/avaliacao/submissoes/{submissaoId}`<br>`POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
 | RF28 | O parecer aprova ou pede revisão e move o estado da etapa de acordo | `submissao` | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
 | RF35 | Emblemas: catálogo e concessão, apresentados na tela de conquistas | `gamificacao` | `GET /api/gamificacao/conquistas` |
-| RF36 | Aviso de subida de nível: os avisos ainda não lidos vêm junto das conquistas, e há como marcá-los como vistos | `gamificacao` | `GET /api/gamificacao/conquistas`<br>`POST /api/gamificacao/notificacoes/{notificacaoId}/lida` |
+| RF36 | Aviso de subida de nível. Desde a JC0086, no sino: a `gamificacao` publica `SubidaDeNivelEvent` e o `notificacao` grava o aviso `NIVEL_ALCANCADO` | `gamificacao` → `notificacao` | rotas da central (RF79) |
 
 ### 1.2 Requisitos citados fora do Javadoc de controller
 

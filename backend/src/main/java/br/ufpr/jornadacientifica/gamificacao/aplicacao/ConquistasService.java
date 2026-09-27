@@ -1,21 +1,17 @@
 package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
-import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.gamificacao.api.ConquistasDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.EmblemaDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.NivelDTO;
-import br.ufpr.jornadacientifica.gamificacao.api.NotificacaoDeNivelDTO;
 import br.ufpr.jornadacientifica.gamificacao.api.ProgressoDeNivelDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Emblema;
 import br.ufpr.jornadacientifica.gamificacao.dominio.EmblemaConquistado;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Nivel;
-import br.ufpr.jornadacientifica.gamificacao.dominio.NotificacaoDeNivel;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Pontuacao;
 import br.ufpr.jornadacientifica.gamificacao.dominio.TabelaDeNiveis;
 import br.ufpr.jornadacientifica.gamificacao.infra.EmblemaConquistadoRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.EmblemaRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.NivelRepository;
-import br.ufpr.jornadacientifica.gamificacao.infra.NotificacaoDeNivelRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.PontuacaoRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
@@ -45,7 +41,6 @@ public class ConquistasService {
     private final NivelRepository nivelRepository;
     private final EmblemaRepository emblemaRepository;
     private final EmblemaConquistadoRepository emblemaConquistadoRepository;
-    private final NotificacaoDeNivelRepository notificacaoDeNivelRepository;
     private final JornadaFacade jornadaFacade;
 
     public ConquistasService(
@@ -53,19 +48,17 @@ public class ConquistasService {
             NivelRepository nivelRepository,
             EmblemaRepository emblemaRepository,
             EmblemaConquistadoRepository emblemaConquistadoRepository,
-            NotificacaoDeNivelRepository notificacaoDeNivelRepository,
             JornadaFacade jornadaFacade) {
         this.pontuacaoRepository = pontuacaoRepository;
         this.nivelRepository = nivelRepository;
         this.emblemaRepository = emblemaRepository;
         this.emblemaConquistadoRepository = emblemaConquistadoRepository;
-        this.notificacaoDeNivelRepository = notificacaoDeNivelRepository;
         this.jornadaFacade = jornadaFacade;
     }
 
     /**
-     * XP, nivel, barra de progresso, emblemas obtidos e bloqueados, e os avisos de
-     * subida de nivel ainda nao lidos.
+     * XP, nivel, barra de progresso e emblemas obtidos e bloqueados. O aviso de subida
+     * de nivel saiu daqui: desde a JC0086 ele vai para o sino (modulo notificacao).
      */
     @Transactional
     public ConquistasDTO obterConquistas(UUID alunoId) {
@@ -83,8 +76,7 @@ public class ConquistasService {
                 montarEscada(niveis),
                 emblemas,
                 contarObtidos(emblemas),
-                emblemas.size(),
-                listarNotificacoesNaoLidas(jornada.id()));
+                emblemas.size());
     }
 
     /** A escada de niveis como a tela desenha: numero, nome e limiar de cada degrau. */
@@ -94,25 +86,6 @@ public class ConquistasService {
             escada.add(new NivelDTO(nivel.getNumero(), nivel.getNome(), nivel.getXpMinimo()));
         }
         return escada;
-    }
-
-    /** Marca um aviso de subida de nivel como visto. RF36. */
-    @Transactional
-    public void marcarNotificacaoComoLida(UUID alunoId, UUID notificacaoId) {
-        JornadaDTO jornada = jornadaFacade.obterOuIniciarJornada(alunoId);
-
-        NotificacaoDeNivel notificacao = notificacaoDeNivelRepository
-                .findById(notificacaoId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Notificacao nao encontrada."));
-
-        // Um aluno so marca notificacao da propria jornada. O id vem da URL, entao
-        // sem esta checagem daria para marcar a notificacao de qualquer outro aluno.
-        if (!notificacao.getJornadaId().equals(jornada.id())) {
-            throw new RecursoNaoEncontradoException("Notificacao nao encontrada.");
-        }
-
-        notificacao.marcarComoLida();
-        notificacaoDeNivelRepository.save(notificacao);
     }
 
     /**
@@ -202,16 +175,5 @@ public class ConquistasService {
             }
         }
         return obtidos;
-    }
-
-    private List<NotificacaoDeNivelDTO> listarNotificacoesNaoLidas(UUID jornadaId) {
-        List<NotificacaoDeNivelDTO> naoLidas = new ArrayList<>();
-        for (NotificacaoDeNivel notificacao :
-                notificacaoDeNivelRepository.findByJornadaIdOrderByCriadaEmDesc(jornadaId)) {
-            if (!notificacao.isLida()) {
-                naoLidas.add(NotificacaoDeNivelDTO.de(notificacao));
-            }
-        }
-        return naoLidas;
     }
 }

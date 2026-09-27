@@ -145,12 +145,12 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 - `Pontuacao` materializa total e nível (lock otimista).
 - `TabelaDeNiveis` — cinco níveis configuráveis em banco (Iniciante → Cientista).
 - `Emblema` / `EmblemaConquistado` — cinco emblemas, um por fase concluída.
-- `NotificacaoDeNivel` — aviso de subida de nível, marcável como lido.
+- Subida de nível publica `SubidaDeNivelEvent`; o aviso vai para o sino, no módulo
+  `notificacao` (JC0086). A antiga `gam_notificacao_nivel` foi removida na V24.
 
 | Método | Rota | Papel | RF |
 |---|---|---|---|
-| GET | `/api/gamificacao/conquistas` | ALUNO | RF06, RF07, RF35, RF36 |
-| POST | `/api/gamificacao/notificacoes/{id}/lida` | ALUNO | RF36 |
+| GET | `/api/gamificacao/conquistas` | ALUNO | RF06, RF07, RF35 |
 
 ### 2.6 `turma` — vínculo professor-aluno
 
