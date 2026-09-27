@@ -297,6 +297,11 @@ Toda submissão, em qualquer versão, notifica o professor da turma ativa do alu
 
 Matrícula e rematrícula notificam o aluno de que a jornada está liberada.
 
+- Módulos: `turma` publica `MatriculaRealizadaEvent`; `notificacao` grava o aviso
+  `MATRICULA_REALIZADA` ("Sua matrícula na turma {código} está ativa. Sua jornada já está
+  liberada."), com link para `/aluno/dashboard`. A origem é o `eventoId`, para a
+  rematrícula gerar aviso novo (ADR-010 §7).
+
 ### RF82 — Aviso ao aluno quando ganha um benefício
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0085
 

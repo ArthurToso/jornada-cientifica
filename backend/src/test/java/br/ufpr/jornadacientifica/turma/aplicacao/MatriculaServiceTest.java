@@ -6,6 +6,7 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.turma.api.AlunoSemTurmaDTO;
 import br.ufpr.jornadacientifica.turma.api.MatriculaDTO;
+import br.ufpr.jornadacientifica.turma.api.evento.MatriculaRealizadaEvent;
 import br.ufpr.jornadacientifica.turma.dominio.EstadoMatricula;
 import br.ufpr.jornadacientifica.turma.dominio.Matricula;
 import br.ufpr.jornadacientifica.turma.dominio.Turma;
@@ -13,6 +14,8 @@ import br.ufpr.jornadacientifica.turma.infra.MatriculaRepository;
 import br.ufpr.jornadacientifica.turma.infra.TurmaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
@@ -24,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,11 +37,12 @@ class MatriculaServiceTest {
     private final MatriculaRepository matriculaRepository = mock(MatriculaRepository.class);
     private final TurmaRepository turmaRepository = mock(TurmaRepository.class);
     private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final TurmaService turmaService =
             new TurmaService(turmaRepository, matriculaRepository, identidadeFacade);
     private final MatriculaService matriculaService =
-            new MatriculaService(matriculaRepository, turmaRepository, turmaService, identidadeFacade);
+            new MatriculaService(matriculaRepository, turmaRepository, turmaService, identidadeFacade, eventPublisher);
 
     private final UUID professorId = UUID.randomUUID();
     private final UUID outroProfessorId = UUID.randomUUID();
@@ -111,6 +116,50 @@ class MatriculaServiceTest {
         assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, alunoId))
                 .isInstanceOf(ConflitoDeEstadoException.class)
                 .hasMessageContaining("outra turma");
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    // --- aviso de matricula (RF81) -----------------------------------------
+
+    @Test
+    void matricularPublicaOEventoComATurmaEOAluno() {
+        when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
+                .thenReturn(Optional.empty());
+        when(matriculaRepository.findByTurmaIdAndAlunoId(turma.getId(), alunoId)).thenReturn(Optional.empty());
+
+        MatriculaDTO matricula = matriculaService.matricular(turma.getId(), professorId, alunoId);
+
+        ArgumentCaptor<MatriculaRealizadaEvent> captor = ArgumentCaptor.forClass(MatriculaRealizadaEvent.class);
+        verify(eventPublisher).publishEvent(captor.capture());
+        MatriculaRealizadaEvent evento = captor.getValue();
+        assertThat(evento.alunoId()).isEqualTo(alunoId);
+        assertThat(evento.matriculaId()).isEqualTo(matricula.id());
+        assertThat(evento.turmaCodigo()).isEqualTo("TADS-MC-2026-1");
+        assertThat(evento.eventoId()).isNotNull();
+    }
+
+    /**
+     * Rematricular na mesma turma reaproveita a linha, entao o matriculaId se repete.
+     * O eventoId nao: e ele que faz a rematricula gerar um aviso novo.
+     */
+    @Test
+    void rematricularPublicaOutroEventoParaAMesmaMatricula() {
+        Matricula antiga = new Matricula(turma.getId(), alunoId);
+        antiga.desativar();
+        when(matriculaRepository.findByAlunoIdAndEstado(alunoId, EstadoMatricula.ATIVA))
+                .thenReturn(Optional.empty());
+        when(matriculaRepository.findByTurmaIdAndAlunoId(turma.getId(), alunoId)).thenReturn(Optional.of(antiga));
+
+        matriculaService.matricular(turma.getId(), professorId, alunoId);
+        antiga.desativar();
+        matriculaService.matricular(turma.getId(), professorId, alunoId);
+
+        ArgumentCaptor<MatriculaRealizadaEvent> captor = ArgumentCaptor.forClass(MatriculaRealizadaEvent.class);
+        verify(eventPublisher, times(2)).publishEvent(captor.capture());
+        MatriculaRealizadaEvent primeiro = captor.getAllValues().get(0);
+        MatriculaRealizadaEvent segundo = captor.getAllValues().get(1);
+        assertThat(segundo.matriculaId()).isEqualTo(primeiro.matriculaId());
+        assertThat(segundo.eventoId()).isNotEqualTo(primeiro.eventoId());
     }
 
     // --- alunos sem turma (RF75) -------------------------------------------
@@ -170,6 +219,7 @@ class MatriculaServiceTest {
         assertThatThrownBy(() -> matriculaService.matricular(turma.getId(), professorId, alunoId))
                 .isInstanceOf(ConflitoDeEstadoException.class)
                 .hasMessageContaining("TADS-OUTRA-2026-1");
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 
     /**

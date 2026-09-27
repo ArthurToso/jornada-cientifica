@@ -93,3 +93,12 @@ paginação. A JC0086 migra o aviso de subida de nível para a central.
   no ADR-006 §2) e o nome do aluno. O ouvinte continua sem importar Facade: quem resolve
   é quem publica, como no `SubmissaoAvaliadaEvent`. Professor nulo (aluno sem turma)
   não gera aviso.
+- **Matrícula realizada (JC0084, V22).** A `turma` publica `MatriculaRealizadaEvent` (em
+  `turma/api/evento/`) a cada matrícula que fica ATIVA, nova ou reativada. Publicar não
+  importa ninguém, então a `turma` continua dependendo só de `identidade` (ADR-006). A
+  **origem do aviso é um `eventoId` gerado a cada matrícula**, e não o id da matrícula:
+  rematricular na mesma turma reaproveita a linha de `trm_matricula`, e com o id dela a
+  `UNIQUE (destinatario_id, tipo, origem_id)` barraria o aviso da rematrícula. O mesmo
+  evento reentregue tem o mesmo `eventoId` e continua sem duplicar. Alternativa
+  descartada: um contador de ativações em `trm_matricula`, que mexeria no esquema da
+  `turma` só para servir a central.

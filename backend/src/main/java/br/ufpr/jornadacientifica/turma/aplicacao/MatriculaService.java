@@ -6,11 +6,13 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.turma.api.AlunoSemTurmaDTO;
 import br.ufpr.jornadacientifica.turma.api.MatriculaDTO;
+import br.ufpr.jornadacientifica.turma.api.evento.MatriculaRealizadaEvent;
 import br.ufpr.jornadacientifica.turma.dominio.EstadoMatricula;
 import br.ufpr.jornadacientifica.turma.dominio.Matricula;
 import br.ufpr.jornadacientifica.turma.dominio.Turma;
 import br.ufpr.jornadacientifica.turma.infra.MatriculaRepository;
 import br.ufpr.jornadacientifica.turma.infra.TurmaRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,25 +38,33 @@ public class MatriculaService {
     private final TurmaRepository turmaRepository;
     private final TurmaService turmaService;
     private final IdentidadeFacade identidadeFacade;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MatriculaService(
             MatriculaRepository matriculaRepository,
             TurmaRepository turmaRepository,
             TurmaService turmaService,
-            IdentidadeFacade identidadeFacade) {
+            IdentidadeFacade identidadeFacade,
+            ApplicationEventPublisher eventPublisher) {
         this.matriculaRepository = matriculaRepository;
         this.turmaRepository = turmaRepository;
         this.turmaService = turmaService;
         this.identidadeFacade = identidadeFacade;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
-     * Matricula um aluno escolhido na lista de alunos sem turma. RF03, RF75.
+     * Matricula um aluno escolhido na lista de alunos sem turma. RF03, RF75, RF81.
      *
      * Se o aluno ja esteve nesta turma e saiu, a linha antiga e REATIVADA em vez de
      * uma nova ser criada. Duas linhas do mesmo par (turma, aluno) tornariam o
      * historico ambiguo, e a linha de antes ja guarda a data em que ele entrou pela
      * primeira vez.
+     *
+     * O MatriculaRealizadaEvent sai nos dois caminhos, depois de gravar. Publicar aqui
+     * nao entrega nada ainda: quem escuta usa @TransactionalEventListener e so roda
+     * depois do commit desta transacao. Se a gravacao virar 409, nao ha commit, e o
+     * aluno nao e avisado.
      */
     @Transactional
     public MatriculaDTO matricular(UUID turmaId, UUID professorId, UUID alunoId) {
@@ -73,6 +83,8 @@ public class MatriculaService {
         }
 
         gravarRecusandoSegundaMatriculaAtiva(matricula);
+        eventPublisher.publishEvent(new MatriculaRealizadaEvent(
+                UUID.randomUUID(), matricula.getId(), aluno.id(), turma.getCodigo(), turma.getNome()));
         return montar(matricula, aluno);
     }
 
