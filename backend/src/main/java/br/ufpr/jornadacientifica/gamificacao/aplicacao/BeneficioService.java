@@ -2,9 +2,11 @@ package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.gamificacao.api.BeneficioDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
+import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import org.springframework.security.access.AccessDeniedException;
@@ -33,12 +35,17 @@ public class BeneficioService {
             Set.of("application/pdf", "image/png", "image/jpeg");
 
     private final BeneficioRepository beneficioRepository;
+    private final BeneficioConcedidoRepository concedidoRepository;
     private final JornadaFacade jornadaFacade;
     private final ArquivoFacade arquivoFacade;
 
     public BeneficioService(
-            BeneficioRepository beneficioRepository, JornadaFacade jornadaFacade, ArquivoFacade arquivoFacade) {
+            BeneficioRepository beneficioRepository,
+            BeneficioConcedidoRepository concedidoRepository,
+            JornadaFacade jornadaFacade,
+            ArquivoFacade arquivoFacade) {
         this.beneficioRepository = beneficioRepository;
+        this.concedidoRepository = concedidoRepository;
         this.jornadaFacade = jornadaFacade;
         this.arquivoFacade = arquivoFacade;
     }
@@ -62,8 +69,8 @@ public class BeneficioService {
     }
 
     /**
-     * Nesta versao, editar e sempre permitido: nada foi concedido ainda. A JC0081
-     * acrescenta o 409 para beneficio ja concedido (ADR-009 secao 5).
+     * Beneficio ja concedido a alguem nao se edita: o aluno precisa continuar vendo
+     * exatamente o que ganhou (ADR-009 secao 5). Desativar continua permitido.
      *
      * Nao ha save(): o beneficio foi carregado nesta transacao, e o JPA grava a mudanca
      * no commit (dirty checking).
@@ -71,6 +78,7 @@ public class BeneficioService {
     @Transactional
     public BeneficioDTO editar(UUID beneficioId, UUID professorId, UUID faseId, String titulo, String descricao) {
         Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        exigirQueNaoTenhaSidoConcedido(beneficio);
         exigirFase(faseId);
         beneficio.editar(faseId, titulo, descricao);
         return montar(beneficio);
@@ -90,10 +98,11 @@ public class BeneficioService {
         return montar(beneficio);
     }
 
-    /** Apaga o beneficio e o anexo dele. A JC0081 recusa isso para beneficio concedido. */
+    /** Apaga o beneficio e o anexo dele. Recusado se ja foi concedido a alguem. */
     @Transactional
     public void excluir(UUID beneficioId, UUID professorId) {
         Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        exigirQueNaoTenhaSidoConcedido(beneficio);
         UUID anexoId = beneficio.getAnexoId();
         beneficioRepository.delete(beneficio);
         if (anexoId != null) {
@@ -108,6 +117,7 @@ public class BeneficioService {
     @Transactional
     public BeneficioDTO anexar(UUID beneficioId, UUID professorId, MultipartFile anexo) {
         Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        exigirQueNaoTenhaSidoConcedido(beneficio);
         exigirTipoAceito(anexo);
 
         ArquivoDTO guardado = arquivoFacade.armazenarAnexoDeBeneficio(anexo, professorId);
@@ -121,6 +131,7 @@ public class BeneficioService {
     @Transactional
     public BeneficioDTO removerAnexo(UUID beneficioId, UUID professorId) {
         Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        exigirQueNaoTenhaSidoConcedido(beneficio);
         UUID anterior = beneficio.removerAnexo();
         if (anterior != null) {
             arquivoFacade.remover(anterior);
@@ -139,6 +150,18 @@ public class BeneficioService {
             throw new AccessDeniedException("Este beneficio e de outro professor.");
         }
         return beneficio;
+    }
+
+    /**
+     * Editar, trocar o anexo ou apagar mudaria o que um aluno ja recebeu. 409, e a
+     * mensagem aponta a saida que continua permitida.
+     */
+    private void exigirQueNaoTenhaSidoConcedido(Beneficio beneficio) {
+        if (concedidoRepository.countByBeneficioId(beneficio.getId()) > 0) {
+            throw new ConflitoDeEstadoException(
+                    "Este beneficio ja foi concedido a alunos e nao pode mais ser alterado nem excluido. "
+                            + "Desative-o para parar as concessoes novas.");
+        }
     }
 
     /** A fase mora em jornada: quem confere que ela existe e a JornadaFacade. */
@@ -173,6 +196,7 @@ public class BeneficioService {
                 beneficio.getDescricao(),
                 anexo,
                 beneficio.isAtivo(),
-                beneficio.getCriadoEm());
+                beneficio.getCriadoEm(),
+                concedidoRepository.countByBeneficioId(beneficio.getId()));
     }
 }

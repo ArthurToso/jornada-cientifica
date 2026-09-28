@@ -9,4 +9,7 @@ import java.util.UUID;
 public interface BeneficioRepository extends JpaRepository<Beneficio, UUID> {
 
     List<Beneficio> findByProfessorIdOrderByCriadoEmAsc(UUID professorId);
+
+    /** Os que valem para as concessoes novas: do professor, da fase, ativos (JC0081). */
+    List<Beneficio> findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(UUID professorId, UUID faseId);
 }
