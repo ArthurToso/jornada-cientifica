@@ -5,7 +5,11 @@ import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.mock.web.MockMultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +18,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 /**
  * A autorizacao de download depois que o modulo `turma` existe.
@@ -23,6 +28,9 @@ import static org.mockito.Mockito.when;
  * E o fechamento da simplificacao registrada no ADR-003, 3.b.
  */
 class ArquivoServiceTest {
+
+    @TempDir
+    private Path diretorioTemporario;
 
     private final ArquivoRepository arquivoRepository = mock(ArquivoRepository.class);
     private final TurmaFacade turmaFacade = mock(TurmaFacade.class);
@@ -83,5 +91,21 @@ class ArquivoServiceTest {
         when(arquivoRepository.findById(inexistente)).thenReturn(Optional.empty());
 
         assertThat(arquivoService.podeSerBaixadoPor(inexistente, professor, true)).isFalse();
+    }
+
+    @Test
+    void falhaAoSalvarMetadadoRemoveArquivoFisico() throws Exception {
+        ArquivoService service = new ArquivoService(arquivoRepository, turmaFacade, diretorioTemporario.toString());
+        MockMultipartFile enviado = new MockMultipartFile(
+                "arquivo", "guia.pdf", "application/pdf", new byte[] {1, 2, 3});
+        when(arquivoRepository.save(any(Arquivo.class))).thenThrow(new IllegalStateException("falha"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.armazenar(
+                        enviado, professor, OrigemArquivo.MATERIAL_BIBLIOTECA))
+                .isInstanceOf(IllegalStateException.class);
+
+        try (java.util.stream.Stream<Path> arquivos = Files.list(diretorioTemporario)) {
+            assertThat(arquivos.toList()).isEmpty();
+        }
     }
 }

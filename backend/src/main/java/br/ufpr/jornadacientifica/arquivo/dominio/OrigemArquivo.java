@@ -29,5 +29,8 @@ public enum OrigemArquivo {
      * pode excluir. Restringir a quem ganhou o beneficio exigiria consultar a
      * gamificacao, que ja depende deste modulo — seria um ciclo.
      */
-    ANEXO_BENEFICIO
+    ANEXO_BENEFICIO,
+
+    /** Material publicado pelo professor na Biblioteca. */
+    MATERIAL_BIBLIOTECA
 }

@@ -41,11 +41,16 @@ public class ArquivoFacade {
         return arquivoService.armazenar(arquivo, enviadoPor, OrigemArquivo.ANEXO_BENEFICIO);
     }
 
+    /** Armazena material da Biblioteca sem expor o enum de origem a outro modulo. */
+    public ArquivoDTO armazenarMaterialDaBiblioteca(MultipartFile arquivo, UUID enviadoPor) {
+        return arquivoService.armazenar(arquivo, enviadoPor, OrigemArquivo.MATERIAL_BIBLIOTECA);
+    }
+
     public Optional<ArquivoDTO> obterMetadado(UUID arquivoId) {
         return arquivoService.obterMetadado(arquivoId);
     }
 
-    /** Apaga metadado e conteudo. So anexo de orientacao — ver ArquivoService.remover. */
+    /** Apaga metadado e conteudo de material removivel publicado por professor. */
     public void remover(UUID arquivoId) {
         arquivoService.remover(arquivoId);
     }

@@ -1,0 +1,95 @@
+package br.ufpr.jornadacientifica.biblioteca.api;
+
+import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.biblioteca.aplicacao.MaterialService;
+import br.ufpr.jornadacientifica.identidade.dominio.Papel;
+import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
+import br.ufpr.jornadacientifica.identidade.infra.seguranca.JwtService;
+import br.ufpr.jornadacientifica.identidade.infra.seguranca.SecurityConfig;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(BibliotecaController.class)
+@Import({SecurityConfig.class, JwtService.class})
+@TestPropertySource(properties = {
+        "jornada.jwt.segredo=chave-de-teste-bem-longa-para-hmac-sha256-funcionar-direito",
+        "jornada.jwt.expiracao-minutos=60"
+})
+class BibliotecaControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @MockitoBean
+    private MaterialService materialService;
+
+    private final Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+
+    @Test
+    void alunoNaoPublicaMaterial() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+
+        mockMvc.perform(multipart("/api/biblioteca/materiais")
+                        .file("arquivo", new byte[] {1})
+                        .param("titulo", "Guia")
+                        .param("descricao", "Leitura")
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void professorPublicaComOIdDoToken() throws Exception {
+        UUID faseId = UUID.randomUUID();
+        UUID materialId = UUID.randomUUID();
+        UUID arquivoId = UUID.randomUUID();
+        MaterialDTO material = new MaterialDTO(
+                materialId, "Guia", "Leitura", faseId, "Metodologia", true, Instant.now(),
+                new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 1L, professor.getId()));
+        given(materialService.publicar(
+                eq(professor.getId()), org.mockito.ArgumentMatchers.any(), eq("Guia"), eq("Leitura"),
+                eq(faseId), eq("Metodologia"))).willReturn(material);
+
+        mockMvc.perform(multipart("/api/biblioteca/materiais")
+                        .file("arquivo", "conteudo".getBytes())
+                        .param("titulo", "Guia")
+                        .param("descricao", "Leitura")
+                        .param("faseId", faseId.toString())
+                        .param("categoria", "Metodologia")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.titulo").value("Guia"))
+                .andExpect(jsonPath("$.arquivo.id").value(arquivoId.toString()));
+    }
+
+    @Test
+    void listaOpcoesParaProfessor() throws Exception {
+        given(materialService.listarOpcoes()).willReturn(new OpcoesBibliotecaDTO(java.util.List.of(), java.util.List.of("Metodologia")));
+
+        mockMvc.perform(get("/api/biblioteca/opcoes").header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categorias[0]").value("Metodologia"));
+    }
+
+    private String token(Usuario usuario) {
+        return "Bearer " + jwtService.gerarToken(usuario);
+    }
+}

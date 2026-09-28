@@ -65,6 +65,10 @@ public class JornadaFacade {
         return catalogoDeFasesService.obterResumo(faseId);
     }
 
+    public List<FaseResumoDTO> listarResumosDasFases() {
+        return catalogoDeFasesService.listarResumos();
+    }
+
     public Optional<EtapaDTO> obterEtapa(UUID etapaId) {
         return etapaService.obterEtapa(etapaId);
     }
