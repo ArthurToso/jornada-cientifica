@@ -58,30 +58,7 @@
       />
     }
 
-    @if (temDicas()) {
-      <div class="jc-dicas">
-        <!-- type="button" e obrigatorio: sem ele o botao dentro do cartao viraria um
-             submit e abrir as dicas enviaria a producao. -->
-        <button
-          class="jc-dicas__gatilho"
-          type="button"
-          [attr.aria-expanded]="dicasAbertas()"
-          aria-controls="jc-dicas-texto"
-          (click)="alternarDicas()"
-        >
-          <jc-icone nome="lampada" [tamanho]="18" />
-          Dicas para esta produção
-          @if (dicasAbertas()) {
-          <jc-icone class="jc-dicas__seta" nome="chevron-cima" [tamanho]="18" />
-        } @else {
-          <jc-icone class="jc-dicas__seta" nome="chevron-baixo" [tamanho]="18" />
-        }
-        </button>
-        @if (dicasAbertas()) {
-          <p class="jc-dicas__texto" id="jc-dicas-texto">{{ etapaCarregada.dicas }}</p>
-        }
-      </div>
-    }
+    <jc-dicas-etapa [dicas]="etapaCarregada.dicas" />
 
     @if (erro() !== null) {
       <jc-aviso tipo="erro" class="jc-tarefa__erro">{{ erro() }}</jc-aviso>

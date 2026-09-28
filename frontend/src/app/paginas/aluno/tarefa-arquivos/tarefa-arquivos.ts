@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { Botao } from '../../../compartilhado/botao/botao';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
+import { DicasEtapa } from '../../../compartilhado/dicas-etapa/dicas-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
@@ -22,17 +23,19 @@ import { AuthService } from '../../../nucleo/auth/auth-service';
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
 
 /** Um PDF na tela: ou subindo, ou ja no servidor com id, ou com erro. */
-interface ArquivoNaTela {
+export interface ArquivoNaTela {
   nome: string;
   tamanhoBytes: number;
   percentual: number;
   /** Preenchido quando o upload termina; e o id que vai na submissão. */
   id: string | null;
   erro: string | null;
+  /** Veio da ultima entrega (numero da versao), e nao de um upload desta visita. */
+  daVersao: number | null;
 }
 
 /**
- * Entrega dos artigos de referencia da Fase 2. RF20, RF24.
+ * Entrega dos artigos de referencia da Fase 2. RF20, RF22, RF24.
  *
  * A tela tem duas etapas, e essa separacao e o ponto principal dela: subir um PDF
  * NAO entrega nada. Cada arquivo sobe numa requisicao propria (o servidor aceita um
@@ -42,10 +45,19 @@ interface ArquivoNaTela {
  *
  * Enquanto ele nao entrega, os arquivos ficam no servidor sem dono — a limitacao
  * conhecida e aceita que esta anotada no controller.
+ *
+ * REVISAO (JC0079): quando ja existe uma entrega, a lista abre com os PDFs da versao
+ * mais recente, e o aluno tira e acrescenta a partir dela. Reaproveitar o id de um PDF
+ * ja entregue e permitido pelo backend (SubmissaoService.validarUmArquivo so confere
+ * autor e tipo). Tirar um PDF da lista NAO o apaga: ele so fica de fora da versao
+ * nova, e a versao anterior continua com ele no historico (regras 1 e 2).
+ *
+ * Os limites (de 3 a 5 na Fase 2) vem da etapa, em tamanhoMinimo e tamanhoMaximo,
+ * que aqui contam ARQUIVOS (RNF14). Nenhum numero fixo nesta tela.
  */
 @Component({
   selector: 'jc-tarefa-arquivos',
-  imports: [Cartao, Botao, ConversaEtapa, Stepper, Icone, Aviso, ItemAnexo, CabecalhoTela],
+  imports: [Cartao, Botao, ConversaEtapa, DicasEtapa, Stepper, Icone, Aviso, ItemAnexo, CabecalhoTela],
   templateUrl: './tarefa-arquivos.html',
   styleUrl: './tarefa-arquivos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,10 +111,40 @@ export class TarefaArquivos implements OnInit {
 
   readonly minimo = computed(() => this.etapa()?.tamanhoMinimo ?? 0);
 
+  /** Nulo quando a etapa nao tem maximo cadastrado: ai nao ha teto na tela. */
+  readonly maximo = computed(() => this.etapa()?.tamanhoMaximo ?? null);
+
   readonly faltam = computed(() => Math.max(0, this.minimo() - this.prontos().length));
 
+  /**
+   * Quantos passam do maximo. So acontece quando a ultima entrega foi feita com um
+   * limite maior (antes da JC0079 eram ate 10): a lista vem cheia e o aluno precisa
+   * tirar alguns antes de entregar.
+   */
+  readonly sobram = computed(() => {
+    const maximo = this.maximo();
+    if (maximo === null) {
+      return 0;
+    }
+    return Math.max(0, this.prontos().length - maximo);
+  });
+
+  /**
+   * Arquivos que ocupam vaga: os prontos e os que ainda estao subindo. Os que deram
+   * erro nao contam, porque nao vao na entrega.
+   */
+  readonly ocupados = computed(() => this.arquivos().filter((arquivo) => arquivo.erro === null).length);
+
+  readonly listaCheia = computed(() => {
+    const maximo = this.maximo();
+    if (maximo === null) {
+      return false;
+    }
+    return this.ocupados() >= maximo;
+  });
+
   readonly podeEntregar = computed(
-    () => !this.subindoAlgum() && this.faltam() === 0 && !this.enviando(),
+    () => !this.subindoAlgum() && this.faltam() === 0 && this.sobram() === 0 && !this.enviando(),
   );
 
   readonly rotuloDoEnvio = computed(() => {
@@ -131,14 +173,26 @@ export class TarefaArquivos implements OnInit {
     // (depois de remove-lo da lista) nao dispara evento nenhum.
     campo.value = '';
 
+    // Um por um, conferindo a vaga a cada volta: subirUm poe o arquivo na lista na
+    // hora, entao o proximo da escolha ja ve a lista com ele.
     for (const arquivo of escolhidos) {
+      if (this.listaCheia()) {
+        this.erro.set(
+          `A etapa aceita no máximo ${this.maximo()} artigos. "${arquivo.name}" ficou de fora.`,
+        );
+        continue;
+      }
       this.subirUm(arquivo);
     }
   }
 
+  /**
+   * So tira da tela, e vale igual para o PDF que veio da ultima entrega e para o que
+   * acabou de subir. Nada e apagado: o PDF da versao anterior continua nela, e o que
+   * subiu agora fica no servidor sem dono — nao ha endpoint para apagar, e producao
+   * de aluno nao e excluivel de qualquer forma.
+   */
   removerDaLista(nome: string): void {
-    // So tira da tela. O arquivo ja subido continua no servidor, orfao — nao ha
-    // endpoint para apaga-lo, e producao de aluno nao e excluivel de qualquer forma.
     this.arquivos.set(this.arquivos().filter((arquivo) => arquivo.nome !== nome));
   }
 
@@ -202,7 +256,14 @@ export class TarefaArquivos implements OnInit {
     this.erro.set(null);
     this.arquivos.set([
       ...this.arquivos(),
-      { nome: arquivo.name, tamanhoBytes: arquivo.size, percentual: 0, id: null, erro: null },
+      {
+        nome: arquivo.name,
+        tamanhoBytes: arquivo.size,
+        percentual: 0,
+        id: null,
+        erro: null,
+        daVersao: null,
+      },
     ]);
 
     this.submissoes.subirArquivo(this.etapaId, arquivo).subscribe({
@@ -251,6 +312,7 @@ export class TarefaArquivos implements OnInit {
 
         if (resultado.historico.length > 0) {
           this.versaoAtual.set(resultado.historico[0].numeroVersao);
+          this.arquivos.set(arquivosDaUltimaEntrega(resultado.historico[0]));
         }
 
         this.carregando.set(false);
@@ -261,6 +323,26 @@ export class TarefaArquivos implements OnInit {
       },
     });
   }
+}
+
+/**
+ * A lista de partida numa nova versao: os PDFs da entrega mais recente, ja prontos
+ * (com id). E a versao mais recente, e nao o valor do momento: o aluno continua de
+ * onde parou, mesmo que a ultima entrega ainda nao tenha parecer.
+ */
+export function arquivosDaUltimaEntrega(ultima: SubmissaoNoHistorico): ArquivoNaTela[] {
+  const lista: ArquivoNaTela[] = [];
+  for (const arquivo of ultima.arquivos) {
+    lista.push({
+      nome: arquivo.nomeOriginal,
+      tamanhoBytes: arquivo.tamanhoBytes,
+      percentual: 100,
+      id: arquivo.id,
+      erro: null,
+      daVersao: ultima.numeroVersao,
+    });
+  }
+  return lista;
 }
 
 function mensagemDeErro(erro: unknown, padrao: string): string {

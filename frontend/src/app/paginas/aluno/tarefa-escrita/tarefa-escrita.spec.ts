@@ -109,6 +109,9 @@ describe('TarefaEscrita', () => {
      * Desenha a tarefa sem passar pela rota nem pelo HTTP: o ngOnInit le faseId e
      * etapaId da rota e, sem eles, so manda o aluno de volta ao dashboard — o espiao no
      * navigate segura essa ida. Depois os signals sao preenchidos na mao.
+     *
+     * O comportamento das dicas em si (abrir, fechar, texto em branco) e testado no
+     * spec do jc-dicas-etapa; aqui so se confere que a tela as liga a etapa certa.
      */
     function desenhar(etapaCarregada: EtapaNaFase): ComponentFixture<TarefaEscrita> {
       const fixture = TestBed.createComponent(TarefaEscrita);
@@ -123,17 +126,10 @@ describe('TarefaEscrita', () => {
     it('mostra as dicas configuradas na etapa', () => {
       const fixture = desenhar(etapa('Diga o que foi feito, com o que e em que contexto.'));
       const raiz: HTMLElement = fixture.nativeElement;
-      const gatilho: HTMLButtonElement = raiz.querySelector('.jc-dicas__gatilho')!;
 
-      expect(gatilho.textContent).toContain('Dicas para esta produção');
-      // Fechadas, o texto nem chega ao DOM.
-      expect(raiz.querySelector('.jc-dicas__texto')).toBeNull();
-      expect(gatilho.getAttribute('aria-expanded')).toBe('false');
-
-      gatilho.click();
+      (raiz.querySelector('.jc-dicas__gatilho') as HTMLButtonElement).click();
       fixture.detectChanges();
 
-      expect(gatilho.getAttribute('aria-expanded')).toBe('true');
       expect(raiz.querySelector('.jc-dicas__texto')?.textContent).toContain(
         'Diga o que foi feito, com o que e em que contexto.',
       );
@@ -142,49 +138,21 @@ describe('TarefaEscrita', () => {
     it('nao desenha o bloco quando a etapa nao tem dicas', () => {
       const fixture = desenhar(etapa(null));
 
-      expect(fixture.componentInstance.temDicas()).toBeFalse();
       expect(fixture.nativeElement.querySelector('.jc-dicas')).toBeNull();
-    });
-
-    it('nao desenha o bloco quando as dicas vem em branco', () => {
-      const fixture = desenhar(etapa('   '));
-
-      expect(fixture.componentInstance.temDicas()).toBeFalse();
-      expect(fixture.nativeElement.querySelector('.jc-dicas')).toBeNull();
-    });
-
-    it('nao confunde as dicas de etapas diferentes', () => {
-      const fixture = desenhar(etapa('Diga o que foi feito.'));
-      fixture.componentInstance.alternarDicas();
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.jc-dicas__texto').textContent).toContain(
-        'Diga o que foi feito.',
-      );
-
-      const introducao = etapa('Comece pelo contexto amplo e feche no seu problema.');
-      introducao.nome = 'Introdução';
-      fixture.componentInstance.etapa.set(introducao);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.jc-dicas__texto').textContent).toContain(
-        'Comece pelo contexto amplo e feche no seu problema.',
-      );
     });
 
     it('abrir e fechar as dicas nao mexe no rascunho nem envia a producao', () => {
       const enviar = spyOn(TestBed.inject(SubmissaoService), 'submeter');
+      const fixture = desenhar(etapa('Uma dica qualquer.'));
+      fixture.componentInstance.texto.set('Um título em construção');
+      const gatilho = fixture.nativeElement.querySelector('.jc-dicas__gatilho') as HTMLButtonElement;
 
-      tela.etapa.set(etapa('Uma dica qualquer.'));
-      tela.texto.set('Um título em construção');
+      gatilho.click();
+      fixture.detectChanges();
+      gatilho.click();
+      fixture.detectChanges();
 
-      tela.alternarDicas();
-      expect(tela.dicasAbertas()).toBeTrue();
-
-      tela.alternarDicas();
-      expect(tela.dicasAbertas()).toBeFalse();
-
-      expect(tela.texto()).toBe('Um título em construção');
+      expect(fixture.componentInstance.texto()).toBe('Um título em construção');
       expect(enviar).not.toHaveBeenCalled();
     });
   });

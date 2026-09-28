@@ -296,8 +296,8 @@ public class SubmissaoService {
      *
      * ATENCAO ao significado de tamanhoMinimo/tamanhoMaximo aqui: numa etapa do tipo
      * ARQUIVOS eles contam ARQUIVOS, nao caracteres. E o mesmo par de colunas de
-     * jrn_etapa reaproveitado — a Fase 2 pede "3 ou mais PDFs" (RF20), que fica
-     * cadastrado como tamanhoMinimo = 3 no SeedCatalogoLocal.
+     * jrn_etapa reaproveitado — a Fase 2 pede de 3 a 5 PDFs (RF20, JC0079), cadastrados
+     * como tamanhoMinimo = 3 e tamanhoMaximo = 5 no SeedCatalogoLocal.
      */
     private List<ArquivoDTO> validarArquivos(EtapaDTO etapa, List<UUID> arquivoIds, UUID alunoId) {
         if (arquivoIds == null || arquivoIds.isEmpty()) {

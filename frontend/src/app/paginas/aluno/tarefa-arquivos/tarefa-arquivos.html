@@ -25,19 +25,23 @@
 
     @if (versaoAtual() !== null) {
       <jc-aviso class="jc-tarefa__versao">
-        Você já enviou {{ versaoAtual() }} versão(ões). Enviar de novo cria a versão
-        {{ proximaVersao() }} — nada do que já foi enviado é apagado.
+        A lista abaixo começa com os PDFs da versão {{ versaoAtual() }}. Tire o que não
+        serve e acrescente os novos: a entrega cria a versão {{ proximaVersao() }} só com
+        o que ficar na lista. Nada do que já foi enviado é apagado.
       </jc-aviso>
     }
 
     <div class="jc-envio">
-      <label class="jc-area-upload" [class.jc-area-upload--desabilitada]="enviando()">
+      <label
+        class="jc-area-upload"
+        [class.jc-area-upload--desabilitada]="enviando() || listaCheia()"
+      >
         <input
           class="jc-oculto"
           type="file"
           accept="application/pdf"
           multiple
-          [disabled]="enviando()"
+          [disabled]="enviando() || listaCheia()"
           (change)="aoEscolherArquivos($event)"
         />
         <span class="jc-area-upload__icone" aria-hidden="true">
@@ -45,8 +49,13 @@
         </span>
         <span class="jc-area-upload__titulo">Escolha os artigos em PDF</span>
         <span class="jc-area-upload__ajuda">
-          Somente PDF, até 50 MB cada. Escolher um arquivo já começa o envio — a entrega
-          só acontece no botão abaixo.
+          @if (listaCheia()) {
+            A lista já tem {{ maximo() }} artigos, o máximo desta etapa. Tire um para
+            acrescentar outro.
+          } @else {
+            Somente PDF, até 50 MB cada. Escolher um arquivo já começa o envio — a entrega
+            só acontece no botão abaixo.
+          }
         </span>
         <span class="jc-area-upload__botao" aria-hidden="true">Escolher arquivos</span>
       </label>
@@ -85,6 +94,10 @@
                     <div class="jc-barra__preenchimento" [style.width.%]="arquivo.percentual"></div>
                   </div>
                   <p class="jc-arquivos__mensagem">Enviando… {{ arquivo.percentual }}%</p>
+                } @else if (arquivo.daVersao !== null) {
+                  <p class="jc-arquivos__mensagem jc-arquivos__mensagem--pronto">
+                    <jc-icone nome="check" [tamanho]="16" /> Da versão {{ arquivo.daVersao }}
+                  </p>
                 } @else {
                   <p class="jc-arquivos__mensagem jc-arquivos__mensagem--pronto">
                     <jc-icone nome="check" [tamanho]="16" /> Enviado
@@ -97,12 +110,21 @@
       </ul>
     }
 
-    <p class="jc-contador" [class.jc-contador--ok]="faltam() === 0">
-      {{ prontos().length }} de {{ minimo() }} artigos enviados.
+    <p class="jc-contador" [class.jc-contador--ok]="faltam() === 0 && sobram() === 0">
+      @if (maximo() !== null) {
+        {{ prontos().length }} de {{ minimo() }} a {{ maximo() }} artigos.
+      } @else {
+        {{ prontos().length }} de {{ minimo() }} artigos.
+      }
       @if (faltam() > 0) {
         Faltam {{ faltam() }}.
       }
+      @if (sobram() > 0) {
+        Tire {{ sobram() }} da lista.
+      }
     </p>
+
+    <jc-dicas-etapa [dicas]="etapaCarregada.dicas" />
 
     @if (erro() !== null) {
       <jc-aviso tipo="erro" class="jc-tarefa__erro">{{ erro() }}</jc-aviso>
