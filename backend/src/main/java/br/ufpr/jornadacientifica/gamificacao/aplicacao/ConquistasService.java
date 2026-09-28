@@ -42,18 +42,21 @@ public class ConquistasService {
     private final EmblemaRepository emblemaRepository;
     private final EmblemaConquistadoRepository emblemaConquistadoRepository;
     private final JornadaFacade jornadaFacade;
+    private final BeneficiosDoAlunoService beneficiosDoAlunoService;
 
     public ConquistasService(
             PontuacaoRepository pontuacaoRepository,
             NivelRepository nivelRepository,
             EmblemaRepository emblemaRepository,
             EmblemaConquistadoRepository emblemaConquistadoRepository,
-            JornadaFacade jornadaFacade) {
+            JornadaFacade jornadaFacade,
+            BeneficiosDoAlunoService beneficiosDoAlunoService) {
         this.pontuacaoRepository = pontuacaoRepository;
         this.nivelRepository = nivelRepository;
         this.emblemaRepository = emblemaRepository;
         this.emblemaConquistadoRepository = emblemaConquistadoRepository;
         this.jornadaFacade = jornadaFacade;
+        this.beneficiosDoAlunoService = beneficiosDoAlunoService;
     }
 
     /**
@@ -76,7 +79,8 @@ public class ConquistasService {
                 montarEscada(niveis),
                 emblemas,
                 contarObtidos(emblemas),
-                emblemas.size());
+                emblemas.size(),
+                beneficiosDoAlunoService.listarConquistados(alunoId));
     }
 
     /** A escada de niveis como a tela desenha: numero, nome e limiar de cada degrau. */
