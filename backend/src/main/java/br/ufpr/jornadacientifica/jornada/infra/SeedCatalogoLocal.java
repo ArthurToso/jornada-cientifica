@@ -107,9 +107,9 @@ public class SeedCatalogoLocal implements ApplicationRunner {
      *
      * ATENCAO ao significado dos dois numeros no fim: numa etapa do tipo ARQUIVOS,
      * tamanhoMinimo e tamanhoMaximo contam ARQUIVOS, e nao caracteres. Sao as mesmas
-     * colunas de jrn_etapa reaproveitadas — o "3 ou mais PDFs" da RF20 fica cadastrado
-     * como minimo 3. O maximo de 10 e um limite pratico, para o aluno nao subir a
-     * biblioteca inteira. Quem le esses campos com esse sentido e
+     * colunas de jrn_etapa reaproveitadas — "de 3 a 5 PDFs" (reuniao de orientacao de
+     * 21/09/2026, JC0079) fica cadastrado como minimo 3 e maximo 5. Quem le esses campos
+     * com esse sentido e
      * SubmissaoService.validarArquivos.
      */
     private void criarEtapaArtigosDeReferenciaSeNaoExistir(Fase fase) {
@@ -120,13 +120,13 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 fase.getId(),
                 1,
                 "Artigos de Referência",
-                "Envie ao menos 3 artigos científicos em PDF que servirão de base "
+                "Envie de 3 a 5 artigos científicos em PDF que servirão de base "
                         + "para a sua Introdução e Fundamentação Teórica.",
                 "Prefira artigos publicados em periódicos ou conferências, dos últimos "
                         + "cinco anos, e que tratem do mesmo problema que o seu.",
                 TipoProducao.ARQUIVOS,
                 3,
-                10,
+                5,
                 40);
         etapaRepository.save(etapa);
     }

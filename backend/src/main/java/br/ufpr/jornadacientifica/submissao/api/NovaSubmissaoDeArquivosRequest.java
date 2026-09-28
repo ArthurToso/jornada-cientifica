@@ -9,7 +9,7 @@ import java.util.UUID;
  * Ids dos arquivos que o aluno ja subiu, na ordem em que devem aparecer.
  *
  * A quantidade minima NAO e validada aqui por anotacao: ela vem da configuracao da
- * etapa em banco (RF20 pede "3 ou mais", mas o numero e configuravel — RNF14), entao a
+ * etapa em banco (a Fase 2 pede de 3 a 5, mas os numeros sao configuraveis — RNF14), entao a
  * checagem mora no SubmissaoService, que conhece a Etapa. Aqui so garantimos que veio
  * alguma coisa. Mesmo criterio de NovaSubmissaoRequest.
  */
