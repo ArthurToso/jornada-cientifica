@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.biblioteca.api;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.biblioteca.aplicacao.MaterialService;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
@@ -43,6 +44,9 @@ class BibliotecaControllerTest {
 
     @MockitoBean
     private MaterialService materialService;
+
+    @MockitoBean
+    private ArquivoFacade arquivoFacade;
 
     private final Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
 
@@ -89,6 +93,18 @@ class BibliotecaControllerTest {
         mockMvc.perform(get("/api/biblioteca/opcoes").header("Authorization", token(professor)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categorias[0]").value("Metodologia"));
+    }
+
+    @Test
+    void alunoConsultaCatalogo() throws Exception {
+        Usuario aluno = new Usuario("Aluno", "aluno@ufpr.br", "hash", Papel.ALUNO);
+        given(materialService.buscar("guia", null, null)).willReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/biblioteca/materiais")
+                        .param("termo", "guia")
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
     }
 
     @Test

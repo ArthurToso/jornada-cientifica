@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
+import java.io.InputStream;
 import java.util.UUID;
 
 /**
@@ -48,6 +49,10 @@ public class ArquivoFacade {
 
     public Optional<ArquivoDTO> obterMetadado(UUID arquivoId) {
         return arquivoService.obterMetadado(arquivoId);
+    }
+
+    public InputStream abrirConteudo(UUID arquivoId) {
+        return arquivoService.abrirConteudo(arquivoId);
     }
 
     /** Apaga metadado e conteudo de material removivel publicado por professor. */

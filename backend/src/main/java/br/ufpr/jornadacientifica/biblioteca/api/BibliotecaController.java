@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.biblioteca.api;
 
+import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.biblioteca.aplicacao.MaterialService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import org.springframework.http.HttpStatus;
@@ -17,22 +18,29 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import java.io.InputStream;
+import java.util.List;
 
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/biblioteca")
-@PreAuthorize("hasRole('PROFESSOR')")
 public class BibliotecaController {
 
     private final MaterialService materialService;
+    private final ArquivoFacade arquivoFacade;
 
-    public BibliotecaController(MaterialService materialService) {
+    public BibliotecaController(MaterialService materialService, ArquivoFacade arquivoFacade) {
         this.materialService = materialService;
+        this.arquivoFacade = arquivoFacade;
     }
 
     /** Publica material de apoio com seus metadados. RF37, RF38. */
     @PostMapping(path = "/materiais", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.CREATED)
     public MaterialDTO publicar(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
@@ -47,11 +55,38 @@ public class BibliotecaController {
 
     /** Fases e categorias existentes para montar os filtros de Biblioteca. */
     @GetMapping("/opcoes")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public OpcoesBibliotecaDTO listarOpcoes() {
         return materialService.listarOpcoes();
     }
 
+    @GetMapping("/materiais")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    public List<MaterialDTO> buscar(
+            @RequestParam(value = "termo", required = false) String termo,
+            @RequestParam(value = "faseId", required = false) UUID faseId,
+            @RequestParam(value = "categoria", required = false) String categoria) {
+        return materialService.buscar(termo, faseId, categoria);
+    }
+
+    @GetMapping("/materiais/{materialId}/download")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    public ResponseEntity<InputStreamResource> baixar(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID materialId) {
+        MaterialDTO material = materialService.obterParaDownload(
+                materialId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
+        InputStream conteudo = arquivoFacade.abrirConteudo(material.arquivo().id());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + material.arquivo().nomeOriginal() + "\"")
+                .contentType(MediaType.parseMediaType(material.arquivo().tipoConteudo()))
+                .contentLength(material.arquivo().tamanhoBytes())
+                .body(new InputStreamResource(conteudo));
+    }
+
     @PutMapping("/materiais/{materialId}")
+    @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO atualizarMetadados(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @PathVariable UUID materialId,
@@ -60,6 +95,7 @@ public class BibliotecaController {
     }
 
     @PutMapping("/materiais/{materialId}/visibilidade")
+    @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO alterarVisibilidade(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @PathVariable UUID materialId,
@@ -68,6 +104,7 @@ public class BibliotecaController {
     }
 
     @PutMapping(path = "/materiais/{materialId}/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void substituirArquivo(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
@@ -77,6 +114,7 @@ public class BibliotecaController {
     }
 
     @DeleteMapping("/materiais/{materialId}")
+    @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
