@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { API_BASE } from './api';
-import { Beneficio } from './modelos';
+import { Beneficio, ConcessaoDoBeneficio } from './modelos';
 
 /**
  * Cadastro dos beneficios do professor. RF76, ADR-009.
@@ -53,5 +53,20 @@ export class BeneficioService {
 
   removerAnexo(id: string): Observable<Beneficio> {
     return this.http.delete<Beneficio>(`${this.base}/${id}/anexo`);
+  }
+
+  // --- uso do beneficio (RF78) ---
+
+  listarConcessoes(id: string): Observable<ConcessaoDoBeneficio[]> {
+    return this.http.get<ConcessaoDoBeneficio[]>(`${this.base}/${id}/concessoes`);
+  }
+
+  marcarUso(id: string, concessaoId: string): Observable<ConcessaoDoBeneficio> {
+    return this.http.post<ConcessaoDoBeneficio>(`${this.base}/${id}/concessoes/${concessaoId}/uso`, null);
+  }
+
+  /** DELETE na rota, mas nada e apagado: o desfazer entra no historico do servidor. */
+  desfazerUso(id: string, concessaoId: string): Observable<ConcessaoDoBeneficio> {
+    return this.http.delete<ConcessaoDoBeneficio>(`${this.base}/${id}/concessoes/${concessaoId}/uso`);
   }
 }

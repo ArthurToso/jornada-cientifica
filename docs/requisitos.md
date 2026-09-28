@@ -276,7 +276,11 @@ da fase mostra os benefícios disponíveis, o que complementa o RF13.
 O professor dono do benefício marca que o aluno já o utilizou. A marcação pode ser
 desfeita, e o desfazer também fica registrado.
 
-- Módulo: `gamificacao`
+- Módulo: `gamificacao`; estado em `gam_beneficio_concedido`, histórico em
+  `gam_uso_de_beneficio` (ADR-009 §5b)
+- Rotas: `GET /api/professor/beneficios/{id}/concessoes` e `POST`/`DELETE`
+  `/api/professor/beneficios/{id}/concessoes/{concessaoId}/uso`
+- Só o dono do benefício que ainda ensina o aluno marca (403 caso contrário)
 
 ### RF79 — Central de notificações dentro do sistema
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0043

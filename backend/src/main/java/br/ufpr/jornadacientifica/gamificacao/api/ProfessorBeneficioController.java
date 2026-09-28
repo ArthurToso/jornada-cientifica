@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.gamificacao.api;
 
 import br.ufpr.jornadacientifica.gamificacao.aplicacao.BeneficioService;
+import br.ufpr.jornadacientifica.gamificacao.aplicacao.UsoDeBeneficioService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,9 +36,12 @@ import java.util.UUID;
 public class ProfessorBeneficioController {
 
     private final BeneficioService beneficioService;
+    private final UsoDeBeneficioService usoDeBeneficioService;
 
-    public ProfessorBeneficioController(BeneficioService beneficioService) {
+    public ProfessorBeneficioController(
+            BeneficioService beneficioService, UsoDeBeneficioService usoDeBeneficioService) {
         this.beneficioService = beneficioService;
+        this.usoDeBeneficioService = usoDeBeneficioService;
     }
 
     /** Os beneficios do professor autenticado. RF76. */
@@ -111,5 +115,37 @@ public class ProfessorBeneficioController {
     public BeneficioDTO removerAnexo(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado, @PathVariable UUID beneficioId) {
         return beneficioService.removerAnexo(beneficioId, usuarioAutenticado.id());
+    }
+
+    // --- uso do beneficio (RF78) ------------------------------------------------
+
+    /** Quem recebeu o beneficio e o estado de cada um. RF78. */
+    @GetMapping("/{beneficioId}/concessoes")
+    public List<ConcessaoDoBeneficioDTO> listarConcessoes(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado, @PathVariable UUID beneficioId) {
+        return usoDeBeneficioService.listarConcessoes(beneficioId, usuarioAutenticado.id());
+    }
+
+    /** Marca que o aluno ja usou o beneficio. RF78. */
+    @PostMapping("/{beneficioId}/concessoes/{concessaoId}/uso")
+    public ConcessaoDoBeneficioDTO marcarComoUtilizado(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID beneficioId,
+            @PathVariable UUID concessaoId) {
+        return usoDeBeneficioService.marcarComoUtilizado(beneficioId, concessaoId, usuarioAutenticado.id());
+    }
+
+    /**
+     * Desfaz uma marcacao errada. RF78.
+     *
+     * DELETE na rota, mas nada e apagado: o estado volta a "disponivel" e o desfazer entra
+     * no historico, junto com a marcacao desfeita — como o DELETE da matricula.
+     */
+    @DeleteMapping("/{beneficioId}/concessoes/{concessaoId}/uso")
+    public ConcessaoDoBeneficioDTO desfazerUso(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID beneficioId,
+            @PathVariable UUID concessaoId) {
+        return usoDeBeneficioService.desfazerUso(beneficioId, concessaoId, usuarioAutenticado.id());
     }
 }

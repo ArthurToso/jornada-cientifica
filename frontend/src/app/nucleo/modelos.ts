@@ -302,6 +302,23 @@ export interface EmblemaConquista {
 }
 
 /**
+ * gamificacao/api/ConcessaoDoBeneficioDTO — um aluno que recebeu o beneficio, visto
+ * pelo professor dono. RF78
+ *
+ * podeMarcar e falso quando o aluno ja nao esta numa turma do professor: quem aplica e
+ * o professor atual dele.
+ */
+export interface ConcessaoDoBeneficio {
+  concessaoId: string;
+  alunoId: string;
+  nomeDoAluno: string;
+  emailDoAluno: string;
+  concedidoEm: string;
+  utilizadoEm: string | null;
+  podeMarcar: boolean;
+}
+
+/**
  * gamificacao/api/BeneficioConquistadoDTO — um beneficio que o aluno ganhou. RF77
  *
  * utilizadoEm e nulo enquanto esta disponivel; a JC0082 passa a preenche-lo.

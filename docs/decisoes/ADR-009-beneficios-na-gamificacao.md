@@ -41,7 +41,8 @@ por uma pessoa, tem texto e anexo, e depois é **usado** (JC0082). Chamar a clas
 |---|---|---|---|
 | `gamificacao → arquivo` | guardar o anexo opcional (ADR-003) | JC0080 | Não: `arquivo` só conhece `turma` |
 | `gamificacao → jornada` | conferir que a fase existe (`JornadaFacade.existeFase`) | JC0080 | Não: a dependência já existia (ADR-005); `jornada` não conhece `gamificacao` |
-| `gamificacao → turma` | achar o professor do aluno na concessão (`TurmaFacade.professorDoAluno`) | JC0081 | Não: `turma` só conhece `identidade` (ADR-006) |
+| `gamificacao → turma` | achar o professor do aluno na concessão (`TurmaFacade.professorDoAluno`) e conferir que ele ainda ensina o aluno ao marcar o uso (`professorEnsinaAluno`) | JC0081, JC0082 | Não: `turma` só conhece `identidade` (ADR-006) |
+| `gamificacao → identidade` | nome e e-mail de quem recebeu o benefício, na tela do professor (`IdentidadeFacade.obterUsuario`) | JC0082 | Não: `identidade` não importa nenhum módulo |
 
 Nenhum módulo passa a importar a `gamificacao`: a seta continua num sentido só (ADR-005 §1).
 
@@ -101,6 +102,24 @@ gerar crédito de XP.
 **Consequência aceita:** quem concluiu uma fase antes da JC0081 já tem o crédito dela e não
 recebe benefício dessa fase — coerente com "não retroativo".
 
+## 5b. O uso do benefício, com histórico (JC0082)
+
+O professor dono do benefício marca que o aluno já o usou, e pode desfazer uma marcação
+errada — mas **o desfazer também fica registrado**. Por isso são duas coisas:
+
+- `gam_beneficio_concedido.utilizado_em` / `marcado_por` guardam o **estado atual**, que é
+  o que a tela de Conquistas lê numa consulta só;
+- `gam_uso_de_beneficio` (V28) guarda **cada ação** (`MARCADO` ou `DESFEITO`, quem, quando),
+  e nunca é apagada.
+
+Só marca quem é dono do benefício **e** ainda ensina o aluno (`TurmaFacade.professorEnsinaAluno`):
+o aluno que trocou de turma continua com o benefício, mas quem aplica é o professor atual
+dele. As duas conferências respondem 403 (regra 6).
+
+**Alternativa descartada:** só a tabela de histórico, derivando o estado da última ação.
+Uma fonte só de verdade, mas toda leitura (Conquistas, tela do professor) passaria a buscar
+a última linha de cada concessão.
+
 ## 6. Alternativas descartadas
 
 - **Módulo próprio `beneficio`.** Dividiria "o que o aluno ganha ao concluir a fase" em
@@ -111,7 +130,8 @@ recebe benefício dessa fase — coerente com "não retroativo".
 
 ## 7. Consequências
 
-- Tabelas novas `gam_beneficio` (JC0080, V25) e `gam_beneficio_concedido` (JC0081, V27).
+- Tabelas novas `gam_beneficio` (JC0080, V25), `gam_beneficio_concedido` (JC0081, V27) e
+  `gam_uso_de_beneficio` (JC0082, V28).
 - `arq_arquivo.origem` aceita um valor novo (migration no CHECK).
 - O aviso de benefício ganho (JC0085) entra como tipo novo da central de notificações
   (ADR-010), publicado pela `gamificacao` a cada concessão.
