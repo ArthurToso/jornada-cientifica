@@ -35,7 +35,7 @@ class OuvinteDeFaseConcluidaTest {
 
         ouvinte.aoConcluirFase(evento);
 
-        verify(beneficios).concederPelaFase(jornadaId, faseId);
+        verify(beneficios).concederPelaFase(jornadaId, faseId, "Aprendiz de Título");
     }
 
     /**
@@ -49,7 +49,7 @@ class OuvinteDeFaseConcluidaTest {
 
         ouvinte.aoConcluirFase(evento);
 
-        verify(beneficios, never()).concederPelaFase(any(), any());
+        verify(beneficios, never()).concederPelaFase(any(), any(), any());
     }
 
     /** O emblema continua com a defesa propria, e sai nos dois casos (ADR-005). */

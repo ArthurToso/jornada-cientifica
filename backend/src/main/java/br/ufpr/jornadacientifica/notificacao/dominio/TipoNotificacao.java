@@ -1,10 +1,8 @@
 package br.ufpr.jornadacientifica.notificacao.dominio;
 
 /**
- * O que a notificacao avisa. Os valores espelham o CHECK de ntf_notificacao.tipo (V20):
- * tipo novo exige migration nova junto com a constante.
- *
- * A proxima entra com a issue que a pede: beneficio (JC0085).
+ * O que a notificacao avisa. Os valores espelham o CHECK de ntf_notificacao.tipo (V20,
+ * recriado a cada tipo novo): tipo novo exige migration nova junto com a constante.
  */
 public enum TipoNotificacao {
     AVALIACAO_APROVADA,
@@ -14,5 +12,7 @@ public enum TipoNotificacao {
     /** Para o aluno: foi matriculado ou rematriculado numa turma (JC0084, RF81; CHECK na V22). */
     MATRICULA_REALIZADA,
     /** Para o aluno: alcancou um nivel novo (JC0086, RF36; CHECK na V23). */
-    NIVEL_ALCANCADO
+    NIVEL_ALCANCADO,
+    /** Para o aluno: ganhou um beneficio ao concluir uma fase (JC0085, RF82; CHECK na V29). */
+    BENEFICIO_CONCEDIDO
 }

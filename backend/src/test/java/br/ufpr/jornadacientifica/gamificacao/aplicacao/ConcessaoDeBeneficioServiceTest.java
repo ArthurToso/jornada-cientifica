@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
+import br.ufpr.jornadacientifica.gamificacao.api.evento.BeneficioConcedidoEvent;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
 import br.ufpr.jornadacientifica.gamificacao.dominio.BeneficioConcedido;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
@@ -10,6 +11,7 @@ import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,8 +33,9 @@ class ConcessaoDeBeneficioServiceTest {
     private final BeneficioConcedidoRepository concedidoRepository = mock(BeneficioConcedidoRepository.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final TurmaFacade turmaFacade = mock(TurmaFacade.class);
-    private final ConcessaoDeBeneficioService service =
-            new ConcessaoDeBeneficioService(beneficioRepository, concedidoRepository, jornadaFacade, turmaFacade);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
+    private final ConcessaoDeBeneficioService service = new ConcessaoDeBeneficioService(
+            beneficioRepository, concedidoRepository, jornadaFacade, turmaFacade, eventPublisher);
 
     private final UUID jornadaId = UUID.randomUUID();
     private final UUID alunoId = UUID.randomUUID();
@@ -53,7 +56,7 @@ class ConcessaoDeBeneficioServiceTest {
         when(beneficioRepository.findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(professorId, faseId))
                 .thenReturn(List.of(ponto, orientacao));
 
-        int concedidos = service.concederPelaFase(jornadaId, faseId);
+        int concedidos = service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título");
 
         assertThat(concedidos).isEqualTo(2);
         ArgumentCaptor<BeneficioConcedido> captor = ArgumentCaptor.forClass(BeneficioConcedido.class);
@@ -71,7 +74,7 @@ class ConcessaoDeBeneficioServiceTest {
                 .thenReturn(List.of(ponto));
         when(concedidoRepository.existsByBeneficioIdAndAlunoId(ponto.getId(), alunoId)).thenReturn(true);
 
-        assertThat(service.concederPelaFase(jornadaId, faseId)).isZero();
+        assertThat(service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título")).isZero();
         verify(concedidoRepository, never()).save(any(BeneficioConcedido.class));
     }
 
@@ -84,7 +87,7 @@ class ConcessaoDeBeneficioServiceTest {
         when(beneficioRepository.findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(professorId, faseId))
                 .thenReturn(List.of());
 
-        assertThat(service.concederPelaFase(jornadaId, faseId)).isZero();
+        assertThat(service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título")).isZero();
         verify(concedidoRepository, never()).save(any(BeneficioConcedido.class));
     }
 
@@ -93,7 +96,40 @@ class ConcessaoDeBeneficioServiceTest {
     void alunoSemTurmaNaoRecebeNada() {
         when(turmaFacade.professorDoAluno(alunoId)).thenReturn(Optional.empty());
 
-        assertThat(service.concederPelaFase(jornadaId, faseId)).isZero();
+        assertThat(service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título")).isZero();
         verify(beneficioRepository, never()).findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(any(), any());
+    }
+
+    // --- aviso no sino (RF82) ------------------------------------------------
+
+    /** O criterio de teste da issue: dois beneficios ativos, dois eventos (dois avisos). */
+    @Test
+    void cadaConcessaoPublicaOSeuEvento() {
+        Beneficio ponto = new Beneficio(professorId, faseId, "Ponto extra", "Meio ponto.");
+        Beneficio orientacao = new Beneficio(professorId, faseId, "Orientação", "Trinta minutos.");
+        when(beneficioRepository.findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(professorId, faseId))
+                .thenReturn(List.of(ponto, orientacao));
+
+        service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título");
+
+        ArgumentCaptor<BeneficioConcedidoEvent> captor = ArgumentCaptor.forClass(BeneficioConcedidoEvent.class);
+        verify(eventPublisher, times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues()).extracting(BeneficioConcedidoEvent::beneficioTitulo)
+                .containsExactly("Ponto extra", "Orientação");
+        assertThat(captor.getAllValues()).extracting(BeneficioConcedidoEvent::alunoId).containsOnly(alunoId);
+        assertThat(captor.getAllValues()).extracting(BeneficioConcedidoEvent::faseNome)
+                .containsOnly("Aprendiz de Título");
+    }
+
+    @Test
+    void beneficioQueOAlunoJaTemNaoPublicaDeNovo() {
+        Beneficio ponto = new Beneficio(professorId, faseId, "Ponto extra", "Meio ponto.");
+        when(beneficioRepository.findByProfessorIdAndFaseIdAndAtivoTrueOrderByCriadoEmAsc(professorId, faseId))
+                .thenReturn(List.of(ponto));
+        when(concedidoRepository.existsByBeneficioIdAndAlunoId(ponto.getId(), alunoId)).thenReturn(true);
+
+        service.concederPelaFase(jornadaId, faseId, "Aprendiz de Título");
+
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
     }
 }

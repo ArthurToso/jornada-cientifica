@@ -114,3 +114,9 @@ paginação. A JC0086 migrou o aviso de subida de nível para a central (ver §7
   commit da aprovação. Alternativa descartada: pôr o `alunoId` no
   `SubmissaoAprovadaEvent` e no `FaseConcluidaEvent`, que mudaria o contrato de dois
   eventos e de quem os publica.
+- **Benefício concedido (JC0085, V29).** A `ConcessaoDeBeneficioService` publica
+  `BeneficioConcedidoEvent` (em `gamificacao/api/evento/`) a cada concessão gravada, com o
+  título do benefício e o nome da fase prontos. A origem do aviso é o id da concessão: ela
+  é única por aluno e benefício e nunca é recriada, então não precisa do `eventoId` da
+  matrícula. Como o aviso de nível, sai depois do commit da transação que grava XP e
+  benefícios juntos (ADR-009 §5a).
