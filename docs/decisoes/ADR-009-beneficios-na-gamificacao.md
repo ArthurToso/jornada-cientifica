@@ -120,6 +120,32 @@ dele. As duas conferências respondem 403 (regra 6).
 Uma fonte só de verdade, mas toda leitura (Conquistas, tela do professor) passaria a buscar
 a última linha de cada concessão.
 
+## 5c. O resgate pelo WhatsApp (JC0088)
+
+O professor liga, por benefício, o botão "Agendar pelo WhatsApp"
+(`gam_beneficio.resgate_por_whatsapp`, V31). O **backend** monta o link "click to chat"
+(`https://wa.me/<número>?text=<mensagem>`, classe `LinkWhatsapp`) e o entrega só no
+benefício que o aluno ganhou (`BeneficioConquistadoDTO.linkWhatsapp`). O número nunca sai
+em campo separado. O sistema só prepara a mensagem: quem clica em Enviar é o aluno, e
+clicar não marca o uso (JC0082).
+
+Decisões de 28/09/2026:
+- **O link vai para o dono do benefício**, mesmo que o aluno tenha trocado de turma: é
+  quem ofereceu e o único que pode marcar o uso (§5b).
+- **A opção pode mudar sempre**, mesmo depois das concessões: ela muda só como o aluno
+  combina o resgate, não o que ele ganhou. Por isso tem rota própria, fora do bloqueio de
+  edição do §5.
+- Ligar exige telefone cadastrado (JC0087). Se o professor tirar o número depois, o link
+  vem nulo e a tela diz "Combine o resgate diretamente com seu professor".
+
+A mensagem precisa do número e do nome da fase, e a `gamificacao` só guarda o `faseId`:
+eles vêm de `JornadaFacade.obterResumoDaFase` (`FaseResumoDTO`), pela dependência
+`gamificacao → jornada` que já existia.
+
+**Armadilha registrada:** o `URLEncoder` do Java codifica para formulário HTML e troca o
+espaço por `+`; num link `wa.me` isso chegaria como sinal de mais. `LinkWhatsapp` troca por
+`%20`.
+
 ## 6. Alternativas descartadas
 
 - **Módulo próprio `beneficio`.** Dividiria "o que o aluno ganha ao concluir a fase" em
@@ -131,7 +157,7 @@ a última linha de cada concessão.
 ## 7. Consequências
 
 - Tabelas novas `gam_beneficio` (JC0080, V25), `gam_beneficio_concedido` (JC0081, V27) e
-  `gam_uso_de_beneficio` (JC0082, V28).
+  `gam_uso_de_beneficio` (JC0082, V28); coluna `resgate_por_whatsapp` (JC0088, V31).
 - `arq_arquivo.origem` aceita um valor novo (migration no CHECK).
 - O aviso de benefício ganho (JC0085, V29) é o tipo `BENEFICIO_CONCEDIDO` da central de
   notificações, a partir do `BeneficioConcedidoEvent` que a `gamificacao` publica a cada

@@ -131,6 +131,20 @@
                 <jc-icone nome="baixar" [tamanho]="14" /> {{ anexo.nomeOriginal }}
               </button>
             }
+            <!-- RF84: o link vem pronto do servidor. Clicar NAO marca o uso: quem marca
+                 e o professor (JC0082). -->
+            @if (beneficio.utilizadoEm === null && beneficio.linkWhatsapp !== null) {
+              <a
+                class="jc-beneficio__whatsapp"
+                [href]="beneficio.linkWhatsapp"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Agendar pelo WhatsApp
+              </a>
+            } @else if (beneficio.utilizadoEm === null && beneficio.resgatePorWhatsapp) {
+              <span class="jc-beneficio__combine">Combine o resgate diretamente com seu professor.</span>
+            }
           </li>
         }
       </ul>

@@ -159,6 +159,7 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 | POST, DELETE | `/api/professor/beneficios/{id}/anexo` | PROFESSOR (dono) | RF76 |
 | GET | `/api/professor/beneficios/{id}/concessoes` | PROFESSOR (dono) | RF78 |
 | POST, DELETE | `/api/professor/beneficios/{id}/concessoes/{concessaoId}/uso` | PROFESSOR (dono, ensina o aluno) | RF78 |
+| POST, DELETE | `/api/professor/beneficios/{id}/resgate-por-whatsapp` | PROFESSOR (dono) | RF84 |
 
 ### 2.6 `turma` — vínculo professor-aluno
 

@@ -17,6 +17,8 @@ import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { BeneficioService } from '../../../nucleo/beneficio-service';
 import { Beneficio, ConcessaoDoBeneficio, FaseParaProfessor } from '../../../nucleo/modelos';
 import { OrientacaoService } from '../../../nucleo/orientacao-service';
+import { WhatsappService } from '../../../nucleo/whatsapp-service';
+import { RouterLink } from '@angular/router';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size no backend. */
 const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
@@ -35,7 +37,7 @@ const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
  */
 @Component({
   selector: 'jc-beneficios',
-  imports: [Cartao, Botao, CampoLinha, CampoTexto, Icone, Aviso, Modal, Vazio, ItemAnexo, CabecalhoTela, DatePipe],
+  imports: [Cartao, Botao, CampoLinha, CampoTexto, Icone, Aviso, Modal, Vazio, ItemAnexo, CabecalhoTela, DatePipe, RouterLink],
   templateUrl: './beneficios.html',
   styleUrl: './beneficios.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +46,13 @@ export class Beneficios implements OnInit {
   private readonly servico = inject(BeneficioService);
   private readonly orientacoes = inject(OrientacaoService);
   private readonly arquivos = inject(ArquivoService);
+  private readonly whatsapp = inject(WhatsappService);
+
+  /**
+   * O professor tem numero de WhatsApp cadastrado? Sem ele, a opcao de resgate fica
+   * desabilitada (o servidor tambem recusa). Comeca falso ate a resposta chegar.
+   */
+  readonly temWhatsapp = signal(false);
 
   readonly fases = signal<FaseParaProfessor[]>([]);
   readonly faseSelecionadaId = signal<string | null>(null);
@@ -99,6 +108,12 @@ export class Beneficios implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
+    // Fora do forkJoin de proposito: se falhar, a tela aparece inteira e so a opcao de
+    // resgate fica desabilitada.
+    this.whatsapp.obter().subscribe({
+      next: (resposta) => this.temWhatsapp.set(resposta.telefone !== null),
+      error: () => this.temWhatsapp.set(false),
+    });
   }
 
   /** Quantos beneficios a fase tem, para a lista da esquerda. */
@@ -413,6 +428,30 @@ export class Beneficios implements OnInit {
         this.erro.set(mensagemDeErro(erro, mensagemDeFalha));
       },
     });
+  }
+
+  // --- resgate pelo WhatsApp (RF84) -----------------------------------------
+
+  /**
+   * Liga ou desliga pelo estado atual. Vale mesmo depois das concessoes: muda so como o
+   * aluno combina o resgate, nao o que ele ganhou.
+   */
+  alternarResgatePorWhatsapp(beneficio: Beneficio): void {
+    if (beneficio.resgatePorWhatsapp) {
+      this.executar(
+        beneficio.id,
+        this.servico.desligarResgatePorWhatsapp(beneficio.id),
+        `Resgate pelo WhatsApp desligado em "${beneficio.titulo}".`,
+        'Não foi possível desligar o resgate pelo WhatsApp.',
+      );
+      return;
+    }
+    this.executar(
+      beneficio.id,
+      this.servico.ligarResgatePorWhatsapp(beneficio.id),
+      `Quem ganhar "${beneficio.titulo}" vai ver o botão Agendar pelo WhatsApp.`,
+      'Não foi possível ligar o resgate pelo WhatsApp.',
+    );
   }
 }
 

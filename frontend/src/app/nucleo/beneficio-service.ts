@@ -69,4 +69,14 @@ export class BeneficioService {
   desfazerUso(id: string, concessaoId: string): Observable<ConcessaoDoBeneficio> {
     return this.http.delete<ConcessaoDoBeneficio>(`${this.base}/${id}/concessoes/${concessaoId}/uso`);
   }
+
+  // --- resgate pelo WhatsApp (RF84) ---
+
+  ligarResgatePorWhatsapp(id: string): Observable<Beneficio> {
+    return this.http.post<Beneficio>(`${this.base}/${id}/resgate-por-whatsapp`, null);
+  }
+
+  desligarResgatePorWhatsapp(id: string): Observable<Beneficio> {
+    return this.http.delete<Beneficio>(`${this.base}/${id}/resgate-por-whatsapp`);
+  }
 }
