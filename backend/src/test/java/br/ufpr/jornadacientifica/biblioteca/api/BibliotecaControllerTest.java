@@ -22,6 +22,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -87,6 +89,31 @@ class BibliotecaControllerTest {
         mockMvc.perform(get("/api/biblioteca/opcoes").header("Authorization", token(professor)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categorias[0]").value("Metodologia"));
+    }
+
+    @Test
+    void professorAtualizaMetadados() throws Exception {
+        UUID materialId = UUID.randomUUID();
+        UUID faseId = UUID.randomUUID();
+        given(materialService.atualizarMetadados(eq(professor.getId()), eq(materialId),
+                eq(new AtualizacaoMaterialRequest("Novo", "Texto", faseId, "Tipo"))))
+                .willReturn(new MaterialDTO(materialId, "Novo", "Texto", faseId, "Tipo", true, Instant.now(),
+                        new ArquivoDTO(UUID.randomUUID(), "guia.pdf", "application/pdf", 1, professor.getId())));
+
+        mockMvc.perform(put("/api/biblioteca/materiais/{id}", materialId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titulo\":\"Novo\",\"descricao\":\"Texto\",\"faseId\":\"" + faseId
+                                + "\",\"categoria\":\"Tipo\"}")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.titulo").value("Novo"));
+    }
+
+    @Test
+    void professorRemoveMaterial() throws Exception {
+        mockMvc.perform(delete("/api/biblioteca/materiais/{id}", UUID.randomUUID())
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isNoContent());
     }
 
     private String token(Usuario usuario) {
