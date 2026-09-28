@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Catalogo de fases sem aluno no contexto: a visao do professor, com a orientacao ja
@@ -41,6 +42,12 @@ public class CatalogoDeFasesService {
         this.etapaRepository = etapaRepository;
         this.orientacaoRepository = orientacaoRepository;
         this.orientacaoService = orientacaoService;
+    }
+
+    /** A fase existe no catalogo? Resposta sim/nao para outro modulo (JC0080). */
+    @Transactional(readOnly = true)
+    public boolean existeFase(UUID faseId) {
+        return faseRepository.existsById(faseId);
     }
 
     /** As 5 fases na ordem, cada uma com a orientacao publicada (se houver). */

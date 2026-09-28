@@ -40,6 +40,15 @@ class ArquivoTest {
         assertThat(anexo.podeSerBaixadoPor(autor, false)).isTrue();
     }
 
+    /** Anexo de beneficio (ADR-009 secao 4): as mesmas regras do anexo de orientacao. */
+    @Test
+    void anexoDeBeneficioSegueAsRegrasDoMaterialDoProfessor() {
+        Arquivo anexo = arquivoCom(OrigemArquivo.ANEXO_BENEFICIO);
+
+        assertThat(anexo.podeSerExcluido()).isTrue();
+        assertThat(anexo.podeSerBaixadoPor(outroUsuario, false)).isTrue();
+    }
+
     /** Regra 6: o aluno so enxerga a propria jornada — inclusive os proprios PDFs. */
     @Test
     void producaoDeAlunoSoPodeSerBaixadaPeloAutorOuPorProfessorDele() {
