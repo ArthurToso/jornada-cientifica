@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.MaterialDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.OpcoesBibliotecaDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.AtualizacaoMaterialRequest;
+import br.ufpr.jornadacientifica.biblioteca.api.EstatisticasBibliotecaDTO;
 import br.ufpr.jornadacientifica.biblioteca.dominio.Material;
 import br.ufpr.jornadacientifica.biblioteca.infra.MaterialRepository;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
@@ -213,5 +214,20 @@ class MaterialServiceTest {
 
         assertThatThrownBy(() -> service.obterParaReproducao(material.getId(), UUID.randomUUID(), false))
                 .isInstanceOf(MaterialInvalidoException.class);
+    }
+
+    @Test
+    void calculaEstatisticasDoProfessor() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Leitura", null);
+        material.registrarVisualizacao();
+        material.registrarDownload();
+        when(repository.findAllByProfessorIdOrderByPublicadoEmDesc(professorId)).thenReturn(List.of(material));
+
+        EstatisticasBibliotecaDTO resultado = service.estatisticas(professorId);
+
+        assertThat(resultado.totalMateriais()).isEqualTo(1);
+        assertThat(resultado.totalVisualizacoes()).isEqualTo(1);
+        assertThat(resultado.totalDownloads()).isEqualTo(1);
+        assertThat(resultado.materialMaisAcessado().titulo()).isEqualTo("Guia");
     }
 }

@@ -138,6 +138,17 @@ class BibliotecaControllerTest {
     }
 
     @Test
+    void professorConsultaEstatisticas() throws Exception {
+        given(materialService.estatisticas(eq(professor.getId())))
+                .willReturn(new EstatisticasBibliotecaDTO(0, 0, 0, null, java.util.List.of(), java.util.List.of()));
+
+        mockMvc.perform(get("/api/biblioteca/estatisticas")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMateriais").value(0));
+    }
+
+    @Test
     void professorAtualizaMetadados() throws Exception {
         UUID materialId = UUID.randomUUID();
         UUID faseId = UUID.randomUUID();
