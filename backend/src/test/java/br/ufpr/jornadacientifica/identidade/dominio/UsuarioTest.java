@@ -64,4 +64,26 @@ class UsuarioTest {
 
         assertThat(comMaiusculas).isEqualTo(comEspacos);
     }
+
+    // --- telefone de WhatsApp (RF83) ---
+
+    @Test
+    void professorCadastraETiraOTelefoneDeWhatsapp() {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+
+        professor.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado("(41) 99999-8888"));
+        assertThat(professor.getTelefoneWhatsapp()).isEqualTo("5541999998888");
+
+        professor.removerTelefoneWhatsapp();
+        assertThat(professor.getTelefoneWhatsapp()).isNull();
+    }
+
+    @Test
+    void alunoNaoTemTelefoneDeWhatsapp() {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+
+        assertThatThrownBy(() -> aluno.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado("41999998888")))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(aluno.getTelefoneWhatsapp()).isNull();
+    }
 }

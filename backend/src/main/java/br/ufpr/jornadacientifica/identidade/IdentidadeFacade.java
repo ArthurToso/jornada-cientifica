@@ -43,4 +43,13 @@ public class IdentidadeFacade {
     public List<UsuarioDTO> listarAlunos() {
         return usuarioService.listarAlunos();
     }
+
+    /**
+     * O telefone de WhatsApp do usuario, so digitos (55 + DDD + numero), ou vazio (RF83).
+     * Metodo proprio, e nao campo do UsuarioDTO, para o numero nao vazar em listagens: so
+     * quem precisa pede, e hoje e so o link de resgate de beneficio (JC0088).
+     */
+    public Optional<String> obterTelefoneWhatsapp(UUID usuarioId) {
+        return usuarioService.obterTelefoneWhatsapp(usuarioId);
+    }
 }

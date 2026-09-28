@@ -5,6 +5,8 @@ import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
+import br.ufpr.jornadacientifica.identidade.dominio.TelefoneWhatsapp;
+import br.ufpr.jornadacientifica.identidade.dominio.TelefoneWhatsappInvalidoException;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -107,5 +109,40 @@ class UsuarioServiceTest {
 
     private void prepararUsuarioEncontrado() {
         when(usuarioRepository.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+    }
+
+    // --- telefone de WhatsApp (RF83) ---
+
+    @Test
+    void gravaOTelefoneNormalizado() {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        when(usuarioRepository.findById(professor.getId())).thenReturn(Optional.of(professor));
+
+        String gravado = usuarioService.definirTelefoneWhatsapp(professor.getId(), "+55 (41) 99999-8888");
+
+        assertThat(gravado).isEqualTo("5541999998888");
+        assertThat(usuarioService.obterTelefoneWhatsapp(professor.getId())).contains("5541999998888");
+    }
+
+    @Test
+    void numeroInvalidoNaoTocaNoTelefoneAtual() {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        professor.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado("41999998888"));
+        when(usuarioRepository.findById(professor.getId())).thenReturn(Optional.of(professor));
+
+        assertThatThrownBy(() -> usuarioService.definirTelefoneWhatsapp(professor.getId(), "9999"))
+                .isInstanceOf(TelefoneWhatsappInvalidoException.class);
+        assertThat(professor.getTelefoneWhatsapp()).isEqualTo("5541999998888");
+    }
+
+    @Test
+    void removerDeixaSemTelefone() {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        professor.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado("41999998888"));
+        when(usuarioRepository.findById(professor.getId())).thenReturn(Optional.of(professor));
+
+        usuarioService.removerTelefoneWhatsapp(professor.getId());
+
+        assertThat(usuarioService.obterTelefoneWhatsapp(professor.getId())).isEmpty();
     }
 }

@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,5 +47,35 @@ public class UsuarioController {
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @Valid @RequestBody AlterarSenhaRequest requisicao) {
         usuarioService.alterarSenha(usuarioAutenticado.id(), requisicao);
+    }
+
+    // --- telefone de WhatsApp (RF83) -------------------------------------------
+    //
+    // Rotas proprias, e nao um campo no /eu: o telefone e dado pessoal e nao pode
+    // aparecer no UsuarioDTO, que tambem serve a login, turmas e fila de avaliacao.
+
+    /** O telefone de WhatsApp do professor autenticado, ou nulo. RF83. */
+    @GetMapping("/eu/whatsapp")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public TelefoneWhatsappDTO obterTelefoneWhatsapp(@AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return new TelefoneWhatsappDTO(usuarioService.obterTelefoneWhatsapp(usuarioAutenticado.id()).orElse(null));
+    }
+
+    /** Cadastra ou troca o telefone de WhatsApp, com ou sem mascara. RF83. */
+    @PutMapping("/eu/whatsapp")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public TelefoneWhatsappDTO definirTelefoneWhatsapp(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @Valid @RequestBody TelefoneWhatsappRequest requisicao) {
+        return new TelefoneWhatsappDTO(
+                usuarioService.definirTelefoneWhatsapp(usuarioAutenticado.id(), requisicao.telefone()));
+    }
+
+    /** Remove o telefone de WhatsApp. RF83. */
+    @DeleteMapping("/eu/whatsapp")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerTelefoneWhatsapp(@AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        usuarioService.removerTelefoneWhatsapp(usuarioAutenticado.id());
     }
 }

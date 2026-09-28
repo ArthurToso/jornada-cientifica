@@ -21,6 +21,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -144,5 +145,60 @@ class UsuarioControllerTest {
 
     private String corpo(String senhaAtual, String novaSenha) {
         return "{\"senhaAtual\":\"" + senhaAtual + "\",\"novaSenha\":\"" + novaSenha + "\"}";
+    }
+
+    // --- telefone de WhatsApp (RF83) ---
+
+    @Test
+    void professorGravaOTelefone() throws Exception {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+        given(usuarioService.definirTelefoneWhatsapp(eq(professor.getId()), eq("(41) 99999-8888")))
+                .willReturn("5541999998888");
+
+        mockMvc.perform(put("/api/usuarios/eu/whatsapp")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"telefone\":\"(41) 99999-8888\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.telefone").value("5541999998888"));
+    }
+
+    @Test
+    void professorRemoveOTelefone() throws Exception {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+
+        mockMvc.perform(delete("/api/usuarios/eu/whatsapp").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+        verify(usuarioService).removerTelefoneWhatsapp(professor.getId());
+    }
+
+    /** O criterio da issue: aluno que tenta gravar telefone recebe 403. */
+    @Test
+    void alunoNaoGravaTelefone() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(put("/api/usuarios/eu/whatsapp")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"telefone\":\"41999998888\"}"))
+                .andExpect(status().isForbidden());
+        verify(usuarioService, never()).definirTelefoneWhatsapp(any(), any());
+    }
+
+    /** O telefone e dado pessoal: o /eu, que tambem serve ao login, nao o devolve. */
+    @Test
+    void oEuNaoTrazOTelefone() throws Exception {
+        Usuario professor = new Usuario("Maria Silva", "maria@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+        given(usuarioService.buscarPorId(any()))
+                .willReturn(new UsuarioDTO(professor.getId(), "Maria Silva", "maria@ufpr.br", "PROFESSOR"));
+
+        mockMvc.perform(get("/api/usuarios/eu").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.telefoneWhatsapp").doesNotExist())
+                .andExpect(jsonPath("$.telefone").doesNotExist());
     }
 }
