@@ -7,6 +7,7 @@ import br.ufpr.jornadacientifica.biblioteca.api.OpcoesBibliotecaDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.AtualizacaoMaterialRequest;
 import br.ufpr.jornadacientifica.biblioteca.dominio.Material;
 import br.ufpr.jornadacientifica.biblioteca.infra.MaterialRepository;
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import org.junit.jupiter.api.Test;
@@ -153,5 +154,28 @@ class MaterialServiceTest {
 
         verify(repository).delete(material);
         verify(arquivoFacade).remover(arquivoId);
+    }
+
+    @Test
+    void buscaApenasMateriaisVisiveisComFiltros() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia de metodos", "Leitura", "Metodologia");
+        when(repository.buscarVisiveis("guia", faseId, "Metodologia")).thenReturn(List.of(material));
+        ArquivoDTO arquivoDTO = new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2L, professorId);
+        when(arquivoFacade.obterMetadado(arquivoId)).thenReturn(Optional.of(arquivoDTO));
+
+        List<MaterialDTO> resultado = service.buscar(" guia ", faseId, " Metodologia ");
+
+        assertThat(resultado).extracting(MaterialDTO::titulo).containsExactly("Guia de metodos");
+        verify(repository).buscarVisiveis("guia", faseId, "Metodologia");
+    }
+
+    @Test
+    void alunoNaoBaixaMaterialOculto() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Leitura", null);
+        material.alterarVisibilidade(false);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+
+        assertThatThrownBy(() -> service.obterParaDownload(material.getId(), UUID.randomUUID(), false))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
     }
 }

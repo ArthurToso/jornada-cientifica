@@ -14,6 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import java.util.UUID;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class MaterialService {
@@ -72,6 +74,26 @@ public class MaterialService {
         return new OpcoesBibliotecaDTO(
                 jornadaFacade.listarResumosDasFases(),
                 materialRepository.findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc());
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialDTO> buscar(String termo, UUID faseId, String categoria) {
+        String termoNormalizado = normalizar(termo);
+        String categoriaNormalizada = normalizar(categoria);
+        return materialRepository.buscarVisiveis(termoNormalizado, faseId, categoriaNormalizada)
+                .stream()
+                .map(this::materialDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public MaterialDTO obterParaDownload(UUID materialId, UUID usuarioId, boolean professor) {
+        Material material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Material nao encontrado."));
+        if (!material.isVisivel() && !(professor && material.pertenceAo(usuarioId))) {
+            throw new RecursoNaoEncontradoException("Material nao encontrado.");
+        }
+        return materialDTO(material);
     }
 
     @Transactional
@@ -137,5 +159,9 @@ public class MaterialService {
         ArquivoDTO arquivo = arquivoFacade.obterMetadado(material.getArquivoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo do material nao encontrado."));
         return MaterialDTO.de(material, arquivo);
+    }
+
+    private String normalizar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 }
