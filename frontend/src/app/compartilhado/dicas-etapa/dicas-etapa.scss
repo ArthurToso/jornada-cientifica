@@ -1,0 +1,38 @@
+/* Dicas da etapa (design.md secao 8): caixa em --jc-chip, gatilho em cor de link. */
+:host {
+  display: block;
+}
+
+.jc-dicas {
+  margin-top: var(--jc-esp-4);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-sm);
+  background-color: var(--jc-chip);
+}
+
+.jc-dicas__gatilho {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  width: 100%;
+  border: none;
+  background: none;
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-base);
+  font-weight: var(--jc-peso-forte);
+  color: var(--jc-link);
+  cursor: pointer;
+}
+
+.jc-dicas__seta {
+  margin-left: auto;
+  font-size: var(--jc-texto-xs);
+}
+
+.jc-dicas__texto {
+  margin: 0;
+  padding: 0 var(--jc-esp-4) var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}

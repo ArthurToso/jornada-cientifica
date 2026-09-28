@@ -1,0 +1,24 @@
+@if (temDicas()) {
+  <div class="jc-dicas">
+    <!-- type="button" e obrigatorio: dentro de um formulario, um botao sem tipo vira
+         submit, e abrir as dicas enviaria a producao. -->
+    <button
+      class="jc-dicas__gatilho"
+      type="button"
+      [attr.aria-expanded]="abertas()"
+      [attr.aria-controls]="idDoTexto"
+      (click)="alternar()"
+    >
+      <jc-icone nome="lampada" [tamanho]="18" />
+      Dicas para esta produção
+      @if (abertas()) {
+        <jc-icone class="jc-dicas__seta" nome="chevron-cima" [tamanho]="18" />
+      } @else {
+        <jc-icone class="jc-dicas__seta" nome="chevron-baixo" [tamanho]="18" />
+      }
+    </button>
+    @if (abertas()) {
+      <p class="jc-dicas__texto" [id]="idDoTexto">{{ dicas() }}</p>
+    }
+  </div>
+}

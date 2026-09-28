@@ -8,6 +8,7 @@ import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { EditorRico } from '../../../compartilhado/editor-rico/editor-rico';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
+import { DicasEtapa } from '../../../compartilhado/dicas-etapa/dicas-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
@@ -41,6 +42,7 @@ import { AuthService } from '../../../nucleo/auth/auth-service';
     EditorRico,
     Stepper,
     ConversaEtapa,
+    DicasEtapa,
     Icone,
     Aviso,
     CabecalhoTela,
@@ -71,7 +73,6 @@ export class TarefaEscrita implements OnInit {
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
 
   readonly texto = signal('');
-  readonly dicasAbertas = signal(false);
 
   /**
    * O Delta ja gravado, entregue ao editor UMA vez quando a tela carrega. Depois
@@ -87,21 +88,6 @@ export class TarefaEscrita implements OnInit {
   readonly caracteresDoEditor = signal(0);
 
   readonly ehTextoRico = computed(() => this.etapa()?.tipoProducao === 'TEXTO_RICO');
-
-  /**
-   * A etapa tem dicas para mostrar (RF22). O texto vem da configuracao da etapa em banco
-   * (RNF14) e nem toda etapa tem — por isso a tela nao pode desenhar um bloco vazio.
-   *
-   * Testa tambem o texto em branco, e nao so o null: a coluna jrn_etapa.dicas aceita
-   * string vazia, e um cadastro descuidado deixaria um gatilho que abre para nada.
-   */
-  readonly temDicas = computed(() => {
-    const dicas: string | null = this.etapa()?.dicas ?? null;
-    if (dicas === null) {
-      return false;
-    }
-    return dicas.trim().length > 0;
-  });
 
   readonly carregando = signal(true);
   readonly enviando = signal(false);
@@ -182,11 +168,6 @@ export class TarefaEscrita implements OnInit {
     this.faseId = faseId;
     this.etapaId = etapaId;
     this.carregar();
-  }
-
-  /** Abre e fecha as dicas. Nao toca no rascunho nem envia nada. */
-  alternarDicas(): void {
-    this.dicasAbertas.set(!this.dicasAbertas());
   }
 
   /** Link de voltar do topo: a introducao da fase (design.md secao 6). */
