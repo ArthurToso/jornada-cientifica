@@ -12,6 +12,8 @@ public interface MaterialRepository extends JpaRepository<Material, UUID> {
 
     List<String> findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc();
 
+    List<Material> findAllByProfessorIdOrderByPublicadoEmDesc(UUID professorId);
+
     @Query("""
             select m from Material m
             where m.visivel = true

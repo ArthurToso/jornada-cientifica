@@ -4,6 +4,9 @@ import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.MaterialDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.OpcoesBibliotecaDTO;
+import br.ufpr.jornadacientifica.biblioteca.api.EstatisticasBibliotecaDTO;
+import br.ufpr.jornadacientifica.biblioteca.api.MaterialEstatisticaDTO;
+import br.ufpr.jornadacientifica.biblioteca.api.DistribuicaoAcessosPorFaseDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.AtualizacaoMaterialRequest;
 import br.ufpr.jornadacientifica.biblioteca.dominio.Material;
 import br.ufpr.jornadacientifica.biblioteca.infra.MaterialRepository;
@@ -17,6 +20,9 @@ import java.util.UUID;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Comparator;
 
 @Service
 public class MaterialService {
@@ -98,23 +104,53 @@ public class MaterialService {
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public MaterialDTO obterParaDownload(UUID materialId, UUID usuarioId, boolean professor) {
-        Material material = materialRepository.findById(materialId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Material nao encontrado."));
-        if (!material.isVisivel() && !(professor && material.pertenceAo(usuarioId))) {
-            throw new RecursoNaoEncontradoException("Material nao encontrado.");
+        Material material = obterAcessivel(materialId, usuarioId, professor);
+        if (!professor) {
+            material.registrarDownload();
         }
         return materialDTO(material);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public MaterialDTO obterParaReproducao(UUID materialId, UUID usuarioId, boolean professor) {
-        MaterialDTO material = obterParaDownload(materialId, usuarioId, professor);
-        if (!FORMATOS_DE_VIDEO.contains(material.arquivo().tipoConteudo().toLowerCase())) {
+        Material material = obterAcessivel(materialId, usuarioId, professor);
+        MaterialDTO materialDTO = materialDTO(material);
+        if (!FORMATOS_DE_VIDEO.contains(materialDTO.arquivo().tipoConteudo().toLowerCase())) {
             throw new MaterialInvalidoException("Este material nao possui formato de video suportado.");
         }
-        return material;
+        if (!professor) {
+            material.registrarVisualizacao();
+        }
+        return materialDTO;
+    }
+
+    @Transactional(readOnly = true)
+    public EstatisticasBibliotecaDTO estatisticas(UUID professorId) {
+        List<Material> materiais = materialRepository.findAllByProfessorIdOrderByPublicadoEmDesc(professorId);
+        List<MaterialEstatisticaDTO> itens = materiais.stream()
+                .map(material -> new MaterialEstatisticaDTO(
+                        material.getId(), material.getTitulo(), material.getFaseId(),
+                        material.getVisualizacoes(), material.getDownloads()))
+                .toList();
+        Map<UUID, Long> acessosPorFase = new HashMap<>();
+        for (Material material : materiais) {
+            acessosPorFase.merge(material.getFaseId(),
+                    material.getVisualizacoes() + material.getDownloads(), Long::sum);
+        }
+        List<DistribuicaoAcessosPorFaseDTO> distribuicao = acessosPorFase.entrySet().stream()
+                .map(entrada -> new DistribuicaoAcessosPorFaseDTO(entrada.getKey(), entrada.getValue()))
+                .sorted(Comparator.comparingLong(DistribuicaoAcessosPorFaseDTO::acessos).reversed())
+                .toList();
+        MaterialEstatisticaDTO maisAcessado = itens.stream()
+                .max(Comparator.comparingLong(item -> item.visualizacoes() + item.downloads()))
+                .orElse(null);
+        return new EstatisticasBibliotecaDTO(
+                materiais.size(),
+                materiais.stream().mapToLong(Material::getVisualizacoes).sum(),
+                materiais.stream().mapToLong(Material::getDownloads).sum(),
+                maisAcessado, distribuicao, itens);
     }
 
     @Transactional
@@ -180,6 +216,15 @@ public class MaterialService {
         ArquivoDTO arquivo = arquivoFacade.obterMetadado(material.getArquivoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo do material nao encontrado."));
         return MaterialDTO.de(material, arquivo);
+    }
+
+    private Material obterAcessivel(UUID materialId, UUID usuarioId, boolean professor) {
+        Material material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Material nao encontrado."));
+        if (!material.isVisivel() && !(professor && material.pertenceAo(usuarioId))) {
+            throw new RecursoNaoEncontradoException("Material nao encontrado.");
+        }
+        return material;
     }
 
     private String normalizar(String valor) {

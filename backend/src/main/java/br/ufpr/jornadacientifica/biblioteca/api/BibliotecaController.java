@@ -108,6 +108,13 @@ public class BibliotecaController {
                 .body(new InputStreamResource(conteudo));
     }
 
+    @GetMapping("/estatisticas")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public EstatisticasBibliotecaDTO estatisticas(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return materialService.estatisticas(usuarioAutenticado.id());
+    }
+
     @PutMapping("/materiais/{materialId}")
     @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO atualizarMetadados(

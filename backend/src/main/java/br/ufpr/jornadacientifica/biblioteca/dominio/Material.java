@@ -44,6 +44,12 @@ public class Material {
     @Column(name = "publicado_em", nullable = false)
     private Instant publicadoEm;
 
+    @Column(name = "visualizacoes", nullable = false)
+    private long visualizacoes;
+
+    @Column(name = "downloads", nullable = false)
+    private long downloads;
+
     protected Material() {
         // exigido pelo JPA
     }
@@ -65,6 +71,8 @@ public class Material {
         this.categoria = categoria == null || categoria.isBlank() ? null : categoria.trim();
         this.visivel = true;
         this.publicadoEm = Instant.now();
+        this.visualizacoes = 0;
+        this.downloads = 0;
     }
 
     public static void validarMetadados(String titulo, String descricao, String categoria) {
@@ -114,4 +122,9 @@ public class Material {
     public String getCategoria() { return categoria; }
     public boolean isVisivel() { return visivel; }
     public Instant getPublicadoEm() { return publicadoEm; }
+    public long getVisualizacoes() { return visualizacoes; }
+    public long getDownloads() { return downloads; }
+
+    public void registrarVisualizacao() { visualizacoes++; }
+    public void registrarDownload() { downloads++; }
 }

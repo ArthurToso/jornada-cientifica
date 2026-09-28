@@ -1,0 +1,3 @@
+ALTER TABLE bib_material
+    ADD COLUMN visualizacoes BIGINT NOT NULL DEFAULT 0,
+    ADD COLUMN downloads BIGINT NOT NULL DEFAULT 0;
