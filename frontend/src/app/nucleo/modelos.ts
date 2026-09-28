@@ -420,13 +420,14 @@ export interface Matricula {
   matriculadoEm: string;
 }
 
-/** notificacao/dominio/TipoNotificacao — espelha o CHECK de ntf_notificacao.tipo (V23). */
+/** notificacao/dominio/TipoNotificacao — espelha o CHECK de ntf_notificacao.tipo (V29). */
 export type TipoNotificacao =
   | 'AVALIACAO_APROVADA'
   | 'AVALIACAO_REVISAO'
   | 'ENTREGA_RECEBIDA'
   | 'MATRICULA_REALIZADA'
-  | 'NIVEL_ALCANCADO';
+  | 'NIVEL_ALCANCADO'
+  | 'BENEFICIO_CONCEDIDO';
 
 /** notificacao/api/NotificacaoDTO — RF79. link e a rota do frontend para onde o clique leva. */
 export interface Notificacao {

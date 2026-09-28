@@ -318,6 +318,11 @@ Matrícula e rematrícula notificam o aluno de que a jornada está liberada.
 
 Cada benefício concedido (RF77) gera uma notificação para o aluno.
 
+- Módulos: `gamificacao` publica `BeneficioConcedidoEvent` a cada concessão; `notificacao`
+  grava o aviso `BENEFICIO_CONCEDIDO` ("Benefício conquistado: {título}" / "Você ganhou
+  este benefício ao concluir a fase {fase}. Veja como usar em Conquistas."), com link para
+  `/aluno/conquistas`. A origem é a concessão, única por aluno e benefício.
+
 ### RF83 — Telefone de WhatsApp do professor
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0087
 

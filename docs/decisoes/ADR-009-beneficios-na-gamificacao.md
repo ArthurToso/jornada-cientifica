@@ -133,5 +133,6 @@ a última linha de cada concessão.
 - Tabelas novas `gam_beneficio` (JC0080, V25), `gam_beneficio_concedido` (JC0081, V27) e
   `gam_uso_de_beneficio` (JC0082, V28).
 - `arq_arquivo.origem` aceita um valor novo (migration no CHECK).
-- O aviso de benefício ganho (JC0085) entra como tipo novo da central de notificações
-  (ADR-010), publicado pela `gamificacao` a cada concessão.
+- O aviso de benefício ganho (JC0085, V29) é o tipo `BENEFICIO_CONCEDIDO` da central de
+  notificações, a partir do `BeneficioConcedidoEvent` que a `gamificacao` publica a cada
+  concessão (ADR-010 §7).

@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
+import br.ufpr.jornadacientifica.gamificacao.api.evento.BeneficioConcedidoEvent;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
 import br.ufpr.jornadacientifica.gamificacao.dominio.BeneficioConcedido;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
@@ -7,6 +8,7 @@ import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.turma.TurmaFacade;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,16 +36,19 @@ public class ConcessaoDeBeneficioService {
     private final BeneficioConcedidoRepository concedidoRepository;
     private final JornadaFacade jornadaFacade;
     private final TurmaFacade turmaFacade;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ConcessaoDeBeneficioService(
             BeneficioRepository beneficioRepository,
             BeneficioConcedidoRepository concedidoRepository,
             JornadaFacade jornadaFacade,
-            TurmaFacade turmaFacade) {
+            TurmaFacade turmaFacade,
+            ApplicationEventPublisher eventPublisher) {
         this.beneficioRepository = beneficioRepository;
         this.concedidoRepository = concedidoRepository;
         this.jornadaFacade = jornadaFacade;
         this.turmaFacade = turmaFacade;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -51,10 +56,13 @@ public class ConcessaoDeBeneficioService {
      * da turma ativa no momento da conclusao (TurmaFacade.professorDoAluno); aluno sem
      * turma nao tem professor e nao recebe nada.
      *
+     * Cada concessao gravada publica um BeneficioConcedidoEvent (RF82): o aviso no sino
+     * sai depois do commit desta transacao. faseNome so viaja para o texto do aviso.
+     *
      * @return quantos beneficios foram concedidos agora.
      */
     @Transactional
-    public int concederPelaFase(UUID jornadaId, UUID faseId) {
+    public int concederPelaFase(UUID jornadaId, UUID faseId, String faseNome) {
         Optional<JornadaDTO> jornada = jornadaFacade.obterJornadaPorId(jornadaId);
         if (jornada.isEmpty()) {
             return 0;
@@ -73,7 +81,10 @@ public class ConcessaoDeBeneficioService {
             if (concedidoRepository.existsByBeneficioIdAndAlunoId(beneficio.getId(), alunoId)) {
                 continue;
             }
-            concedidoRepository.save(new BeneficioConcedido(beneficio.getId(), alunoId));
+            BeneficioConcedido concedido = new BeneficioConcedido(beneficio.getId(), alunoId);
+            concedidoRepository.save(concedido);
+            eventPublisher.publishEvent(
+                    new BeneficioConcedidoEvent(concedido.getId(), alunoId, beneficio.getTitulo(), faseNome));
             concedidos++;
         }
         return concedidos;

@@ -50,7 +50,7 @@ public class OuvinteDeFaseConcluida {
         // Nao retroativo: numa reaprovacao, o credito da fase ja existe e o beneficio
         // cadastrado depois da primeira conclusao nao e concedido.
         if (primeiraConclusao) {
-            concessaoDeBeneficioService.concederPelaFase(evento.jornadaId(), evento.faseId());
+            concessaoDeBeneficioService.concederPelaFase(evento.jornadaId(), evento.faseId(), evento.faseNome());
         }
     }
 }
