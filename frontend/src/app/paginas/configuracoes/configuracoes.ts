@@ -8,12 +8,13 @@ import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
 import { Cartao } from '../../compartilhado/cartao/cartao';
 import { Aviso } from '../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { WhatsappDoProfessor } from './whatsapp-do-professor/whatsapp-do-professor';
 
 /** Mesmo minimo exigido pelo backend em AlterarSenhaRequest. */
 const MINIMO_SENHA = 8;
 
 /**
- * Configuracoes da conta. RF59 (alterar a senha).
+ * Configuracoes da conta. RF59 (alterar a senha), RF83 (WhatsApp do professor).
  *
  * A mesma tela atende aluno e professor: ela esta pendurada em /aluno/configuracoes e
  * /professor/configuracoes, e o guard de papel continua morando na rota-mae de cada um.
@@ -27,7 +28,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-configuracoes',
-  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela],
+  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela, WhatsappDoProfessor],
   templateUrl: './configuracoes.html',
   styleUrl: './configuracoes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

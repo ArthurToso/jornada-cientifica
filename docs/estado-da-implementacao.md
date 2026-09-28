@@ -50,6 +50,7 @@ existem no catálogo e aparecem na trilha, mas **sem etapas cadastradas**.
 | POST | `/api/auth/login` | público |
 | POST | `/api/auth/cadastro` | público |
 | GET | `/api/usuarios/eu` | autenticado |
+| GET, PUT, DELETE | `/api/usuarios/eu/whatsapp` | PROFESSOR (RF83) |
 
 ### 2.2 `jornada` — trilha, fases, etapas, orientação
 

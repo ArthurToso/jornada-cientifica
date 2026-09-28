@@ -114,3 +114,33 @@ describe('Configuracoes', () => {
     expect(alterar).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * RF83: o cartao do WhatsApp so aparece para professor. O AuthService le o usuario do
+ * localStorage ao nascer, entao cada caso grava o usuario antes de montar a tela.
+ */
+describe('Configuracoes: cartao do WhatsApp', () => {
+  function desenharComo(papel: 'ALUNO' | 'PROFESSOR'): HTMLElement {
+    localStorage.setItem(
+      'jc.usuario',
+      JSON.stringify({ id: 'u1', nomeCompleto: 'Maria Silva', emailInstitucional: 'maria@ufpr.br', papel }),
+    );
+    TestBed.configureTestingModule({
+      imports: [Configuracoes],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Configuracoes);
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+
+  afterEach(() => localStorage.removeItem('jc.usuario'));
+
+  it('aparece para professor', () => {
+    expect(desenharComo('PROFESSOR').querySelector('jc-whatsapp-do-professor')).not.toBeNull();
+  });
+
+  it('nao aparece para aluno', () => {
+    expect(desenharComo('ALUNO').querySelector('jc-whatsapp-do-professor')).toBeNull();
+  });
+});
