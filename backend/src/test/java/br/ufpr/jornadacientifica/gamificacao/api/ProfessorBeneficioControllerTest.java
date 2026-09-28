@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.gamificacao.api;
 
 import br.ufpr.jornadacientifica.gamificacao.aplicacao.BeneficioService;
+import br.ufpr.jornadacientifica.gamificacao.aplicacao.UsoDeBeneficioService;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.JwtService;
@@ -47,6 +48,33 @@ class ProfessorBeneficioControllerTest {
 
     @MockitoBean
     private BeneficioService beneficioService;
+
+    @MockitoBean
+    private UsoDeBeneficioService usoDeBeneficioService;
+
+    /** O criterio de teste da issue: aluno tentando marcar recebe 403. */
+    @Test
+    void alunoNaoMarcaUso() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+
+        mockMvc.perform(post("/api/professor/beneficios/" + UUID.randomUUID() + "/concessoes/"
+                        + UUID.randomUUID() + "/uso").header("Authorization", token(aluno)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void professorMarcaUsoComOIdDoToken() throws Exception {
+        UUID beneficioId = UUID.randomUUID();
+        UUID concessaoId = UUID.randomUUID();
+        given(usoDeBeneficioService.marcarComoUtilizado(eq(beneficioId), eq(concessaoId), eq(professor.getId())))
+                .willReturn(new ConcessaoDoBeneficioDTO(concessaoId, UUID.randomUUID(), "Aluno Um", "aluno1@ufpr.br",
+                        Instant.now(), Instant.now(), true));
+
+        mockMvc.perform(post("/api/professor/beneficios/" + beneficioId + "/concessoes/" + concessaoId + "/uso")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nomeDoAluno").value("Aluno Um"));
+    }
 
     private final Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
 

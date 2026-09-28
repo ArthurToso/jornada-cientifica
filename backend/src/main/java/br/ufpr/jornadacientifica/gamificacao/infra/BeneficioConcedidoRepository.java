@@ -13,4 +13,7 @@ public interface BeneficioConcedidoRepository extends JpaRepository<BeneficioCon
     long countByBeneficioId(UUID beneficioId);
 
     List<BeneficioConcedido> findByAlunoIdOrderByConcedidoEmAsc(UUID alunoId);
+
+    /** Quem recebeu este beneficio, na ordem em que recebeu (JC0082). */
+    List<BeneficioConcedido> findByBeneficioIdOrderByConcedidoEmAsc(UUID beneficioId);
 }
