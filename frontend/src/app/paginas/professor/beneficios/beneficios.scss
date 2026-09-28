@@ -133,6 +133,53 @@
   font-size: var(--jc-texto-md);
 }
 
+/* "Ver quem recebeu": texto de link dentro da frase, com alvo de 40px (secao 10). */
+.jc-link-botao {
+  min-height: 40px;
+  padding: 0 0 0 var(--jc-esp-1);
+  border: none;
+  background: none;
+  color: var(--jc-link);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  cursor: pointer;
+}
+
+/* --- quem recebeu (RF78) --- */
+.jc-concessoes {
+  margin: 0 0 var(--jc-esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.jc-concessoes__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  padding: var(--jc-esp-3) 0;
+  border-top: 1px solid var(--jc-linha);
+}
+
+.jc-concessoes__aluno {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jc-concessoes__nome {
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-concessoes__meta,
+.jc-concessoes__fora,
+.jc-concessoes__carregando {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
 .jc-beneficio__acoes {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Observable, forkJoin } from 'rxjs';
 
 import { Botao } from '../../../compartilhado/botao/botao';
@@ -14,7 +15,7 @@ import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { BeneficioService } from '../../../nucleo/beneficio-service';
-import { Beneficio, FaseParaProfessor } from '../../../nucleo/modelos';
+import { Beneficio, ConcessaoDoBeneficio, FaseParaProfessor } from '../../../nucleo/modelos';
 import { OrientacaoService } from '../../../nucleo/orientacao-service';
 
 /** 50 MB: o mesmo limite de spring.servlet.multipart.max-file-size no backend. */
@@ -34,7 +35,7 @@ const TAMANHO_MAXIMO_BYTES = 50 * 1024 * 1024;
  */
 @Component({
   selector: 'jc-beneficios',
-  imports: [Cartao, Botao, CampoLinha, CampoTexto, Icone, Aviso, Modal, Vazio, ItemAnexo, CabecalhoTela],
+  imports: [Cartao, Botao, CampoLinha, CampoTexto, Icone, Aviso, Modal, Vazio, ItemAnexo, CabecalhoTela, DatePipe],
   templateUrl: './beneficios.html',
   styleUrl: './beneficios.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +66,13 @@ export class Beneficios implements OnInit {
 
   /** Beneficio com uma acao em andamento: desabilita os botoes dele. */
   readonly ocupadoId = signal<string | null>(null);
+
+  // --- quem recebeu (RF78): um beneficio aberto por vez ---
+  readonly concessoesDeId = signal<string | null>(null);
+  readonly concessoes = signal<ConcessaoDoBeneficio[]>([]);
+  readonly carregandoConcessoes = signal(false);
+  /** Concessao cujo botao Marcar/Desfazer esta girando. */
+  readonly marcandoId = signal<string | null>(null);
 
   /** Beneficio que o professor pediu para excluir e ainda nao confirmou. */
   readonly beneficioParaExcluir = signal<Beneficio | null>(null);
@@ -101,6 +109,7 @@ export class Beneficios implements OnInit {
   selecionarFase(faseId: string): void {
     this.faseSelecionadaId.set(faseId);
     this.cancelarEdicao();
+    this.concessoesDeId.set(null);
     this.limparMensagens();
   }
 
@@ -329,6 +338,79 @@ export class Beneficios implements OnInit {
       error: () => {
         this.erro.set('Não foi possível carregar os benefícios.');
         this.carregando.set(false);
+      },
+    });
+  }
+
+  // --- quem recebeu e o uso (RF78) ----------------------------------------
+
+  /**
+   * Abre (ou fecha) a lista de quem recebeu o beneficio. A lista so e pedida ao abrir:
+   * a maioria dos cartoes nunca e aberta, e carregar todas de uma vez seria uma
+   * chamada por beneficio a cada entrada na tela.
+   */
+  alternarConcessoes(beneficio: Beneficio): void {
+    if (this.concessoesDeId() === beneficio.id) {
+      this.concessoesDeId.set(null);
+      return;
+    }
+    this.concessoesDeId.set(beneficio.id);
+    this.concessoes.set([]);
+    this.carregandoConcessoes.set(true);
+    this.servico.listarConcessoes(beneficio.id).subscribe({
+      next: (lista) => {
+        this.concessoes.set(lista);
+        this.carregandoConcessoes.set(false);
+      },
+      error: (erro: unknown) => {
+        this.carregandoConcessoes.set(false);
+        this.erro.set(mensagemDeErro(erro, 'Não foi possível carregar quem recebeu o benefício.'));
+      },
+    });
+  }
+
+  marcarUso(beneficio: Beneficio, concessao: ConcessaoDoBeneficio): void {
+    this.executarUso(
+      this.servico.marcarUso(beneficio.id, concessao.concessaoId),
+      concessao,
+      `Uso registrado para ${concessao.nomeDoAluno}.`,
+      'Não foi possível registrar o uso.',
+    );
+  }
+
+  desfazerUso(beneficio: Beneficio, concessao: ConcessaoDoBeneficio): void {
+    this.executarUso(
+      this.servico.desfazerUso(beneficio.id, concessao.concessaoId),
+      concessao,
+      `Uso desfeito para ${concessao.nomeDoAluno}. O registro fica no histórico.`,
+      'Não foi possível desfazer o uso.',
+    );
+  }
+
+  private executarUso(
+    chamada: Observable<ConcessaoDoBeneficio>,
+    concessao: ConcessaoDoBeneficio,
+    mensagemDeSucesso: string,
+    mensagemDeFalha: string,
+  ): void {
+    this.marcandoId.set(concessao.concessaoId);
+    this.limparMensagens();
+    chamada.subscribe({
+      next: (atualizada) => {
+        this.marcandoId.set(null);
+        this.concessoes.set(
+          this.concessoes().map((item) => {
+            if (item.concessaoId !== atualizada.concessaoId) {
+              return item;
+            }
+            return atualizada;
+          }),
+        );
+        this.sucesso.set(mensagemDeSucesso);
+      },
+      error: (erro: unknown) => {
+        this.marcandoId.set(null);
+        this.erro.set(mensagemDeErro(erro, mensagemDeFalha));
       },
     });
   }

@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 
 import { Beneficios } from './beneficios';
-import { Beneficio, FaseParaProfessor } from '../../../nucleo/modelos';
+import { Beneficio, ConcessaoDoBeneficio, FaseParaProfessor } from '../../../nucleo/modelos';
 
 const API = 'http://localhost:8080/api';
 
@@ -151,4 +151,59 @@ describe('Beneficios', () => {
     expect(cartao.textContent).not.toContain('Excluir');
     expect(cartao.querySelector('.jc-anexar')).toBeNull();
   });
+
+  // --- quem recebeu e o uso (RF78) ---
+
+  it('ver quem recebeu carrega a lista so ao abrir, e fecha no segundo clique', () => {
+    const concedido = { ...beneficio('a', 'f1'), quantidadeDeConcessoes: 1 };
+    const tela = abrir([concedido]).componentInstance;
+
+    tela.alternarConcessoes(concedido);
+    http.expectOne(`${API}/professor/beneficios/a/concessoes`).flush([concessao('c1', null, true)]);
+    expect(tela.concessoes().length).toBe(1);
+
+    tela.alternarConcessoes(concedido);
+    expect(tela.concessoesDeId()).toBeNull();
+  });
+
+  it('marcar como utilizado troca so aquela linha', () => {
+    const concedido = { ...beneficio('a', 'f1'), quantidadeDeConcessoes: 2 };
+    const tela = abrir([concedido]).componentInstance;
+    tela.alternarConcessoes(concedido);
+    http
+      .expectOne(`${API}/professor/beneficios/a/concessoes`)
+      .flush([concessao('c1', null, true), concessao('c2', null, true)]);
+
+    tela.marcarUso(concedido, tela.concessoes()[0]);
+    http
+      .expectOne(`${API}/professor/beneficios/a/concessoes/c1/uso`)
+      .flush(concessao('c1', '2026-09-28T12:00:00Z', true));
+
+    expect(tela.concessoes()[0].utilizadoEm).toBe('2026-09-28T12:00:00Z');
+    expect(tela.concessoes()[1].utilizadoEm).toBeNull();
+  });
+
+  it('aluno fora das turmas do professor aparece sem botao, com o motivo', () => {
+    const concedido = { ...beneficio('a', 'f1'), quantidadeDeConcessoes: 1 };
+    const fixture = abrir([concedido]);
+    fixture.componentInstance.alternarConcessoes(concedido);
+    http.expectOne(`${API}/professor/beneficios/a/concessoes`).flush([concessao('c1', null, false)]);
+    fixture.detectChanges();
+
+    const linha: HTMLElement = fixture.nativeElement.querySelector('.jc-concessoes__item');
+    expect(linha.textContent).toContain('Não está mais em uma turma sua');
+    expect(linha.textContent).not.toContain('Marcar como utilizado');
+  });
 });
+
+function concessao(concessaoId: string, utilizadoEm: string | null, podeMarcar: boolean): ConcessaoDoBeneficio {
+  return {
+    concessaoId,
+    alunoId: 'aluno-' + concessaoId,
+    nomeDoAluno: 'Aluno ' + concessaoId,
+    emailDoAluno: concessaoId + '@ufpr.br',
+    concedidoEm: '2026-09-20T12:00:00Z',
+    utilizadoEm,
+    podeMarcar,
+  };
+}

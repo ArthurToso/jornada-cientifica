@@ -147,7 +147,54 @@
                     Concedido a {{ beneficio.quantidadeDeConcessoes }} alunos.
                   }
                   Para não mudar o que eles ganharam, agora só dá para desativar.
+                  <button class="jc-link-botao" type="button" (click)="alternarConcessoes(beneficio)">
+                    @if (concessoesDeId() === beneficio.id) { Esconder quem recebeu } @else { Ver quem recebeu }
+                  </button>
                 </p>
+
+                @if (concessoesDeId() === beneficio.id) {
+                  @if (carregandoConcessoes()) {
+                    <p class="jc-concessoes__carregando">Carregando…</p>
+                  } @else {
+                    <ul class="jc-concessoes">
+                      @for (concessao of concessoes(); track concessao.concessaoId) {
+                        <li class="jc-concessoes__item">
+                          <span class="jc-concessoes__aluno">
+                            <span class="jc-concessoes__nome">{{ concessao.nomeDoAluno }}</span>
+                            <span class="jc-concessoes__meta">
+                              {{ concessao.emailDoAluno }} · ganhou em {{ concessao.concedidoEm | date: 'dd/MM/yyyy' }}
+                            </span>
+                          </span>
+                          @if (concessao.utilizadoEm === null) {
+                            <span class="jc-estado jc-estado--ativo">Disponível</span>
+                          } @else {
+                            <span class="jc-estado">Utilizado em {{ concessao.utilizadoEm | date: 'dd/MM/yyyy' }}</span>
+                          }
+                          @if (!concessao.podeMarcar) {
+                            <span class="jc-concessoes__fora">Não está mais em uma turma sua</span>
+                          } @else if (concessao.utilizadoEm === null) {
+                            <jc-botao
+                              variante="secundario"
+                              [pequeno]="true"
+                              [carregando]="marcandoId() === concessao.concessaoId"
+                              (acionado)="marcarUso(beneficio, concessao)"
+                            >
+                              Marcar como utilizado
+                            </jc-botao>
+                          } @else {
+                            <jc-botao
+                              variante="texto"
+                              [carregando]="marcandoId() === concessao.concessaoId"
+                              (acionado)="desfazerUso(beneficio, concessao)"
+                            >
+                              Desfazer
+                            </jc-botao>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
               }
 
               @if (beneficio.anexo; as anexo) {
