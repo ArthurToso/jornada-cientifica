@@ -71,11 +71,35 @@ origem gravada passaria a mentir sobre o que o arquivo é.
 - O professor cria, edita, **desativa e reativa** os próprios benefícios. Desativar para
   as concessões novas; reativar volta a valer para as concessões novas (decisão de
   28/09/2026). Quem já recebeu continua vendo o benefício (regra 2).
-- Nesta issue, editar e apagar são sempre permitidos: nada foi concedido ainda. **A
-  partir da JC0081**, um benefício já concedido a alguém não pode mais ser editado nem
-  apagado, só desativado — o aluno precisa continuar vendo exatamente o que ganhou.
+- Um benefício já concedido a alguém não pode mais ser editado, apagado nem ter o anexo
+  trocado ou removido (409), só desativado — o aluno precisa continuar vendo exatamente o
+  que ganhou (JC0081). Antes da primeira concessão, tudo é permitido.
 - Apagar o benefício apaga também o anexo.
 - Um professor não enxerga nem altera o benefício de outro: 403, como nas turmas (regra 6).
+
+## 5a. A concessão: só na primeira conclusão da fase (JC0081)
+
+O `FaseConcluidaEvent` sai de novo toda vez que o aluno reabre uma etapa e ela é
+reaprovada (ADR-005 §3). O benefício, porém, **não é retroativo**: um benefício
+cadastrado depois da primeira conclusão não pode ser pego reabrindo uma etapa.
+
+Quem sabe se é a primeira conclusão é o **livro-razão de XP**: `ConcessaoDeXpService.creditar`
+com origem `FASE` devolve `true` só quando o crédito da fase entra agora. O
+`OuvinteDeFaseConcluida` credita o XP e, só nesse caso, chama a concessão dos benefícios. Os
+dois participam da mesma transação (o `REQUIRES_NEW` do ouvinte): ou saem juntos, ou nenhum
+sai.
+
+A concessão entrega os benefícios **ativos** do professor da turma ativa do aluno naquele
+momento (`TurmaFacade.professorDoAluno`); aluno sem turma não recebe nada. Mesmo assim ela
+confere o que já deu, com `UNIQUE (beneficio_id, aluno_id)` em `gam_beneficio_concedido`: a
+memória do que foi dado fica do lado de quem dá.
+
+**Alternativa descartada:** uma tabela própria de "primeira conclusão da fase". Guardaria o
+que o livro-razão já sabe. Só passaria a compensar se uma fase pudesse ser concluída sem
+gerar crédito de XP.
+
+**Consequência aceita:** quem concluiu uma fase antes da JC0081 já tem o crédito dela e não
+recebe benefício dessa fase — coerente com "não retroativo".
 
 ## 6. Alternativas descartadas
 
@@ -87,7 +111,7 @@ origem gravada passaria a mentir sobre o que o arquivo é.
 
 ## 7. Consequências
 
-- Tabela nova `gam_beneficio` (JC0080); `gam_beneficio_concedido` vem na JC0081.
+- Tabelas novas `gam_beneficio` (JC0080, V25) e `gam_beneficio_concedido` (JC0081, V27).
 - `arq_arquivo.origem` aceita um valor novo (migration no CHECK).
 - O aviso de benefício ganho (JC0085) entra como tipo novo da central de notificações
   (ADR-010), publicado pela `gamificacao` a cada concessão.

@@ -139,6 +139,16 @@
                 </span>
               </div>
               <p class="jc-beneficio__descricao">{{ beneficio.descricao }}</p>
+              @if (beneficio.quantidadeDeConcessoes > 0) {
+                <p class="jc-beneficio__concessoes">
+                  @if (beneficio.quantidadeDeConcessoes === 1) {
+                    Concedido a 1 aluno.
+                  } @else {
+                    Concedido a {{ beneficio.quantidadeDeConcessoes }} alunos.
+                  }
+                  Para não mudar o que eles ganharam, agora só dá para desativar.
+                </p>
+              }
 
               @if (beneficio.anexo; as anexo) {
                 <jc-item-anexo [nome]="anexo.nomeOriginal" [tamanhoBytes]="anexo.tamanhoBytes">
@@ -146,31 +156,35 @@
                     <jc-icone nome="baixar" [tamanho]="16" />
                     Baixar
                   </jc-botao>
-                  <jc-botao
-                    variante="destrutivo-texto"
-                    [desabilitado]="ocupadoId() === beneficio.id"
-                    (acionado)="removerAnexo(beneficio)"
-                  >
-                    Remover
-                  </jc-botao>
+                  @if (beneficio.quantidadeDeConcessoes === 0) {
+                    <jc-botao
+                      variante="destrutivo-texto"
+                      [desabilitado]="ocupadoId() === beneficio.id"
+                      (acionado)="removerAnexo(beneficio)"
+                    >
+                      Remover
+                    </jc-botao>
+                  }
                 </jc-item-anexo>
               }
 
               <div class="jc-beneficio__acoes">
-                <label class="jc-anexar" [class.jc-anexar--desabilitado]="ocupadoId() === beneficio.id">
-                  <input
-                    class="jc-oculto"
-                    type="file"
-                    accept="application/pdf,image/png,image/jpeg"
-                    [disabled]="ocupadoId() === beneficio.id"
-                    (change)="aoEscolherAnexo(beneficio, $event)"
-                  />
-                  <jc-icone nome="anexo" [tamanho]="16" />
-                  @if (beneficio.anexo === null) { Anexar arquivo } @else { Trocar anexo }
-                </label>
-                <jc-botao variante="secundario" [pequeno]="true" (acionado)="editar(beneficio)">
-                  Editar
-                </jc-botao>
+                @if (beneficio.quantidadeDeConcessoes === 0) {
+                  <label class="jc-anexar" [class.jc-anexar--desabilitado]="ocupadoId() === beneficio.id">
+                    <input
+                      class="jc-oculto"
+                      type="file"
+                      accept="application/pdf,image/png,image/jpeg"
+                      [disabled]="ocupadoId() === beneficio.id"
+                      (change)="aoEscolherAnexo(beneficio, $event)"
+                    />
+                    <jc-icone nome="anexo" [tamanho]="16" />
+                    @if (beneficio.anexo === null) { Anexar arquivo } @else { Trocar anexo }
+                  </label>
+                  <jc-botao variante="secundario" [pequeno]="true" (acionado)="editar(beneficio)">
+                    Editar
+                  </jc-botao>
+                }
                 @if (beneficio.ativo) {
                   <jc-botao
                     variante="secundario"
@@ -190,13 +204,15 @@
                     Reativar
                   </jc-botao>
                 }
-                <jc-botao
-                  variante="destrutivo-texto"
-                  [desabilitado]="ocupadoId() === beneficio.id"
-                  (acionado)="pedirConfirmacaoDeExclusao(beneficio)"
-                >
-                  Excluir
-                </jc-botao>
+                @if (beneficio.quantidadeDeConcessoes === 0) {
+                  <jc-botao
+                    variante="destrutivo-texto"
+                    [desabilitado]="ocupadoId() === beneficio.id"
+                    (acionado)="pedirConfirmacaoDeExclusao(beneficio)"
+                  >
+                    Excluir
+                  </jc-botao>
+                }
               </div>
             }
           </jc-cartao>

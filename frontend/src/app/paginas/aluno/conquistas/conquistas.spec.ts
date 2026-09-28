@@ -36,6 +36,7 @@ function dados(): ConquistasDoAluno {
     ],
     emblemasObtidos: 1,
     totalDeEmblemas: 2,
+    beneficios: [],
   };
 }
 
@@ -73,5 +74,39 @@ describe('Conquistas', () => {
     expect(emblemas[0].classList).not.toContain('jc-emblema--bloqueado');
     expect(emblemas[1].classList).toContain('jc-emblema--bloqueado');
     expect(emblemas[1].textContent).toContain('Bloqueado');
+  });
+
+  // RF77: a secao Beneficios mostra o que o aluno ganhou, com o estado em texto.
+  it('lista os beneficios ganhos com o estado de cada um', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Conquistas);
+    fixture.detectChanges();
+    const comBeneficios = dados();
+    comBeneficios.beneficios = [
+      {
+        beneficioId: 'b1', faseId: 'f1', titulo: 'Ponto extra', descricao: 'Meio ponto.', anexo: null,
+        concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: null,
+      },
+      {
+        beneficioId: 'b2', faseId: 'f1', titulo: 'Orientação', descricao: 'Trinta minutos.', anexo: null,
+        concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: '2026-09-25T12:00:00Z',
+      },
+    ];
+    fixture.componentInstance.conquistas.set(comBeneficios);
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    const itens: HTMLElement[] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.jc-beneficio'));
+    expect(itens.length).toBe(2);
+    expect(itens[0].textContent).toContain('Disponível');
+    expect(itens[1].textContent).toContain('Utilizado em 25/09/2026');
+  });
+
+  it('sem beneficios, explica quando eles aparecem', () => {
+    const tela = desenhar();
+
+    expect(tela.querySelector('.jc-beneficios__vazio')?.textContent).toContain('Você ainda não ganhou benefícios');
   });
 });

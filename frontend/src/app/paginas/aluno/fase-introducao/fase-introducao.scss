@@ -214,3 +214,66 @@
   color: var(--jc-texto-suave);
   font-size: var(--jc-texto-sm);
 }
+
+/* --- beneficios do professor (RF13) --- */
+.jc-beneficios {
+  width: 100%;
+  margin-top: var(--jc-esp-4);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-linha);
+  text-align: left;
+}
+
+.jc-beneficios__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-3);
+  margin: var(--jc-esp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-beneficios__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jc-beneficios__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  color: var(--jc-texto);
+  font-weight: var(--jc-peso-forte);
+}
+
+/* Conquistado: selo de sucesso, com texto (design.md secao 10). */
+.jc-beneficios__selo {
+  padding: 2px 10px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso-texto);
+  font-size: var(--jc-texto-xs);
+}
+
+.jc-beneficios__descricao {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-beneficios__anexo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-1);
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--jc-link);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  cursor: pointer;
+}

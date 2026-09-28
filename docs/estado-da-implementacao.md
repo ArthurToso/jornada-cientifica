@@ -150,7 +150,8 @@ Dono do XP desde o ADR-005. Nenhum módulo o chama: ele **reage a eventos**.
 
 | Método | Rota | Papel | RF |
 |---|---|---|---|
-| GET | `/api/gamificacao/conquistas` | ALUNO | RF06, RF07, RF35 |
+| GET | `/api/gamificacao/conquistas` | ALUNO | RF06, RF07, RF35, RF77 |
+| GET | `/api/gamificacao/fases/{faseId}/beneficios` | ALUNO | RF13, RF77 |
 | GET, POST | `/api/professor/beneficios` | PROFESSOR | RF76 |
 | PUT, DELETE | `/api/professor/beneficios/{id}` | PROFESSOR (dono) | RF76 |
 | POST | `/api/professor/beneficios/{id}/desativacao` · `/reativacao` | PROFESSOR (dono) | RF76 |

@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
+import { DatePipe } from '@angular/common';
+
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
-import { Conquistas as ConquistasDoAluno } from '../../../nucleo/modelos';
+import { ArquivoService } from '../../../nucleo/arquivo-service';
+import { Arquivo, Conquistas as ConquistasDoAluno } from '../../../nucleo/modelos';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
@@ -20,13 +23,14 @@ export type SituacaoDoNivel = 'passado' | 'atual' | 'futuro';
  */
 @Component({
   selector: 'jc-conquistas',
-  imports: [Icone, Aviso, CabecalhoTela],
+  imports: [Icone, Aviso, CabecalhoTela, DatePipe],
   templateUrl: './conquistas.html',
   styleUrl: './conquistas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Conquistas implements OnInit {
   private readonly gamificacao = inject(GamificacaoService);
+  private readonly arquivos = inject(ArquivoService);
 
   readonly conquistas = signal<ConquistasDoAluno | null>(null);
   readonly carregando = signal(true);
@@ -60,6 +64,13 @@ export class Conquistas implements OnInit {
       colunas = 1;
     }
     return `repeat(${colunas}, minmax(0, 1fr))`;
+  }
+
+  /** O anexo de um beneficio ganho (RF77). O download passa pelo token, como os outros. */
+  baixarAnexo(anexo: Arquivo): void {
+    this.arquivos.baixar(anexo.id, anexo.nomeOriginal).subscribe({
+      error: () => this.erro.set(`Não foi possível baixar "${anexo.nomeOriginal}".`),
+    });
   }
 
   ngOnInit(): void {

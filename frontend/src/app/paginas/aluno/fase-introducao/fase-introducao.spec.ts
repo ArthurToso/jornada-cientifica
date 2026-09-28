@@ -95,4 +95,33 @@ describe('FaseIntroducao', () => {
     expect(tela.etapaAnterior(etapa('e1', 1, 'APROVADA'))).toBeNull();
     expect(tela.etapaAnterior(etapa('e2', 2, 'NAO_INICIADA'))?.id).toBe('e1');
   });
+
+  // RF13: os beneficios do professor aparecem no cartao de recompensa, e o ja ganho
+  // leva o selo "Conquistado".
+  it('mostra os beneficios da fase no cartao de recompensa', () => {
+    const fixture = TestBed.createComponent(FaseIntroducao);
+    fixture.componentInstance.fase.set(fase([etapa('e1', 1, 'APROVADA')], null));
+    fixture.componentInstance.beneficios.set([
+      { beneficioId: 'b1', titulo: 'Ponto extra', descricao: 'Meio ponto.', anexo: null, conquistado: true },
+      { beneficioId: 'b2', titulo: 'Orientação', descricao: 'Trinta minutos.', anexo: null, conquistado: false },
+    ]);
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    const itens: HTMLElement[] = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.jc-beneficios__item'),
+    );
+    expect(itens.length).toBe(2);
+    expect(itens[0].textContent).toContain('Conquistado');
+    expect(itens[1].textContent).not.toContain('Conquistado');
+  });
+
+  it('sem beneficios, o cartao de recompensa nao mostra o bloco', () => {
+    const fixture = TestBed.createComponent(FaseIntroducao);
+    fixture.componentInstance.fase.set(fase([etapa('e1', 1, 'EM_ANDAMENTO')], 'e1'));
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.jc-beneficios')).toBeNull();
+  });
 });

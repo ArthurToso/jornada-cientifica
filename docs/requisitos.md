@@ -264,7 +264,11 @@ dele para aquela fase. Não é retroativo: vale a data da primeira conclusão. O
 não é retirado se a fase for reaberta (mesma lógica da regra 3 para o XP). A introdução
 da fase mostra os benefícios disponíveis, o que complementa o RF13.
 
-- Módulo: `gamificacao`, escutando `FaseConcluidaEvent`
+- Módulo: `gamificacao`, escutando `FaseConcluidaEvent`; tabela `gam_beneficio_concedido`.
+  A primeira conclusão é a que gera o crédito de XP da fase (ADR-009 §5a)
+- Rotas: `GET /api/gamificacao/fases/{faseId}/beneficios` (introdução da fase) e o campo
+  `beneficios` de `GET /api/gamificacao/conquistas`
+- Benefício já concedido só pode ser desativado (409 ao editar, apagar ou trocar o anexo)
 
 ### RF78 — Registro de uso do benefício pelo professor
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0082
