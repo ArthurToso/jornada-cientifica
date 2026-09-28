@@ -137,9 +137,11 @@ public class Arquivo {
         return enviadoPor.equals(usuarioId);
     }
 
-    /** Anexo de orientacao ou de beneficio: as duas origens tem as mesmas regras. */
+    /** Materiais publicados pelo professor tem as mesmas regras de download e exclusao. */
     private boolean ehMaterialDoProfessor() {
-        return origem == OrigemArquivo.ANEXO_ORIENTACAO || origem == OrigemArquivo.ANEXO_BENEFICIO;
+        return origem == OrigemArquivo.ANEXO_ORIENTACAO
+                || origem == OrigemArquivo.ANEXO_BENEFICIO
+                || origem == OrigemArquivo.MATERIAL_BIBLIOTECA;
     }
 
     public Instant getEnviadoEm() {

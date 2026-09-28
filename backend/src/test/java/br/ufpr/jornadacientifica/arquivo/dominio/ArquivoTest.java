@@ -49,6 +49,14 @@ class ArquivoTest {
         assertThat(anexo.podeSerBaixadoPor(outroUsuario, false)).isTrue();
     }
 
+    @Test
+    void materialDaBibliotecaSegueAsRegrasDoMaterialDoProfessor() {
+        Arquivo material = arquivoCom(OrigemArquivo.MATERIAL_BIBLIOTECA);
+
+        assertThat(material.podeSerExcluido()).isTrue();
+        assertThat(material.podeSerBaixadoPor(outroUsuario, false)).isTrue();
+    }
+
     /** Regra 6: o aluno so enxerga a propria jornada — inclusive os proprios PDFs. */
     @Test
     void producaoDeAlunoSoPodeSerBaixadaPeloAutorOuPorProfessorDele() {

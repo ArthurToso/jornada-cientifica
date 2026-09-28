@@ -58,6 +58,16 @@ public class CatalogoDeFasesService {
                 .map(fase -> new FaseResumoDTO(fase.getId(), fase.getOrdem(), fase.getNome()));
     }
 
+    /** As fases sem carregar orientacoes ou progresso, para filtros de outros modulos. */
+    @Transactional(readOnly = true)
+    public List<FaseResumoDTO> listarResumos() {
+        List<FaseResumoDTO> resultado = new ArrayList<>();
+        for (Fase fase : faseRepository.findAllByOrderByOrdem()) {
+            resultado.add(new FaseResumoDTO(fase.getId(), fase.getOrdem(), fase.getNome()));
+        }
+        return resultado;
+    }
+
     /** As 5 fases na ordem, cada uma com a orientacao publicada (se houver). */
     @Transactional(readOnly = true)
     public List<FaseParaProfessorDTO> listar() {

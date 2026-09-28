@@ -65,7 +65,12 @@ public class ArquivoService {
                 arquivoEnviado.getSize(),
                 enviadoPor,
                 origem);
-        arquivoRepository.save(arquivo);
+        try {
+            arquivoRepository.save(arquivo);
+        } catch (RuntimeException erro) {
+            apagarDoDisco(destino);
+            throw erro;
+        }
         return ArquivoDTO.de(arquivo);
     }
 
@@ -103,9 +108,9 @@ public class ArquivoService {
     /**
      * Apaga o arquivo de vez: a linha do metadado E o conteudo no disco.
      *
-     * Chamado quando o professor exclui um anexo da orientacao. So anexo de orientacao
-     * pode ser apagado: producao entregue pelo aluno faz parte de uma submissao, e o
-     * historico e permanente (regra 2). Quem decide isso e Arquivo.podeSerExcluido().
+     * Chamado quando o professor exclui material que publicou. Producoes entregues pelo
+     * aluno fazem parte de uma submissao, e o historico e permanente (regra 2). Quem
+     * decide isso e Arquivo.podeSerExcluido().
      *
      * Silencioso quando o id nao existe: excluir duas vezes seguidas (dois cliques,
      * duas abas) nao deve virar erro para quem chamou.
