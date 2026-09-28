@@ -5,6 +5,7 @@ import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
+import br.ufpr.jornadacientifica.identidade.dominio.TelefoneWhatsapp;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -81,5 +82,36 @@ public class UsuarioService {
             resultado.add(UsuarioDTO.de(aluno));
         }
         return resultado;
+    }
+
+    // --- telefone de WhatsApp (RF83) -------------------------------------------
+
+    /** O telefone do usuario, so digitos; vazio quando nao cadastrado. */
+    @Transactional(readOnly = true)
+    public Optional<String> obterTelefoneWhatsapp(UUID usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        return Optional.ofNullable(usuario.getTelefoneWhatsapp());
+    }
+
+    /**
+     * Cadastra ou troca o telefone, como o professor digitou (com ou sem mascara). A
+     * validacao e a normalizacao moram em TelefoneWhatsapp; aqui so se carrega e grava.
+     *
+     * @return o telefone gravado, so digitos.
+     */
+    @Transactional
+    public String definirTelefoneWhatsapp(UUID usuarioId, String digitado) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        usuario.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado(digitado));
+        return usuario.getTelefoneWhatsapp();
+    }
+
+    @Transactional
+    public void removerTelefoneWhatsapp(UUID usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        usuario.removerTelefoneWhatsapp();
     }
 }

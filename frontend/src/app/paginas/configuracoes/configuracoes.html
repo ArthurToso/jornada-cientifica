@@ -66,3 +66,8 @@
 
   <jc-botao [carregando]="enviando()" (acionado)="alterarSenha()">Salvar nova senha</jc-botao>
 </jc-cartao>
+
+<!-- RF83: so professor tem telefone de WhatsApp (resgate de beneficio). -->
+@if (usuario()?.papel === 'PROFESSOR') {
+  <jc-whatsapp-do-professor />
+}

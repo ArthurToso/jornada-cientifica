@@ -329,7 +329,12 @@ Cada benefício concedido (RF77) gera uma notificação para o aluno.
 O professor pode cadastrar, alterar e remover um número de WhatsApp no perfil. É
 opcional e só chega ao aluno dentro do link de um benefício que ele ganhou (RF84).
 
-- Módulo: `identidade`
+- Módulo: `identidade`; coluna `idt_usuario.telefone_whatsapp` (V30), só dígitos com o 55
+- Só números do Brasil (decisão de 28/09/2026): DDD sem zero, 8 ou 9 dígitos, celular
+  com 9 na frente (`TelefoneWhatsapp`)
+- Rotas: `GET`/`PUT`/`DELETE /api/usuarios/eu/whatsapp`, só PROFESSOR. O telefone não
+  entra no `UsuarioDTO`: outros módulos o pedem por `IdentidadeFacade.obterTelefoneWhatsapp`
+- Tela: cartão "WhatsApp" em Configurações, só para professor
 
 ### RF84 — Resgate de benefício pelo WhatsApp
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0088

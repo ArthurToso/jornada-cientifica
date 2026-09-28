@@ -40,6 +40,13 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    /**
+     * So digitos, com o 55 (ver TelefoneWhatsapp). Nulo quando nao cadastrado. Nao sai no
+     * UsuarioDTO: e dado pessoal e so chega ao aluno no link de um beneficio (JC0088).
+     */
+    @Column(name = "telefone_whatsapp")
+    private String telefoneWhatsapp;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -81,6 +88,22 @@ public class Usuario {
         this.senhaHash = Objects.requireNonNull(novoSenhaHash, "novoSenhaHash e obrigatorio");
     }
 
+    /**
+     * Cadastra ou troca o telefone de WhatsApp (RF83). So professor tem: e o contato para
+     * o resgate de beneficio. O endpoint ja so aceita professor; a guarda aqui impede o
+     * estado incoerente por outro caminho.
+     */
+    public void definirTelefoneWhatsapp(TelefoneWhatsapp telefone) {
+        if (papel != Papel.PROFESSOR) {
+            throw new IllegalStateException("So professor cadastra telefone de WhatsApp.");
+        }
+        this.telefoneWhatsapp = Objects.requireNonNull(telefone, "telefone e obrigatorio").digitos();
+    }
+
+    public void removerTelefoneWhatsapp() {
+        this.telefoneWhatsapp = null;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -103,5 +126,10 @@ public class Usuario {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    /** Nulo quando nao cadastrado. */
+    public String getTelefoneWhatsapp() {
+        return telefoneWhatsapp;
     }
 }

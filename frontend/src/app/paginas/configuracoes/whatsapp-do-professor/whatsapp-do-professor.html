@@ -1,0 +1,40 @@
+<jc-cartao rotulo="Resgate de benefícios" titulo="WhatsApp">
+  <jc-aviso tipo="info" class="jc-whatsapp__aviso">
+    Seu número só fica visível para alunos que ganharem um benefício de resgate pelo
+    WhatsApp: ele vai dentro do botão que abre a conversa com a mensagem pronta.
+  </jc-aviso>
+
+  @if (carregando()) {
+    <p class="jc-whatsapp__carregando">Carregando…</p>
+  } @else {
+    <jc-campo-linha
+      [valor]="telefone()"
+      (valorChange)="aoDigitar($event)"
+      idCampo="telefone-whatsapp"
+      rotulo="Número"
+      nome="telefoneWhatsapp"
+      autocomplete="tel"
+      placeholder="+55 (41) 99999-8888"
+      ajuda="Com DDD. Só números do Brasil."
+      [desabilitado]="salvando()"
+    />
+
+    @if (erro() !== null) {
+      <jc-aviso tipo="erro" class="jc-whatsapp__mensagem">{{ erro() }}</jc-aviso>
+    }
+    @if (sucesso() !== null) {
+      <jc-aviso tipo="sucesso" class="jc-whatsapp__mensagem">{{ sucesso() }}</jc-aviso>
+    }
+
+    <div class="jc-whatsapp__acoes">
+      @if (gravado() !== '') {
+        <jc-botao variante="destrutivo-texto" [desabilitado]="salvando()" (acionado)="remover()">
+          Remover número
+        </jc-botao>
+      }
+      <jc-botao [desabilitado]="!podeSalvar()" [carregando]="salvando()" (acionado)="salvar()">
+        Salvar número
+      </jc-botao>
+    </div>
+  }
+</jc-cartao>
