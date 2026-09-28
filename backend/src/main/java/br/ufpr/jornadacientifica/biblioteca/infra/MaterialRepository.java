@@ -23,4 +23,12 @@ public interface MaterialRepository extends JpaRepository<Material, UUID> {
             """)
     List<Material> buscarVisiveis(
             @Param("termo") String termo, @Param("faseId") UUID faseId, @Param("categoria") String categoria);
+
+    @Query("""
+            select m from Material m
+            where m.visivel = true
+              and ((:faseId is null and m.faseId is null) or m.faseId = :faseId)
+            order by m.publicadoEm desc
+            """)
+    List<Material> buscarRecomendados(@Param("faseId") UUID faseId);
 }

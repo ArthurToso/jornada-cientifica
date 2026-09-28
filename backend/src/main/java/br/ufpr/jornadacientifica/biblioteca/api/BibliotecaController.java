@@ -69,6 +69,13 @@ public class BibliotecaController {
         return materialService.buscar(termo, faseId, categoria);
     }
 
+    @GetMapping("/materiais/recomendados")
+    @PreAuthorize("hasRole('ALUNO')")
+    public List<MaterialDTO> recomendar(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return materialService.recomendarPara(usuarioAutenticado.id());
+    }
+
     @GetMapping("/materiais/{materialId}/download")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public ResponseEntity<InputStreamResource> baixar(

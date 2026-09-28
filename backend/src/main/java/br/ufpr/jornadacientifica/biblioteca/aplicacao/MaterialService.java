@@ -87,6 +87,15 @@ public class MaterialService {
     }
 
     @Transactional(readOnly = true)
+    public List<MaterialDTO> recomendarPara(UUID alunoId) {
+        UUID faseAtualId = jornadaFacade.obterFaseAtualDoAluno(alunoId).orElse(null);
+        return materialRepository.buscarRecomendados(faseAtualId)
+                .stream()
+                .map(this::materialDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public MaterialDTO obterParaDownload(UUID materialId, UUID usuarioId, boolean professor) {
         Material material = materialRepository.findById(materialId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Material nao encontrado."));

@@ -178,4 +178,17 @@ class MaterialServiceTest {
         assertThatThrownBy(() -> service.obterParaDownload(material.getId(), UUID.randomUUID(), false))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
     }
+
+    @Test
+    void recomendaMateriaisDaFaseAtual() {
+        when(jornadaFacade.obterFaseAtualDoAluno(professorId)).thenReturn(java.util.Optional.of(faseId));
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Leitura", null);
+        when(repository.buscarRecomendados(faseId)).thenReturn(List.of(material));
+        when(arquivoFacade.obterMetadado(arquivoId))
+                .thenReturn(Optional.of(new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2, professorId)));
+
+        List<MaterialDTO> resultado = service.recomendarPara(professorId);
+
+        assertThat(resultado).extracting(MaterialDTO::titulo).containsExactly("Guia");
+    }
 }
