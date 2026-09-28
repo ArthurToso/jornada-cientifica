@@ -26,6 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BibliotecaController.class)
@@ -116,6 +118,23 @@ class BibliotecaControllerTest {
                         .header("Authorization", token(aluno)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void alunoReproduzVideoEmModoInline() throws Exception {
+        UUID materialId = UUID.randomUUID();
+        UUID arquivoId = UUID.randomUUID();
+        Usuario aluno = new Usuario("Aluno", "aluno@ufpr.br", "hash", Papel.ALUNO);
+        MaterialDTO material = new MaterialDTO(materialId, "Aula", "Video", null, null, true, Instant.now(),
+                new ArquivoDTO(arquivoId, "aula.mp4", "video/mp4", 2, aluno.getId()));
+        given(materialService.obterParaReproducao(eq(materialId), eq(aluno.getId()), eq(false))).willReturn(material);
+        given(arquivoFacade.abrirConteudo(arquivoId)).willReturn(new java.io.ByteArrayInputStream(new byte[] {1, 2}));
+
+        mockMvc.perform(get("/api/biblioteca/materiais/{id}/reproducao", materialId)
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "inline; filename=\"aula.mp4\""))
+                .andExpect(content().contentType("video/mp4"));
     }
 
     @Test
