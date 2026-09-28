@@ -16,9 +16,12 @@ import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import java.util.UUID;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service
 public class MaterialService {
+
+    private static final Set<String> FORMATOS_DE_VIDEO = Set.of("video/mp4", "video/webm", "video/ogg");
 
     private final MaterialRepository materialRepository;
     private final ArquivoFacade arquivoFacade;
@@ -103,6 +106,15 @@ public class MaterialService {
             throw new RecursoNaoEncontradoException("Material nao encontrado.");
         }
         return materialDTO(material);
+    }
+
+    @Transactional(readOnly = true)
+    public MaterialDTO obterParaReproducao(UUID materialId, UUID usuarioId, boolean professor) {
+        MaterialDTO material = obterParaDownload(materialId, usuarioId, professor);
+        if (!FORMATOS_DE_VIDEO.contains(material.arquivo().tipoConteudo().toLowerCase())) {
+            throw new MaterialInvalidoException("Este material nao possui formato de video suportado.");
+        }
+        return material;
     }
 
     @Transactional

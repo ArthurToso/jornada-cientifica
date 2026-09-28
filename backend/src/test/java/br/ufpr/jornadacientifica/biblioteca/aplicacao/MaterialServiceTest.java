@@ -191,4 +191,27 @@ class MaterialServiceTest {
 
         assertThat(resultado).extracting(MaterialDTO::titulo).containsExactly("Guia");
     }
+
+    @Test
+    void permiteReproducaoDeVideoVisivel() {
+        Material material = new Material(arquivoId, professorId, faseId, "Aula", "Video", null);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+        when(arquivoFacade.obterMetadado(arquivoId)).thenReturn(Optional.of(
+                new ArquivoDTO(arquivoId, "aula.mp4", "video/mp4", 2, professorId)));
+
+        MaterialDTO resultado = service.obterParaReproducao(material.getId(), UUID.randomUUID(), false);
+
+        assertThat(resultado.arquivo().tipoConteudo()).isEqualTo("video/mp4");
+    }
+
+    @Test
+    void recusaFormatoQueNaoEVideo() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "PDF", null);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+        when(arquivoFacade.obterMetadado(arquivoId)).thenReturn(Optional.of(
+                new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2, professorId)));
+
+        assertThatThrownBy(() -> service.obterParaReproducao(material.getId(), UUID.randomUUID(), false))
+                .isInstanceOf(MaterialInvalidoException.class);
+    }
 }

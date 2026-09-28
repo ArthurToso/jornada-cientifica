@@ -92,6 +92,22 @@ public class BibliotecaController {
                 .body(new InputStreamResource(conteudo));
     }
 
+    @GetMapping("/materiais/{materialId}/reproducao")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    public ResponseEntity<InputStreamResource> reproduzir(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID materialId) {
+        MaterialDTO material = materialService.obterParaReproducao(
+                materialId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
+        InputStream conteudo = arquivoFacade.abrirConteudo(material.arquivo().id());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + material.arquivo().nomeOriginal() + "\"")
+                .contentType(MediaType.parseMediaType(material.arquivo().tipoConteudo()))
+                .contentLength(material.arquivo().tamanhoBytes())
+                .body(new InputStreamResource(conteudo));
+    }
+
     @PutMapping("/materiais/{materialId}")
     @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO atualizarMetadados(
