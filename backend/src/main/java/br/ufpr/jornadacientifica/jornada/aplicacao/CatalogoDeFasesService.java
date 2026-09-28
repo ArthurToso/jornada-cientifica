@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada.aplicacao;
 
 import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
+import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
@@ -48,6 +49,13 @@ public class CatalogoDeFasesService {
     @Transactional(readOnly = true)
     public boolean existeFase(UUID faseId) {
         return faseRepository.existsById(faseId);
+    }
+
+    /** Ordem e nome de uma fase, para outro modulo escrever sobre ela (JC0088). */
+    @Transactional(readOnly = true)
+    public Optional<FaseResumoDTO> obterResumo(UUID faseId) {
+        return faseRepository.findById(faseId)
+                .map(fase -> new FaseResumoDTO(fase.getId(), fase.getOrdem(), fase.getNome()));
     }
 
     /** As 5 fases na ordem, cada uma com a orientacao publicada (se houver). */

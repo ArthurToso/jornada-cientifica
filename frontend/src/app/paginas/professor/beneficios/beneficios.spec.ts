@@ -33,6 +33,7 @@ function beneficio(id: string, faseId: string, ativo = true): Beneficio {
     ativo,
     criadoEm: '2026-09-28T12:00:00Z',
     quantidadeDeConcessoes: 0,
+    resgatePorWhatsapp: false,
   };
 }
 
@@ -193,6 +194,31 @@ describe('Beneficios', () => {
     const linha: HTMLElement = fixture.nativeElement.querySelector('.jc-concessoes__item');
     expect(linha.textContent).toContain('Não está mais em uma turma sua');
     expect(linha.textContent).not.toContain('Marcar como utilizado');
+  });
+
+  // --- resgate pelo WhatsApp (RF84) ---
+
+  it('sem numero cadastrado, a opcao de resgate fica desabilitada com o caminho', () => {
+    const fixture = abrir([beneficio('a', 'f1')]);
+    http.expectOne(`${API}/usuarios/eu/whatsapp`).flush({ telefone: null });
+    fixture.detectChanges();
+
+    const caixa: HTMLInputElement = fixture.nativeElement.querySelector('.jc-resgate input');
+    expect(caixa.disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.jc-resgate__ajuda').textContent).toContain('Configurações');
+  });
+
+  it('com numero, ligar o resgate troca o beneficio na lista', () => {
+    const fixture = abrir([beneficio('a', 'f1')]);
+    http.expectOne(`${API}/usuarios/eu/whatsapp`).flush({ telefone: '5541999998888' });
+    const tela = fixture.componentInstance;
+
+    tela.alternarResgatePorWhatsapp(tela.beneficiosDaFase()[0]);
+    http
+      .expectOne(`${API}/professor/beneficios/a/resgate-por-whatsapp`)
+      .flush({ ...beneficio('a', 'f1'), resgatePorWhatsapp: true });
+
+    expect(tela.beneficiosDaFase()[0].resgatePorWhatsapp).toBeTrue();
   });
 });
 

@@ -88,10 +88,12 @@ describe('Conquistas', () => {
       {
         beneficioId: 'b1', faseId: 'f1', titulo: 'Ponto extra', descricao: 'Meio ponto.', anexo: null,
         concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: null,
+        resgatePorWhatsapp: false, linkWhatsapp: null,
       },
       {
         beneficioId: 'b2', faseId: 'f1', titulo: 'Orientação', descricao: 'Trinta minutos.', anexo: null,
         concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: '2026-09-25T12:00:00Z',
+        resgatePorWhatsapp: false, linkWhatsapp: null,
       },
     ];
     fixture.componentInstance.conquistas.set(comBeneficios);
@@ -108,5 +110,37 @@ describe('Conquistas', () => {
     const tela = desenhar();
 
     expect(tela.querySelector('.jc-beneficios__vazio')?.textContent).toContain('Você ainda não ganhou benefícios');
+  });
+
+  // RF84: o botao abre o link pronto em outra aba; sem telefone, a frase alternativa.
+  it('mostra Agendar pelo WhatsApp com o link, ou a frase quando nao ha telefone', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Conquistas);
+    fixture.detectChanges();
+    const comResgate = dados();
+    comResgate.beneficios = [
+      {
+        beneficioId: 'b1', faseId: 'f1', titulo: 'Orientação', descricao: '15 min.', anexo: null,
+        concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: null,
+        resgatePorWhatsapp: true, linkWhatsapp: 'https://wa.me/5541999998888?text=Ol%C3%A1',
+      },
+      {
+        beneficioId: 'b2', faseId: 'f1', titulo: 'Ponto extra', descricao: 'Meio ponto.', anexo: null,
+        concedidoEm: '2026-09-20T12:00:00Z', utilizadoEm: null,
+        resgatePorWhatsapp: true, linkWhatsapp: null,
+      },
+    ];
+    fixture.componentInstance.conquistas.set(comResgate);
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    const itens: HTMLElement[] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.jc-beneficio'));
+    const link = itens[0].querySelector('a.jc-beneficio__whatsapp') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('https://wa.me/5541999998888?text=Ol%C3%A1');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(itens[1].querySelector('a.jc-beneficio__whatsapp')).toBeNull();
+    expect(itens[1].textContent).toContain('Combine o resgate diretamente com seu professor.');
   });
 });

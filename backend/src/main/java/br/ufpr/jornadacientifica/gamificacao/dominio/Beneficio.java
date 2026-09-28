@@ -50,6 +50,10 @@ public class Beneficio {
     @Column(name = "ativo", nullable = false)
     private boolean ativo;
 
+    /** O aluno que ganhou ve o botao "Agendar pelo WhatsApp" (JC0088, RF84). */
+    @Column(name = "resgate_por_whatsapp", nullable = false)
+    private boolean resgatePorWhatsapp;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
@@ -69,6 +73,7 @@ public class Beneficio {
         this.descricao = exigirTexto(descricao, "descricao", TAMANHO_MAXIMO_DA_DESCRICAO);
         this.anexoId = null;
         this.ativo = true;
+        this.resgatePorWhatsapp = false;
         Instant agora = Instant.now();
         this.criadoEm = agora;
         this.atualizadoEm = agora;
@@ -112,6 +117,21 @@ public class Beneficio {
         return anterior;
     }
 
+    /**
+     * Liga e desliga o resgate pelo WhatsApp. Pode mudar sempre, mesmo depois da primeira
+     * concessao (decisao de 28/09/2026): muda so como o aluno combina o resgate, nao o que
+     * ele ganhou. Por isso nao passa pela regra de "concedido nao se edita".
+     */
+    public void ligarResgatePorWhatsapp() {
+        this.resgatePorWhatsapp = true;
+        this.atualizadoEm = Instant.now();
+    }
+
+    public void desligarResgatePorWhatsapp() {
+        this.resgatePorWhatsapp = false;
+        this.atualizadoEm = Instant.now();
+    }
+
     public boolean pertenceAo(UUID professorId) {
         return this.professorId.equals(professorId);
     }
@@ -153,6 +173,10 @@ public class Beneficio {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public boolean isResgatePorWhatsapp() {
+        return resgatePorWhatsapp;
     }
 
     public Instant getCriadoEm() {

@@ -23,5 +23,6 @@ public record BeneficioDTO(
         ArquivoDTO anexo,
         boolean ativo,
         Instant criadoEm,
-        long quantidadeDeConcessoes) {
+        long quantidadeDeConcessoes,
+        boolean resgatePorWhatsapp) {
 }

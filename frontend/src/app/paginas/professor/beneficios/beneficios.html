@@ -215,6 +215,30 @@
                 </jc-item-anexo>
               }
 
+              <!-- RF84: vale mesmo depois das concessoes; sem numero, fica desabilitado. -->
+              <div class="jc-resgate">
+                <label class="jc-resgate__opcao" [class.jc-resgate__opcao--desabilitada]="!temWhatsapp()">
+                  <input
+                    type="checkbox"
+                    [checked]="beneficio.resgatePorWhatsapp"
+                    [disabled]="!temWhatsapp() || ocupadoId() === beneficio.id"
+                    (change)="alternarResgatePorWhatsapp(beneficio)"
+                  />
+                  Resgatar pelo WhatsApp
+                </label>
+                @if (!temWhatsapp()) {
+                  <span class="jc-resgate__ajuda">
+                    Cadastre seu número em
+                    <a routerLink="/professor/configuracoes">Configurações</a>
+                    para ligar esta opção.
+                  </span>
+                } @else {
+                  <span class="jc-resgate__ajuda">
+                    Quem ganhar vê um botão que abre o seu WhatsApp com a mensagem de resgate pronta.
+                  </span>
+                }
+              </div>
+
               <div class="jc-beneficio__acoes">
                 @if (beneficio.quantidadeDeConcessoes === 0) {
                   <label class="jc-anexar" [class.jc-anexar--desabilitado]="ocupadoId() === beneficio.id">

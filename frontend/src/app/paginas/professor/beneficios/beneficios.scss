@@ -180,6 +180,44 @@
   font-size: var(--jc-texto-md);
 }
 
+/* --- resgate pelo WhatsApp (RF84) --- */
+.jc-resgate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jc-esp-2) var(--jc-esp-3);
+  margin-top: var(--jc-esp-3);
+}
+
+.jc-resgate__opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  min-height: 40px;
+  font-weight: var(--jc-peso-semi);
+  cursor: pointer;
+}
+
+.jc-resgate__opcao input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--jc-primaria);
+}
+
+.jc-resgate__opcao--desabilitada {
+  color: var(--jc-texto-suave);
+  cursor: not-allowed;
+}
+
+.jc-resgate__ajuda {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-resgate__ajuda a {
+  color: var(--jc-link);
+}
+
 .jc-beneficio__acoes {
   display: flex;
   flex-wrap: wrap;

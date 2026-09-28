@@ -8,6 +8,7 @@ import br.ufpr.jornadacientifica.gamificacao.api.BeneficioDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioRepository;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,8 @@ class BeneficioServiceTest {
     private final BeneficioConcedidoRepository concedidoRepository = mock(BeneficioConcedidoRepository.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final ArquivoFacade arquivoFacade = mock(ArquivoFacade.class);
-    private final BeneficioService service = new BeneficioService(repository, concedidoRepository, jornadaFacade, arquivoFacade);
+    private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+    private final BeneficioService service = new BeneficioService(repository, concedidoRepository, jornadaFacade, arquivoFacade, identidadeFacade);
 
     private final UUID professorId = UUID.randomUUID();
     private final UUID outroProfessorId = UUID.randomUUID();
@@ -176,5 +178,33 @@ class BeneficioServiceTest {
 
     private ArquivoDTO arquivo(UUID id) {
         return new ArquivoDTO(id, "regras.pdf", "application/pdf", 1L, professorId);
+    }
+
+    // --- resgate pelo WhatsApp (RF84) ---
+
+    @Test
+    void ligarResgateSemTelefoneDa400() {
+        when(identidadeFacade.obterTelefoneWhatsapp(professorId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.ligarResgatePorWhatsapp(beneficio.getId(), professorId))
+                .isInstanceOf(BeneficioInvalidoException.class)
+                .hasMessageContaining("Configuracoes");
+        assertThat(beneficio.isResgatePorWhatsapp()).isFalse();
+    }
+
+    /** Pode ligar mesmo depois de conceder: muda so como o aluno combina o resgate. */
+    @Test
+    void ligaEDesligaMesmoComBeneficioJaConcedido() {
+        when(identidadeFacade.obterTelefoneWhatsapp(professorId)).thenReturn(Optional.of("5541999998888"));
+        when(concedidoRepository.countByBeneficioId(beneficio.getId())).thenReturn(3L);
+
+        assertThat(service.ligarResgatePorWhatsapp(beneficio.getId(), professorId).resgatePorWhatsapp()).isTrue();
+        assertThat(service.desligarResgatePorWhatsapp(beneficio.getId(), professorId).resgatePorWhatsapp()).isFalse();
+    }
+
+    @Test
+    void professorNaoLigaResgateDeBeneficioDeOutro() {
+        assertThatThrownBy(() -> service.ligarResgatePorWhatsapp(beneficio.getId(), outroProfessorId))
+                .isInstanceOf(AccessDeniedException.class);
     }
 }

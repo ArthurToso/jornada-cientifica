@@ -100,7 +100,7 @@ class ProfessorBeneficioControllerTest {
     void listaOsBeneficiosDoProfessorDoToken() throws Exception {
         UUID faseId = UUID.randomUUID();
         given(beneficioService.listarDoProfessor(eq(professor.getId()))).willReturn(List.of(
-                new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L)));
+                new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L, false)));
 
         mockMvc.perform(get("/api/professor/beneficios").header("Authorization", token(professor)))
                 .andExpect(status().isOk())
@@ -112,7 +112,7 @@ class ProfessorBeneficioControllerTest {
     void criaComOProfessorDoToken() throws Exception {
         UUID faseId = UUID.randomUUID();
         given(beneficioService.criar(eq(professor.getId()), eq(faseId), eq("Ponto extra"), eq("Meio ponto.")))
-                .willReturn(new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L));
+                .willReturn(new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L, false));
 
         mockMvc.perform(post("/api/professor/beneficios")
                         .header("Authorization", token(professor))
@@ -144,5 +144,18 @@ class ProfessorBeneficioControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"faseId\":\"" + faseId + "\",\"titulo\":\"X\",\"descricao\":\"Y\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void professorLigaOResgatePeloWhatsapp() throws Exception {
+        UUID beneficioId = UUID.randomUUID();
+        given(beneficioService.ligarResgatePorWhatsapp(eq(beneficioId), eq(professor.getId())))
+                .willReturn(new BeneficioDTO(beneficioId, UUID.randomUUID(), "Ponto extra", "Meio ponto.", null, true,
+                        Instant.now(), 0L, true));
+
+        mockMvc.perform(post("/api/professor/beneficios/" + beneficioId + "/resgate-por-whatsapp")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resgatePorWhatsapp").value(true));
     }
 }

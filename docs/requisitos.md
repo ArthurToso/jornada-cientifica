@@ -343,7 +343,13 @@ No benefício marcado para resgate pelo WhatsApp, o aluno tem um botão que abre
 WhatsApp do professor com uma mensagem padrão já escrita (link `wa.me`). O sistema
 prepara a mensagem; quem envia é o aluno.
 
-- Módulo: `gamificacao`
+- Módulo: `gamificacao` (ADR-009 §5c): coluna `gam_beneficio.resgate_por_whatsapp` (V31),
+  link montado por `LinkWhatsapp` com o telefone do dono do benefício
+  (`IdentidadeFacade.obterTelefoneWhatsapp`)
+- Rotas: `POST`/`DELETE /api/professor/beneficios/{id}/resgate-por-whatsapp` (pode mudar
+  sempre; ligar exige telefone) e o campo `linkWhatsapp` em `GET /api/gamificacao/conquistas`
+- Tela: caixa "Resgatar pelo WhatsApp" no cartão do benefício (professor) e botão "Agendar
+  pelo WhatsApp" em Conquistas (aluno)
 
 ### RF85 — Etapas de Resumo e Conclusão na Fase 5
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0039

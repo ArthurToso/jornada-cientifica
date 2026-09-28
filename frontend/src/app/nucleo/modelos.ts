@@ -259,6 +259,8 @@ export interface Beneficio {
   criadoEm: string;
   /** Quantos alunos ja ganharam. Acima de zero, so da para desativar (JC0081). */
   quantidadeDeConcessoes: number;
+  /** Quem ganhou ve o botao "Agendar pelo WhatsApp". Pode mudar sempre. RF84 */
+  resgatePorWhatsapp: boolean;
 }
 
 /** jornada/api/OrientacaoDTO */
@@ -331,6 +333,10 @@ export interface BeneficioConquistado {
   anexo: Arquivo | null;
   concedidoEm: string;
   utilizadoEm: string | null;
+  /** O professor ligou o resgate pelo WhatsApp neste beneficio. RF84 */
+  resgatePorWhatsapp: boolean;
+  /** O link wa.me com a mensagem pronta; nulo sem a opcao ou sem telefone. RF84 */
+  linkWhatsapp: string | null;
 }
 
 /** gamificacao/api/BeneficioDaFaseDTO — o que o aluno ganha ao concluir a fase. RF13, RF77 */
