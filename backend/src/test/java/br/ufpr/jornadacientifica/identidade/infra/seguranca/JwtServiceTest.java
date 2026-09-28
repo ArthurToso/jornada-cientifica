@@ -31,10 +31,32 @@ class JwtServiceTest {
         JwtService jwtService = new JwtService(SEGREDO, 60);
         Usuario usuario = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
         String token = jwtService.gerarToken(usuario);
-        String tokenAdulterado = token.substring(0, token.length() - 2) + "xx";
+        String tokenAdulterado = adulterarAssinatura(token);
 
         assertThatThrownBy(() -> jwtService.validar(tokenAdulterado))
                 .isInstanceOf(JwtInvalidoException.class);
+    }
+
+    /**
+     * Troca um caractere do MEIO da assinatura por outro diferente (JC0092).
+     *
+     * A versao anterior trocava os dois ultimos caracteres por "xx" e falhava de vez em
+     * quando: a assinatura HMAC-SHA256 tem 32 bytes, que em Base64URL ocupam 43
+     * caracteres, e o ultimo carrega so 4 bits uteis — os outros 2 o decodificador
+     * ignora. Quando a assinatura ja terminava em "x" seguido de w, x, y ou z (mesmos 4
+     * bits uteis de "x"), a troca nao mudava byte nenhum e o token "adulterado" passava.
+     * Um caractere do meio carrega 6 bits inteiros: trocar por outro sempre muda a
+     * assinatura, em toda execucao.
+     */
+    private static String adulterarAssinatura(String token) {
+        int inicioDaAssinatura = token.lastIndexOf('.') + 1;
+        int meio = inicioDaAssinatura + (token.length() - inicioDaAssinatura) / 2;
+        char original = token.charAt(meio);
+        char trocado = 'A';
+        if (original == 'A') {
+            trocado = 'B';
+        }
+        return token.substring(0, meio) + trocado + token.substring(meio + 1);
     }
 
     @Test
