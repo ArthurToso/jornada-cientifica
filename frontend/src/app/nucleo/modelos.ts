@@ -257,6 +257,8 @@ export interface Beneficio {
   anexo: Arquivo | null;
   ativo: boolean;
   criadoEm: string;
+  /** Quantos alunos ja ganharam. Acima de zero, so da para desativar (JC0081). */
+  quantidadeDeConcessoes: number;
 }
 
 /** jornada/api/OrientacaoDTO */
@@ -299,6 +301,30 @@ export interface EmblemaConquista {
   conquistadoEm: string | null;
 }
 
+/**
+ * gamificacao/api/BeneficioConquistadoDTO — um beneficio que o aluno ganhou. RF77
+ *
+ * utilizadoEm e nulo enquanto esta disponivel; a JC0082 passa a preenche-lo.
+ */
+export interface BeneficioConquistado {
+  beneficioId: string;
+  faseId: string;
+  titulo: string;
+  descricao: string;
+  anexo: Arquivo | null;
+  concedidoEm: string;
+  utilizadoEm: string | null;
+}
+
+/** gamificacao/api/BeneficioDaFaseDTO — o que o aluno ganha ao concluir a fase. RF13, RF77 */
+export interface BeneficioDaFase {
+  beneficioId: string;
+  titulo: string;
+  descricao: string;
+  anexo: Arquivo | null;
+  conquistado: boolean;
+}
+
 /** gamificacao/api/ConquistasDTO — RF07 */
 export interface Conquistas {
   jornadaId: string;
@@ -309,6 +335,8 @@ export interface Conquistas {
   emblemas: EmblemaConquista[];
   emblemasObtidos: number;
   totalDeEmblemas: number;
+  /** Os beneficios que o aluno ganhou ao concluir fases. RF77 */
+  beneficios: BeneficioConquistado[];
 }
 
 /** turma/api/TurmaDTO — a turma na lista do professor. RF03 */

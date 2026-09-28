@@ -10,7 +10,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { Arquivo, DetalheFase, EmblemaConquista, EtapaNaFase } from '../../../nucleo/modelos';
+import { Arquivo, BeneficioDaFase, DetalheFase, EmblemaConquista, EtapaNaFase } from '../../../nucleo/modelos';
 import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-da-fase';
 import {
   destinoDaEtapa,
@@ -55,6 +55,8 @@ export class FaseIntroducao implements OnInit {
   private readonly gamificacao = inject(GamificacaoService);
 
   readonly fase = signal<DetalheFase | null>(null);
+  /** Os beneficios do professor para esta fase (RF13). Vazio enquanto nao chega. */
+  readonly beneficios = signal<BeneficioDaFase[]>([]);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly baixandoAnexoId = signal<string | null>(null);
@@ -268,6 +270,7 @@ export class FaseIntroducao implements OnInit {
   private carregar(faseId: string): void {
     this.carregando.set(true);
     this.erro.set(null);
+    this.carregarBeneficios(faseId);
 
     this.jornada.obterDetalheDaFase(faseId).subscribe({
       next: (fase) => {
@@ -278,6 +281,17 @@ export class FaseIntroducao implements OnInit {
         this.erro.set(this.mensagemDaFalha(falha));
         this.carregando.set(false);
       },
+    });
+  }
+
+  /**
+   * Chamada separada da fase, e sem bloquear a tela: se falhar, a introducao aparece
+   * inteira e so os beneficios ficam de fora. Beneficio e um extra; a fase e o essencial.
+   */
+  private carregarBeneficios(faseId: string): void {
+    this.gamificacao.listarBeneficiosDaFase(faseId).subscribe({
+      next: (beneficios) => this.beneficios.set(beneficios),
+      error: () => this.beneficios.set([]),
     });
   }
 }

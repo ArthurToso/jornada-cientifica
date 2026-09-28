@@ -72,7 +72,7 @@ class ProfessorBeneficioControllerTest {
     void listaOsBeneficiosDoProfessorDoToken() throws Exception {
         UUID faseId = UUID.randomUUID();
         given(beneficioService.listarDoProfessor(eq(professor.getId()))).willReturn(List.of(
-                new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now())));
+                new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L)));
 
         mockMvc.perform(get("/api/professor/beneficios").header("Authorization", token(professor)))
                 .andExpect(status().isOk())
@@ -84,7 +84,7 @@ class ProfessorBeneficioControllerTest {
     void criaComOProfessorDoToken() throws Exception {
         UUID faseId = UUID.randomUUID();
         given(beneficioService.criar(eq(professor.getId()), eq(faseId), eq("Ponto extra"), eq("Meio ponto.")))
-                .willReturn(new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now()));
+                .willReturn(new BeneficioDTO(UUID.randomUUID(), faseId, "Ponto extra", "Meio ponto.", null, true, Instant.now(), 0L));
 
         mockMvc.perform(post("/api/professor/beneficios")
                         .header("Authorization", token(professor))

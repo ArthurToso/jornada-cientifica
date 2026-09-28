@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { API_BASE } from './api';
-import { Conquistas } from './modelos';
+import { BeneficioDaFase, Conquistas } from './modelos';
 
 /**
  * XP, nivel e emblemas do aluno. RF06, RF07, RF35, RF36.
@@ -58,5 +58,13 @@ export class GamificacaoService {
     return this.http
       .get<Conquistas>(`${API_BASE}/gamificacao/conquistas`)
       .pipe(tap((conquistas) => this.conquistasAtuais.set(conquistas)));
+  }
+
+  /**
+   * O que o aluno ganha ao concluir a fase: os beneficios do professor dele, com os ja
+   * conquistados marcados. RF13, RF77. Sem cache: so a introducao da fase usa.
+   */
+  listarBeneficiosDaFase(faseId: string): Observable<BeneficioDaFase[]> {
+    return this.http.get<BeneficioDaFase[]>(`${API_BASE}/gamificacao/fases/${faseId}/beneficios`);
   }
 }

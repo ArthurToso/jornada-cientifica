@@ -11,6 +11,7 @@ import java.util.UUID;
  * duas chamadas (GET /api/jornada para as fases, esta aqui para a gamificacao).
  *
  * niveis: a escada inteira, em ordem, para a tela desenhar os degraus (RF06).
+ * beneficios: os que o aluno ganhou ao concluir fases (RF77, JC0081).
  */
 public record ConquistasDTO(
         UUID jornadaId,
@@ -19,5 +20,6 @@ public record ConquistasDTO(
         List<NivelDTO> niveis,
         List<EmblemaDTO> emblemas,
         int emblemasObtidos,
-        int totalDeEmblemas) {
+        int totalDeEmblemas,
+        List<BeneficioConquistadoDTO> beneficios) {
 }

@@ -97,4 +97,43 @@
       }
     </ul>
   </section>
+
+  <!-- RF77: os beneficios que o aluno ganhou ao concluir fases. -->
+  <section class="jc-secao">
+    <h2 class="jc-secao__titulo">
+      Benefícios
+      <span class="jc-secao__contagem">{{ dados.beneficios.length }}</span>
+    </h2>
+
+    @if (dados.beneficios.length === 0) {
+      <p class="jc-beneficios__vazio">
+        Você ainda não ganhou benefícios. Eles aparecem aqui quando você conclui uma fase
+        em que o seu professor oferece algum.
+      </p>
+    } @else {
+      <ul class="jc-beneficios">
+        @for (beneficio of dados.beneficios; track beneficio.beneficioId) {
+          <li class="jc-beneficio">
+            <div class="jc-beneficio__topo">
+              <span class="jc-beneficio__titulo">{{ beneficio.titulo }}</span>
+              @if (beneficio.utilizadoEm === null) {
+                <span class="jc-beneficio__estado jc-beneficio__estado--disponivel">Disponível</span>
+              } @else {
+                <span class="jc-beneficio__estado">
+                  Utilizado em {{ beneficio.utilizadoEm | date: 'dd/MM/yyyy' }}
+                </span>
+              }
+            </div>
+            <span class="jc-beneficio__descricao">{{ beneficio.descricao }}</span>
+            <span class="jc-beneficio__data">Ganho em {{ beneficio.concedidoEm | date: 'dd/MM/yyyy' }}</span>
+            @if (beneficio.anexo; as anexo) {
+              <button class="jc-beneficio__anexo" type="button" (click)="baixarAnexo(anexo)">
+                <jc-icone nome="baixar" [tamanho]="14" /> {{ anexo.nomeOriginal }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
 }

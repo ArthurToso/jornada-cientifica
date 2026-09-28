@@ -2,9 +2,11 @@ package br.ufpr.jornadacientifica.gamificacao.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.comum.excecao.ConflitoDeEstadoException;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.gamificacao.api.BeneficioDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
+import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,9 +29,10 @@ import static org.mockito.Mockito.when;
 class BeneficioServiceTest {
 
     private final BeneficioRepository repository = mock(BeneficioRepository.class);
+    private final BeneficioConcedidoRepository concedidoRepository = mock(BeneficioConcedidoRepository.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final ArquivoFacade arquivoFacade = mock(ArquivoFacade.class);
-    private final BeneficioService service = new BeneficioService(repository, jornadaFacade, arquivoFacade);
+    private final BeneficioService service = new BeneficioService(repository, concedidoRepository, jornadaFacade, arquivoFacade);
 
     private final UUID professorId = UUID.randomUUID();
     private final UUID outroProfessorId = UUID.randomUUID();
@@ -131,6 +134,44 @@ class BeneficioServiceTest {
 
         verify(repository).delete(beneficio);
         verify(arquivoFacade).remover(anexo);
+    }
+
+    // --- beneficio ja concedido (JC0081, ADR-009 secao 5) ------------------
+
+    /** O aluno precisa continuar vendo exatamente o que ganhou: editar e apagar dao 409. */
+    @Test
+    void beneficioConcedidoNaoPodeSerEditadoNemApagado() {
+        when(concedidoRepository.countByBeneficioId(beneficio.getId())).thenReturn(2L);
+
+        assertThatThrownBy(() -> service.editar(beneficio.getId(), professorId, faseId, "Outro", "Outra"))
+                .isInstanceOf(ConflitoDeEstadoException.class)
+                .hasMessageContaining("Desative");
+        assertThatThrownBy(() -> service.excluir(beneficio.getId(), professorId))
+                .isInstanceOf(ConflitoDeEstadoException.class);
+        assertThat(beneficio.getTitulo()).isEqualTo("Ponto extra");
+        verify(repository, never()).delete(any(Beneficio.class));
+    }
+
+    /** Trocar ou tirar o anexo tambem mudaria o que o aluno recebeu. */
+    @Test
+    void beneficioConcedidoNaoTrocaNemPerdeOAnexo() {
+        when(concedidoRepository.countByBeneficioId(beneficio.getId())).thenReturn(1L);
+        MockMultipartFile pdf = new MockMultipartFile("anexo", "regras.pdf", "application/pdf", new byte[] {1});
+
+        assertThatThrownBy(() -> service.anexar(beneficio.getId(), professorId, pdf))
+                .isInstanceOf(ConflitoDeEstadoException.class);
+        assertThatThrownBy(() -> service.removerAnexo(beneficio.getId(), professorId))
+                .isInstanceOf(ConflitoDeEstadoException.class);
+    }
+
+    @Test
+    void beneficioConcedidoContinuaPodendoSerDesativado() {
+        when(concedidoRepository.countByBeneficioId(beneficio.getId())).thenReturn(3L);
+
+        BeneficioDTO desativado = service.desativar(beneficio.getId(), professorId);
+
+        assertThat(desativado.ativo()).isFalse();
+        assertThat(desativado.quantidadeDeConcessoes()).isEqualTo(3L);
     }
 
     private ArquivoDTO arquivo(UUID id) {

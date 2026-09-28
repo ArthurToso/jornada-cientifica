@@ -32,6 +32,7 @@ function beneficio(id: string, faseId: string, ativo = true): Beneficio {
     anexo: null,
     ativo,
     criadoEm: '2026-09-28T12:00:00Z',
+    quantidadeDeConcessoes: 0,
   };
 }
 
@@ -136,5 +137,18 @@ describe('Beneficios', () => {
     http.expectOne((pedido) => pedido.method === 'DELETE' && pedido.url === `${API}/professor/beneficios/a`).flush(null);
 
     expect(tela.beneficios()).toEqual([]);
+  });
+
+  // JC0081: beneficio ja concedido so pode ser desativado; a tela nao oferece o resto.
+  it('beneficio ja concedido mostra a contagem e esconde editar, anexar e excluir', () => {
+    const concedido = { ...beneficio('a', 'f1'), quantidadeDeConcessoes: 2 };
+    const fixture = abrir([concedido]);
+    const cartao: HTMLElement = fixture.nativeElement.querySelector('.jc-beneficio__acoes');
+
+    expect(fixture.nativeElement.textContent).toContain('Concedido a 2 alunos.');
+    expect(cartao.textContent).toContain('Desativar');
+    expect(cartao.textContent).not.toContain('Editar');
+    expect(cartao.textContent).not.toContain('Excluir');
+    expect(cartao.querySelector('.jc-anexar')).toBeNull();
   });
 });

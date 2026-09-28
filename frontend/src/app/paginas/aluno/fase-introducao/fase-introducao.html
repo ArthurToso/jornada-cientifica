@@ -132,6 +132,31 @@
           <p class="jc-recompensa__xp">
             <jc-icone nome="estrela" [tamanho]="14" /> +{{ faseCarregada.xpConclusao }} XP
           </p>
+
+          <!-- RF13: os beneficios do professor para quem concluir esta fase. -->
+          @if (beneficios().length > 0) {
+            <div class="jc-beneficios">
+              <p class="jc-rotulo">Benefícios do professor</p>
+              <ul class="jc-beneficios__lista">
+                @for (beneficio of beneficios(); track beneficio.beneficioId) {
+                  <li class="jc-beneficios__item">
+                    <span class="jc-beneficios__titulo">
+                      {{ beneficio.titulo }}
+                      @if (beneficio.conquistado) {
+                        <span class="jc-beneficios__selo">Conquistado</span>
+                      }
+                    </span>
+                    <span class="jc-beneficios__descricao">{{ beneficio.descricao }}</span>
+                    @if (beneficio.anexo; as anexo) {
+                      <button class="jc-beneficios__anexo" type="button" (click)="baixarAnexo(anexo)">
+                        <jc-icone nome="baixar" [tamanho]="14" /> {{ anexo.nomeOriginal }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
           <div class="jc-recompensa__progresso">
             <div
               class="jc-recompensa__barra"

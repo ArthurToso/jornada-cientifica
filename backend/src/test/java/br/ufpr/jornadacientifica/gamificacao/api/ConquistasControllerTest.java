@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.gamificacao.api;
 
+import br.ufpr.jornadacientifica.gamificacao.aplicacao.BeneficiosDoAlunoService;
 import br.ufpr.jornadacientifica.gamificacao.aplicacao.ConquistasService;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
@@ -16,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,6 +43,36 @@ class ConquistasControllerTest {
 
     @MockitoBean
     private ConquistasService conquistasService;
+
+    @MockitoBean
+    private BeneficiosDoAlunoService beneficiosDoAlunoService;
+
+    // --- beneficios da fase (RF13, RF77) -------------------------------------
+
+    @Test
+    void listaOsBeneficiosDaFaseParaOAlunoDoToken() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+        UUID faseId = UUID.randomUUID();
+        given(beneficiosDoAlunoService.listarDaFase(eq(aluno.getId()), eq(faseId))).willReturn(List.of(
+                new BeneficioDaFaseDTO(UUID.randomUUID(), "Ponto extra", "Meio ponto.", null, false)));
+
+        mockMvc.perform(get("/api/gamificacao/fases/" + faseId + "/beneficios")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].titulo").value("Ponto extra"))
+                .andExpect(jsonPath("$[0].conquistado").value(false));
+    }
+
+    @Test
+    void professorNaoUsaARotaDeBeneficiosDoAluno() throws Exception {
+        Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+
+        mockMvc.perform(get("/api/gamificacao/fases/" + UUID.randomUUID() + "/beneficios")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
 
     @Test
     void deveResponderQuatroZeroUmSemToken() throws Exception {
@@ -78,7 +110,8 @@ class ConquistasControllerTest {
                                 "ESPECIALISTA_EM_INTRODUCAO", "Especialista em Introdução",
                                 "Concluiu a Fase 2.", "📚", 2, false, null)),
                 1,
-                2);
+                2,
+                List.of());
         given(conquistasService.obterConquistas(aluno.getId())).willReturn(conquistas);
 
         mockMvc.perform(get("/api/gamificacao/conquistas").header("Authorization", "Bearer " + token))
