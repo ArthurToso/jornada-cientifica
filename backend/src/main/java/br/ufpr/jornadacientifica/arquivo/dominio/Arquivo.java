@@ -107,10 +107,11 @@ public class Arquivo {
 
     /**
      * Producao entregue pelo aluno nao se apaga: ela faz parte de uma submissao, e
-     * submissao e historico permanente (regra 2). Anexo de orientacao, sim.
+     * submissao e historico permanente (regra 2). Material do professor (anexo de
+     * orientacao ou de beneficio), sim.
      */
     public boolean podeSerExcluido() {
-        return origem == OrigemArquivo.ANEXO_ORIENTACAO;
+        return ehMaterialDoProfessor();
     }
 
     /**
@@ -127,13 +128,18 @@ public class Arquivo {
      * sem subir o Spring.
      */
     public boolean podeSerBaixadoPor(UUID usuarioId, boolean ehProfessorDoAutor) {
-        if (origem == OrigemArquivo.ANEXO_ORIENTACAO) {
+        if (ehMaterialDoProfessor()) {
             return true;
         }
         if (ehProfessorDoAutor) {
             return true;
         }
         return enviadoPor.equals(usuarioId);
+    }
+
+    /** Anexo de orientacao ou de beneficio: as duas origens tem as mesmas regras. */
+    private boolean ehMaterialDoProfessor() {
+        return origem == OrigemArquivo.ANEXO_ORIENTACAO || origem == OrigemArquivo.ANEXO_BENEFICIO;
     }
 
     public Instant getEnviadoEm() {

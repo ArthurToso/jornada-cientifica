@@ -32,6 +32,15 @@ public class ArquivoFacade {
         return arquivoService.armazenar(arquivo, enviadoPor, origem);
     }
 
+    /**
+     * Guarda o anexo de um beneficio (JC0080). Metodo proprio, e nao armazenar() com a
+     * origem, para a gamificacao nao precisar importar arquivo.dominio.OrigemArquivo:
+     * nenhum modulo importa o dominio de outro (CLAUDE.md secao 5).
+     */
+    public ArquivoDTO armazenarAnexoDeBeneficio(MultipartFile arquivo, UUID enviadoPor) {
+        return arquivoService.armazenar(arquivo, enviadoPor, OrigemArquivo.ANEXO_BENEFICIO);
+    }
+
     public Optional<ArquivoDTO> obterMetadado(UUID arquivoId) {
         return arquivoService.obterMetadado(arquivoId);
     }

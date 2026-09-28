@@ -21,5 +21,13 @@ public enum OrigemArquivo {
      * proprio aluno e os professores baixam, e NINGUEM exclui: faz parte de uma
      * submissao, e o historico e permanente (regra 2).
      */
-    PRODUCAO_ALUNO
+    PRODUCAO_ALUNO,
+
+    /**
+     * Anexo de um beneficio que o professor oferece (JC0080, ADR-009 secao 4). Mesmas
+     * regras do anexo de orientacao: qualquer autenticado com o id baixa, e o professor
+     * pode excluir. Restringir a quem ganhou o beneficio exigiria consultar a
+     * gamificacao, que ja depende deste modulo — seria um ciclo.
+     */
+    ANEXO_BENEFICIO
 }

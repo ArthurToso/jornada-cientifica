@@ -6,6 +6,7 @@ import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ProgressoEtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
+import br.ufpr.jornadacientifica.jornada.aplicacao.CatalogoDeFasesService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.EtapaService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.JornadaService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.ProgressoEtapaService;
@@ -28,12 +29,17 @@ public class JornadaFacade {
     private final JornadaService jornadaService;
     private final ProgressoEtapaService progressoEtapaService;
     private final EtapaService etapaService;
+    private final CatalogoDeFasesService catalogoDeFasesService;
 
     public JornadaFacade(
-            JornadaService jornadaService, ProgressoEtapaService progressoEtapaService, EtapaService etapaService) {
+            JornadaService jornadaService,
+            ProgressoEtapaService progressoEtapaService,
+            EtapaService etapaService,
+            CatalogoDeFasesService catalogoDeFasesService) {
         this.jornadaService = jornadaService;
         this.progressoEtapaService = progressoEtapaService;
         this.etapaService = etapaService;
+        this.catalogoDeFasesService = catalogoDeFasesService;
     }
 
     public JornadaDTO obterOuIniciarJornada(UUID alunoId) {
@@ -43,6 +49,14 @@ public class JornadaFacade {
     /** A jornada pelo id, com o alunoId dono dela; vazio se o id nao existe. */
     public Optional<JornadaDTO> obterJornadaPorId(UUID jornadaId) {
         return jornadaService.obterJornadaPorId(jornadaId);
+    }
+
+    /**
+     * A fase existe no catalogo? So sim ou nao, sem DTO de fase: a gamificacao so
+     * precisa conferir a fase escolhida para um beneficio (JC0080, ADR-009 secao 3).
+     */
+    public boolean existeFase(UUID faseId) {
+        return catalogoDeFasesService.existeFase(faseId);
     }
 
     public Optional<EtapaDTO> obterEtapa(UUID etapaId) {

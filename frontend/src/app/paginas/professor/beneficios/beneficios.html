@@ -1,0 +1,221 @@
+<jc-cabecalho-tela
+  titulo="Benefícios"
+  subtitulo="O que seus alunos ganham ao concluir cada fase, além do XP e do emblema. Vale para todas as suas turmas."
+/>
+
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Carregando os benefícios…</span>
+  </div>
+} @else if (fases().length === 0) {
+  <jc-aviso tipo="erro">{{ erro() ?? 'Nenhuma fase cadastrada.' }}</jc-aviso>
+} @else {
+  <div class="jc-colunas">
+    <aside class="jc-coluna-lateral">
+      <jc-cartao rotulo="Fases">
+        <ul class="jc-lista-fases">
+          @for (fase of fases(); track fase.id) {
+            <li>
+              <button
+                class="jc-lista-fases__item"
+                type="button"
+                [class.jc-lista-fases__item--ativo]="fase.id === faseSelecionadaId()"
+                (click)="selecionarFase(fase.id)"
+              >
+                <span class="jc-lista-fases__ordem">{{ fase.ordem }}</span>
+                <span class="jc-lista-fases__corpo">
+                  <span class="jc-lista-fases__nome">{{ fase.nome }}</span>
+                  <span class="jc-lista-fases__estado">
+                    @switch (quantidadeNaFase(fase.id)) {
+                      @case (0) { Nenhum benefício }
+                      @case (1) { 1 benefício }
+                      @default { {{ quantidadeNaFase(fase.id) }} benefícios }
+                    }
+                  </span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </jc-cartao>
+    </aside>
+
+    <div class="jc-coluna-principal">
+      @if (faseSelecionada(); as fase) {
+        @if (erro() !== null) {
+          <jc-aviso tipo="erro" class="jc-mensagem">{{ erro() }}</jc-aviso>
+        }
+        @if (sucesso() !== null) {
+          <jc-aviso tipo="sucesso" class="jc-mensagem">{{ sucesso() }}</jc-aviso>
+        }
+
+        <!-- Novo benefício -->
+        <jc-cartao [rotulo]="'Fase ' + fase.ordem" [titulo]="'Novo benefício para ' + fase.nome" [destacado]="true">
+          <jc-campo-linha
+            [(valor)]="novoTitulo"
+            idCampo="titulo-beneficio"
+            rotulo="Título"
+            placeholder="Meio ponto extra na nota final"
+            [tamanhoMaximo]="150"
+            [desabilitado]="criando()"
+          />
+          <jc-campo-texto
+            [(valor)]="novaDescricao"
+            rotulo="Descrição"
+            placeholder="Explique o que o aluno ganha e como usar."
+            [linhas]="3"
+            [maximo]="2000"
+            [desabilitado]="criando()"
+          />
+          <div class="jc-rodape">
+            <span class="jc-rodape__aviso">O anexo (PDF ou imagem) entra depois de cadastrar.</span>
+            <jc-botao [desabilitado]="!podeCriar()" [carregando]="criando()" (acionado)="criar()">
+              Cadastrar benefício
+            </jc-botao>
+          </div>
+        </jc-cartao>
+
+        <!-- Benefícios da fase -->
+        @if (beneficiosDaFase().length === 0) {
+          <jc-cartao>
+            <jc-vazio icone="medalha" titulo="Nenhum benefício nesta fase ainda.">
+              Quem concluir a fase ganha só o XP e o emblema.
+            </jc-vazio>
+          </jc-cartao>
+        }
+
+        @for (beneficio of beneficiosDaFase(); track beneficio.id) {
+          <jc-cartao>
+            @if (editandoId() === beneficio.id) {
+              <!-- Edição -->
+              <div class="jc-campo-fase">
+                <label class="jc-rotulo-campo" [for]="'fase-' + beneficio.id">Fase</label>
+                <div class="jc-caixa-campo">
+                  <select
+                    class="jc-caixa-campo__entrada"
+                    [id]="'fase-' + beneficio.id"
+                    [value]="edicaoFaseId()"
+                    (change)="aoEscolherFaseDaEdicao($event)"
+                  >
+                    @for (opcao of fases(); track opcao.id) {
+                      <option [value]="opcao.id" [selected]="opcao.id === edicaoFaseId()">
+                        Fase {{ opcao.ordem }} · {{ opcao.nome }}
+                      </option>
+                    }
+                  </select>
+                </div>
+              </div>
+              <jc-campo-linha
+                [(valor)]="edicaoTitulo"
+                [idCampo]="'titulo-' + beneficio.id"
+                rotulo="Título"
+                [tamanhoMaximo]="150"
+                [desabilitado]="ocupadoId() === beneficio.id"
+              />
+              <jc-campo-texto
+                [(valor)]="edicaoDescricao"
+                rotulo="Descrição"
+                [linhas]="3"
+                [maximo]="2000"
+                [desabilitado]="ocupadoId() === beneficio.id"
+              />
+              <div class="jc-rodape">
+                <jc-botao variante="texto" (acionado)="cancelarEdicao()">Cancelar</jc-botao>
+                <jc-botao
+                  [desabilitado]="!podeSalvarEdicao()"
+                  [carregando]="ocupadoId() === beneficio.id"
+                  (acionado)="salvarEdicao()"
+                >
+                  Salvar
+                </jc-botao>
+              </div>
+            } @else {
+              <!-- Leitura -->
+              <div class="jc-beneficio__topo">
+                <h3 class="jc-beneficio__titulo">{{ beneficio.titulo }}</h3>
+                <span class="jc-estado" [class.jc-estado--ativo]="beneficio.ativo">
+                  @if (beneficio.ativo) { Ativo } @else { Desativado }
+                </span>
+              </div>
+              <p class="jc-beneficio__descricao">{{ beneficio.descricao }}</p>
+
+              @if (beneficio.anexo; as anexo) {
+                <jc-item-anexo [nome]="anexo.nomeOriginal" [tamanhoBytes]="anexo.tamanhoBytes">
+                  <jc-botao variante="secundario" [pequeno]="true" (acionado)="baixarAnexo(beneficio)">
+                    <jc-icone nome="baixar" [tamanho]="16" />
+                    Baixar
+                  </jc-botao>
+                  <jc-botao
+                    variante="destrutivo-texto"
+                    [desabilitado]="ocupadoId() === beneficio.id"
+                    (acionado)="removerAnexo(beneficio)"
+                  >
+                    Remover
+                  </jc-botao>
+                </jc-item-anexo>
+              }
+
+              <div class="jc-beneficio__acoes">
+                <label class="jc-anexar" [class.jc-anexar--desabilitado]="ocupadoId() === beneficio.id">
+                  <input
+                    class="jc-oculto"
+                    type="file"
+                    accept="application/pdf,image/png,image/jpeg"
+                    [disabled]="ocupadoId() === beneficio.id"
+                    (change)="aoEscolherAnexo(beneficio, $event)"
+                  />
+                  <jc-icone nome="anexo" [tamanho]="16" />
+                  @if (beneficio.anexo === null) { Anexar arquivo } @else { Trocar anexo }
+                </label>
+                <jc-botao variante="secundario" [pequeno]="true" (acionado)="editar(beneficio)">
+                  Editar
+                </jc-botao>
+                @if (beneficio.ativo) {
+                  <jc-botao
+                    variante="secundario"
+                    [pequeno]="true"
+                    [carregando]="ocupadoId() === beneficio.id"
+                    (acionado)="desativar(beneficio)"
+                  >
+                    Desativar
+                  </jc-botao>
+                } @else {
+                  <jc-botao
+                    variante="secundario"
+                    [pequeno]="true"
+                    [carregando]="ocupadoId() === beneficio.id"
+                    (acionado)="reativar(beneficio)"
+                  >
+                    Reativar
+                  </jc-botao>
+                }
+                <jc-botao
+                  variante="destrutivo-texto"
+                  [desabilitado]="ocupadoId() === beneficio.id"
+                  (acionado)="pedirConfirmacaoDeExclusao(beneficio)"
+                >
+                  Excluir
+                </jc-botao>
+              </div>
+            }
+          </jc-cartao>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Confirmação de exclusão: o benefício e o anexo somem de vez -->
+  @if (beneficioParaExcluir(); as alvo) {
+    <jc-modal titulo="Excluir este benefício?" [destaque]="alvo.titulo" (fechar)="cancelarExclusao()">
+      <p>
+        O benefício e o anexo dele são <strong>apagados definitivamente</strong>. Se a
+        ideia é só parar de oferecê-lo, prefira desativar: dá para reativar depois.
+      </p>
+      <ng-container acoes>
+        <jc-botao variante="secundario" (acionado)="cancelarExclusao()">Cancelar</jc-botao>
+        <jc-botao variante="destrutivo" (acionado)="confirmarExclusao()">Excluir definitivamente</jc-botao>
+      </ng-container>
+    </jc-modal>
+  }
+}
