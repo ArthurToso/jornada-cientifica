@@ -108,6 +108,17 @@ class BibliotecaControllerTest {
     }
 
     @Test
+    void alunoConsultaRecomendacoes() throws Exception {
+        Usuario aluno = new Usuario("Aluno", "aluno@ufpr.br", "hash", Papel.ALUNO);
+        given(materialService.recomendarPara(eq(aluno.getId()))).willReturn(java.util.List.of());
+
+        mockMvc.perform(get("/api/biblioteca/materiais/recomendados")
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
     void professorAtualizaMetadados() throws Exception {
         UUID materialId = UUID.randomUUID();
         UUID faseId = UUID.randomUUID();

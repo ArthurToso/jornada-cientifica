@@ -11,6 +11,7 @@ import br.ufpr.jornadacientifica.jornada.aplicacao.CatalogoDeFasesService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.EtapaService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.JornadaService;
 import br.ufpr.jornadacientifica.jornada.aplicacao.ProgressoEtapaService;
+import br.ufpr.jornadacientifica.jornada.aplicacao.TrilhaService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -31,16 +32,19 @@ public class JornadaFacade {
     private final ProgressoEtapaService progressoEtapaService;
     private final EtapaService etapaService;
     private final CatalogoDeFasesService catalogoDeFasesService;
+    private final TrilhaService trilhaService;
 
     public JornadaFacade(
             JornadaService jornadaService,
             ProgressoEtapaService progressoEtapaService,
             EtapaService etapaService,
-            CatalogoDeFasesService catalogoDeFasesService) {
+            CatalogoDeFasesService catalogoDeFasesService,
+            TrilhaService trilhaService) {
         this.jornadaService = jornadaService;
         this.progressoEtapaService = progressoEtapaService;
         this.etapaService = etapaService;
         this.catalogoDeFasesService = catalogoDeFasesService;
+        this.trilhaService = trilhaService;
     }
 
     public JornadaDTO obterOuIniciarJornada(UUID alunoId) {
@@ -67,6 +71,10 @@ public class JornadaFacade {
 
     public List<FaseResumoDTO> listarResumosDasFases() {
         return catalogoDeFasesService.listarResumos();
+    }
+
+    public Optional<UUID> obterFaseAtualDoAluno(UUID alunoId) {
+        return Optional.ofNullable(trilhaService.obterTrilha(alunoId).faseAtualId());
     }
 
     public Optional<EtapaDTO> obterEtapa(UUID etapaId) {
