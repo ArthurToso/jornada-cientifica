@@ -8,6 +8,7 @@ import br.ufpr.jornadacientifica.gamificacao.api.BeneficioDTO;
 import br.ufpr.jornadacientifica.gamificacao.dominio.Beneficio;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioConcedidoRepository;
 import br.ufpr.jornadacientifica.gamificacao.infra.BeneficioRepository;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -38,16 +39,19 @@ public class BeneficioService {
     private final BeneficioConcedidoRepository concedidoRepository;
     private final JornadaFacade jornadaFacade;
     private final ArquivoFacade arquivoFacade;
+    private final IdentidadeFacade identidadeFacade;
 
     public BeneficioService(
             BeneficioRepository beneficioRepository,
             BeneficioConcedidoRepository concedidoRepository,
             JornadaFacade jornadaFacade,
-            ArquivoFacade arquivoFacade) {
+            ArquivoFacade arquivoFacade,
+            IdentidadeFacade identidadeFacade) {
         this.beneficioRepository = beneficioRepository;
         this.concedidoRepository = concedidoRepository;
         this.jornadaFacade = jornadaFacade;
         this.arquivoFacade = arquivoFacade;
+        this.identidadeFacade = identidadeFacade;
     }
 
     @Transactional
@@ -95,6 +99,29 @@ public class BeneficioService {
     public BeneficioDTO reativar(UUID beneficioId, UUID professorId) {
         Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
         beneficio.reativar();
+        return montar(beneficio);
+    }
+
+    /**
+     * Liga o resgate pelo WhatsApp (RF84). So com telefone cadastrado: sem ele o botao do
+     * aluno nao teria para onde apontar. Nao passa pela regra de "concedido nao se edita"
+     * (ADR-009 secao 5c).
+     */
+    @Transactional
+    public BeneficioDTO ligarResgatePorWhatsapp(UUID beneficioId, UUID professorId) {
+        Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        if (identidadeFacade.obterTelefoneWhatsapp(professorId).isEmpty()) {
+            throw new BeneficioInvalidoException(
+                    "Cadastre o seu numero de WhatsApp em Configuracoes antes de ligar o resgate pelo WhatsApp.");
+        }
+        beneficio.ligarResgatePorWhatsapp();
+        return montar(beneficio);
+    }
+
+    @Transactional
+    public BeneficioDTO desligarResgatePorWhatsapp(UUID beneficioId, UUID professorId) {
+        Beneficio beneficio = carregarDoProfessor(beneficioId, professorId);
+        beneficio.desligarResgatePorWhatsapp();
         return montar(beneficio);
     }
 
@@ -197,6 +224,7 @@ public class BeneficioService {
                 anexo,
                 beneficio.isAtivo(),
                 beneficio.getCriadoEm(),
-                concedidoRepository.countByBeneficioId(beneficio.getId()));
+                concedidoRepository.countByBeneficioId(beneficio.getId()),
+                beneficio.isResgatePorWhatsapp());
     }
 }

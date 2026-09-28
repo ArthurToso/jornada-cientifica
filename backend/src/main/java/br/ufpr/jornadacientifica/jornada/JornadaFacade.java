@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.jornada;
 import br.ufpr.jornadacientifica.jornada.api.DecisaoAvaliacao;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.EtapaEmAnaliseDTO;
+import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ProgressoEtapaDTO;
 import br.ufpr.jornadacientifica.jornada.api.ResultadoAvaliacaoDTO;
@@ -57,6 +58,11 @@ public class JornadaFacade {
      */
     public boolean existeFase(UUID faseId) {
         return catalogoDeFasesService.existeFase(faseId);
+    }
+
+    /** Ordem e nome da fase; vazio se o id nao existe. A gamificacao usa na mensagem de resgate (JC0088). */
+    public Optional<FaseResumoDTO> obterResumoDaFase(UUID faseId) {
+        return catalogoDeFasesService.obterResumo(faseId);
     }
 
     public Optional<EtapaDTO> obterEtapa(UUID etapaId) {

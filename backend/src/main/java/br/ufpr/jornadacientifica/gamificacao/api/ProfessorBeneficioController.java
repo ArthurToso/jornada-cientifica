@@ -117,6 +117,25 @@ public class ProfessorBeneficioController {
         return beneficioService.removerAnexo(beneficioId, usuarioAutenticado.id());
     }
 
+    // --- resgate pelo WhatsApp (RF84) -------------------------------------------
+
+    /**
+     * Liga o botao "Agendar pelo WhatsApp" para quem ganhou este beneficio. RF84.
+     * Exige telefone cadastrado (400 sem ele). Vale mesmo depois das concessoes.
+     */
+    @PostMapping("/{beneficioId}/resgate-por-whatsapp")
+    public BeneficioDTO ligarResgatePorWhatsapp(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado, @PathVariable UUID beneficioId) {
+        return beneficioService.ligarResgatePorWhatsapp(beneficioId, usuarioAutenticado.id());
+    }
+
+    /** Desliga o resgate pelo WhatsApp. RF84. */
+    @DeleteMapping("/{beneficioId}/resgate-por-whatsapp")
+    public BeneficioDTO desligarResgatePorWhatsapp(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado, @PathVariable UUID beneficioId) {
+        return beneficioService.desligarResgatePorWhatsapp(beneficioId, usuarioAutenticado.id());
+    }
+
     // --- uso do beneficio (RF78) ------------------------------------------------
 
     /** Quem recebeu o beneficio e o estado de cada um. RF78. */
