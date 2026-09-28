@@ -19,6 +19,7 @@ import { FilaAvaliacao } from './paginas/professor/fila-avaliacao/fila-avaliacao
 import { AvaliarSubmissao } from './paginas/professor/avaliar-submissao/avaliar-submissao';
 import { PublicarOrientacao } from './paginas/professor/publicar-orientacao/publicar-orientacao';
 import { Turmas } from './paginas/professor/turmas/turmas';
+import { Beneficios } from './paginas/professor/beneficios/beneficios';
 import { Notificacoes } from './paginas/notificacoes/notificacoes';
 
 /**
@@ -92,6 +93,7 @@ export const routes: Routes = [
       },
       { path: 'orientacoes', component: PublicarOrientacao, data: { fundoCalmo: true } },
       { path: 'turmas', component: Turmas },
+      { path: 'beneficios', component: Beneficios },
       { path: 'configuracoes', component: Configuracoes },
       { path: 'notificacoes', component: Notificacoes },
     ],

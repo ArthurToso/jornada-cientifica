@@ -1,0 +1,187 @@
+/* Mesmo arranjo da tela de Orientacoes: lista de fases a esquerda (design.md secao 8,
+   "Lista de selecao do professor") e o conteudo da fase a direita. */
+.jc-colunas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--jc-esp-5);
+  max-width: 1100px;
+}
+
+.jc-coluna-lateral {
+  flex: 0 0 330px;
+}
+
+.jc-coluna-principal {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jc-coluna-principal jc-cartao + jc-cartao {
+  display: block;
+  margin-top: var(--jc-esp-4);
+}
+
+/* --- seletor de fase --- */
+.jc-lista-fases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-lista-fases__item {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  width: 100%;
+  margin-bottom: var(--jc-esp-2);
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: var(--jc-raio-md);
+  background: none;
+  text-align: left;
+  font-family: var(--jc-fonte);
+  cursor: pointer;
+}
+
+.jc-lista-fases__item:hover {
+  background-color: var(--jc-chip);
+}
+
+.jc-lista-fases__item--ativo,
+.jc-lista-fases__item--ativo:hover {
+  border-color: var(--jc-atual);
+  background-color: var(--jc-info-fundo);
+}
+
+.jc-lista-fases__ordem {
+  flex: 0 0 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
+  font-weight: var(--jc-peso-semi);
+}
+
+.jc-lista-fases__item--ativo .jc-lista-fases__ordem {
+  background-color: var(--jc-primaria);
+  color: var(--jc-texto-sobre-cor);
+}
+
+.jc-lista-fases__corpo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jc-lista-fases__nome {
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-semi);
+  color: var(--jc-texto);
+}
+
+.jc-lista-fases__estado {
+  font-size: var(--jc-texto-xs);
+  color: var(--jc-texto-suave);
+}
+
+/* --- formulario --- */
+.jc-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-5);
+  margin-top: var(--jc-esp-4);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-linha);
+}
+
+.jc-rodape__aviso {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-campo-fase {
+  margin-bottom: var(--jc-esp-4);
+}
+
+/* --- um beneficio --- */
+.jc-beneficio__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-3);
+}
+
+.jc-beneficio__titulo {
+  margin: 0;
+  font-size: var(--jc-texto-lg);
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-beneficio__descricao {
+  margin: var(--jc-esp-2) 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+  white-space: pre-line;
+}
+
+.jc-beneficio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jc-esp-3);
+  margin-top: var(--jc-esp-4);
+}
+
+/* Estado em texto, e nao so em cor (design.md secao 10): ativo em verde de sucesso,
+   desativado no chip neutro. */
+.jc-estado {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-chip);
+  color: var(--jc-chip-texto);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-estado--ativo {
+  background-color: var(--jc-sucesso-fundo);
+  color: var(--jc-sucesso-texto);
+}
+
+/* O <label> em volta do input de arquivo escondido, com cara de botao secundario
+   pequeno: e o label quem abre o seletor, como na area de upload. */
+.jc-anexar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--jc-botao-sec-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-botao-sec-fundo);
+  color: var(--jc-botao-sec-texto);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+  cursor: pointer;
+}
+
+.jc-anexar:focus-within {
+  outline: 3px solid var(--jc-destaque);
+  outline-offset: 2px;
+}
+
+.jc-anexar--desabilitado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- mensagens --- */
+.jc-mensagem {
+  display: block;
+  margin-bottom: var(--jc-esp-4);
+}

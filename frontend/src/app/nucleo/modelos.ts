@@ -244,6 +244,21 @@ export interface FaseParaProfessor {
   orientacaoAtualizadaEm: string | null;
 }
 
+/**
+ * gamificacao/api/BeneficioDTO — um beneficio do professor para uma fase. RF76
+ *
+ * Vem so o faseId: a tela compoe com a lista de fases (GET /professor/fases).
+ */
+export interface Beneficio {
+  id: string;
+  faseId: string;
+  titulo: string;
+  descricao: string;
+  anexo: Arquivo | null;
+  ativo: boolean;
+  criadoEm: string;
+}
+
 /** jornada/api/OrientacaoDTO */
 export interface Orientacao {
   id: string;

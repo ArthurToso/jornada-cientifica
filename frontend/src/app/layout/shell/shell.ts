@@ -86,6 +86,7 @@ export class Shell implements OnInit {
       { rotulo: 'Avaliações', rota: '/professor/avaliacoes', icone: 'avaliacoes' },
       { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: 'orientacoes' },
       { rotulo: 'Turmas', rota: '/professor/turmas', icone: 'turma' },
+      { rotulo: 'Benefícios', rota: '/professor/beneficios', icone: 'medalha' },
       { rotulo: 'Configurações', rota: '/professor/configuracoes', icone: 'engrenagem' },
     ];
   });

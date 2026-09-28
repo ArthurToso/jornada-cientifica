@@ -247,10 +247,13 @@ ATIVA, o que inclui quem já foi desmatriculado.
 
 O professor cadastra benefícios (título, descrição e anexo opcional) que os alunos dele
 ganham ao concluir uma fase. O benefício pertence ao professor e vale para todas as
-turmas dele. Depois da primeira concessão, não pode mais ser editado nem apagado, só
-desativado.
+turmas dele. O professor pode desativar e reativar (decisão de 28/09/2026). Depois da
+primeira concessão (JC0081), não pode mais ser editado nem apagado, só desativado.
 
-- Módulo: `gamificacao` (ADR-009, a escrever)
+- Módulo: `gamificacao` (ADR-009), tabela `gam_beneficio` · Rotas em
+  `/api/professor/beneficios` (listar, criar, editar, desativar, reativar, excluir, anexo)
+  · Tela `/professor/beneficios`
+- Anexo PDF, PNG ou JPEG, com origem `ANEXO_BENEFICIO` no módulo `arquivo`
 - No código o nome é **Benefício**, porque "Recompensa" no glossário já é XP, emblema e nível
 
 ### RF77 — Concessão de benefícios ao concluir a fase
