@@ -79,6 +79,23 @@ public class Material {
         return this.professorId.equals(professorId);
     }
 
+    public void atualizarMetadados(
+            UUID faseId, String titulo, String descricao, String categoria) {
+        validarMetadados(titulo, descricao, categoria);
+        this.faseId = faseId;
+        this.titulo = titulo.trim();
+        this.descricao = descricao.trim();
+        this.categoria = categoria == null || categoria.isBlank() ? null : categoria.trim();
+    }
+
+    public void alterarVisibilidade(boolean visivel) {
+        this.visivel = visivel;
+    }
+
+    public void substituirArquivo(UUID arquivoId) {
+        this.arquivoId = Objects.requireNonNull(arquivoId, "arquivoId e obrigatorio");
+    }
+
     private static void exigirTexto(String valor, String campo, int tamanhoMaximo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(campo + " e obrigatorio");

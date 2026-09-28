@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.MaterialDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.OpcoesBibliotecaDTO;
+import br.ufpr.jornadacientifica.biblioteca.api.AtualizacaoMaterialRequest;
 import br.ufpr.jornadacientifica.biblioteca.dominio.Material;
 import br.ufpr.jornadacientifica.biblioteca.infra.MaterialRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
@@ -97,5 +98,60 @@ class MaterialServiceTest {
 
         assertThat(resultado.fases()).containsExactly(fase);
         assertThat(resultado.categorias()).containsExactly("Metodologia");
+    }
+
+    @Test
+    void atualizaMetadadosDoProprioProfessor() {
+        Material material = new Material(arquivoId, professorId, faseId, "Antigo", "Descricao", "Antiga");
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+        when(jornadaFacade.existeFase(faseId)).thenReturn(true);
+        when(arquivoFacade.obterMetadado(arquivoId))
+                .thenReturn(Optional.of(new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2, professorId)));
+
+        MaterialDTO resultado = service.atualizarMetadados(
+                professorId, material.getId(), new AtualizacaoMaterialRequest("Novo", "Texto", faseId, "Nova"));
+
+        assertThat(resultado.titulo()).isEqualTo("Novo");
+        assertThat(resultado.categoria()).isEqualTo("Nova");
+    }
+
+    @Test
+    void ocultaMaterialSemExcluirArquivo() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Descricao", null);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+        when(arquivoFacade.obterMetadado(arquivoId))
+                .thenReturn(Optional.of(new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2, professorId)));
+
+        MaterialDTO resultado = service.alterarVisibilidade(professorId, material.getId(), false);
+
+        assertThat(resultado.visivel()).isFalse();
+        verify(arquivoFacade, never()).remover(any());
+    }
+
+    @Test
+    void substituiArquivoERemoveAnterior() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Descricao", null);
+        UUID novoArquivoId = UUID.randomUUID();
+        ArquivoDTO anterior = new ArquivoDTO(arquivoId, "antigo.pdf", "application/pdf", 2, professorId);
+        ArquivoDTO novo = new ArquivoDTO(novoArquivoId, "novo.pdf", "application/pdf", 3, professorId);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+        when(arquivoFacade.obterMetadado(arquivoId)).thenReturn(Optional.of(anterior));
+        when(arquivoFacade.armazenarMaterialDaBiblioteca(arquivo, professorId)).thenReturn(novo);
+
+        service.substituirArquivo(professorId, material.getId(), arquivo);
+
+        assertThat(material.getArquivoId()).isEqualTo(novoArquivoId);
+        verify(arquivoFacade).remover(arquivoId);
+    }
+
+    @Test
+    void removeMaterialDoProprioProfessor() {
+        Material material = new Material(arquivoId, professorId, faseId, "Guia", "Descricao", null);
+        when(repository.findById(material.getId())).thenReturn(Optional.of(material));
+
+        service.remover(professorId, material.getId());
+
+        verify(repository).delete(material);
+        verify(arquivoFacade).remover(arquivoId);
     }
 }

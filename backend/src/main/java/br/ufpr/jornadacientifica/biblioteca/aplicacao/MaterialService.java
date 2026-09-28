@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.MaterialDTO;
 import br.ufpr.jornadacientifica.biblioteca.api.OpcoesBibliotecaDTO;
+import br.ufpr.jornadacientifica.biblioteca.api.AtualizacaoMaterialRequest;
 import br.ufpr.jornadacientifica.biblioteca.dominio.Material;
 import br.ufpr.jornadacientifica.biblioteca.infra.MaterialRepository;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import java.util.UUID;
 
 @Service
@@ -70,5 +72,70 @@ public class MaterialService {
         return new OpcoesBibliotecaDTO(
                 jornadaFacade.listarResumosDasFases(),
                 materialRepository.findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc());
+    }
+
+    @Transactional
+    public MaterialDTO atualizarMetadados(
+            UUID professorId, UUID materialId, AtualizacaoMaterialRequest requisicao) {
+        Material material = obterDoProfessor(materialId, professorId);
+        validarFase(requisicao.faseId());
+        try {
+            material.atualizarMetadados(
+                    requisicao.faseId(), requisicao.titulo(), requisicao.descricao(), requisicao.categoria());
+        } catch (IllegalArgumentException erro) {
+            throw new MaterialInvalidoException(erro.getMessage());
+        }
+        return materialDTO(material);
+    }
+
+    @Transactional
+    public MaterialDTO alterarVisibilidade(UUID professorId, UUID materialId, boolean visivel) {
+        Material material = obterDoProfessor(materialId, professorId);
+        material.alterarVisibilidade(visivel);
+        return materialDTO(material);
+    }
+
+    @Transactional
+    public void substituirArquivo(
+            UUID professorId, UUID materialId, MultipartFile arquivo) {
+        Material material = obterDoProfessor(materialId, professorId);
+        ArquivoDTO arquivoAnterior = arquivoFacade.obterMetadado(material.getArquivoId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo do material nao encontrado."));
+        ArquivoDTO arquivoNovo = arquivoFacade.armazenarMaterialDaBiblioteca(arquivo, professorId);
+        try {
+            material.substituirArquivo(arquivoNovo.id());
+            arquivoFacade.remover(arquivoAnterior.id());
+        } catch (RuntimeException erro) {
+            arquivoFacade.remover(arquivoNovo.id());
+            throw erro;
+        }
+    }
+
+    @Transactional
+    public void remover(UUID professorId, UUID materialId) {
+        Material material = obterDoProfessor(materialId, professorId);
+        materialRepository.delete(material);
+        arquivoFacade.remover(material.getArquivoId());
+    }
+
+    private Material obterDoProfessor(UUID materialId, UUID professorId) {
+        Material material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Material nao encontrado."));
+        if (!material.pertenceAo(professorId)) {
+            throw new RecursoNaoEncontradoException("Material nao encontrado.");
+        }
+        return material;
+    }
+
+    private void validarFase(UUID faseId) {
+        if (faseId != null && !jornadaFacade.existeFase(faseId)) {
+            throw new MaterialInvalidoException("A fase informada nao existe.");
+        }
+    }
+
+    private MaterialDTO materialDTO(Material material) {
+        ArquivoDTO arquivo = arquivoFacade.obterMetadado(material.getArquivoId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo do material nao encontrado."));
+        return MaterialDTO.de(material, arquivo);
     }
 }
