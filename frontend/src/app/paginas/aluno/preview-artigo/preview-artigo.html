@@ -32,29 +32,31 @@
       }
     </header>
 
-    @for (secao of secoesDeConteudo(); track secao.etapaId) {
-      <section class="jc-artigo-secao">
-        <h2>{{ secao.titulo }}</h2>
-        @if (secao.formato === 'TEXTO_RICO') {
-          <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
-        } @else {
-          <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
-        }
-        @for (figura of secao.figuras; track figura.id) {
-          <figure class="jc-artigo-figura">
-            @if (urlDaFigura(figura.arquivoId); as url) {
-              <img [src]="url" [alt]="figura.legenda" />
-            } @else if (figurasComErro().has(figura.arquivoId)) {
-              <p class="jc-artigo-figura-erro">Não foi possível carregar esta figura.</p>
-            } @else {
-              <p class="jc-artigo-figura-carregando">Carregando figura...</p>
-            }
-            <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
-          </figure>
-        }
-      </section>
-    } @empty {
-      <p class="jc-artigo-vazio">O título e as seções do artigo aparecerão aqui conforme forem submetidos.</p>
-    }
+    <div class="jc-artigo-conteudo">
+      @for (secao of secoesDeConteudo(); track secao.etapaId) {
+        <section class="jc-artigo-secao">
+          <h2>{{ secao.titulo }}</h2>
+          @if (secao.formato === 'TEXTO_RICO') {
+            <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
+          } @else {
+            <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
+          }
+          @for (figura of secao.figuras; track figura.id) {
+            <figure class="jc-artigo-figura">
+              @if (urlDaFigura(figura.arquivoId); as url) {
+                <img [src]="url" [alt]="figura.legenda" />
+              } @else if (figurasComErro().has(figura.arquivoId)) {
+                <p class="jc-artigo-figura-erro">Não foi possível carregar esta figura.</p>
+              } @else {
+                <p class="jc-artigo-figura-carregando">Carregando figura...</p>
+              }
+              <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
+            </figure>
+          }
+        </section>
+      } @empty {
+        <p class="jc-artigo-vazio">O título e as seções do artigo aparecerão aqui conforme forem submetidos.</p>
+      }
+    </div>
   </article>
 }
