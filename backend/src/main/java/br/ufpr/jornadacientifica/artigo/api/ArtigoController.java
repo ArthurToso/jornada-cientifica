@@ -3,6 +3,7 @@ package br.ufpr.jornadacientifica.artigo.api;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ExportacaoArtigoService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ReferenciaBibliograficaService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.FiguraService;
+import br.ufpr.jornadacientifica.artigo.aplicacao.PreviewArtigoService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -30,14 +31,26 @@ public class ArtigoController {
     private final ExportacaoArtigoService exportacaoArtigoService;
     private final ReferenciaBibliograficaService referenciaService;
     private final FiguraService figuraService;
+    private final PreviewArtigoService previewArtigoService;
 
     public ArtigoController(
             ExportacaoArtigoService exportacaoArtigoService,
             ReferenciaBibliograficaService referenciaService,
-            FiguraService figuraService) {
+            FiguraService figuraService,
+            PreviewArtigoService previewArtigoService) {
         this.exportacaoArtigoService = exportacaoArtigoService;
         this.referenciaService = referenciaService;
         this.figuraService = figuraService;
+        this.previewArtigoService = previewArtigoService;
+    }
+
+    /** Compila e visualiza o artigo final em PDF. JC0068, ADR-001. */
+    @GetMapping(value = "/preview", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasRole('ALUNO')")
+    public ResponseEntity<byte[]> visualizar(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=artigo.pdf")
+                .body(previewArtigoService.gerar(usuario.id()));
     }
 
     /** Exporta a versão atual do artigo em pacote compatível com Overleaf. JC0068. */

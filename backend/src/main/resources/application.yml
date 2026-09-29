@@ -24,6 +24,8 @@ spring:
       max-request-size: 55MB
 
 jornada:
+  artigo:
+    tectonic-comando: tectonic
   cors:
     # Origens que podem chamar esta API pelo navegador. O `ng serve` do Angular sobe
     # em 4200 por padrao. Lista: aceita mais de uma separada por virgula.

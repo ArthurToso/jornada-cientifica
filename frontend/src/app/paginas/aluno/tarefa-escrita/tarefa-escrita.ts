@@ -14,6 +14,7 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { FiguraService } from '../../../nucleo/figura-service';
+import { ArtigoService } from '../../../nucleo/artigo-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -60,6 +61,7 @@ export class TarefaEscrita implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
   private readonly figuras = inject(FiguraService);
+  private readonly artigo = inject(ArtigoService);
 
   private faseId = '';
   private etapaId = '';
@@ -99,6 +101,7 @@ export class TarefaEscrita implements OnInit {
   readonly legendaDaFigura = signal('');
   readonly fonteDaFigura = signal('');
   readonly enviandoFigura = signal(false);
+  readonly gerandoPreview = signal(false);
 
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
@@ -243,6 +246,25 @@ export class TarefaEscrita implements OnInit {
       error: () => {
         this.enviandoFigura.set(false);
         this.erro.set('Não foi possível adicionar a figura.');
+      },
+    });
+  }
+
+  abrirPreview(): void {
+    this.gerandoPreview.set(true);
+    this.erro.set(null);
+    const janela = window.open('', '_blank');
+    this.artigo.preview().subscribe({
+      next: (pdf) => {
+        if (janela !== null) {
+          janela.location.href = URL.createObjectURL(pdf);
+        }
+        this.gerandoPreview.set(false);
+      },
+      error: () => {
+        janela?.close();
+        this.gerandoPreview.set(false);
+        this.erro.set('Não foi possível gerar o preview. Verifique se o Tectonic está disponível.');
       },
     });
   }
