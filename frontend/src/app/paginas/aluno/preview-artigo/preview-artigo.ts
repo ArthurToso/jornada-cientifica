@@ -58,6 +58,15 @@ export class PreviewArtigo implements OnDestroy {
     return this.preview()?.secoes.filter((secao) => secao.chave !== 'titulo') ?? [];
   }
 
+  paginasDeConteudo(): SecaoPreview[][] {
+    const secoes = this.secoesDeConteudo();
+    const paginas: SecaoPreview[][] = [];
+    for (let indice = 0; indice < secoes.length; indice += 2) {
+      paginas.push(secoes.slice(indice, indice + 2));
+    }
+    return paginas;
+  }
+
   conteudoRico(conteudo: string): string {
     try {
       const delta = JSON.parse(conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };

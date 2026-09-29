@@ -59,15 +59,17 @@
   font-size: 14px;
 }
 
-.jc-artigo-conteudo {
-  column-count: 2;
-  column-gap: 34px;
-  column-fill: balance;
+.jc-artigo-pagina {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px;
+  min-height: 900px;
+  padding: 32px 0;
+  border-top: 1px solid var(--jc-folha-borda);
 }
 
 .jc-artigo-secao {
-  margin-top: 32px;
-  break-inside: avoid;
+  min-width: 0;
 }
 
 .jc-artigo-secao h2 {
@@ -126,7 +128,9 @@
     padding: 48px 28px;
   }
 
-  .jc-artigo-conteudo {
-    column-count: 1;
+  .jc-artigo-pagina {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 20px;
   }
 }
