@@ -24,6 +24,7 @@ import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { ArtigoService } from '../../../nucleo/artigo-service';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -53,6 +54,7 @@ export class FaseIntroducao implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly arquivos = inject(ArquivoService);
   private readonly gamificacao = inject(GamificacaoService);
+  private readonly artigo = inject(ArtigoService);
 
   readonly fase = signal<DetalheFase | null>(null);
   /** Os beneficios do professor para esta fase (RF13). Vazio enquanto nao chega. */
@@ -60,6 +62,7 @@ export class FaseIntroducao implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly baixandoAnexoId = signal<string | null>(null);
+  readonly gerandoPreview = signal(false);
 
   /**
    * A etapa que guia o stepper e o botao de acao: a que o backend diz ser a atual,
@@ -108,6 +111,29 @@ export class FaseIntroducao implements OnInit {
       error: () => {
         this.baixandoAnexoId.set(null);
         this.erro.set(`Não foi possível baixar "${anexo.nomeOriginal}".`);
+      },
+    });
+  }
+
+  abrirPreview(): void {
+    const fase = this.fase();
+    if (fase === null) {
+      return;
+    }
+    this.gerandoPreview.set(true);
+    this.erro.set(null);
+    const janela = window.open('', '_blank');
+    this.artigo.preview(fase.ordem).subscribe({
+      next: (pdf) => {
+        if (janela !== null) {
+          janela.location.href = URL.createObjectURL(pdf);
+        }
+        this.gerandoPreview.set(false);
+      },
+      error: () => {
+        janela?.close();
+        this.gerandoPreview.set(false);
+        this.erro.set('NÃ£o foi possÃ­vel gerar o preview desta fase.');
       },
     });
   }

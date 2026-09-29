@@ -47,10 +47,12 @@ public class ArtigoController {
     /** Compila e visualiza o artigo final em PDF. JC0068, ADR-001. */
     @GetMapping(value = "/preview", produces = MediaType.APPLICATION_PDF_VALUE)
     @PreAuthorize("hasRole('ALUNO')")
-    public ResponseEntity<byte[]> visualizar(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+    public ResponseEntity<byte[]> visualizar(
+            @AuthenticationPrincipal UsuarioAutenticado usuario,
+            @RequestParam(defaultValue = "5") int fase) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=artigo.pdf")
-                .body(previewArtigoService.gerar(usuario.id()));
+                .body(previewArtigoService.gerar(usuario.id(), fase));
     }
 
     /** Exporta a versão atual do artigo em pacote compatível com Overleaf. JC0068. */

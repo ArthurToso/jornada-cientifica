@@ -6,7 +6,7 @@ import { API_BASE } from './api';
 export class ArtigoService {
   private readonly http = inject(HttpClient);
 
-  preview() {
-    return this.http.get(`${API_BASE}/artigo/preview`, { responseType: 'blob' });
+  preview(fase: number) {
+    return this.http.get(`${API_BASE}/artigo/preview?fase=${fase}`, { responseType: 'blob' });
   }
 }
