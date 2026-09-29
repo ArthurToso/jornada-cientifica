@@ -172,6 +172,7 @@
 .jc-artigo-secao {
   min-width: 0;
   margin: 0 0 20px;
+  break-inside: avoid;
 }
 
 .jc-artigo-secao h2 {
@@ -217,13 +218,14 @@
 .jc-artigo-figura img {
   display: block;
   max-width: 100%;
-  max-height: 460px;
+  max-height: 360px;
   margin: 0 auto 8px;
 }
 
 .jc-artigo-figura figcaption {
   color: var(--jc-folha-suave);
-  font-size: 14px;
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .jc-artigo-figura-carregando,

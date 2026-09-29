@@ -67,8 +67,8 @@ export class PreviewArtigo implements OnDestroy {
     let pagina: SecaoPreview[] = [];
     let caracteres = 0;
     for (const secao of secoes) {
-      const tamanho = this.textoDaSecao(secao).length;
-      if (pagina.length > 0 && caracteres + tamanho > 3600) {
+      const tamanho = this.textoDaSecao(secao).length + secao.figuras.length * 1400;
+      if (pagina.length > 0 && caracteres + tamanho > 4200) {
         paginas.push(pagina);
         pagina = [];
         caracteres = 0;
@@ -82,27 +82,69 @@ export class PreviewArtigo implements OnDestroy {
 
   private dividirSecaoLonga(secao: SecaoPreview): SecaoPreview[] {
     const texto = this.textoDaSecao(secao);
-    if (texto.length <= 1800) return [secao];
+    if (texto.length <= 1200) return [secao];
 
-    const partes = texto.split(/\r?\n(?:\r?\n)+|\r?\n/).filter((parte) => parte.trim());
-    const blocos: string[] = [];
-    let bloco = '';
-    for (const parte of partes) {
-      if (bloco && bloco.length + parte.length + 1 > 1800) {
-        blocos.push(bloco);
-        bloco = '';
+    let blocos: string[];
+    if (secao.formato === 'TEXTO_RICO') {
+      try {
+        const delta = JSON.parse(secao.conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };
+        blocos = this.dividirOperacoesRicas(delta.ops ?? []);
+      } catch {
+        blocos = this.dividirTexto(texto);
       }
-      bloco += `${bloco ? '\n' : ''}${parte}`;
+    } else {
+      blocos = this.dividirTexto(texto);
     }
-    if (bloco) blocos.push(bloco);
+
     return blocos.map((conteudo, indice) => ({
       ...secao,
       titulo: indice === 0 ? secao.titulo : '',
-      conteudo: secao.formato === 'TEXTO_RICO'
-        ? JSON.stringify({ ops: [{ insert: conteudo }] })
-        : conteudo,
+      conteudo,
       figuras: indice === blocos.length - 1 ? secao.figuras : [],
     }));
+  }
+
+  private dividirTexto(texto: string): string[] {
+    const palavras = texto.match(/[^\s]+(?:\s+|$)/g) ?? [];
+    const blocos: string[] = [];
+    let bloco = '';
+    for (const palavra of palavras) {
+      if (bloco && bloco.length + palavra.length > 1200) {
+        blocos.push(bloco.trimEnd());
+        bloco = '';
+      }
+      bloco += palavra;
+    }
+    if (bloco.trim()) blocos.push(bloco.trimEnd());
+    return blocos;
+  }
+
+  private dividirOperacoesRicas(
+    operacoes: Array<{ insert?: unknown; attributes?: Record<string, unknown> }>,
+  ): string[] {
+    const blocos: string[] = [];
+    let bloco: Array<{ insert: string; attributes?: Record<string, unknown> }> = [];
+    let caracteres = 0;
+    for (const operacao of operacoes) {
+      if (typeof operacao.insert !== 'string') continue;
+      const palavras = operacao.insert.match(/[^\s]+(?:\s+|$)/g) ?? [];
+      for (const palavra of palavras) {
+        if (caracteres > 0 && caracteres + palavra.length > 1200) {
+          blocos.push(JSON.stringify({ ops: bloco }));
+          bloco = [];
+          caracteres = 0;
+        }
+        const ultima = bloco[bloco.length - 1];
+        if (ultima && JSON.stringify(ultima.attributes ?? {}) === JSON.stringify(operacao.attributes ?? {})) {
+          ultima.insert += palavra;
+        } else {
+          bloco.push({ insert: palavra, attributes: operacao.attributes });
+        }
+        caracteres += palavra.length;
+      }
+    }
+    if (bloco.length > 0) blocos.push(JSON.stringify({ ops: bloco }));
+    return blocos;
   }
 
   private textoDaSecao(secao: SecaoPreview): string {
