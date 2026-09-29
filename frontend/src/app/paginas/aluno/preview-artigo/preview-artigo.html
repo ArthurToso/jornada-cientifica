@@ -14,8 +14,21 @@
       @if (artigo.autor) {
         <p class="jc-artigo-autor">{{ artigo.autor }}</p>
       }
+      @if (artigo.email) {
+        <p class="jc-artigo-email">{{ artigo.email }}</p>
+      }
       @if (artigo.curso || artigo.universidade) {
-        <p class="jc-artigo-afiliacao">{{ artigo.curso }}{{ artigo.curso && artigo.universidade ? ' · ' : '' }}{{ artigo.universidade }}</p>
+        <p class="jc-artigo-afiliacao">
+          @if (artigo.curso) {
+            <span>{{ artigo.curso }}</span>
+          }
+          @if (artigo.curso && artigo.universidade) {
+            <span> · </span>
+          }
+          @if (artigo.universidade) {
+            <span>{{ artigo.universidade }}</span>
+          }
+        </p>
       }
     </header>
 

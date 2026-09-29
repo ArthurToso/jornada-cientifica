@@ -56,6 +56,7 @@ export interface ArtigoPreview {
   jornadaId: string;
   faseLimite: number;
   autor: string;
+  email: string;
   curso: string | null;
   universidade: string | null;
   secoes: SecaoPreview[];

@@ -83,6 +83,7 @@ public class ExportacaoArtigoService {
                 .append("\\author{").append(escaparTexto(usuario == null ? "" : usuario.nomeCompleto()))
                 .append("\\\\").append(escaparTexto(perfil.universidade() == null ? "" : perfil.universidade()))
                 .append("\\\\").append(escaparTexto(perfil.curso() == null ? "" : perfil.curso()))
+                .append("\\\\").append(escaparTexto(usuario == null ? "" : usuario.emailInstitucional()))
                 .append("}\n\\date{}\n\\begin{document}\n\\maketitle\n");
 
         for (int indice = 1; indice < artigo.secoes().size(); indice++) {
