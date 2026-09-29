@@ -86,9 +86,11 @@ class SeedCatalogoLocalTest {
         seed.run(new DefaultApplicationArguments());
 
         List<Etapa> etapas = etapasSalvasNaFase(fase5.getId());
-        assertThat(etapas).hasSize(2);
+        assertThat(etapas).hasSize(3);
         conferirTextoRico(etapas.get(0), 1, "Resumo", 500, 1500);
         conferirTextoRico(etapas.get(1), 2, "Conclusão", 1000, 6000);
+        assertThat(etapas.get(2).getNome()).isEqualTo("Palavras-chave");
+        assertThat(etapas.get(2).getTipoProducao()).isEqualTo(TipoProducao.TEXTO_CURTO);
     }
 
     @Test
@@ -99,7 +101,10 @@ class SeedCatalogoLocalTest {
                 fase5.getId(), 1, "Resumo", "Enunciado.", null, TipoProducao.TEXTO_RICO, 500, 1500, 60);
         Etapa conclusao = new Etapa(
                 fase5.getId(), 2, "Conclusão", "Enunciado.", null, TipoProducao.TEXTO_RICO, 1000, 6000, 60);
-        when(etapaRepository.findByFaseIdOrderByOrdem(fase5.getId())).thenReturn(List.of(resumo, conclusao));
+        Etapa palavrasChave = new Etapa(
+                fase5.getId(), 3, "Palavras-chave", "Enunciado.", null, TipoProducao.TEXTO_CURTO, 10, 300, 20);
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase5.getId()))
+                .thenReturn(List.of(resumo, conclusao, palavrasChave));
 
         seed.run(new DefaultApplicationArguments());
 

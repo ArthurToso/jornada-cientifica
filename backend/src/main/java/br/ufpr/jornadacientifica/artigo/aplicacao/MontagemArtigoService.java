@@ -39,6 +39,7 @@ public class MontagemArtigoService {
         adicionar(secoes, jornadaId, 4, 1, "resultados", "Resultados");
         adicionar(secoes, jornadaId, 5, 1, "resumo", "Resumo");
         adicionar(secoes, jornadaId, 5, 2, "conclusao", "Conclusão");
+        adicionar(secoes, jornadaId, 5, 3, "palavras-chave", "Palavras-chave");
         return new ArtigoMontadoDTO(jornadaId, List.copyOf(secoes));
     }
 

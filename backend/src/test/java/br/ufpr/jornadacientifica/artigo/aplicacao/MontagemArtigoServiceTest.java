@@ -31,7 +31,7 @@ class MontagemArtigoServiceTest {
                 .thenReturn(Optional.of(new JornadaDTO(jornadaId, UUID.randomUUID(), Instant.now())));
 
         for (int fase = 1; fase <= 5; fase++) {
-            int quantidade = fase == 2 || fase == 5 ? 2 : 1;
+            int quantidade = fase == 2 ? 2 : fase == 5 ? 3 : 1;
             List<EtapaDTO> etapas = new java.util.ArrayList<>();
             for (int ordem = 1; ordem <= quantidade; ordem++) {
                 UUID etapaId = UUID.randomUUID();
@@ -47,9 +47,9 @@ class MontagemArtigoServiceTest {
 
         ArtigoMontadoDTO artigo = service.montar(jornadaId);
 
-        assertThat(artigo.secoes()).hasSize(7);
+        assertThat(artigo.secoes()).hasSize(8);
         assertThat(artigo.secoes()).extracting("chave")
-                .containsExactly("titulo", "introducao", "fundamentacao", "metodologia", "resultados", "resumo", "conclusao");
+                .containsExactly("titulo", "introducao", "fundamentacao", "metodologia", "resultados", "resumo", "conclusao", "palavras-chave");
     }
 
     @Test
@@ -77,6 +77,7 @@ class MontagemArtigoServiceTest {
         if (fase == 3) return "Metodologia";
         if (fase == 4) return "Resultados";
         if (ordem == 1) return "Resumo";
-        return "Conclusão";
+        if (ordem == 2) return "Conclusão";
+        return "Palavras-chave";
     }
 }
