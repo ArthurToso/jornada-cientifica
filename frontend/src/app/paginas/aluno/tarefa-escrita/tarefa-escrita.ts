@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+﻿import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -14,7 +14,6 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { FiguraService } from '../../../nucleo/figura-service';
-import { ArtigoService } from '../../../nucleo/artigo-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -29,7 +28,7 @@ import { AuthService } from '../../../nucleo/auth/auth-service';
  *
  * O campo ja vem preenchido com o valor do momento quando o aluno esta revisando
  * ou editando: e mais facil ajustar um texto existente do que redigitar tudo. O
- * envio NAO altera a submissao anterior — cria a versao seguinte (regra 1).
+ * envio NAO altera a submissao anterior � cria a versao seguinte (regra 1).
  *
  * A conversa da etapa (versoes enviadas + pareceres) fica aberta na propria
  * tela, acima do campo: o pedido de revisao do professor e a informacao que o
@@ -61,7 +60,6 @@ export class TarefaEscrita implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
   private readonly figuras = inject(FiguraService);
-  private readonly artigo = inject(ArtigoService);
 
   private faseId = '';
   private etapaId = '';
@@ -81,7 +79,7 @@ export class TarefaEscrita implements OnInit {
 
   /**
    * O Delta ja gravado, entregue ao editor UMA vez quando a tela carrega. Depois
-   * disso o editor e o dono do conteudo — ver o Javadoc de EditorRico sobre por que
+   * disso o editor e o dono do conteudo � ver o Javadoc de EditorRico sobre por que
    * carregar e emitir sao entradas separadas.
    */
   readonly conteudoInicial = signal<string | null>(null);
@@ -101,7 +99,6 @@ export class TarefaEscrita implements OnInit {
   readonly legendaDaFigura = signal('');
   readonly fonteDaFigura = signal('');
   readonly enviandoFigura = signal(false);
-  readonly gerandoPreview = signal(false);
 
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
@@ -110,7 +107,7 @@ export class TarefaEscrita implements OnInit {
   /**
    * O que os limites da etapa contam. Em TEXTO_CURTO e o proprio campo; em
    * TEXTO_RICO e o texto extraido do Delta, porque texto() ali e JSON. O servidor
-   * aplica exatamente o mesmo criterio (ConteudoRico.extrairTextoSimples) — se os
+   * aplica exatamente o mesmo criterio (ConteudoRico.extrairTextoSimples) � se os
    * dois divergissem, a tela liberaria o botao e o envio seria recusado.
    */
   readonly quantidade = computed(() => {
@@ -125,7 +122,7 @@ export class TarefaEscrita implements OnInit {
   /**
    * A mesma lista, em ordem cronologica. A conversa se le de cima para baixo e
    * termina no ultimo parecer do professor, que fica encostado no campo de
-   * escrita — a nova versao e a resposta a ele.
+   * escrita � a nova versao e a resposta a ele.
    */
   readonly conversa = computed(() => {
     const doMaisNovoAoMaisAntigo: SubmissaoNoHistorico[] = this.historico();
@@ -251,22 +248,7 @@ export class TarefaEscrita implements OnInit {
   }
 
   abrirPreview(): void {
-    this.gerandoPreview.set(true);
-    this.erro.set(null);
-    const janela = window.open('', '_blank');
-    this.artigo.preview(5).subscribe({
-      next: (pdf) => {
-        if (janela !== null) {
-          janela.location.href = URL.createObjectURL(pdf);
-        }
-        this.gerandoPreview.set(false);
-      },
-      error: () => {
-        janela?.close();
-        this.gerandoPreview.set(false);
-        this.erro.set('Não foi possível gerar o preview. Verifique se o Tectonic está disponível.');
-      },
-    });
+    this.router.navigate(['/aluno/artigo/preview'], { queryParams: { fase: 5, voltar: this.faseId } });
   }
 
   private carregar(): void {
@@ -293,7 +275,7 @@ export class TarefaEscrita implements OnInit {
             resultado.historico.find((submissao) => submissao.valorDoMomento) ??
             resultado.historico[0];
           // conteudo e nulo so em submissao de ARQUIVOS, formato que esta tela nao
-          // atende — o ?? '' existe para o compilador, nao para um caso real.
+          // atende � o ?? '' existe para o compilador, nao para um caso real.
           this.texto.set(vigente.conteudo ?? '');
           if (vigente.formato === 'TEXTO_RICO') {
             this.conteudoInicial.set(vigente.conteudo);

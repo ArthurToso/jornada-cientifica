@@ -1,0 +1,56 @@
+package br.ufpr.jornadacientifica.artigo.aplicacao;
+
+import br.ufpr.jornadacientifica.artigo.api.ArtigoMontadoDTO;
+import br.ufpr.jornadacientifica.artigo.api.ArtigoPreviewDTO;
+import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
+import br.ufpr.jornadacientifica.artigo.api.SecaoPreviewDTO;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
+import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
+import br.ufpr.jornadacientifica.jornada.JornadaFacade;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class ArtigoPreviewService {
+    private final JornadaFacade jornadaFacade;
+    private final MontagemArtigoService montagem;
+    private final IdentidadeFacade identidadeFacade;
+    private final FiguraService figuraService;
+
+    public ArtigoPreviewService(
+            JornadaFacade jornadaFacade,
+            MontagemArtigoService montagem,
+            IdentidadeFacade identidadeFacade,
+            FiguraService figuraService) {
+        this.jornadaFacade = jornadaFacade;
+        this.montagem = montagem;
+        this.identidadeFacade = identidadeFacade;
+        this.figuraService = figuraService;
+    }
+
+    @Transactional(readOnly = true)
+    public ArtigoPreviewDTO gerar(UUID alunoId, int faseLimite) {
+        UUID jornadaId = jornadaFacade.obterOuIniciarJornada(alunoId).id();
+        ArtigoMontadoDTO artigo = montagem.montarDisponivelAteFase(jornadaId, faseLimite);
+        UsuarioDTO usuario = identidadeFacade.obterUsuario(alunoId).orElse(null);
+        PerfilAcademicoDTO perfil = identidadeFacade.obterPerfilAcademico(alunoId);
+        List<SecaoPreviewDTO> secoes = new ArrayList<>();
+        for (br.ufpr.jornadacientifica.artigo.api.SecaoArtigoDTO secao : artigo.secoes()) {
+            List<FiguraDTO> figuras = figuraService.listar(alunoId, secao.etapaId());
+            secoes.add(new SecaoPreviewDTO(
+                    secao.chave(), secao.titulo(), secao.etapaId(), secao.formato(), secao.conteudo(), figuras));
+        }
+        return new ArtigoPreviewDTO(
+                jornadaId,
+                faseLimite,
+                usuario == null ? "" : usuario.nomeCompleto(),
+                perfil.curso(),
+                perfil.universidade(),
+                List.copyOf(secoes));
+    }
+}

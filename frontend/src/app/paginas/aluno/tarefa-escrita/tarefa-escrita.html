@@ -54,8 +54,8 @@
         <jc-botao variante="secundario" [desabilitado]="arquivoDaFigura() === null || legendaDaFigura().trim().length === 0 || enviandoFigura()" [carregando]="enviandoFigura()" (acionado)="inserirFigura(campoFigura)">
           Inserir figura
         </jc-botao>
-        <jc-botao variante="secundario" [desabilitado]="gerandoPreview()" [carregando]="gerandoPreview()" (acionado)="abrirPreview()">
-          Visualizar artigo em PDF
+        <jc-botao variante="secundario" (acionado)="abrirPreview()">
+          Visualizar artigo completo
         </jc-botao>
       </div>
     } @else {

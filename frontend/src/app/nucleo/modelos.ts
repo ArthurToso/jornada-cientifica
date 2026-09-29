@@ -51,6 +51,26 @@ export interface Figura {
   criadaEm: string;
 }
 
+/** artigo/api/ArtigoPreviewDTO */
+export interface ArtigoPreview {
+  jornadaId: string;
+  faseLimite: number;
+  autor: string;
+  curso: string | null;
+  universidade: string | null;
+  secoes: SecaoPreview[];
+}
+
+/** artigo/api/SecaoPreviewDTO */
+export interface SecaoPreview {
+  chave: string;
+  titulo: string;
+  etapaId: string;
+  formato: FormatoConteudo;
+  conteudo: string;
+  figuras: Figura[];
+}
+
 /**
  * submissao/dominio/FormatoConteudo
  *

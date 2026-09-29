@@ -1,0 +1,41 @@
+@if (carregando()) {
+  <div class="jc-preview-carregando">Carregando o preview...</div>
+} @else if (erro(); as mensagem) {
+  <div class="jc-preview-erro" role="alert">{{ mensagem }}</div>
+} @else if (preview(); as artigo) {
+  <div class="jc-preview-acoes">
+    <button type="button" class="jc-preview-voltar" (click)="voltar()">Voltar</button>
+    <span>Preview até a Fase {{ artigo.faseLimite }}</span>
+  </div>
+
+  <article class="jc-artigo-folha">
+    <header class="jc-artigo-cabecalho">
+      <h1>{{ titulo() }}</h1>
+      @if (artigo.autor) {
+        <p class="jc-artigo-autor">{{ artigo.autor }}</p>
+      }
+      @if (artigo.curso || artigo.universidade) {
+        <p class="jc-artigo-afiliacao">{{ artigo.curso }}{{ artigo.curso && artigo.universidade ? ' · ' : '' }}{{ artigo.universidade }}</p>
+      }
+    </header>
+
+    @for (secao of secoesDeConteudo(); track secao.etapaId) {
+      <section class="jc-artigo-secao">
+        <h2>{{ secao.titulo }}</h2>
+        @if (secao.formato === 'TEXTO_RICO') {
+          <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
+        } @else {
+          <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
+        }
+        @for (figura of secao.figuras; track figura.id) {
+          <figure class="jc-artigo-figura">
+            <img [src]="urlDaFigura(figura.arquivoId)" [alt]="figura.legenda" />
+            <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
+          </figure>
+        }
+      </section>
+    } @empty {
+      <p class="jc-artigo-vazio">O título e as seções do artigo aparecerão aqui conforme forem submetidos.</p>
+    }
+  </article>
+}
