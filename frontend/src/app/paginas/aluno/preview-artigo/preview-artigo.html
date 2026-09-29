@@ -27,7 +27,7 @@
     }
   </div>
 
-  <div class="jc-artigo-documento" [class.jc-artigo-documento--paginado]="modoLeitura() === 'pagina'">
+  <div class="jc-artigo-documento" [class.jc-artigo-documento--paginado]="modoLeitura() === 'pagina'" role="region" aria-label="Páginas do artigo" tabindex="0">
     @for (pagina of paginasDoArtigo(); track $index) {
       @if (modoLeitura() === 'rolagem' || paginaAtual() === $index) {
         <div class="jc-artigo-folha-zoom" [style.width.px]="larguraFolha()" [style.height.px]="alturaFolha()">
