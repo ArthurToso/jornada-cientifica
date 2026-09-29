@@ -13,6 +13,12 @@
     <button type="button" [class.jc-preview-modo--ativo]="modoLeitura() === 'pagina'" (click)="alternarModo('pagina')">Uma página por vez</button>
   </div>
 
+  <div class="jc-preview-zoom" aria-label="Zoom do preview">
+    <button type="button" aria-label="Reduzir zoom" [disabled]="zoom() === 75" (click)="reduzirZoom()">−</button>
+    <span>{{ zoom() }}%</span>
+    <button type="button" aria-label="Aumentar zoom" [disabled]="zoom() === 150" (click)="aumentarZoom()">+</button>
+  </div>
+
   <div class="jc-artigo-controles" [class.jc-artigo-controles--paginado]="modoLeitura() === 'pagina'">
     @if (modoLeitura() === 'pagina') {
       <button type="button" class="jc-artigo-seta" aria-label="Página anterior" [disabled]="paginaAtual() === 0" (click)="paginaAnterior()">‹</button>
@@ -24,7 +30,7 @@
   <div class="jc-artigo-documento" [class.jc-artigo-documento--paginado]="modoLeitura() === 'pagina'">
     @for (pagina of paginasDoArtigo(); track $index) {
       @if (modoLeitura() === 'rolagem' || paginaAtual() === $index) {
-        <article class="jc-artigo-folha">
+        <article class="jc-artigo-folha" lang="pt-BR" [style.zoom]="escalaZoom()">
           @if ($first) {
             <header class="jc-artigo-cabecalho">
               <h1>{{ titulo() }}</h1>
