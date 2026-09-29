@@ -62,12 +62,59 @@ export class PreviewArtigo implements OnDestroy {
   }
 
   paginasDoArtigo(): SecaoPreview[][] {
-    const secoes = this.secoesDeConteudo();
+    const secoes = this.secoesDeConteudo().flatMap((secao) => this.dividirSecaoLonga(secao));
     const paginas: SecaoPreview[][] = [];
-    for (let indice = 0; indice < secoes.length; indice += 2) {
-      paginas.push(secoes.slice(indice, indice + 2));
+    let pagina: SecaoPreview[] = [];
+    let caracteres = 0;
+    for (const secao of secoes) {
+      const tamanho = secao.conteudo.length;
+      if (pagina.length > 0 && caracteres + tamanho > 3600) {
+        paginas.push(pagina);
+        pagina = [];
+        caracteres = 0;
+      }
+      pagina.push(secao);
+      caracteres += tamanho;
     }
+    if (pagina.length > 0) paginas.push(pagina);
     return paginas.length > 0 ? paginas : [[]];
+  }
+
+  private dividirSecaoLonga(secao: SecaoPreview): SecaoPreview[] {
+    const texto = this.textoDaSecao(secao);
+    if (texto.length <= 3200) return [secao];
+
+    const partes = texto.split(/\r?\n(?:\r?\n)+|\r?\n/).filter((parte) => parte.trim());
+    const blocos: string[] = [];
+    let bloco = '';
+    for (const parte of partes) {
+      if (bloco && bloco.length + parte.length + 1 > 3200) {
+        blocos.push(bloco);
+        bloco = '';
+      }
+      bloco += `${bloco ? '\n' : ''}${parte}`;
+    }
+    if (bloco) blocos.push(bloco);
+    return blocos.map((conteudo, indice) => ({
+      ...secao,
+      titulo: indice === 0 ? secao.titulo : '',
+      conteudo: secao.formato === 'TEXTO_RICO'
+        ? JSON.stringify({ ops: [{ insert: conteudo }] })
+        : conteudo,
+      figuras: indice === blocos.length - 1 ? secao.figuras : [],
+    }));
+  }
+
+  private textoDaSecao(secao: SecaoPreview): string {
+    if (secao.formato !== 'TEXTO_RICO') return secao.conteudo;
+    try {
+      const delta = JSON.parse(secao.conteudo) as { ops?: Array<{ insert?: unknown }> };
+      return (delta.ops ?? [])
+        .map((operacao) => typeof operacao.insert === 'string' ? operacao.insert : '')
+        .join('');
+    } catch {
+      return secao.conteudo;
+    }
   }
 
   alternarModo(modo: 'rolagem' | 'pagina'): void {
