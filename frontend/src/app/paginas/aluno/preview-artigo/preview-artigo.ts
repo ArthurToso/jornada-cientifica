@@ -25,6 +25,7 @@ export class PreviewArtigo implements OnDestroy {
   readonly figurasComErro = signal<Set<string>>(new Set());
   readonly modoLeitura = signal<'rolagem' | 'pagina'>('rolagem');
   readonly paginaAtual = signal(0);
+  readonly zoom = signal(100);
   private readonly urlsTemporarias = new Set<string>();
 
   constructor() {
@@ -80,6 +81,18 @@ export class PreviewArtigo implements OnDestroy {
 
   paginaSeguinte(): void {
     this.paginaAtual.update((pagina) => Math.min(this.paginasDoArtigo().length - 1, pagina + 1));
+  }
+
+  escalaZoom(): number {
+    return this.zoom() / 100;
+  }
+
+  reduzirZoom(): void {
+    this.zoom.update((valor) => Math.max(75, valor - 10));
+  }
+
+  aumentarZoom(): void {
+    this.zoom.update((valor) => Math.min(150, valor + 10));
   }
 
   conteudoSemTitulo(conteudo: string, titulo: string): string {
