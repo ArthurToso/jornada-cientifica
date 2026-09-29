@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, signal, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ArtigoService } from '../../../nucleo/artigo-service';
 import { ArtigoPreview, SecaoPreview } from '../../../nucleo/modelos';
@@ -10,13 +10,16 @@ import { ArtigoPreview, SecaoPreview } from '../../../nucleo/modelos';
   templateUrl: './preview-artigo.html',
   styleUrl: './preview-artigo.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
 })
 export class PreviewArtigo implements OnDestroy {
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly artigoService = inject(ArtigoService);
+  private readonly elemento = inject(ElementRef<HTMLElement>);
 
   readonly preview = signal<ArtigoPreview | null>(null);
+  readonly paginas = signal<SecaoPreview[][]>([[]]);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly fase = signal(5);
@@ -27,6 +30,7 @@ export class PreviewArtigo implements OnDestroy {
   readonly paginaAtual = signal(0);
   readonly zoom = signal(100);
   private readonly urlsTemporarias = new Set<string>();
+  private destruido = false;
 
   constructor() {
     this.rota.queryParamMap.subscribe((parametros) => {
@@ -47,9 +51,8 @@ export class PreviewArtigo implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    for (const url of this.urlsTemporarias) {
-      URL.revokeObjectURL(url);
-    }
+    this.destruido = true;
+    this.liberarFiguras();
   }
 
   titulo(): string {
@@ -62,89 +65,7 @@ export class PreviewArtigo implements OnDestroy {
   }
 
   paginasDoArtigo(): SecaoPreview[][] {
-    const secoes = this.secoesDeConteudo().flatMap((secao) => this.dividirSecaoLonga(secao));
-    const paginas: SecaoPreview[][] = [];
-    let pagina: SecaoPreview[] = [];
-    let caracteres = 0;
-    for (const secao of secoes) {
-      const tamanho = this.textoDaSecao(secao).length + secao.figuras.length * 1400;
-      if (pagina.length > 0 && caracteres + tamanho > 4200) {
-        paginas.push(pagina);
-        pagina = [];
-        caracteres = 0;
-      }
-      pagina.push(secao);
-      caracteres += tamanho;
-    }
-    if (pagina.length > 0) paginas.push(pagina);
-    return paginas.length > 0 ? paginas : [[]];
-  }
-
-  private dividirSecaoLonga(secao: SecaoPreview): SecaoPreview[] {
-    const texto = this.textoDaSecao(secao);
-    if (texto.length <= 1200) return [secao];
-
-    let blocos: string[];
-    if (secao.formato === 'TEXTO_RICO') {
-      try {
-        const delta = JSON.parse(secao.conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };
-        blocos = this.dividirOperacoesRicas(delta.ops ?? []);
-      } catch {
-        blocos = this.dividirTexto(texto);
-      }
-    } else {
-      blocos = this.dividirTexto(texto);
-    }
-
-    return blocos.map((conteudo, indice) => ({
-      ...secao,
-      titulo: indice === 0 ? secao.titulo : '',
-      conteudo,
-      figuras: indice === blocos.length - 1 ? secao.figuras : [],
-    }));
-  }
-
-  private dividirTexto(texto: string): string[] {
-    const palavras = texto.match(/[^\s]+(?:\s+|$)/g) ?? [];
-    const blocos: string[] = [];
-    let bloco = '';
-    for (const palavra of palavras) {
-      if (bloco && bloco.length + palavra.length > 1200) {
-        blocos.push(bloco.trimEnd());
-        bloco = '';
-      }
-      bloco += palavra;
-    }
-    if (bloco.trim()) blocos.push(bloco.trimEnd());
-    return blocos;
-  }
-
-  private dividirOperacoesRicas(
-    operacoes: Array<{ insert?: unknown; attributes?: Record<string, unknown> }>,
-  ): string[] {
-    const blocos: string[] = [];
-    let bloco: Array<{ insert: string; attributes?: Record<string, unknown> }> = [];
-    let caracteres = 0;
-    for (const operacao of operacoes) {
-      if (typeof operacao.insert !== 'string') continue;
-      const palavras = operacao.insert.match(/[^\s]+(?:\s+|$)/g) ?? [];
-      for (const palavra of palavras) {
-        if (caracteres > 0 && caracteres + palavra.length > 1200) {
-          blocos.push(JSON.stringify({ ops: bloco }));
-          bloco = [];
-          caracteres = 0;
-        }
-        const ultima = bloco[bloco.length - 1];
-        if (ultima && JSON.stringify(ultima.attributes ?? {}) === JSON.stringify(operacao.attributes ?? {})) {
-          ultima.insert += palavra;
-        } else {
-          bloco.push({ insert: palavra, attributes: operacao.attributes });
-        }
-        caracteres += palavra.length;
-      }
-    }
-    if (bloco.length > 0) blocos.push(JSON.stringify({ ops: bloco }));
-    return blocos;
+    return this.paginas();
   }
 
   private textoDaSecao(secao: SecaoPreview): string {
@@ -157,6 +78,171 @@ export class PreviewArtigo implements OnDestroy {
     } catch {
       return secao.conteudo;
     }
+  }
+
+  private paginar(preview: ArtigoPreview): void {
+    const folha = document.createElement('article');
+    folha.className = 'jc-artigo-folha jc-artigo-folha--primeira jc-artigo-medidor';
+    folha.lang = 'pt-BR';
+    const cabecalho = this.criarCabecalho(preview);
+    const area = document.createElement('div');
+    area.className = 'jc-artigo-pagina';
+    folha.append(cabecalho, area);
+    this.elemento.nativeElement.append(folha);
+
+    const paginas: SecaoPreview[][] = [];
+    let pagina: SecaoPreview[] = [];
+    const tentarAdicionar = (secao: SecaoPreview, confirmar: boolean): boolean => {
+      const elemento = this.criarSecao(secao);
+      area.append(elemento);
+      const cabe = area.scrollWidth <= area.clientWidth + 1
+        && area.scrollHeight <= area.clientHeight + 1;
+      if (!cabe || !confirmar) elemento.remove();
+      if (cabe && confirmar) pagina.push(secao);
+      return cabe;
+    };
+    const proximaPagina = (): void => {
+      if (pagina.length === 0) return;
+      paginas.push(pagina);
+      pagina = [];
+      area.replaceChildren();
+      cabecalho.remove();
+      folha.classList.remove('jc-artigo-folha--primeira');
+    };
+
+    try {
+      for (const secao of preview.secoes.filter((item) => item.chave !== 'titulo')) {
+        let restante: SecaoPreview = { ...secao, figuras: [] };
+        while (restante.conteudo || restante.titulo) {
+          if (tentarAdicionar(restante, true)) break;
+
+          const palavras = [...this.textoDaSecao(restante).matchAll(/\S+\s*/g)];
+          let inicio = 1;
+          let fim = palavras.length - 1;
+          let melhorCorte = 0;
+          while (inicio <= fim) {
+            const meio = Math.floor((inicio + fim) / 2);
+            const palavra = palavras[meio - 1];
+            const corte = palavra.index + palavra[0].length;
+            const [parte] = this.partirSecao(restante, corte);
+            if (tentarAdicionar(parte, false)) {
+              melhorCorte = corte;
+              inicio = meio + 1;
+            } else {
+              fim = meio - 1;
+            }
+          }
+          if (melhorCorte === 0) {
+            if (pagina.length === 0) throw new Error('Uma seção não cabe na folha A4.');
+            proximaPagina();
+            continue;
+          }
+          const [parte, continuacao] = this.partirSecao(restante, melhorCorte);
+          tentarAdicionar(parte, true);
+          restante = continuacao;
+          proximaPagina();
+        }
+
+        for (const figura of secao.figuras) {
+          const item: SecaoPreview = { ...secao, titulo: '', conteudo: '', figuras: [figura] };
+          if (!tentarAdicionar(item, true)) {
+            proximaPagina();
+            if (!tentarAdicionar(item, true)) throw new Error('Uma figura não cabe na folha A4.');
+          }
+        }
+      }
+      if (pagina.length > 0) paginas.push(pagina);
+      this.paginas.set(paginas.length > 0 ? paginas : [[]]);
+      this.paginaAtual.update((atual) => Math.min(atual, this.paginas().length - 1));
+    } finally {
+      folha.remove();
+    }
+  }
+
+  private partirSecao(secao: SecaoPreview, corte: number): [SecaoPreview, SecaoPreview] {
+    let primeiro = secao.conteudo.slice(0, corte);
+    let restante = secao.conteudo.slice(corte);
+    if (secao.formato === 'TEXTO_RICO') {
+      try {
+        const delta = JSON.parse(secao.conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };
+        const antes: typeof delta.ops = [];
+        const depois: typeof delta.ops = [];
+        let posicao = 0;
+        for (const operacao of delta.ops ?? []) {
+          if (typeof operacao.insert !== 'string') continue;
+          const local = Math.max(0, Math.min(operacao.insert.length, corte - posicao));
+          if (local > 0) antes.push({ ...operacao, insert: operacao.insert.slice(0, local) });
+          if (local < operacao.insert.length) depois.push({ ...operacao, insert: operacao.insert.slice(local) });
+          posicao += operacao.insert.length;
+        }
+        primeiro = JSON.stringify({ ops: antes });
+        restante = JSON.stringify({ ops: depois });
+      } catch {
+        // Conteúdo legado que não é Delta permanece como texto simples.
+      }
+    }
+    return [
+      { ...secao, conteudo: primeiro, figuras: [] },
+      { ...secao, titulo: '', conteudo: restante, figuras: [] },
+    ];
+  }
+
+  private criarCabecalho(preview: ArtigoPreview): HTMLElement {
+    const cabecalho = document.createElement('header');
+    cabecalho.className = 'jc-artigo-cabecalho';
+    const titulo = document.createElement('h1');
+    titulo.textContent = this.titulo();
+    cabecalho.append(titulo);
+    for (const [classe, valor] of [
+      ['jc-artigo-autor', preview.autor],
+      ['jc-artigo-email', preview.email],
+      ['jc-artigo-afiliacao', [preview.curso, preview.universidade].filter(Boolean).join(' · ')],
+    ]) {
+      if (!valor) continue;
+      const linha = document.createElement('p');
+      linha.className = classe;
+      linha.textContent = valor;
+      cabecalho.append(linha);
+    }
+    return cabecalho;
+  }
+
+  private criarSecao(secao: SecaoPreview): HTMLElement {
+    const elemento = document.createElement('section');
+    elemento.className = 'jc-artigo-secao';
+    if (secao.titulo) {
+      const titulo = document.createElement('h2');
+      titulo.textContent = secao.titulo;
+      elemento.append(titulo);
+    }
+    if (secao.conteudo) {
+      const texto = document.createElement(secao.formato === 'TEXTO_RICO' ? 'div' : 'p');
+      texto.className = 'jc-artigo-texto';
+      if (secao.formato === 'TEXTO_RICO') texto.innerHTML = this.conteudoRico(secao.conteudo, secao.titulo);
+      else texto.textContent = this.conteudoSemTitulo(secao.conteudo, secao.titulo);
+      elemento.append(texto);
+    }
+    for (const figura of secao.figuras) {
+      const item = document.createElement('figure');
+      item.className = 'jc-artigo-figura';
+      const url = this.urlDaFigura(figura.arquivoId);
+      if (url) {
+        const imagem = document.createElement('img');
+        imagem.src = url;
+        imagem.alt = figura.legenda;
+        item.append(imagem);
+      } else {
+        const aviso = document.createElement('p');
+        aviso.className = 'jc-artigo-figura-carregando';
+        aviso.textContent = 'Carregando figura...';
+        item.append(aviso);
+      }
+      const legenda = document.createElement('figcaption');
+      legenda.textContent = this.legendaDaFigura(figura);
+      item.append(legenda);
+      elemento.append(item);
+    }
+    return elemento;
   }
 
   alternarModo(modo: 'rolagem' | 'pagina'): void {
@@ -214,18 +300,41 @@ export class PreviewArtigo implements OnDestroy {
     return this.figuras()[arquivoId] ?? '';
   }
 
+  legendaDaFigura(figura: SecaoPreview['figuras'][number]): string {
+    const legenda = /^Figura\s+\d+\s*[—–-]\s*/i.test(figura.legenda)
+      ? figura.legenda
+      : `Figura ${figura.ordem} — ${figura.legenda}`;
+    return legenda + (figura.fonte ? ` Fonte: ${figura.fonte}` : '');
+  }
+
+  private atualizarPaginas(preview: ArtigoPreview): boolean {
+    try {
+      this.paginar(preview);
+      return true;
+    } catch {
+      this.erro.set('Não foi possível paginar o artigo nesta fase.');
+      this.carregando.set(false);
+      return false;
+    }
+  }
+
   private carregar(): void {
     this.carregando.set(true);
     this.erro.set(null);
+    this.preview.set(null);
     this.liberarFiguras();
     this.artigoService.preview(this.fase()).subscribe({
       next: (preview) => {
+        if (this.destruido) return;
         this.preview.set(preview);
+        this.paginas.set([[]]);
         this.paginaAtual.set(0);
+        if (!this.atualizarPaginas(preview)) return;
         this.carregarFiguras(preview);
         this.carregando.set(false);
       },
       error: () => {
+        if (this.destruido) return;
         this.erro.set('Não foi possível carregar o preview desta fase.');
         this.carregando.set(false);
       },
@@ -237,11 +346,20 @@ export class PreviewArtigo implements OnDestroy {
       for (const figura of secao.figuras) {
         this.artigoService.figura(figura.arquivoId).subscribe({
           next: (conteudo) => {
+            if (this.destruido || this.preview() !== preview) return;
             const url = URL.createObjectURL(conteudo);
             this.urlsTemporarias.add(url);
             this.figuras.update((atuais) => ({ ...atuais, [figura.arquivoId]: url }));
+            const imagem = new Image();
+            imagem.src = url;
+            imagem.decode().then(() => {
+              if (!this.destruido && this.preview() === preview) this.atualizarPaginas(preview);
+            }).catch(() => {
+              if (!this.destruido && this.preview() === preview) this.atualizarPaginas(preview);
+            });
           },
           error: () => {
+            if (this.destruido || this.preview() !== preview) return;
             this.figurasComErro.update((atuais) => new Set(atuais).add(figura.arquivoId));
           },
         });
