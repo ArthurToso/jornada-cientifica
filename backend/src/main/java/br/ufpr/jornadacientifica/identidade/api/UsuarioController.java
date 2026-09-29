@@ -78,4 +78,18 @@ public class UsuarioController {
     public void removerTelefoneWhatsapp(@AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
         usuarioService.removerTelefoneWhatsapp(usuarioAutenticado.id());
     }
+
+    @GetMapping("/eu/perfil-academico")
+    @PreAuthorize("hasRole('ALUNO')")
+    public PerfilAcademicoDTO obterPerfilAcademico(@AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return usuarioService.obterPerfilAcademico(usuarioAutenticado.id());
+    }
+
+    @PutMapping("/eu/perfil-academico")
+    @PreAuthorize("hasRole('ALUNO')")
+    public PerfilAcademicoDTO definirPerfilAcademico(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @Valid @RequestBody PerfilAcademicoRequest requisicao) {
+        return usuarioService.definirPerfilAcademico(usuarioAutenticado.id(), requisicao);
+    }
 }

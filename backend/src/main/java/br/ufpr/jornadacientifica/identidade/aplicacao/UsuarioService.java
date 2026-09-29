@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.identidade.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.SenhaAtualIncorretaException;
@@ -113,5 +115,20 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
         usuario.removerTelefoneWhatsapp();
+    }
+
+    @Transactional(readOnly = true)
+    public PerfilAcademicoDTO obterPerfilAcademico(UUID usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        return new PerfilAcademicoDTO(usuario.getCurso(), usuario.getUniversidade());
+    }
+
+    @Transactional
+    public PerfilAcademicoDTO definirPerfilAcademico(UUID usuarioId, PerfilAcademicoRequest requisicao) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        usuario.definirPerfilAcademico(requisicao.curso(), requisicao.universidade());
+        return new PerfilAcademicoDTO(usuario.getCurso(), usuario.getUniversidade());
     }
 }

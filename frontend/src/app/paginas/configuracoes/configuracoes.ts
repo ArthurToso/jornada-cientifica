@@ -9,6 +9,7 @@ import { Cartao } from '../../compartilhado/cartao/cartao';
 import { Aviso } from '../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../compartilhado/cabecalho-tela/cabecalho-tela';
 import { WhatsappDoProfessor } from './whatsapp-do-professor/whatsapp-do-professor';
+import { PerfilAcademicoService } from '../../nucleo/perfil-academico-service';
 
 /** Mesmo minimo exigido pelo backend em AlterarSenhaRequest. */
 const MINIMO_SENHA = 8;
@@ -36,6 +37,7 @@ const MINIMO_SENHA = 8;
 export class Configuracoes {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly perfilAcademico = inject(PerfilAcademicoService);
 
   readonly usuario = this.auth.usuario;
 
@@ -46,6 +48,10 @@ export class Configuracoes {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly tentouEnviar = signal(false);
+  readonly curso = signal('');
+  readonly universidade = signal('');
+  readonly salvandoPerfil = signal(false);
+  readonly erroPerfil = signal<string | null>(null);
 
   readonly erroSenhaAtual = computed<string | null>(() => {
     if (this.senhaAtual() === '') {
@@ -81,6 +87,37 @@ export class Configuracoes {
       this.erroNovaSenha() === null &&
       this.erroConfirmacao() === null,
   );
+
+  constructor() {
+    if (this.usuario()?.papel === 'ALUNO') {
+      this.perfilAcademico.obter().subscribe({
+        next: (perfil) => {
+          this.curso.set(perfil.curso ?? '');
+          this.universidade.set(perfil.universidade ?? '');
+        },
+        error: () => this.erroPerfil.set('Não foi possível carregar seu perfil acadêmico.'),
+      });
+    }
+  }
+
+  salvarPerfilAcademico(): void {
+    if (this.curso().trim() === '' || this.universidade().trim() === '' || this.salvandoPerfil()) {
+      return;
+    }
+    this.salvandoPerfil.set(true);
+    this.erroPerfil.set(null);
+    this.perfilAcademico.salvar(this.curso().trim(), this.universidade().trim()).subscribe({
+      next: (perfil) => {
+        this.curso.set(perfil.curso ?? '');
+        this.universidade.set(perfil.universidade ?? '');
+        this.salvandoPerfil.set(false);
+      },
+      error: () => {
+        this.salvandoPerfil.set(false);
+        this.erroPerfil.set('Não foi possível salvar seu perfil acadêmico.');
+      },
+    });
+  }
 
   alterarSenha(): void {
     // Trava de reentrada: com a chamada em voo, um segundo envio trocaria a senha e o
