@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { QuillEditorComponent } from 'ngx-quill';
 import Quill from 'quill';
 import { BlockEmbed } from 'quill/blots/block';
+import Inline from 'quill/blots/inline';
 
 import { MODULOS_DO_EDITOR } from './toolbar-academica';
 
@@ -14,7 +15,27 @@ interface MudancaDoQuill {
 
 interface InstanciaQuill {
   getLength(): number;
+  getSelection(focus?: boolean): { index: number } | null;
+  insertText(indice: number, texto: string, formatos: Record<string, string>, origem?: string): void;
+  setSelection(indice: number, tamanho: number, origem?: string): void;
+  format(nome: string, valor: boolean, origem?: string): void;
   insertEmbed(indice: number, tipo: string, valor: unknown, origem?: string): void;
+}
+
+class CitacaoBlot extends Inline {
+  static override blotName = 'citacao';
+  static override tagName = 'span';
+  static override className = 'jc-citacao-editor';
+
+  static override create(valor: string): HTMLElement {
+    const elemento = super.create() as HTMLElement;
+    elemento.dataset['referenciaId'] = valor;
+    return elemento;
+  }
+
+  static override formats(elemento: HTMLElement): string {
+    return elemento.dataset['referenciaId'] ?? '';
+  }
 }
 
 class FiguraBlot extends BlockEmbed {
@@ -34,6 +55,7 @@ class FiguraBlot extends BlockEmbed {
 }
 
 Quill.register(FiguraBlot);
+Quill.register(CitacaoBlot);
 
 /**
  * Editor de texto formatado para as etapas de escrita longa. RF21.
@@ -111,5 +133,13 @@ export class EditorRico {
     }
     this.editor.insertEmbed(this.editor.getLength() - 1, 'figura', { figuraId }, 'user');
     this.editor.insertEmbed(this.editor.getLength() - 1, 'text', '\n', 'user');
+  }
+
+  inserirCitacao(referenciaId: string): void {
+    if (this.editor === null) return;
+    const posicao = this.editor.getSelection(true)?.index ?? this.editor.getLength() - 1;
+    this.editor.insertText(posicao, '[ref]', { citacao: referenciaId }, 'user');
+    this.editor.setSelection(posicao + 5, 0, 'user');
+    this.editor.format('citacao', false, 'user');
   }
 }

@@ -19,7 +19,7 @@ class ReferenciaBibliograficaServiceTest {
         UUID alunoId = UUID.randomUUID();
         ReferenciaBibliograficaRepository repository = mock(ReferenciaBibliograficaRepository.class);
         NovaReferenciaBibliograficaRequest request = new NovaReferenciaBibliograficaRequest(
-                " Artigo sobre escrita ", "Ana Silva", 2026, "Revista TCC", null, UUID.randomUUID());
+                " Artigo sobre escrita ", "Ana Silva", 2026, "Revista TCC", null, UUID.randomUUID(), null, null);
         ReferenciaBibliografica referencia = new ReferenciaBibliografica(alunoId, request);
         when(repository.save(any())).thenReturn(referencia);
         when(repository.findByAlunoIdOrderByCriadoEmAsc(alunoId)).thenReturn(List.of(referencia));

@@ -10,5 +10,6 @@ public record ArtigoPreviewDTO(
         String email,
         String curso,
         String universidade,
-        List<SecaoPreviewDTO> secoes) {
+        List<SecaoPreviewDTO> secoes,
+        List<ReferenciaBibliograficaDTO> referencias) {
 }

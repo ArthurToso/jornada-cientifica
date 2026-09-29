@@ -43,6 +43,17 @@ jc-cartao + jc-cartao {
   border-radius: var(--jc-raio-md);
 }
 
+.jc-referencia {
+  display: grid;
+  gap: var(--jc-esp-2);
+  margin-top: var(--jc-esp-4);
+  padding: var(--jc-esp-3);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-md);
+}
+
+.jc-referencia p { margin: 0; color: var(--jc-texto-secundario); }
+
 .jc-figura__titulo {
   margin: 0;
   font-size: var(--jc-texto-md);

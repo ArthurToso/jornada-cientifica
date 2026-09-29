@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE } from './api';
-import { ArtigoPreview } from './modelos';
+import { ArtigoPreview, ReferenciaBibliografica } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class ArtigoService {
@@ -13,5 +13,16 @@ export class ArtigoService {
 
   figura(arquivoId: string) {
     return this.http.get(`${API_BASE}/arquivos/${arquivoId}`, { responseType: 'blob' });
+  }
+
+  referencias() {
+    return this.http.get<ReferenciaBibliografica[]>(`${API_BASE}/artigo/referencias`);
+  }
+
+  cadastrarReferencia(dados: {
+    titulo: string; autores: string; ano: number | null; veiculo: string | null;
+    doi: string | null; tipo: ReferenciaBibliografica['tipo']; url: string | null;
+  }) {
+    return this.http.post<ReferenciaBibliografica>(`${API_BASE}/artigo/referencias`, dados);
   }
 }

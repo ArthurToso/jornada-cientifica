@@ -4,6 +4,8 @@ import br.ufpr.jornadacientifica.artigo.api.ArtigoMontadoDTO;
 import br.ufpr.jornadacientifica.artigo.api.PacoteArtigoDTO;
 import br.ufpr.jornadacientifica.artigo.api.SecaoArtigoDTO;
 import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
+import br.ufpr.jornadacientifica.artigo.api.ReferenciaBibliograficaDTO;
+import br.ufpr.jornadacientifica.artigo.api.TipoReferencia;
 import br.ufpr.jornadacientifica.artigo.dominio.DeltaParaLatex;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
@@ -19,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -61,9 +64,11 @@ public class ExportacaoArtigoService {
         ArtigoMontadoDTO artigo = faseLimite == 5
                 ? montagemArtigoService.montar(jornadaId)
                 : montagemArtigoService.montarAteFase(jornadaId, faseLimite);
+        List<ReferenciaBibliograficaDTO> citadas = CitacoesArtigo.selecionar(
+                artigo, referenciaService.listar(alunoId), objectMapper);
         String latex = montarLatex(artigo, alunoId);
         try {
-            return new PacoteArtigoDTO(criarZip(latex, artigo, alunoId), "artigo-jornada.zip");
+            return new PacoteArtigoDTO(criarZip(latex, artigo, alunoId, citadas), "artigo-jornada.zip");
         } catch (IOException e) {
             throw new IllegalStateException("Nao foi possivel criar o pacote do artigo.", e);
         }
@@ -102,15 +107,16 @@ public class ExportacaoArtigoService {
             }
             latex.append("\n\n");
         }
-        latex.append("\\bibliographystyle{plain}\n\\bibliography{referencias}\n\\end{document}\n");
+        latex.append("\\bibliographystyle{unsrt}\n\\bibliography{referencias}\n\\end{document}\n");
         return latex.toString();
     }
 
-    private byte[] criarZip(String latex, ArtigoMontadoDTO artigo, java.util.UUID alunoId) throws IOException {
+    private byte[] criarZip(String latex, ArtigoMontadoDTO artigo, java.util.UUID alunoId,
+                            List<ReferenciaBibliograficaDTO> citadas) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
             adicionar(zip, "artigo.tex", latex);
-            adicionar(zip, "referencias.bib", montarBibliografia(alunoId));
+            adicionar(zip, "referencias.bib", montarBibliografia(citadas));
             adicionar(zip, "README.txt", "Abra artigo.tex no Overleaf. O PDF final usa o mesmo conteudo convertido pelo sistema.\n");
             for (SecaoArtigoDTO secao : artigo.secoes()) {
                 for (FiguraDTO figura : figuraService.listar(alunoId, secao.etapaId())) {
@@ -121,24 +127,28 @@ public class ExportacaoArtigoService {
         return bytes.toByteArray();
     }
 
-    private String montarBibliografia(java.util.UUID alunoId) {
+    private String montarBibliografia(List<ReferenciaBibliograficaDTO> citadas) {
         StringBuilder bib = new StringBuilder();
-        int indice = 1;
-        for (br.ufpr.jornadacientifica.artigo.api.ReferenciaBibliograficaDTO referencia : referenciaService.listar(alunoId)) {
-            bib.append("@article{ref").append(indice).append(",\n")
+        for (ReferenciaBibliograficaDTO referencia : citadas) {
+            TipoReferencia tipo = referencia.tipo() == null ? TipoReferencia.ARTIGO : referencia.tipo();
+            String entrada = tipo == TipoReferencia.LIVRO ? "book" : tipo == TipoReferencia.SITE ? "misc" : "article";
+            bib.append("@").append(entrada).append("{ref").append(referencia.id().toString().replace("-", "")).append(",\n")
                     .append("  author = {").append(escaparBib(referencia.autores())).append("},\n")
                     .append("  title = {").append(escaparBib(referencia.titulo())).append("},\n");
             if (referencia.ano() != null) {
                 bib.append("  year = {").append(referencia.ano()).append("},\n");
             }
             if (referencia.veiculo() != null && !referencia.veiculo().isBlank()) {
-                bib.append("  journal = {").append(escaparBib(referencia.veiculo())).append("},\n");
+                String campo = tipo == TipoReferencia.LIVRO ? "publisher" : tipo == TipoReferencia.SITE ? "howpublished" : "journal";
+                bib.append("  ").append(campo).append(" = {").append(escaparBib(referencia.veiculo())).append("},\n");
             }
             if (referencia.doi() != null && !referencia.doi().isBlank()) {
                 bib.append("  doi = {").append(escaparBib(referencia.doi())).append("},\n");
             }
+            if (referencia.url() != null && !referencia.url().isBlank()) {
+                bib.append("  note = {\\url{").append(escaparBib(referencia.url())).append("}},\n");
+            }
             bib.append("}\n\n");
-            indice = indice + 1;
         }
         return bib.toString();
     }

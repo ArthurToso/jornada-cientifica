@@ -11,6 +11,16 @@ class DeltaParaLatexTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
+    void converteCitacoesRepetidasParaMesmaChaveBibliografica() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        String delta = "{\"ops\":[{\"insert\":\"A \"},{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"" + id
+                + "\"}},{\"insert\":\" e B \"},{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"" + id + "\"}}]}";
+
+        assertThat(DeltaParaLatex.converter(delta, objectMapper))
+                .contains("A \\cite{ref00000000000000000000000000000001} e B \\cite{ref00000000000000000000000000000001}");
+    }
+
+    @Test
     void converteFormatacaoListasLinksEAcentos() {
         String delta = "{\"ops\":["
                 + "{\"insert\":\"Título & \u00e1gua\",\"attributes\":{\"bold\":true}},"

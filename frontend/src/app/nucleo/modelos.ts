@@ -60,6 +60,20 @@ export interface ArtigoPreview {
   curso: string | null;
   universidade: string | null;
   secoes: SecaoPreview[];
+  referencias: ReferenciaBibliografica[];
+}
+
+export interface ReferenciaBibliografica {
+  id: string;
+  titulo: string;
+  autores: string;
+  ano: number | null;
+  veiculo: string | null;
+  doi: string | null;
+  arquivoId: string | null;
+  criadoEm: string;
+  tipo: 'ARTIGO' | 'LIVRO' | 'SITE';
+  url: string | null;
 }
 
 /** artigo/api/SecaoPreviewDTO */

@@ -88,6 +88,15 @@ class ConteudoRicoTest {
         validar("{\"ops\":[{\"insert\":{\"figuraId\":\"00000000-0000-0000-0000-000000000001\"}}]}");
     }
 
+    @Test
+    void aceitaCitacaoComIdentificadorEstavelERecusaIdentificadorInvalido() {
+        validar("{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}}]}");
+        assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"invalido\"}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
+        assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":\"texto importante\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
+    }
+
     /**
      * Sem esta recusa, o link viraria XSS assim que o Quill em modo leitura
      * desenhasse o conteudo na tela do professor.

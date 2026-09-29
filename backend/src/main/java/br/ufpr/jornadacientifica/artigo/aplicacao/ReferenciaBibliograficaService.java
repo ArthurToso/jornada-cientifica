@@ -35,6 +35,7 @@ public class ReferenciaBibliograficaService {
 
     private ReferenciaBibliograficaDTO toDto(ReferenciaBibliografica referencia) {
         return new ReferenciaBibliograficaDTO(referencia.getId(), referencia.getTitulo(), referencia.getAutores(),
-                referencia.getAno(), referencia.getVeiculo(), referencia.getDoi(), referencia.getArquivoId(), referencia.getCriadoEm());
+                referencia.getAno(), referencia.getVeiculo(), referencia.getDoi(), referencia.getArquivoId(), referencia.getCriadoEm(),
+                referencia.getTipo(), referencia.getUrl());
     }
 }

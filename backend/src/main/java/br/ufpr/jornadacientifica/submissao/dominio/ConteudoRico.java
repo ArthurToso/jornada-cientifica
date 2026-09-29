@@ -53,7 +53,7 @@ public final class ConteudoRico {
      * do template e nao do autor.
      */
     private static final Set<String> ATRIBUTOS_PERMITIDOS =
-            Set.of("bold", "italic", "script", "list", "blockquote", "link");
+            Set.of("bold", "italic", "script", "list", "blockquote", "link", "citacao");
 
     private static final Set<String> VALORES_DE_SCRIPT = Set.of("sub", "super");
     private static final Set<String> VALORES_DE_LISTA = Set.of("ordered", "bullet");
@@ -127,6 +127,9 @@ public final class ConteudoRico {
         if (atributos == null) {
             return;
         }
+        if (atributos.has("citacao") && (!"[ref]".equals(insert.asText()) || atributos.size() != 1)) {
+            throw new ConteudoRicoInvalidoException("Citacao precisa ser um marcador isolado.");
+        }
 
         Iterator<String> nomes = atributos.fieldNames();
         while (nomes.hasNext()) {
@@ -151,6 +154,13 @@ public final class ConteudoRico {
     }
 
     private static void validarValorDoAtributo(String nome, JsonNode valor) {
+        if (nome.equals("citacao")) {
+            try {
+                UUID.fromString(valor.asText());
+            } catch (IllegalArgumentException ex) {
+                throw new ConteudoRicoInvalidoException("O identificador da citacao e invalido.");
+            }
+        }
         if (nome.equals("script") && !VALORES_DE_SCRIPT.contains(valor.asText())) {
             throw new ConteudoRicoInvalidoException("Valor invalido para sub/sobrescrito.");
         }
