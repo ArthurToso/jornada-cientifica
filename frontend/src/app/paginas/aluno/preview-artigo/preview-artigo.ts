@@ -67,8 +67,8 @@ export class PreviewArtigo implements OnDestroy {
     let pagina: SecaoPreview[] = [];
     let caracteres = 0;
     for (const secao of secoes) {
-      const tamanho = secao.conteudo.length;
-      if (pagina.length > 0 && caracteres + tamanho > 3600) {
+      const tamanho = this.textoDaSecao(secao).length;
+      if (pagina.length > 0 && caracteres + tamanho > 6000) {
         paginas.push(pagina);
         pagina = [];
         caracteres = 0;
