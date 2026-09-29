@@ -7,6 +7,9 @@ import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
 import br.ufpr.jornadacientifica.artigo.dominio.DeltaParaLatex;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
+import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
@@ -27,18 +30,24 @@ public class ExportacaoArtigoService {
     private final ObjectMapper objectMapper;
     private final FiguraService figuraService;
     private final ArquivoFacade arquivoFacade;
+    private final IdentidadeFacade identidadeFacade;
+    private final ReferenciaBibliograficaService referenciaService;
 
     public ExportacaoArtigoService(
             MontagemArtigoService montagemArtigoService,
             JornadaFacade jornadaFacade,
             ObjectMapper objectMapper,
             FiguraService figuraService,
-            ArquivoFacade arquivoFacade) {
+            ArquivoFacade arquivoFacade,
+            IdentidadeFacade identidadeFacade,
+            ReferenciaBibliograficaService referenciaService) {
         this.montagemArtigoService = montagemArtigoService;
         this.jornadaFacade = jornadaFacade;
         this.objectMapper = objectMapper;
         this.figuraService = figuraService;
         this.arquivoFacade = arquivoFacade;
+        this.identidadeFacade = identidadeFacade;
+        this.referenciaService = referenciaService;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +64,8 @@ public class ExportacaoArtigoService {
 
     private String montarLatex(ArtigoMontadoDTO artigo, java.util.UUID alunoId) {
         StringBuilder latex = new StringBuilder();
+        UsuarioDTO usuario = identidadeFacade.obterUsuario(alunoId).orElse(null);
+        PerfilAcademicoDTO perfil = identidadeFacade.obterPerfilAcademico(alunoId);
         latex.append("\\documentclass[12pt,a4paper]{article}\n")
                 .append("\\usepackage[utf8]{inputenc}\n")
                 .append("\\usepackage[T1]{fontenc}\n")
@@ -62,7 +73,10 @@ public class ExportacaoArtigoService {
                 .append("\\usepackage{hyperref}\n")
                 .append("\\usepackage{graphicx}\n")
                 .append("\\title{").append(escaparTexto(artigo.secoes().get(0).conteudo())).append("}\n")
-                .append("\\author{}\n\\date{}\n\\begin{document}\n\\maketitle\n");
+                .append("\\author{").append(escaparTexto(usuario == null ? "" : usuario.nomeCompleto()))
+                .append("\\\\").append(escaparTexto(perfil.universidade() == null ? "" : perfil.universidade()))
+                .append("\\\\").append(escaparTexto(perfil.curso() == null ? "" : perfil.curso()))
+                .append("}\n\\date{}\n\\begin{document}\n\\maketitle\n");
 
         for (int indice = 1; indice < artigo.secoes().size(); indice++) {
             SecaoArtigoDTO secao = artigo.secoes().get(indice);
@@ -88,7 +102,7 @@ public class ExportacaoArtigoService {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
             adicionar(zip, "artigo.tex", latex);
-            adicionar(zip, "referencias.bib", "% Referencias bibliograficas do artigo.\n");
+            adicionar(zip, "referencias.bib", montarBibliografia(alunoId));
             adicionar(zip, "README.txt", "Abra artigo.tex no Overleaf. O PDF final usa o mesmo conteudo convertido pelo sistema.\n");
             for (SecaoArtigoDTO secao : artigo.secoes()) {
                 for (FiguraDTO figura : figuraService.listar(alunoId, secao.etapaId())) {
@@ -97,6 +111,32 @@ public class ExportacaoArtigoService {
             }
         }
         return bytes.toByteArray();
+    }
+
+    private String montarBibliografia(java.util.UUID alunoId) {
+        StringBuilder bib = new StringBuilder();
+        int indice = 1;
+        for (br.ufpr.jornadacientifica.artigo.api.ReferenciaBibliograficaDTO referencia : referenciaService.listar(alunoId)) {
+            bib.append("@article{ref").append(indice).append(",\n")
+                    .append("  author = {").append(escaparBib(referencia.autores())).append("},\n")
+                    .append("  title = {").append(escaparBib(referencia.titulo())).append("},\n");
+            if (referencia.ano() != null) {
+                bib.append("  year = {").append(referencia.ano()).append("},\n");
+            }
+            if (referencia.veiculo() != null && !referencia.veiculo().isBlank()) {
+                bib.append("  journal = {").append(escaparBib(referencia.veiculo())).append("},\n");
+            }
+            if (referencia.doi() != null && !referencia.doi().isBlank()) {
+                bib.append("  doi = {").append(escaparBib(referencia.doi())).append("},\n");
+            }
+            bib.append("}\n\n");
+            indice = indice + 1;
+        }
+        return bib.toString();
+    }
+
+    private String escaparBib(String valor) {
+        return valor.replace("{", "\\{").replace("}", "\\}");
     }
 
     private void adicionarFigura(ZipOutputStream zip, FiguraDTO figura) throws IOException {
