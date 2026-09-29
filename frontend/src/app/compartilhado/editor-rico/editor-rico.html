@@ -13,6 +13,7 @@
   [ngModel]="conteudoInicial()"
   [readOnly]="desabilitado()"
   [placeholder]="placeholder()"
+  (onEditorCreated)="aoCriarEditor($event)"
   (onContentChanged)="aoMudarConteudo($event)"
 />
 

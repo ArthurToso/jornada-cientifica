@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { QuillEditorComponent } from 'ngx-quill';
+import Quill from 'quill';
+import { BlockEmbed } from 'quill/blots/block';
 
 import { MODULOS_DO_EDITOR } from './toolbar-academica';
 
@@ -9,6 +11,29 @@ interface MudancaDoQuill {
   editor: { getText(): string };
   content: unknown;
 }
+
+interface InstanciaQuill {
+  getLength(): number;
+  insertEmbed(indice: number, tipo: string, valor: unknown, origem?: string): void;
+}
+
+class FiguraBlot extends BlockEmbed {
+  static override blotName = 'figura';
+  static override tagName = 'figure';
+
+  static override create(valor: { figuraId: string }): HTMLElement {
+    const elemento = super.create() as HTMLElement;
+    elemento.dataset['figuraId'] = valor.figuraId;
+    elemento.textContent = `Figura ${valor.figuraId} — a legenda será exibida no preview`;
+    return elemento;
+  }
+
+  static override value(elemento: HTMLElement): { figuraId: string } {
+    return { figuraId: elemento.dataset['figuraId'] ?? '' };
+  }
+}
+
+Quill.register(FiguraBlot);
 
 /**
  * Editor de texto formatado para as etapas de escrita longa. RF21.
@@ -39,6 +64,7 @@ interface MudancaDoQuill {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditorRico {
+  private editor: InstanciaQuill | null = null;
   /** Delta ja gravado, para o aluno continuar de onde parou. Nulo numa etapa nova. */
   readonly conteudoInicial = input<string | null>(null);
 
@@ -73,5 +99,17 @@ export class EditorRico {
     // aluno nao digitou; sem o trim, um campo vazio contaria 1 caractere.
     this.quantidadeDeCaracteres.set(mudanca.editor.getText().trim().length);
     this.valor.set(JSON.stringify(mudanca.content));
+  }
+
+  aoCriarEditor(editor: InstanciaQuill): void {
+    this.editor = editor;
+  }
+
+  inserirFigura(figuraId: string): void {
+    if (this.editor === null) {
+      return;
+    }
+    this.editor.insertEmbed(this.editor.getLength() - 1, 'figura', { figuraId }, 'user');
+    this.editor.insertEmbed(this.editor.getLength() - 1, 'text', '\n', 'user');
   }
 }

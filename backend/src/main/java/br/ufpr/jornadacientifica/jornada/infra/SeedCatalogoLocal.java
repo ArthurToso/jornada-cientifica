@@ -244,6 +244,41 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 1000,
                 6000,
                 60);
+        criarEtapaDeTextoCurtoSeNaoExistir(
+                fase,
+                3,
+                "Palavras-chave",
+                "Informe de três a seis palavras-chave que representam o tema do artigo.",
+                "Separe os termos por vírgula e prefira expressões específicas do seu problema.",
+                10,
+                300,
+                20);
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                4,
+                "Edição final do artigo",
+                "Revise o artigo completo, incorporando as seções aprovadas e os ajustes orientados pelo professor.",
+                "Confira título, resumo, palavras-chave, seções, figuras, referências e formatação antes de enviar.",
+                3000,
+                50000,
+                80);
+    }
+
+    private void criarEtapaDeTextoCurtoSeNaoExistir(
+            Fase fase,
+            int ordem,
+            String nome,
+            String enunciado,
+            String dicas,
+            int minimoCaracteres,
+            int maximoCaracteres,
+            int xpConclusao) {
+        if (jaTemEtapaNaOrdem(fase, ordem)) {
+            return;
+        }
+        etapaRepository.save(new Etapa(
+                fase.getId(), ordem, nome, enunciado, dicas, TipoProducao.TEXTO_CURTO,
+                minimoCaracteres, maximoCaracteres, xpConclusao));
     }
 
     private boolean jaTemEtapaNaOrdem(Fase fase, int ordem) {

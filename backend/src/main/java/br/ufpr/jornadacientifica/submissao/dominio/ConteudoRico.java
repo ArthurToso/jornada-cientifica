@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Iterator;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * O UNICO lugar do sistema que entende o formato Delta do Quill.
@@ -118,7 +119,8 @@ public final class ConteudoRico {
         if (!insert.isTextual()) {
             // Embed: imagem, video, formula. A toolbar nao oferece nenhum, e a Fase 5
             // nao saberia converter — melhor recusar na entrada do que descobrir depois.
-            throw new ConteudoRicoInvalidoException("Este editor aceita apenas texto.");
+            validarFigura(insert);
+            return;
         }
 
         JsonNode atributos = operacao.get("attributes");
@@ -133,6 +135,18 @@ public final class ConteudoRico {
                 throw new ConteudoRicoInvalidoException("Formatacao nao permitida neste editor: " + nome + ".");
             }
             validarValorDoAtributo(nome, atributos.get(nome));
+        }
+    }
+
+    private static void validarFigura(JsonNode insert) {
+        JsonNode figuraId = insert.get("figuraId");
+        if (figuraId == null || !figuraId.isTextual()) {
+            throw new ConteudoRicoInvalidoException("A figura precisa de um identificador.");
+        }
+        try {
+            UUID.fromString(figuraId.asText());
+        } catch (IllegalArgumentException ex) {
+            throw new ConteudoRicoInvalidoException("O identificador da figura e invalido.");
         }
     }
 

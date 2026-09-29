@@ -40,6 +40,17 @@ export interface Arquivo {
   enviadoPor: string;
 }
 
+/** artigo/api/FiguraDTO */
+export interface Figura {
+  id: string;
+  etapaId: string;
+  arquivoId: string;
+  legenda: string;
+  fonte: string | null;
+  ordem: number;
+  criadaEm: string;
+}
+
 /**
  * submissao/dominio/FormatoConteudo
  *
@@ -339,6 +350,33 @@ export interface BeneficioConquistado {
   linkWhatsapp: string | null;
 }
 
+/** identidade/api/PerfilAcademicoDTO */
+export interface PerfilAcademico {
+  curso: string | null;
+  universidade: string | null;
+}
+
+/** comunidade/api/PostagemDTO */
+export interface Postagem {
+  id: string;
+  autorId: string;
+  titulo: string;
+  conteudo: string;
+  faseId: string;
+  nomeFase: string;
+  nomeAutor: string;
+  publicadaEm: string;
+  comentarios?: Comentario[];
+}
+
+/** comunidade/api/ComentarioDTO */
+export interface Comentario {
+  id: string;
+  autorId: string;
+  nomeAutor: string;
+  conteudo: string;
+  publicadoEm: string;
+}
 /** gamificacao/api/BeneficioDaFaseDTO — o que o aluno ganha ao concluir a fase. RF13, RF77 */
 export interface BeneficioDaFase {
   beneficioId: string;

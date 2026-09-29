@@ -47,6 +47,12 @@ public class Usuario {
     @Column(name = "telefone_whatsapp")
     private String telefoneWhatsapp;
 
+    @Column(name = "curso")
+    private String curso;
+
+    @Column(name = "universidade")
+    private String universidade;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -104,6 +110,14 @@ public class Usuario {
         this.telefoneWhatsapp = null;
     }
 
+    public void definirPerfilAcademico(String curso, String universidade) {
+        if (papel != Papel.ALUNO) {
+            throw new IllegalStateException("So aluno cadastra perfil academico.");
+        }
+        this.curso = curso.trim();
+        this.universidade = universidade.trim();
+    }
+
     public UUID getId() {
         return id;
     }
@@ -131,5 +145,13 @@ public class Usuario {
     /** Nulo quando nao cadastrado. */
     public String getTelefoneWhatsapp() {
         return telefoneWhatsapp;
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public String getUniversidade() {
+        return universidade;
     }
 }

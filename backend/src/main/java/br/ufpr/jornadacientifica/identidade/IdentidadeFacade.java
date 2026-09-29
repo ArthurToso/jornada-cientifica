@@ -1,6 +1,8 @@
 package br.ufpr.jornadacientifica.identidade;
 
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
+import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoRequest;
 import br.ufpr.jornadacientifica.identidade.aplicacao.UsuarioService;
 import org.springframework.stereotype.Component;
 
@@ -51,5 +53,13 @@ public class IdentidadeFacade {
      */
     public Optional<String> obterTelefoneWhatsapp(UUID usuarioId) {
         return usuarioService.obterTelefoneWhatsapp(usuarioId);
+    }
+
+    public PerfilAcademicoDTO obterPerfilAcademico(UUID usuarioId) {
+        return usuarioService.obterPerfilAcademico(usuarioId);
+    }
+
+    public PerfilAcademicoDTO definirPerfilAcademico(UUID usuarioId, PerfilAcademicoRequest requisicao) {
+        return usuarioService.definirPerfilAcademico(usuarioId, requisicao);
     }
 }

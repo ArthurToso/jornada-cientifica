@@ -26,6 +26,24 @@
   font-size: var(--jc-texto-md);
 }
 
+.jc-configuracoes__campo {
+  display: grid;
+  gap: var(--jc-esp-1);
+  margin-bottom: var(--jc-esp-3);
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-configuracoes__campo input {
+  width: 100%;
+  padding: var(--jc-esp-2) var(--jc-esp-3);
+  border: 1px solid var(--jc-campo-borda);
+  border-radius: var(--jc-raio-sm);
+  background: var(--jc-campo);
+  color: var(--jc-campo-texto);
+  font: inherit;
+}
+
 /* Erro de um campo especifico: sobe junto ao campo, logo abaixo dele. */
 .jc-configuracoes__erro-campo {
   margin: calc(-1 * var(--jc-esp-3)) 0 var(--jc-esp-4);
