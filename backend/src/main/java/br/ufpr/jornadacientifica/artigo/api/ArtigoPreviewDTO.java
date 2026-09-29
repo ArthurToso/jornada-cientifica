@@ -7,6 +7,7 @@ public record ArtigoPreviewDTO(
         UUID jornadaId,
         int faseLimite,
         String autor,
+        String email,
         String curso,
         String universidade,
         List<SecaoPreviewDTO> secoes) {

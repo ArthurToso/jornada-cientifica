@@ -49,6 +49,7 @@ public class ArtigoPreviewService {
                 jornadaId,
                 faseLimite,
                 usuario == null ? "" : usuario.nomeCompleto(),
+                usuario == null ? "" : usuario.emailInstitucional(),
                 perfil.curso(),
                 perfil.universidade(),
                 List.copyOf(secoes));
