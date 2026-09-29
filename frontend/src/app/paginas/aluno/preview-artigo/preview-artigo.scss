@@ -115,6 +115,7 @@
 
 .jc-artigo-folha {
   box-sizing: border-box;
+  width: 794px;
   max-width: 794px;
   min-height: 1123px;
   margin: 0 auto;
@@ -246,6 +247,7 @@
   }
 
   .jc-artigo-folha {
+    width: 100%;
     min-height: auto;
     padding: 48px 28px;
   }
