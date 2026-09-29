@@ -1,4 +1,4 @@
-﻿package br.ufpr.jornadacientifica.arquivo;
+package br.ufpr.jornadacientifica.arquivo;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.arquivo.aplicacao.ArquivoService;
