@@ -87,6 +87,14 @@ export class PreviewArtigo implements OnDestroy {
     return this.zoom() / 100;
   }
 
+  larguraFolha(): number {
+    return 794 * this.escalaZoom();
+  }
+
+  alturaFolha(): number {
+    return 1123 * this.escalaZoom();
+  }
+
   reduzirZoom(): void {
     this.zoom.update((valor) => Math.max(75, valor - 10));
   }
