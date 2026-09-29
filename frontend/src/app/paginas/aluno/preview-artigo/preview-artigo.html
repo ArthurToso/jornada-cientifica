@@ -31,7 +31,7 @@
     @for (pagina of paginasDoArtigo(); track $index) {
       @if (modoLeitura() === 'rolagem' || paginaAtual() === $index) {
         <div class="jc-artigo-folha-zoom" [style.width.px]="larguraFolha()" [style.height.px]="alturaFolha()">
-        <article class="jc-artigo-folha" lang="pt-BR" [style.transform]="'scale(' + escalaZoom() + ')'">
+        <article class="jc-artigo-folha" [class.jc-artigo-folha--primeira]="$first" lang="pt-BR" [style.transform]="'scale(' + escalaZoom() + ')'">
           @if ($first) {
             <header class="jc-artigo-cabecalho">
               <h1>{{ titulo() }}</h1>
@@ -48,7 +48,7 @@
           }
 
           <div class="jc-artigo-pagina">
-            @for (secao of pagina; track secao.etapaId) {
+            @for (secao of pagina; track $index) {
               <section class="jc-artigo-secao">
                 @if (secao.titulo) {
                   <h2>{{ secao.titulo }}</h2>
