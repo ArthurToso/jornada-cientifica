@@ -83,6 +83,11 @@ class ConteudoRicoTest {
                 .isInstanceOf(ConteudoRicoInvalidoException.class);
     }
 
+    @Test
+    void aceitaFiguraPorIdentificadorEstavel() {
+        validar("{\"ops\":[{\"insert\":{\"figuraId\":\"00000000-0000-0000-0000-000000000001\"}}]}");
+    }
+
     /**
      * Sem esta recusa, o link viraria XSS assim que o Quill em modo leitura
      * desenhasse o conteudo na tela do professor.

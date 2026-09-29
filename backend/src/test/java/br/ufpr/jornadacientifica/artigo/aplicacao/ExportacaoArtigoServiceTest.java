@@ -3,6 +3,8 @@ package br.ufpr.jornadacientifica.artigo.aplicacao;
 import br.ufpr.jornadacientifica.artigo.api.ArtigoMontadoDTO;
 import br.ufpr.jornadacientifica.artigo.api.PacoteArtigoDTO;
 import br.ufpr.jornadacientifica.artigo.api.SecaoArtigoDTO;
+import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
+import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,6 +20,7 @@ import java.util.zip.ZipInputStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
 
 class ExportacaoArtigoServiceTest {
 
@@ -29,11 +32,14 @@ class ExportacaoArtigoServiceTest {
         MontagemArtigoService montagem = mock(MontagemArtigoService.class);
         when(jornada.obterOuIniciarJornada(alunoId))
                 .thenReturn(new JornadaDTO(jornadaId, alunoId, Instant.now()));
+        FiguraService figuras = mock(FiguraService.class);
+        ArquivoFacade arquivos = mock(ArquivoFacade.class);
+        when(figuras.listar(eq(alunoId), org.mockito.ArgumentMatchers.any())).thenReturn(List.of());
         when(montagem.montar(jornadaId)).thenReturn(new ArtigoMontadoDTO(jornadaId, List.of(
                 new SecaoArtigoDTO("titulo", "Título", UUID.randomUUID(), "TEXTO_CURTO", "Meu artigo"),
                 new SecaoArtigoDTO("resumo", "Resumo", UUID.randomUUID(), "TEXTO_RICO", "{\"ops\":[{\"insert\":\"Resumo\\n\"}]}"))));
 
-        PacoteArtigoDTO pacote = new ExportacaoArtigoService(montagem, jornada, new ObjectMapper())
+        PacoteArtigoDTO pacote = new ExportacaoArtigoService(montagem, jornada, new ObjectMapper(), figuras, arquivos)
                 .exportarParaOverleaf(alunoId);
 
         assertThat(pacote.nomeArquivo()).isEqualTo("artigo-jornada.zip");

@@ -30,7 +30,14 @@ public final class DeltaParaLatex {
         JsonNode operacoes = raiz.get("ops");
 
         for (JsonNode operacao : operacoes) {
-            String insercao = operacao.get("insert").asText();
+            JsonNode insercaoNode = operacao.get("insert");
+            if (insercaoNode.isObject()) {
+                linha.append("\\includegraphics[width=\\linewidth]{imagens/")
+                        .append(insercaoNode.get("figuraId").asText())
+                        .append("}\n");
+                continue;
+            }
+            String insercao = insercaoNode.asText();
             JsonNode atributos = operacao.get("attributes");
             List<String> partes = dividirPreservandoQuebra(insercao);
 
