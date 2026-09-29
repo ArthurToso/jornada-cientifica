@@ -68,7 +68,7 @@ export class PreviewArtigo implements OnDestroy {
     let caracteres = 0;
     for (const secao of secoes) {
       const tamanho = this.textoDaSecao(secao).length;
-      if (pagina.length > 0 && caracteres + tamanho > 6000) {
+      if (pagina.length > 0 && caracteres + tamanho > 3600) {
         paginas.push(pagina);
         pagina = [];
         caracteres = 0;
@@ -82,13 +82,13 @@ export class PreviewArtigo implements OnDestroy {
 
   private dividirSecaoLonga(secao: SecaoPreview): SecaoPreview[] {
     const texto = this.textoDaSecao(secao);
-    if (texto.length <= 3200) return [secao];
+    if (texto.length <= 1800) return [secao];
 
     const partes = texto.split(/\r?\n(?:\r?\n)+|\r?\n/).filter((parte) => parte.trim());
     const blocos: string[] = [];
     let bloco = '';
     for (const parte of partes) {
-      if (bloco && bloco.length + parte.length + 1 > 3200) {
+      if (bloco && bloco.length + parte.length + 1 > 1800) {
         blocos.push(bloco);
         bloco = '';
       }

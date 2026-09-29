@@ -117,6 +117,7 @@
   box-sizing: border-box;
   width: 794px;
   max-width: 794px;
+  height: 1123px;
   min-height: 1123px;
   margin: 0 auto;
   padding: 76px 80px;
@@ -126,6 +127,10 @@
   font-family: "Times New Roman", Times, serif;
   font-size: 12px;
   transform-origin: top left;
+}
+
+.jc-artigo-folha--primeira .jc-artigo-pagina {
+  height: 812px;
 }
 
 .jc-artigo-cabecalho {
@@ -248,6 +253,7 @@
 
   .jc-artigo-folha {
     width: 100%;
+    height: auto;
     min-height: auto;
     padding: 48px 28px;
   }
@@ -263,6 +269,10 @@
 
   .jc-artigo-pagina {
     column-count: 1;
+    height: auto;
+  }
+
+  .jc-artigo-folha--primeira .jc-artigo-pagina {
     height: auto;
   }
 }
