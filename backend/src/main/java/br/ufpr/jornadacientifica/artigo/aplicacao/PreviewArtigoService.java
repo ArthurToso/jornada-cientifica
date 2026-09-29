@@ -28,10 +28,14 @@ public class PreviewArtigoService {
     }
 
     public byte[] gerar(UUID alunoId) {
+        return gerar(alunoId, 5);
+    }
+
+    public byte[] gerar(UUID alunoId, int faseLimite) {
         Path diretorio = null;
         try {
             diretorio = Files.createTempDirectory("jornada-artigo-");
-            extrair(exportacao.exportarParaOverleaf(alunoId), diretorio);
+            extrair(exportacao.exportarParaOverleaf(alunoId, faseLimite), diretorio);
             Process processo = new ProcessBuilder(comandoTectonic, "--outdir", diretorio.toString(), "artigo.tex")
                     .directory(diretorio.toFile()).redirectErrorStream(true).start();
             if (!processo.waitFor(60, TimeUnit.SECONDS)) {

@@ -60,6 +60,9 @@
             Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min
           </span>
           <div class="jc-cartao-rodape__acoes">
+            <jc-botao variante="secundario" [carregando]="gerandoPreview()" [desabilitado]="gerandoPreview()" (acionado)="abrirPreview()">
+              Ver preview do artigo
+            </jc-botao>
             @if (podeReverMissao()) {
               <jc-botao variante="secundario" (acionado)="irParaMissao()">
                 <jc-icone nome="controle" [tamanho]="18" />

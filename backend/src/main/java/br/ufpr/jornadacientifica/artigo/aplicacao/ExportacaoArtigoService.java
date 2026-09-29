@@ -52,8 +52,15 @@ public class ExportacaoArtigoService {
 
     @Transactional(readOnly = true)
     public PacoteArtigoDTO exportarParaOverleaf(java.util.UUID alunoId) {
+        return exportarParaOverleaf(alunoId, 5);
+    }
+
+    @Transactional(readOnly = true)
+    public PacoteArtigoDTO exportarParaOverleaf(java.util.UUID alunoId, int faseLimite) {
         java.util.UUID jornadaId = jornadaFacade.obterOuIniciarJornada(alunoId).id();
-        ArtigoMontadoDTO artigo = montagemArtigoService.montar(jornadaId);
+        ArtigoMontadoDTO artigo = faseLimite == 5
+                ? montagemArtigoService.montar(jornadaId)
+                : montagemArtigoService.montarAteFase(jornadaId, faseLimite);
         String latex = montarLatex(artigo, alunoId);
         try {
             return new PacoteArtigoDTO(criarZip(latex, artigo, alunoId), "artigo-jornada.zip");

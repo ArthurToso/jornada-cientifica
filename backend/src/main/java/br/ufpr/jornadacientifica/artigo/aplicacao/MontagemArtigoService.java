@@ -27,19 +27,35 @@ public class MontagemArtigoService {
 
     @Transactional(readOnly = true)
     public ArtigoMontadoDTO montar(UUID jornadaId) {
+        return montarAteFase(jornadaId, 5);
+    }
+
+    @Transactional(readOnly = true)
+    public ArtigoMontadoDTO montarAteFase(UUID jornadaId, int faseLimite) {
         if (jornadaFacade.obterJornadaPorId(jornadaId).isEmpty()) {
             throw new SecaoObrigatoriaAusenteException("A jornada informada nao existe.");
         }
+        if (faseLimite < 1 || faseLimite > 5) {
+            throw new IllegalArgumentException("A fase do preview deve estar entre 1 e 5.");
+        }
 
         List<SecaoArtigoDTO> secoes = new ArrayList<>();
-        adicionar(secoes, jornadaId, 1, 1, "titulo", "Título do Artigo");
-        adicionar(secoes, jornadaId, 2, 2, "introducao", "Introdução");
-        adicionar(secoes, jornadaId, 2, 3, "fundamentacao", "Fundamentação Teórica");
-        adicionar(secoes, jornadaId, 3, 1, "metodologia", "Metodologia");
-        adicionar(secoes, jornadaId, 4, 1, "resultados", "Resultados");
-        adicionar(secoes, jornadaId, 5, 1, "resumo", "Resumo");
-        adicionar(secoes, jornadaId, 5, 2, "conclusao", "Conclusão");
-        adicionar(secoes, jornadaId, 5, 3, "palavras-chave", "Palavras-chave");
+        adicionar(secoes, jornadaId, 1, 1, "titulo", "T\u00edtulo do Artigo");
+        if (faseLimite >= 2) {
+            adicionar(secoes, jornadaId, 2, 2, "introducao", "Introdu\u00e7\u00e3o");
+            adicionar(secoes, jornadaId, 2, 3, "fundamentacao", "Fundamenta\u00e7\u00e3o Te\u00f3rica");
+        }
+        if (faseLimite >= 3) {
+            adicionar(secoes, jornadaId, 3, 1, "metodologia", "Metodologia");
+        }
+        if (faseLimite >= 4) {
+            adicionar(secoes, jornadaId, 4, 1, "resultados", "Resultados");
+        }
+        if (faseLimite >= 5) {
+            adicionar(secoes, jornadaId, 5, 1, "resumo", "Resumo");
+            adicionar(secoes, jornadaId, 5, 2, "conclusao", "Conclus\u00e3o");
+            adicionar(secoes, jornadaId, 5, 3, "palavras-chave", "Palavras-chave");
+        }
         return new ArtigoMontadoDTO(jornadaId, List.copyOf(secoes));
     }
 

@@ -254,7 +254,7 @@ export class TarefaEscrita implements OnInit {
     this.gerandoPreview.set(true);
     this.erro.set(null);
     const janela = window.open('', '_blank');
-    this.artigo.preview().subscribe({
+    this.artigo.preview(5).subscribe({
       next: (pdf) => {
         if (janela !== null) {
           janela.location.href = URL.createObjectURL(pdf);
