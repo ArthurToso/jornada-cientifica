@@ -17,6 +17,72 @@
   cursor: pointer;
 }
 
+.jc-preview-modos {
+  display: flex;
+  gap: 4px;
+  max-width: 794px;
+  margin: 0 auto var(--jc-esp-3);
+  padding: 4px;
+  border: 1px solid var(--jc-folha-borda);
+  border-radius: var(--jc-raio-md);
+}
+
+.jc-preview-modos button {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--jc-raio-sm);
+  background: transparent;
+  color: var(--jc-texto-secundario);
+  cursor: pointer;
+}
+
+.jc-preview-modos .jc-preview-modo--ativo {
+  background: var(--jc-folha-texto);
+  color: var(--jc-folha);
+}
+
+.jc-artigo-controles {
+  max-width: 794px;
+  min-height: 32px;
+  margin: 0 auto var(--jc-esp-3);
+  color: var(--jc-texto-secundario);
+  text-align: center;
+}
+
+.jc-artigo-controles--paginado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jc-esp-4);
+}
+
+.jc-artigo-seta {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--jc-folha-borda);
+  border-radius: 50%;
+  background: var(--jc-folha);
+  color: var(--jc-folha-texto);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jc-artigo-seta:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.jc-artigo-documento {
+  display: grid;
+  gap: var(--jc-esp-6);
+}
+
+.jc-artigo-documento--paginado {
+  gap: 0;
+}
+
 .jc-artigo-folha {
   box-sizing: border-box;
   max-width: 794px;
@@ -64,8 +130,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 34px;
   min-height: 900px;
-  padding: 32px 0;
-  border-top: 1px solid var(--jc-folha-borda);
 }
 
 .jc-artigo-secao {
@@ -77,6 +141,17 @@
   color: var(--jc-folha-texto);
   font-family: "Times New Roman", Times, serif;
   font-size: 18px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.jc-artigo-documento {
+  counter-reset: artigo-secao;
+}
+
+.jc-artigo-secao h2::before {
+  counter-increment: artigo-secao;
+  content: counter(artigo-secao, upper-roman) ". ";
 }
 
 .jc-artigo-texto {
@@ -123,6 +198,15 @@
 }
 
 @media (max-width: 720px) {
+  .jc-preview-acoes {
+    flex-wrap: wrap;
+    gap: var(--jc-esp-3);
+  }
+
+  .jc-preview-modos {
+    width: calc(100% - 8px);
+  }
+
   .jc-artigo-folha {
     min-height: auto;
     padding: 48px 28px;

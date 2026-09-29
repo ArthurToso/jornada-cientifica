@@ -23,6 +23,8 @@ export class PreviewArtigo implements OnDestroy {
   readonly voltarPara = signal<string | null>(null);
   readonly figuras = signal<Record<string, string>>({});
   readonly figurasComErro = signal<Set<string>>(new Set());
+  readonly modoLeitura = signal<'rolagem' | 'pagina'>('rolagem');
+  readonly paginaAtual = signal(0);
   private readonly urlsTemporarias = new Set<string>();
 
   constructor() {
@@ -58,13 +60,26 @@ export class PreviewArtigo implements OnDestroy {
     return this.preview()?.secoes.filter((secao) => secao.chave !== 'titulo') ?? [];
   }
 
-  paginasDeConteudo(): SecaoPreview[][] {
+  paginasDoArtigo(): SecaoPreview[][] {
     const secoes = this.secoesDeConteudo();
     const paginas: SecaoPreview[][] = [];
     for (let indice = 0; indice < secoes.length; indice += 2) {
       paginas.push(secoes.slice(indice, indice + 2));
     }
-    return paginas;
+    return paginas.length > 0 ? paginas : [[]];
+  }
+
+  alternarModo(modo: 'rolagem' | 'pagina'): void {
+    this.modoLeitura.set(modo);
+    this.paginaAtual.set(0);
+  }
+
+  paginaAnterior(): void {
+    this.paginaAtual.update((pagina) => Math.max(0, pagina - 1));
+  }
+
+  paginaSeguinte(): void {
+    this.paginaAtual.update((pagina) => Math.min(this.paginasDoArtigo().length - 1, pagina + 1));
   }
 
   conteudoRico(conteudo: string): string {
@@ -87,6 +102,7 @@ export class PreviewArtigo implements OnDestroy {
     this.artigoService.preview(this.fase()).subscribe({
       next: (preview) => {
         this.preview.set(preview);
+        this.paginaAtual.set(0);
         this.carregarFiguras(preview);
         this.carregando.set(false);
       },
