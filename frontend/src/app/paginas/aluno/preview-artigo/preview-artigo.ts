@@ -82,12 +82,21 @@ export class PreviewArtigo implements OnDestroy {
     this.paginaAtual.update((pagina) => Math.min(this.paginasDoArtigo().length - 1, pagina + 1));
   }
 
-  conteudoRico(conteudo: string): string {
+  conteudoSemTitulo(conteudo: string, titulo: string): string {
+    const linhas = conteudo.split(/\r?\n/);
+    return linhas[0]?.trim().toLocaleLowerCase() === titulo.trim().toLocaleLowerCase()
+      ? linhas.slice(1).join('\n').trimStart()
+      : conteudo;
+  }
+
+  conteudoRico(conteudo: string, titulo: string): string {
     try {
       const delta = JSON.parse(conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };
-      return this.deltaParaHtml(delta.ops ?? []);
+      const html = this.deltaParaHtml(delta.ops ?? []);
+      const tituloEscapado = this.escapar(titulo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return html.replace(new RegExp(`^<p>${tituloEscapado}</p>(?:<p>&nbsp;</p>)?`), '');
     } catch {
-      return `<p>${this.escapar(conteudo)}</p>`;
+      return `<p>${this.escapar(this.conteudoSemTitulo(conteudo, titulo))}</p>`;
     }
   }
 

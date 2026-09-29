@@ -45,9 +45,9 @@
               <section class="jc-artigo-secao">
                 <h2>{{ secao.titulo }}</h2>
                 @if (secao.formato === 'TEXTO_RICO') {
-                  <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
+                  <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo, secao.titulo)"></div>
                 } @else {
-                  <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
+                  <p class="jc-artigo-texto">{{ conteudoSemTitulo(secao.conteudo, secao.titulo) }}</p>
                 }
                 @for (figura of secao.figuras; track figura.id) {
                   <figure class="jc-artigo-figura">

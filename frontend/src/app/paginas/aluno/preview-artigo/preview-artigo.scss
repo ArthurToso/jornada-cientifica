@@ -93,7 +93,7 @@
   color: var(--jc-folha-texto);
   box-shadow: var(--jc-folha-brilho);
   font-family: "Times New Roman", Times, serif;
-  font-size: 16px;
+  font-size: 12px;
 }
 
 .jc-artigo-cabecalho {
@@ -105,7 +105,7 @@
   margin: 0 auto 22px;
   color: var(--jc-folha-texto);
   font-family: "Times New Roman", Times, serif;
-  font-size: 28px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
@@ -116,13 +116,13 @@
 }
 
 .jc-artigo-autor {
-  font-size: 17px;
+  font-size: 13px;
 }
 
 .jc-artigo-email,
 .jc-artigo-afiliacao {
   color: var(--jc-folha-suave);
-  font-size: 14px;
+  font-size: 10px;
 }
 
 .jc-artigo-pagina {
@@ -140,7 +140,7 @@
   margin: 0 0 12px;
   color: var(--jc-folha-texto);
   font-family: "Times New Roman", Times, serif;
-  font-size: 18px;
+  font-size: 13px;
   text-align: center;
   text-transform: uppercase;
 }
@@ -157,7 +157,8 @@
 .jc-artigo-texto {
   margin: 0;
   font-family: "Times New Roman", Times, serif;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.45;
   white-space: pre-wrap;
 }
 
