@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -13,6 +13,7 @@ import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
+import { FiguraService } from '../../../nucleo/figura-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -52,11 +53,13 @@ import { AuthService } from '../../../nucleo/auth/auth-service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TarefaEscrita implements OnInit {
+  @ViewChild(EditorRico) private editorRico?: EditorRico;
   private readonly rota = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
+  private readonly figuras = inject(FiguraService);
 
   private faseId = '';
   private etapaId = '';
@@ -92,6 +95,10 @@ export class TarefaEscrita implements OnInit {
   readonly carregando = signal(true);
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
+  readonly arquivoDaFigura = signal<File | null>(null);
+  readonly legendaDaFigura = signal('');
+  readonly fonteDaFigura = signal('');
+  readonly enviandoFigura = signal(false);
 
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
@@ -208,6 +215,34 @@ export class TarefaEscrita implements OnInit {
       error: (erro: unknown) => {
         this.enviando.set(false);
         this.erro.set(mensagemDeErro(erro));
+      },
+    });
+  }
+
+  escolherFigura(evento: Event): void {
+    this.arquivoDaFigura.set((evento.target as HTMLInputElement).files?.[0] ?? null);
+  }
+
+  inserirFigura(campoArquivo: HTMLInputElement): void {
+    const arquivo = this.arquivoDaFigura();
+    const etapa = this.etapa();
+    if (arquivo === null || etapa === null || this.legendaDaFigura().trim().length === 0) {
+      return;
+    }
+    this.enviandoFigura.set(true);
+    this.erro.set(null);
+    this.figuras.cadastrar(etapa.id, arquivo, this.legendaDaFigura(), this.fonteDaFigura()).subscribe({
+      next: (figura) => {
+        this.editorRico?.inserirFigura(figura.id);
+        this.enviandoFigura.set(false);
+        this.arquivoDaFigura.set(null);
+        this.legendaDaFigura.set('');
+        this.fonteDaFigura.set('');
+        campoArquivo.value = '';
+      },
+      error: () => {
+        this.enviandoFigura.set(false);
+        this.erro.set('Não foi possível adicionar a figura.');
       },
     });
   }

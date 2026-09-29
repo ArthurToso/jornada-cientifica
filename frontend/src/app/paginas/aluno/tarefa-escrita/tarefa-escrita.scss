@@ -34,6 +34,29 @@ jc-cartao + jc-cartao {
   margin-top: var(--jc-esp-4);
 }
 
+.jc-figura {
+  display: grid;
+  gap: var(--jc-esp-2);
+  margin-top: var(--jc-esp-4);
+  padding: var(--jc-esp-3);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-md);
+}
+
+.jc-figura__titulo {
+  margin: 0;
+  font-size: var(--jc-texto-md);
+}
+
+.jc-figura__campo {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--jc-campo-borda);
+  border-radius: var(--jc-raio-sm);
+  background: var(--jc-campo);
+  color: var(--jc-campo-texto);
+}
+
 .jc-tarefa__rodape {
   display: flex;
   align-items: center;

@@ -40,6 +40,17 @@ export interface Arquivo {
   enviadoPor: string;
 }
 
+/** artigo/api/FiguraDTO */
+export interface Figura {
+  id: string;
+  etapaId: string;
+  arquivoId: string;
+  legenda: string;
+  fonte: string | null;
+  ordem: number;
+  criadaEm: string;
+}
+
 /**
  * submissao/dominio/FormatoConteudo
  *
