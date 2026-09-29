@@ -253,6 +253,15 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 10,
                 300,
                 20);
+        criarEtapaDeTextoRicoSeNaoExistir(
+                fase,
+                4,
+                "Edição final do artigo",
+                "Revise o artigo completo, incorporando as seções aprovadas e os ajustes orientados pelo professor.",
+                "Confira título, resumo, palavras-chave, seções, figuras, referências e formatação antes de enviar.",
+                3000,
+                50000,
+                80);
     }
 
     private void criarEtapaDeTextoCurtoSeNaoExistir(
