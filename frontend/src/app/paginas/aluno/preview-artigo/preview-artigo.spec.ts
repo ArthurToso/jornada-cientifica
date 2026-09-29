@@ -37,5 +37,12 @@ describe('PreviewArtigo', () => {
     expect(folhas.every((folha) => folha.offsetWidth === 794 && folha.offsetHeight === 1123)).toBeTrue();
     expect(areas.every((area) => area.scrollWidth <= area.clientWidth + 1 && area.scrollHeight <= area.clientHeight + 1)).toBeTrue();
     expect(textoRenderizado).toBe(conteudo);
+
+    fixture.componentInstance.zoom.set(120);
+    fixture.detectChanges();
+    const contorno = fixture.nativeElement.querySelector('.jc-artigo-folha-zoom') as HTMLElement;
+    expect(folhas[0].getBoundingClientRect().left).toBeCloseTo(contorno.getBoundingClientRect().left, 0);
+    expect(folhas[0].getBoundingClientRect().width).toBeCloseTo(contorno.getBoundingClientRect().width, 0);
+    expect(getComputedStyle(folhas[0]).fontSize).toBe('12px');
   });
 });

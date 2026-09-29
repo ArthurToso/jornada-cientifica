@@ -272,10 +272,23 @@ export class PreviewArtigo implements OnDestroy {
 
   reduzirZoom(): void {
     this.zoom.update((valor) => Math.max(75, valor - 10));
+    this.centralizarZoom();
   }
 
   aumentarZoom(): void {
     this.zoom.update((valor) => Math.min(150, valor + 10));
+    this.centralizarZoom();
+  }
+
+  private centralizarZoom(): void {
+    requestAnimationFrame(() => {
+      // A largura do contêiner muda após o Angular aplicar o novo zoom.
+      requestAnimationFrame(() => {
+        if (this.destruido) return;
+        const documento = this.elemento.nativeElement.querySelector('.jc-artigo-documento') as HTMLElement | null;
+        if (documento) documento.scrollLeft = (documento.scrollWidth - documento.clientWidth) / 2;
+      });
+    });
   }
 
   conteudoSemTitulo(conteudo: string, titulo: string): string {
