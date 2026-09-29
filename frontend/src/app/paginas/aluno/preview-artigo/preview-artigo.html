@@ -50,7 +50,9 @@
           <div class="jc-artigo-pagina">
             @for (secao of pagina; track secao.etapaId) {
               <section class="jc-artigo-secao">
-                <h2>{{ secao.titulo }}</h2>
+                @if (secao.titulo) {
+                  <h2>{{ secao.titulo }}</h2>
+                }
                 @if (secao.formato === 'TEXTO_RICO') {
                   <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo, secao.titulo)"></div>
                 } @else {
