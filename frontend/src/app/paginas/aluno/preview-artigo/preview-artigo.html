@@ -53,10 +53,12 @@
                 @if (secao.titulo) {
                   <h2>{{ secao.titulo }}</h2>
                 }
-                @if (secao.formato === 'TEXTO_RICO') {
-                  <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo, secao.titulo)"></div>
-                } @else {
-                  <p class="jc-artigo-texto">{{ conteudoSemTitulo(secao.conteudo, secao.titulo) }}</p>
+                @if (secao.conteudo) {
+                  @if (secao.formato === 'TEXTO_RICO') {
+                    <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo, secao.titulo)"></div>
+                  } @else {
+                    <p class="jc-artigo-texto">{{ conteudoSemTitulo(secao.conteudo, secao.titulo) }}</p>
+                  }
                 }
                 @for (figura of secao.figuras; track figura.id) {
                   <figure class="jc-artigo-figura">
@@ -67,7 +69,7 @@
                     } @else {
                       <p class="jc-artigo-figura-carregando">Carregando figura...</p>
                     }
-                    <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
+                    <figcaption>{{ legendaDaFigura(figura) }}</figcaption>
                   </figure>
                 }
               </section>
