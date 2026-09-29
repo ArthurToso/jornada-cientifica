@@ -42,7 +42,13 @@
         }
         @for (figura of secao.figuras; track figura.id) {
           <figure class="jc-artigo-figura">
-            <img [src]="urlDaFigura(figura.arquivoId)" [alt]="figura.legenda" />
+            @if (urlDaFigura(figura.arquivoId); as url) {
+              <img [src]="url" [alt]="figura.legenda" />
+            } @else if (figurasComErro().has(figura.arquivoId)) {
+              <p class="jc-artigo-figura-erro">Não foi possível carregar esta figura.</p>
+            } @else {
+              <p class="jc-artigo-figura-carregando">Carregando figura...</p>
+            }
             <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
           </figure>
         }

@@ -10,4 +10,8 @@ export class ArtigoService {
   preview(fase: number) {
     return this.http.get<ArtigoPreview>(`${API_BASE}/artigo/preview?fase=${fase}`);
   }
+
+  figura(arquivoId: string) {
+    return this.http.get(`${API_BASE}/arquivos/${arquivoId}`, { responseType: 'blob' });
+  }
 }

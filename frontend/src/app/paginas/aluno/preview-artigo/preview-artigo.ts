@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ArtigoService } from '../../../nucleo/artigo-service';
-import { API_BASE } from '../../../nucleo/api';
 import { ArtigoPreview, SecaoPreview } from '../../../nucleo/modelos';
 
 @Component({
@@ -12,7 +11,7 @@ import { ArtigoPreview, SecaoPreview } from '../../../nucleo/modelos';
   styleUrl: './preview-artigo.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PreviewArtigo {
+export class PreviewArtigo implements OnDestroy {
   private readonly rota = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly artigoService = inject(ArtigoService);
@@ -22,6 +21,9 @@ export class PreviewArtigo {
   readonly erro = signal<string | null>(null);
   readonly fase = signal(5);
   readonly voltarPara = signal<string | null>(null);
+  readonly figuras = signal<Record<string, string>>({});
+  readonly figurasComErro = signal<Set<string>>(new Set());
+  private readonly urlsTemporarias = new Set<string>();
 
   constructor() {
     this.rota.queryParamMap.subscribe((parametros) => {
@@ -39,6 +41,12 @@ export class PreviewArtigo {
       return;
     }
     this.router.navigate(['/aluno/fases', faseId]);
+  }
+
+  ngOnDestroy(): void {
+    for (const url of this.urlsTemporarias) {
+      URL.revokeObjectURL(url);
+    }
   }
 
   titulo(): string {
@@ -60,15 +68,17 @@ export class PreviewArtigo {
   }
 
   urlDaFigura(arquivoId: string): string {
-    return `${API_BASE}/arquivos/${arquivoId}`;
+    return this.figuras()[arquivoId] ?? '';
   }
 
   private carregar(): void {
     this.carregando.set(true);
     this.erro.set(null);
+    this.liberarFiguras();
     this.artigoService.preview(this.fase()).subscribe({
       next: (preview) => {
         this.preview.set(preview);
+        this.carregarFiguras(preview);
         this.carregando.set(false);
       },
       error: () => {
@@ -76,6 +86,32 @@ export class PreviewArtigo {
         this.carregando.set(false);
       },
     });
+  }
+
+  private carregarFiguras(preview: ArtigoPreview): void {
+    for (const secao of preview.secoes) {
+      for (const figura of secao.figuras) {
+        this.artigoService.figura(figura.arquivoId).subscribe({
+          next: (conteudo) => {
+            const url = URL.createObjectURL(conteudo);
+            this.urlsTemporarias.add(url);
+            this.figuras.update((atuais) => ({ ...atuais, [figura.arquivoId]: url }));
+          },
+          error: () => {
+            this.figurasComErro.update((atuais) => new Set(atuais).add(figura.arquivoId));
+          },
+        });
+      }
+    }
+  }
+
+  private liberarFiguras(): void {
+    for (const url of this.urlsTemporarias) {
+      URL.revokeObjectURL(url);
+    }
+    this.urlsTemporarias.clear();
+    this.figuras.set({});
+    this.figurasComErro.set(new Set());
   }
 
   private deltaParaHtml(ops: Array<{ insert?: unknown; attributes?: Record<string, unknown> }>): string {
