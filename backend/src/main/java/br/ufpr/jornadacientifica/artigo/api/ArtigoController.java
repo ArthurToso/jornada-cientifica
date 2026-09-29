@@ -3,7 +3,7 @@ package br.ufpr.jornadacientifica.artigo.api;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ExportacaoArtigoService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ReferenciaBibliograficaService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.FiguraService;
-import br.ufpr.jornadacientifica.artigo.aplicacao.PreviewArtigoService;
+import br.ufpr.jornadacientifica.artigo.aplicacao.ArtigoPreviewService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -31,28 +31,26 @@ public class ArtigoController {
     private final ExportacaoArtigoService exportacaoArtigoService;
     private final ReferenciaBibliograficaService referenciaService;
     private final FiguraService figuraService;
-    private final PreviewArtigoService previewArtigoService;
+    private final ArtigoPreviewService artigoPreviewService;
 
     public ArtigoController(
             ExportacaoArtigoService exportacaoArtigoService,
             ReferenciaBibliograficaService referenciaService,
             FiguraService figuraService,
-            PreviewArtigoService previewArtigoService) {
+            ArtigoPreviewService artigoPreviewService) {
         this.exportacaoArtigoService = exportacaoArtigoService;
         this.referenciaService = referenciaService;
         this.figuraService = figuraService;
-        this.previewArtigoService = previewArtigoService;
+        this.artigoPreviewService = artigoPreviewService;
     }
 
-    /** Compila e visualiza o artigo final em PDF. JC0068, ADR-001. */
-    @GetMapping(value = "/preview", produces = MediaType.APPLICATION_PDF_VALUE)
+    /** Monta o preview interno do artigo ate a fase solicitada. JC0094, ADR-011. */
+    @GetMapping(value = "/preview", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole('ALUNO')")
-    public ResponseEntity<byte[]> visualizar(
+    public ArtigoPreviewDTO visualizar(
             @AuthenticationPrincipal UsuarioAutenticado usuario,
             @RequestParam(defaultValue = "5") int fase) {
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=artigo.pdf")
-                .body(previewArtigoService.gerar(usuario.id(), fase));
+        return artigoPreviewService.gerar(usuario.id(), fase);
     }
 
     /** Exporta a versão atual do artigo em pacote compatível com Overleaf. JC0068. */

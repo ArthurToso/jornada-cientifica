@@ -1,7 +1,7 @@
-@if (carregando()) {
+﻿@if (carregando()) {
   <div class="jc-carregando">
     <span class="spinner-border" aria-hidden="true"></span>
-    <span>Carregando a fase…</span>
+    <span>Carregando a fase⬦</span>
   </div>
 } @else if (erro() !== null) {
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
@@ -60,7 +60,7 @@
             Tempo estimado: {{ faseCarregada.tempoEstimadoMinutos }} min
           </span>
           <div class="jc-cartao-rodape__acoes">
-            <jc-botao variante="secundario" [carregando]="gerandoPreview()" [desabilitado]="gerandoPreview()" (acionado)="abrirPreview()">
+            <jc-botao variante="secundario" (acionado)="abrirPreview()">
               Ver preview do artigo
             </jc-botao>
             @if (podeReverMissao()) {

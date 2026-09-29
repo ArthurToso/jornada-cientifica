@@ -32,6 +32,15 @@ public class MontagemArtigoService {
 
     @Transactional(readOnly = true)
     public ArtigoMontadoDTO montarAteFase(UUID jornadaId, int faseLimite) {
+        return montar(jornadaId, faseLimite, true);
+    }
+
+    @Transactional(readOnly = true)
+    public ArtigoMontadoDTO montarDisponivelAteFase(UUID jornadaId, int faseLimite) {
+        return montar(jornadaId, faseLimite, false);
+    }
+
+    private ArtigoMontadoDTO montar(UUID jornadaId, int faseLimite, boolean exigirTodasAsSecoes) {
         if (jornadaFacade.obterJornadaPorId(jornadaId).isEmpty()) {
             throw new SecaoObrigatoriaAusenteException("A jornada informada nao existe.");
         }
@@ -40,21 +49,21 @@ public class MontagemArtigoService {
         }
 
         List<SecaoArtigoDTO> secoes = new ArrayList<>();
-        adicionar(secoes, jornadaId, 1, 1, "titulo", "T\u00edtulo do Artigo");
+        adicionar(secoes, jornadaId, 1, 1, "titulo", "T\u00edtulo do Artigo", exigirTodasAsSecoes);
         if (faseLimite >= 2) {
-            adicionar(secoes, jornadaId, 2, 2, "introducao", "Introdu\u00e7\u00e3o");
-            adicionar(secoes, jornadaId, 2, 3, "fundamentacao", "Fundamenta\u00e7\u00e3o Te\u00f3rica");
+            adicionar(secoes, jornadaId, 2, 2, "introducao", "Introdu\u00e7\u00e3o", exigirTodasAsSecoes);
+            adicionar(secoes, jornadaId, 2, 3, "fundamentacao", "Fundamenta\u00e7\u00e3o Te\u00f3rica", exigirTodasAsSecoes);
         }
         if (faseLimite >= 3) {
-            adicionar(secoes, jornadaId, 3, 1, "metodologia", "Metodologia");
+            adicionar(secoes, jornadaId, 3, 1, "metodologia", "Metodologia", exigirTodasAsSecoes);
         }
         if (faseLimite >= 4) {
-            adicionar(secoes, jornadaId, 4, 1, "resultados", "Resultados");
+            adicionar(secoes, jornadaId, 4, 1, "resultados", "Resultados", exigirTodasAsSecoes);
         }
         if (faseLimite >= 5) {
-            adicionar(secoes, jornadaId, 5, 1, "resumo", "Resumo");
-            adicionar(secoes, jornadaId, 5, 2, "conclusao", "Conclus\u00e3o");
-            adicionar(secoes, jornadaId, 5, 3, "palavras-chave", "Palavras-chave");
+            adicionar(secoes, jornadaId, 5, 1, "resumo", "Resumo", exigirTodasAsSecoes);
+            adicionar(secoes, jornadaId, 5, 2, "conclusao", "Conclus\u00e3o", exigirTodasAsSecoes);
+            adicionar(secoes, jornadaId, 5, 3, "palavras-chave", "Palavras-chave", exigirTodasAsSecoes);
         }
         return new ArtigoMontadoDTO(jornadaId, List.copyOf(secoes));
     }
@@ -65,12 +74,18 @@ public class MontagemArtigoService {
             int ordemDaFase,
             int ordemDaEtapa,
             String chave,
-            String nomeEsperado) {
+            String nomeEsperado,
+            boolean exigirSubmissao) {
         List<EtapaDTO> etapas = jornadaFacade.listarEtapasDaFase(ordemDaFase);
         EtapaDTO etapa = encontrarEtapa(etapas, ordemDaEtapa, nomeEsperado);
-        SubmissaoDTO submissao = submissaoFacade.obterValorDoMomento(jornadaId, etapa.id())
-                .orElseThrow(() -> new SecaoObrigatoriaAusenteException(
-                        "A secao obrigatoria '" + nomeEsperado + "' ainda nao foi submetida."));
+        SubmissaoDTO submissao = submissaoFacade.obterValorDoMomento(jornadaId, etapa.id()).orElse(null);
+        if (submissao == null) {
+            if (exigirSubmissao) {
+                throw new SecaoObrigatoriaAusenteException(
+                        "A secao obrigatoria '" + nomeEsperado + "' ainda nao foi submetida.");
+            }
+            return;
+        }
         secoes.add(new SecaoArtigoDTO(chave, nomeEsperado, etapa.id(), submissao.formato(), submissao.conteudo()));
     }
 

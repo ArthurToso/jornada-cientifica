@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -24,7 +24,6 @@ import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
-import { ArtigoService } from '../../../nucleo/artigo-service';
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
@@ -54,7 +53,6 @@ export class FaseIntroducao implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly arquivos = inject(ArquivoService);
   private readonly gamificacao = inject(GamificacaoService);
-  private readonly artigo = inject(ArtigoService);
 
   readonly fase = signal<DetalheFase | null>(null);
   /** Os beneficios do professor para esta fase (RF13). Vazio enquanto nao chega. */
@@ -62,7 +60,6 @@ export class FaseIntroducao implements OnInit {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly baixandoAnexoId = signal<string | null>(null);
-  readonly gerandoPreview = signal(false);
 
   /**
    * A etapa que guia o stepper e o botao de acao: a que o backend diz ser a atual,
@@ -120,21 +117,8 @@ export class FaseIntroducao implements OnInit {
     if (fase === null) {
       return;
     }
-    this.gerandoPreview.set(true);
-    this.erro.set(null);
-    const janela = window.open('', '_blank');
-    this.artigo.preview(fase.ordem).subscribe({
-      next: (pdf) => {
-        if (janela !== null) {
-          janela.location.href = URL.createObjectURL(pdf);
-        }
-        this.gerandoPreview.set(false);
-      },
-      error: () => {
-        janela?.close();
-        this.gerandoPreview.set(false);
-        this.erro.set('NÃ£o foi possÃ­vel gerar o preview desta fase.');
-      },
+    this.router.navigate(['/aluno/artigo/preview'], {
+      queryParams: { fase: fase.ordem, voltar: fase.id },
     });
   }
 
@@ -239,7 +223,7 @@ export class FaseIntroducao implements OnInit {
 
   rotuloDaAcao(): string {
     // Na revisita o botao leva ao resultado da ultima etapa, onde ficam a producao
-    // aprovada, o feedback e o historico — o rotulo diz isso, e nao so "feedback".
+    // aprovada, o feedback e o historico � o rotulo diz isso, e nao so "feedback".
     if (this.revisitando()) {
       return 'Ver produções e feedback';
     }
@@ -270,7 +254,7 @@ export class FaseIntroducao implements OnInit {
 
   /**
    * O 409 com codigo FASE_BLOQUEADA e o aluno tentando abrir pela URL uma fase que ainda
-   * nao liberou (RF12) — ali vale dizer o motivo, em vez do erro generico. A checagem e
+   * nao liberou (RF12) � ali vale dizer o motivo, em vez do erro generico. A checagem e
    * pelo CODIGO e nao pelo texto, como no erro-http-interceptor: mensagem e escrita para
    * humanos e pode mudar; codigo e contrato.
    */
