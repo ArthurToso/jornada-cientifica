@@ -30,7 +30,8 @@
   <div class="jc-artigo-documento" [class.jc-artigo-documento--paginado]="modoLeitura() === 'pagina'">
     @for (pagina of paginasDoArtigo(); track $index) {
       @if (modoLeitura() === 'rolagem' || paginaAtual() === $index) {
-        <article class="jc-artigo-folha" lang="pt-BR" [style.zoom]="escalaZoom()">
+        <div class="jc-artigo-folha-zoom" [style.width.px]="larguraFolha()" [style.height.px]="alturaFolha()">
+        <article class="jc-artigo-folha" lang="pt-BR" [style.transform]="'scale(' + escalaZoom() + ')'">
           @if ($first) {
             <header class="jc-artigo-cabecalho">
               <h1>{{ titulo() }}</h1>
@@ -73,6 +74,7 @@
             }
           </div>
         </article>
+        </div>
       }
     }
   </div>

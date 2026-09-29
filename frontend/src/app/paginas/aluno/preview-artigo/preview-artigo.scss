@@ -108,6 +108,11 @@
   gap: 0;
 }
 
+.jc-artigo-folha-zoom {
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
 .jc-artigo-folha {
   box-sizing: border-box;
   max-width: 794px;
@@ -119,6 +124,7 @@
   box-shadow: var(--jc-folha-brilho);
   font-family: "Times New Roman", Times, serif;
   font-size: 12px;
+  transform-origin: top left;
 }
 
 .jc-artigo-cabecalho {
@@ -197,6 +203,7 @@
 }
 
 .jc-artigo-figura {
+  break-inside: avoid;
   margin: 28px auto;
   text-align: center;
 }
@@ -241,6 +248,15 @@
   .jc-artigo-folha {
     min-height: auto;
     padding: 48px 28px;
+  }
+
+  .jc-artigo-folha-zoom {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .jc-artigo-folha {
+    transform: none !important;
   }
 
   .jc-artigo-pagina {
