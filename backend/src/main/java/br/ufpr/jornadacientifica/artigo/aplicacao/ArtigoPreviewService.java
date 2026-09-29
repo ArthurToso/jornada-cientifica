@@ -8,6 +8,7 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,16 +22,22 @@ public class ArtigoPreviewService {
     private final MontagemArtigoService montagem;
     private final IdentidadeFacade identidadeFacade;
     private final FiguraService figuraService;
+    private final ReferenciaBibliograficaService referenciaService;
+    private final ObjectMapper objectMapper;
 
     public ArtigoPreviewService(
             JornadaFacade jornadaFacade,
             MontagemArtigoService montagem,
             IdentidadeFacade identidadeFacade,
-            FiguraService figuraService) {
+            FiguraService figuraService,
+            ReferenciaBibliograficaService referenciaService,
+            ObjectMapper objectMapper) {
         this.jornadaFacade = jornadaFacade;
         this.montagem = montagem;
         this.identidadeFacade = identidadeFacade;
         this.figuraService = figuraService;
+        this.referenciaService = referenciaService;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional(readOnly = true)
@@ -52,6 +59,7 @@ public class ArtigoPreviewService {
                 usuario == null ? "" : usuario.emailInstitucional(),
                 perfil.curso(),
                 perfil.universidade(),
-                List.copyOf(secoes));
+                List.copyOf(secoes),
+                CitacoesArtigo.selecionar(artigo, referenciaService.listar(alunoId), objectMapper));
     }
 }

@@ -1,6 +1,6 @@
 package br.ufpr.jornadacientifica.artigo.dominio;
 
-import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
+import br.ufpr.jornadacientifica.submissao.SubmissaoFacade;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,7 +15,7 @@ public final class DeltaParaLatex {
     }
 
     public static String converter(String deltaJson, ObjectMapper objectMapper) {
-        ConteudoRico.validar(deltaJson, objectMapper);
+        SubmissaoFacade.validarConteudoRico(deltaJson, objectMapper);
 
         JsonNode raiz;
         try {
@@ -95,6 +95,9 @@ public final class DeltaParaLatex {
     }
 
     private static String formatarTrecho(String trecho, JsonNode atributos) {
+        if (atributos != null && atributos.has("citacao")) {
+            return "\\cite{ref" + atributos.get("citacao").asText().replace("-", "") + "}";
+        }
         String resultado = escapar(trecho);
         if (atributos == null) {
             return resultado;

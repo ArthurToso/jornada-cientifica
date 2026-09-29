@@ -111,7 +111,7 @@ export class PreviewArtigo implements OnDestroy {
     };
 
     try {
-      for (const secao of preview.secoes.filter((item) => item.chave !== 'titulo')) {
+      for (const secao of this.secoesDeConteudo().concat(this.secaoDeReferencias(preview))) {
         let restante: SecaoPreview = { ...secao, figuras: [] };
         while (restante.conteudo || restante.titulo) {
           if (tentarAdicionar(restante, true)) break;
@@ -205,6 +205,16 @@ export class PreviewArtigo implements OnDestroy {
       cabecalho.append(linha);
     }
     return cabecalho;
+  }
+
+  private secaoDeReferencias(preview: ArtigoPreview): SecaoPreview[] {
+    if (!preview.referencias?.length) return [];
+    const conteudo = preview.referencias.map((referencia, indice) => {
+      const dados = [referencia.autores, referencia.titulo, referencia.veiculo, referencia.ano, referencia.doi];
+      const descricao = dados.filter((parte) => parte !== null && parte !== '').join('. ');
+      return `[${indice + 1}] ${descricao}${referencia.url ? '. ' + referencia.url : ''}`;
+    }).join('\n\n');
+    return [{ chave: 'referencias', titulo: 'REFERÊNCIAS', etapaId: '', formato: 'TEXTO_CURTO', conteudo, figuras: [] }];
   }
 
   private criarSecao(secao: SecaoPreview): HTMLElement {
@@ -409,6 +419,10 @@ export class PreviewArtigo implements OnDestroy {
   }
 
   private formatarTrecho(texto: string, atributos: Record<string, unknown>): string {
+    if (typeof atributos['citacao'] === 'string') {
+      const indice = this.preview()?.referencias?.findIndex((referencia) => referencia.id === atributos['citacao']) ?? -1;
+      return indice < 0 ? '[?]' : `[${indice + 1}]`;
+    }
     let resultado = this.escapar(texto);
     if (atributos['bold'] === true) resultado = `<strong>${resultado}</strong>`;
     if (atributos['italic'] === true) resultado = `<em>${resultado}</em>`;

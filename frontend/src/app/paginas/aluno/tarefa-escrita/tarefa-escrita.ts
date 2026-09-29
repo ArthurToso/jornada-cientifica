@@ -11,7 +11,7 @@ import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-et
 import { DicasEtapa } from '../../../compartilhado/dicas-etapa/dicas-etapa';
 import { Stepper } from '../../../compartilhado/stepper/stepper';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
+import { DetalheFase, EtapaNaFase, ReferenciaBibliografica, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { FiguraService } from '../../../nucleo/figura-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
@@ -20,6 +20,7 @@ import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 import { AuthService } from '../../../nucleo/auth/auth-service';
+import { ArtigoService } from '../../../nucleo/artigo-service';
 
 /**
  * Tarefa de escrita da etapa. RF20 (enunciado da etapa), RF21 (campo, contador e
@@ -60,6 +61,7 @@ export class TarefaEscrita implements OnInit {
   private readonly jornada = inject(JornadaService);
   private readonly submissoes = inject(SubmissaoService);
   private readonly figuras = inject(FiguraService);
+  private readonly artigo = inject(ArtigoService);
 
   private faseId = '';
   private etapaId = '';
@@ -99,6 +101,16 @@ export class TarefaEscrita implements OnInit {
   readonly legendaDaFigura = signal('');
   readonly fonteDaFigura = signal('');
   readonly enviandoFigura = signal(false);
+  readonly referencias = signal<ReferenciaBibliografica[]>([]);
+  readonly referenciaSelecionada = signal('');
+  readonly novoTipo = signal<ReferenciaBibliografica['tipo']>('ARTIGO');
+  readonly novoTitulo = signal('');
+  readonly novosAutores = signal('');
+  readonly novoAno = signal('');
+  readonly novoVeiculo = signal('');
+  readonly novoDoi = signal('');
+  readonly novaUrl = signal('');
+  readonly cadastrandoReferencia = signal(false);
 
   readonly passos = computed(() =>
     passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
@@ -247,6 +259,45 @@ export class TarefaEscrita implements OnInit {
     });
   }
 
+  inserirCitacao(): void {
+    const id = this.referenciaSelecionada();
+    if (id) this.editorRico?.inserirCitacao(id);
+  }
+
+  cadastrarReferencia(): void {
+    const titulo = this.novoTitulo().trim();
+    const autores = this.novosAutores().trim();
+    if (!titulo || !autores || (this.novoTipo() === 'SITE' && !/^https?:\/\//.test(this.novaUrl().trim()))) {
+      this.erro.set('Informe título, autores e, para sites, uma URL http(s).');
+      return;
+    }
+    this.cadastrandoReferencia.set(true);
+    this.erro.set(null);
+    this.artigo.cadastrarReferencia({
+      titulo, autores, tipo: this.novoTipo(),
+      ano: this.novoAno() ? Number(this.novoAno()) : null,
+      veiculo: this.novoVeiculo().trim() || null,
+      doi: this.novoDoi().trim() || null,
+      url: this.novaUrl().trim() || null,
+    }).subscribe({
+      next: (referencia) => {
+        this.referencias.update((atuais) => [...atuais, referencia]);
+        this.referenciaSelecionada.set(referencia.id);
+        this.novoTitulo.set('');
+        this.novosAutores.set('');
+        this.novoAno.set('');
+        this.novoVeiculo.set('');
+        this.novoDoi.set('');
+        this.novaUrl.set('');
+        this.cadastrandoReferencia.set(false);
+      },
+      error: (erro: unknown) => {
+        this.cadastrandoReferencia.set(false);
+        this.erro.set(mensagemDeErro(erro));
+      },
+    });
+  }
+
   abrirPreview(): void {
     this.router.navigate(['/aluno/artigo/preview'], { queryParams: { fase: 5, voltar: this.faseId } });
   }
@@ -260,12 +311,14 @@ export class TarefaEscrita implements OnInit {
     forkJoin({
       fase: this.jornada.obterDetalheDaFase(this.faseId),
       historico: this.submissoes.listarHistorico(this.etapaId),
+      referencias: this.artigo.referencias(),
     }).subscribe({
       next: (resultado) => {
         const etapaDaRota =
           resultado.fase.etapas.find((candidata) => candidata.id === this.etapaId) ?? null;
         this.etapa.set(etapaDaRota);
         this.fase.set(resultado.fase);
+        this.referencias.set(resultado.referencias);
 
         this.historico.set(resultado.historico);
 

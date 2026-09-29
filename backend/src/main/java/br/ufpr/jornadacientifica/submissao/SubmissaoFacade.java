@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.submissao;
 
 import br.ufpr.jornadacientifica.submissao.aplicacao.SubmissaoService;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
+import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -30,5 +32,9 @@ public class SubmissaoFacade {
     /** Regra 4 — ver SubmissaoService.valorDoMomento. */
     public Optional<SubmissaoDTO> obterValorDoMomento(UUID jornadaId, UUID etapaId) {
         return submissaoService.valorDoMomento(jornadaId, etapaId);
+    }
+
+    public static void validarConteudoRico(String delta, ObjectMapper mapper) {
+        ConteudoRico.validar(delta, mapper);
     }
 }

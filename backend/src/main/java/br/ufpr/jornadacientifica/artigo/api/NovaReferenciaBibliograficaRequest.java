@@ -11,5 +11,7 @@ public record NovaReferenciaBibliograficaRequest(
         Integer ano,
         @Size(max = 300) String veiculo,
         @Size(max = 200) String doi,
-        UUID arquivoId) {
+        UUID arquivoId,
+        TipoReferencia tipo,
+        @Size(max = 2048) String url) {
 }

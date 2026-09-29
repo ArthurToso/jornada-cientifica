@@ -7,6 +7,36 @@ import { ArtigoPreview } from '../../../nucleo/modelos';
 import { PreviewArtigo } from './preview-artigo';
 
 describe('PreviewArtigo', () => {
+  it('repete o número da mesma fonte e lista cada referência uma vez', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PreviewArtigo],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const id = '00000000-0000-0000-0000-000000000001';
+    const fixture = TestBed.createComponent(PreviewArtigo);
+    fixture.detectChanges();
+    const preview: ArtigoPreview = {
+      jornadaId: 'jornada', faseLimite: 5, autor: 'Aluno', email: '', curso: null, universidade: null,
+      referencias: [{ id, titulo: 'Fonte A', autores: 'Autora', ano: 2026, veiculo: null,
+        doi: null, url: null, arquivoId: null, criadoEm: '', tipo: 'ARTIGO' }],
+      secoes: [
+        { chave: 'titulo', titulo: 'Título', etapaId: 'titulo', formato: 'TEXTO_CURTO', conteudo: 'Artigo', figuras: [] },
+        { chave: 'introducao', titulo: 'Introdução', etapaId: 'introducao', formato: 'TEXTO_RICO',
+          conteudo: JSON.stringify({ ops: [
+            { insert: 'Uma afirmação ' }, { insert: '[ref]', attributes: { citacao: id } },
+            { insert: ' e outra ' }, { insert: '[ref]', attributes: { citacao: id } },
+            { insert: '\n' },
+          ] }), figuras: [] },
+      ],
+    };
+    TestBed.inject(HttpTestingController).expectOne('http://localhost:8080/api/artigo/preview?fase=5').flush(preview);
+    fixture.detectChanges();
+
+    const texto = fixture.nativeElement.textContent as string;
+    expect(texto).toContain('Uma afirmação [1] e outra [1]');
+    expect(texto.match(/\[1\] Autora/g)?.length).toBe(1);
+  });
+
   it('pagina o texto pela altura A4 sem perder conteúdo nem criar coluna extra', async () => {
     await TestBed.configureTestingModule({
       imports: [PreviewArtigo],
@@ -18,6 +48,7 @@ describe('PreviewArtigo', () => {
     const preview: ArtigoPreview = {
       jornadaId: 'jornada', faseLimite: 5, autor: 'Aluno', email: 'aluno@ufpr.br',
       curso: 'Tecnologia', universidade: 'UFPR',
+      referencias: [],
       secoes: [
         { chave: 'titulo', titulo: 'Título', etapaId: 'titulo', formato: 'TEXTO_CURTO', conteudo: 'Artigo de teste', figuras: [] },
         { chave: 'introducao', titulo: 'Introdução', etapaId: 'introducao', formato: 'TEXTO_RICO', conteudo: JSON.stringify({ ops: [{ insert: conteudo }] }), figuras: [] },

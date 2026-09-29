@@ -46,6 +46,42 @@
         [maximo]="etapaCarregada.tamanhoMaximo"
         [desabilitado]="enviando()"
       />
+      <div class="jc-referencia">
+        <h3 class="jc-figura__titulo">Citar uma fonte</h3>
+        <p>Posicione o cursor no texto, escolha uma referência e insira a citação. A numeração aparece no preview.</p>
+        <label for="referencia-citada">Referência cadastrada</label>
+        <select id="referencia-citada" class="jc-figura__campo" [value]="referenciaSelecionada()" (change)="referenciaSelecionada.set($any($event.target).value)">
+          <option value="">Selecione uma fonte</option>
+          @for (referencia of referencias(); track referencia.id) {
+            <option [value]="referencia.id">{{ referencia.autores }} — {{ referencia.titulo }}</option>
+          }
+        </select>
+        <jc-botao variante="secundario" [desabilitado]="!referenciaSelecionada()" (acionado)="inserirCitacao()">Inserir citação no cursor</jc-botao>
+        <h3 class="jc-figura__titulo">Cadastrar nova fonte</h3>
+        <label for="tipo-referencia">Tipo</label>
+        <select id="tipo-referencia" class="jc-figura__campo" [value]="novoTipo()" (change)="novoTipo.set($any($event.target).value)">
+          <option value="ARTIGO">Artigo</option>
+          <option value="LIVRO">Livro</option>
+          <option value="SITE">Site</option>
+        </select>
+        <label for="titulo-referencia">Título</label>
+        <input id="titulo-referencia" class="jc-figura__campo" type="text" maxlength="300" [value]="novoTitulo()" (input)="novoTitulo.set($any($event.target).value)" />
+        <label for="autores-referencia">Autores ou instituição</label>
+        <input id="autores-referencia" class="jc-figura__campo" type="text" maxlength="500" [value]="novosAutores()" (input)="novosAutores.set($any($event.target).value)" />
+        <label for="ano-referencia">Ano (opcional)</label>
+        <input id="ano-referencia" class="jc-figura__campo" type="number" min="1000" max="9999" [value]="novoAno()" (input)="novoAno.set($any($event.target).value)" />
+        <label for="veiculo-referencia">{{ novoTipo() === 'LIVRO' ? 'Editora' : novoTipo() === 'SITE' ? 'Nome do site' : 'Revista ou evento' }} (opcional)</label>
+        <input id="veiculo-referencia" class="jc-figura__campo" type="text" maxlength="300" [value]="novoVeiculo()" (input)="novoVeiculo.set($any($event.target).value)" />
+        @if (novoTipo() === 'ARTIGO') {
+          <label for="doi-referencia">DOI (opcional)</label>
+          <input id="doi-referencia" class="jc-figura__campo" type="text" maxlength="200" [value]="novoDoi()" (input)="novoDoi.set($any($event.target).value)" />
+        }
+        @if (novoTipo() === 'SITE') {
+          <label for="url-referencia">URL do site</label>
+          <input id="url-referencia" class="jc-figura__campo" type="url" maxlength="2048" [value]="novaUrl()" (input)="novaUrl.set($any($event.target).value)" />
+        }
+        <jc-botao variante="secundario" [desabilitado]="!novoTitulo().trim() || !novosAutores().trim() || cadastrandoReferencia()" [carregando]="cadastrandoReferencia()" (acionado)="cadastrarReferencia()">Cadastrar referência</jc-botao>
+      </div>
       <div class="jc-figura">
         <h3 class="jc-figura__titulo">Adicionar figura</h3>
         <input #campoFigura class="jc-figura__arquivo" type="file" accept="image/png,image/jpeg" (change)="escolherFigura($event)" />

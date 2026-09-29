@@ -1,8 +1,10 @@
 package br.ufpr.jornadacientifica.submissao.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
+import br.ufpr.jornadacientifica.artigo.ArtigoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
@@ -24,6 +26,7 @@ import org.springframework.data.domain.Limit;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,6 +34,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,6 +52,7 @@ class SubmissaoServiceTest {
             mock(ArquivoDaSubmissaoRepository.class);
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final ArquivoFacade arquivoFacade = mock(ArquivoFacade.class);
+    private final ArtigoFacade artigoFacade = mock(ArtigoFacade.class);
     private final VerificacaoVinculoProfessorAluno verificacaoVinculo = mock(VerificacaoVinculoProfessorAluno.class);
     private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
@@ -57,6 +63,7 @@ class SubmissaoServiceTest {
             arquivoDaSubmissaoRepository,
             jornadaFacade,
             arquivoFacade,
+            artigoFacade,
             new ObjectMapper(),
             verificacaoVinculo,
             identidadeFacade,
@@ -361,6 +368,20 @@ class SubmissaoServiceTest {
 
         assertThat(resultado.formato()).isEqualTo("TEXTO_RICO");
         assertThat(resultado.conteudo()).isEqualTo(conteudo);
+    }
+
+    @Test
+    void recusaCitacaoDeOutroAlunoAntesDeGravarVersao() {
+        when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(etapaDeTextoRico()));
+        UUID referenciaId = UUID.randomUUID();
+        String conteudo = "{\"ops\":[{\"insert\":\"Uma introducao \"},"
+                + "{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"" + referenciaId + "\"}}]}";
+        doThrow(new RequisicaoInvalidaException("Referência indisponível."))
+                .when(artigoFacade).validarReferencias(alunoId, Set.of(referenciaId));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(RequisicaoInvalidaException.class);
+        verify(submissaoRepository, never()).save(any());
     }
 
     /**
