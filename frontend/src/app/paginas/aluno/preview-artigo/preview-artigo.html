@@ -8,55 +8,66 @@
     <span>Preview até a Fase {{ artigo.faseLimite }}</span>
   </div>
 
-  <article class="jc-artigo-folha">
-    <header class="jc-artigo-cabecalho">
-      <h1>{{ titulo() }}</h1>
-      @if (artigo.autor) {
-        <p class="jc-artigo-autor">{{ artigo.autor }}</p>
-      }
-      @if (artigo.email) {
-        <p class="jc-artigo-email">{{ artigo.email }}</p>
-      }
-      @if (artigo.curso || artigo.universidade) {
-        <p class="jc-artigo-afiliacao">
-          @if (artigo.curso) {
-            <span>{{ artigo.curso }}</span>
-          }
-          @if (artigo.curso && artigo.universidade) {
-            <span> · </span>
-          }
-          @if (artigo.universidade) {
-            <span>{{ artigo.universidade }}</span>
-          }
-        </p>
-      }
-    </header>
+  <div class="jc-preview-modos" aria-label="Modo de leitura">
+    <button type="button" [class.jc-preview-modo--ativo]="modoLeitura() === 'rolagem'" (click)="alternarModo('rolagem')">Páginas empilhadas</button>
+    <button type="button" [class.jc-preview-modo--ativo]="modoLeitura() === 'pagina'" (click)="alternarModo('pagina')">Uma página por vez</button>
+  </div>
 
-    <div class="jc-artigo-conteudo">
-      @for (secao of secoesDeConteudo(); track secao.etapaId) {
-        <section class="jc-artigo-secao">
-          <h2>{{ secao.titulo }}</h2>
-          @if (secao.formato === 'TEXTO_RICO') {
-            <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
-          } @else {
-            <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
-          }
-          @for (figura of secao.figuras; track figura.id) {
-            <figure class="jc-artigo-figura">
-              @if (urlDaFigura(figura.arquivoId); as url) {
-                <img [src]="url" [alt]="figura.legenda" />
-              } @else if (figurasComErro().has(figura.arquivoId)) {
-                <p class="jc-artigo-figura-erro">Não foi possível carregar esta figura.</p>
-              } @else {
-                <p class="jc-artigo-figura-carregando">Carregando figura...</p>
+  <div class="jc-artigo-controles" [class.jc-artigo-controles--paginado]="modoLeitura() === 'pagina'">
+    @if (modoLeitura() === 'pagina') {
+      <button type="button" class="jc-artigo-seta" aria-label="Página anterior" [disabled]="paginaAtual() === 0" (click)="paginaAnterior()">‹</button>
+      <span>Página {{ paginaAtual() + 1 }} de {{ paginasDoArtigo().length }}</span>
+      <button type="button" class="jc-artigo-seta" aria-label="Próxima página" [disabled]="paginaAtual() === paginasDoArtigo().length - 1" (click)="paginaSeguinte()">›</button>
+    }
+  </div>
+
+  <div class="jc-artigo-documento" [class.jc-artigo-documento--paginado]="modoLeitura() === 'pagina'">
+    @for (pagina of paginasDoArtigo(); track $index) {
+      @if (modoLeitura() === 'rolagem' || paginaAtual() === $index) {
+        <article class="jc-artigo-folha">
+          @if ($first) {
+            <header class="jc-artigo-cabecalho">
+              <h1>{{ titulo() }}</h1>
+              @if (artigo.autor) { <p class="jc-artigo-autor">{{ artigo.autor }}</p> }
+              @if (artigo.email) { <p class="jc-artigo-email">{{ artigo.email }}</p> }
+              @if (artigo.curso || artigo.universidade) {
+                <p class="jc-artigo-afiliacao">
+                  @if (artigo.curso) { <span>{{ artigo.curso }}</span> }
+                  @if (artigo.curso && artigo.universidade) { <span> · </span> }
+                  @if (artigo.universidade) { <span>{{ artigo.universidade }}</span> }
+                </p>
               }
-              <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
-            </figure>
+            </header>
           }
-        </section>
-      } @empty {
-        <p class="jc-artigo-vazio">O título e as seções do artigo aparecerão aqui conforme forem submetidos.</p>
+
+          <div class="jc-artigo-pagina">
+            @for (secao of pagina; track secao.etapaId) {
+              <section class="jc-artigo-secao">
+                <h2>{{ secao.titulo }}</h2>
+                @if (secao.formato === 'TEXTO_RICO') {
+                  <div class="jc-artigo-texto" [innerHTML]="conteudoRico(secao.conteudo)"></div>
+                } @else {
+                  <p class="jc-artigo-texto">{{ secao.conteudo }}</p>
+                }
+                @for (figura of secao.figuras; track figura.id) {
+                  <figure class="jc-artigo-figura">
+                    @if (urlDaFigura(figura.arquivoId); as url) {
+                      <img [src]="url" [alt]="figura.legenda" />
+                    } @else if (figurasComErro().has(figura.arquivoId)) {
+                      <p class="jc-artigo-figura-erro">Não foi possível carregar esta figura.</p>
+                    } @else {
+                      <p class="jc-artigo-figura-carregando">Carregando figura...</p>
+                    }
+                    <figcaption>Figura {{ figura.ordem }} — {{ figura.legenda }}{{ figura.fonte ? ' Fonte: ' + figura.fonte : '' }}</figcaption>
+                  </figure>
+                }
+              </section>
+            } @empty {
+              <p class="jc-artigo-vazio">O título e as seções do artigo aparecerão aqui conforme forem submetidos.</p>
+            }
+          </div>
+        </article>
       }
-    </div>
-  </article>
+    }
+  </div>
 }
