@@ -1,0 +1,46 @@
+package br.ufpr.jornadacientifica.artigo.aplicacao;
+
+import br.ufpr.jornadacientifica.artigo.api.ArtigoMontadoDTO;
+import br.ufpr.jornadacientifica.artigo.api.PacoteArtigoDTO;
+import br.ufpr.jornadacientifica.artigo.api.SecaoArtigoDTO;
+import br.ufpr.jornadacientifica.jornada.JornadaFacade;
+import br.ufpr.jornadacientifica.jornada.api.JornadaDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class ExportacaoArtigoServiceTest {
+
+    @Test
+    void criaZipComTexReferenciasEInstrucoes() throws Exception {
+        UUID alunoId = UUID.randomUUID();
+        UUID jornadaId = UUID.randomUUID();
+        JornadaFacade jornada = mock(JornadaFacade.class);
+        MontagemArtigoService montagem = mock(MontagemArtigoService.class);
+        when(jornada.obterOuIniciarJornada(alunoId))
+                .thenReturn(new JornadaDTO(jornadaId, alunoId, Instant.now()));
+        when(montagem.montar(jornadaId)).thenReturn(new ArtigoMontadoDTO(jornadaId, List.of(
+                new SecaoArtigoDTO("titulo", "Título", UUID.randomUUID(), "TEXTO_CURTO", "Meu artigo"),
+                new SecaoArtigoDTO("resumo", "Resumo", UUID.randomUUID(), "TEXTO_RICO", "{\"ops\":[{\"insert\":\"Resumo\\n\"}]}"))));
+
+        PacoteArtigoDTO pacote = new ExportacaoArtigoService(montagem, jornada, new ObjectMapper())
+                .exportarParaOverleaf(alunoId);
+
+        assertThat(pacote.nomeArquivo()).isEqualTo("artigo-jornada.zip");
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(pacote.conteudo()))) {
+            assertThat(zip.getNextEntry().getName()).isEqualTo("artigo.tex");
+            assertThat(zip.getNextEntry().getName()).isEqualTo("referencias.bib");
+            assertThat(zip.getNextEntry().getName()).isEqualTo("README.txt");
+        }
+    }
+}

@@ -54,7 +54,7 @@ public class MontagemArtigoService {
         SubmissaoDTO submissao = submissaoFacade.obterValorDoMomento(jornadaId, etapa.id())
                 .orElseThrow(() -> new SecaoObrigatoriaAusenteException(
                         "A secao obrigatoria '" + nomeEsperado + "' ainda nao foi submetida."));
-        secoes.add(new SecaoArtigoDTO(chave, nomeEsperado, etapa.id(), submissao.conteudo()));
+        secoes.add(new SecaoArtigoDTO(chave, nomeEsperado, etapa.id(), submissao.formato(), submissao.conteudo()));
     }
 
     private EtapaDTO encontrarEtapa(List<EtapaDTO> etapas, int ordem, String nomeEsperado) {
