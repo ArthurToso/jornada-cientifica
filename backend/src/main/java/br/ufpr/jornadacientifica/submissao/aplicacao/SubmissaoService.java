@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.submissao.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
+import br.ufpr.jornadacientifica.artigo.ArtigoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
@@ -45,6 +46,7 @@ public class SubmissaoService {
     private final ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository;
     private final JornadaFacade jornadaFacade;
     private final ArquivoFacade arquivoFacade;
+    private final ArtigoFacade artigoFacade;
 
     /**
      * O mesmo ObjectMapper que o Spring ja usa para ler e escrever JSON nas
@@ -62,6 +64,7 @@ public class SubmissaoService {
             ArquivoDaSubmissaoRepository arquivoDaSubmissaoRepository,
             JornadaFacade jornadaFacade,
             ArquivoFacade arquivoFacade,
+            ArtigoFacade artigoFacade,
             ObjectMapper objectMapper,
             VerificacaoVinculoProfessorAluno verificacaoVinculo,
             IdentidadeFacade identidadeFacade,
@@ -70,6 +73,7 @@ public class SubmissaoService {
         this.arquivoDaSubmissaoRepository = arquivoDaSubmissaoRepository;
         this.jornadaFacade = jornadaFacade;
         this.arquivoFacade = arquivoFacade;
+        this.artigoFacade = artigoFacade;
         this.objectMapper = objectMapper;
         this.verificacaoVinculo = verificacaoVinculo;
         this.identidadeFacade = identidadeFacade;
@@ -234,6 +238,7 @@ public class SubmissaoService {
 
         if (TIPO_TEXTO_RICO.equals(etapa.tipoProducao())) {
             ConteudoRico.validar(conteudo, objectMapper);
+            artigoFacade.validarReferencias(alunoId, ConteudoRico.extrairReferencias(conteudo, objectMapper));
             String textoSimples = ConteudoRico.extrairTextoSimples(conteudo, objectMapper);
             validarTamanho(etapa, textoSimples.trim().length());
             return Submissao.deTextoRico(

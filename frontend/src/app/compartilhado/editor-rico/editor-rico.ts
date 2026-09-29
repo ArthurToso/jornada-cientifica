@@ -30,6 +30,7 @@ class CitacaoBlot extends Inline {
   static override create(valor: string): HTMLElement {
     const elemento = super.create() as HTMLElement;
     elemento.dataset['referenciaId'] = valor;
+    elemento.contentEditable = 'false';
     return elemento;
   }
 

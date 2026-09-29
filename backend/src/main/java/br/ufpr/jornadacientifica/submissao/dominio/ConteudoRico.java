@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -96,6 +97,17 @@ public final class ConteudoRico {
         return texto.toString();
     }
 
+    public static Set<UUID> extrairReferencias(String deltaJson, ObjectMapper objectMapper) {
+        Set<UUID> ids = new LinkedHashSet<>();
+        for (JsonNode operacao : lerOperacoes(deltaJson, objectMapper)) {
+            JsonNode citacao = operacao.path("attributes").path("citacao");
+            if (!citacao.isMissingNode()) {
+                ids.add(UUID.fromString(citacao.asText()));
+            }
+        }
+        return ids;
+    }
+
     private static JsonNode lerOperacoes(String deltaJson, ObjectMapper objectMapper) {
         JsonNode raiz;
         try {
@@ -156,7 +168,10 @@ public final class ConteudoRico {
     private static void validarValorDoAtributo(String nome, JsonNode valor) {
         if (nome.equals("citacao")) {
             try {
-                UUID.fromString(valor.asText());
+                UUID id = UUID.fromString(valor.asText());
+                if (!id.toString().equals(valor.asText())) {
+                    throw new IllegalArgumentException("UUID não canônico.");
+                }
             } catch (IllegalArgumentException ex) {
                 throw new ConteudoRicoInvalidoException("O identificador da citacao e invalido.");
             }

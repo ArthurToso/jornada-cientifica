@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.submissao.dominio;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -93,8 +94,18 @@ class ConteudoRicoTest {
         validar("{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}}]}");
         assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"invalido\"}}]}"))
                 .isInstanceOf(ConteudoRicoInvalidoException.class);
+        assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"0-0-0-0-1\"}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
         assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":\"texto importante\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}}]}"))
                 .isInstanceOf(ConteudoRicoInvalidoException.class);
+    }
+
+    @Test
+    void extraiUmaVezCadaReferenciaMesmoQuandoRepetida() {
+        String delta = "{\"ops\":[{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}},"
+                + "{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"00000000-0000-0000-0000-000000000001\"}}]}";
+        assertThat(ConteudoRico.extrairReferencias(delta, objectMapper))
+                .containsExactly(UUID.fromString("00000000-0000-0000-0000-000000000001"));
     }
 
     /**

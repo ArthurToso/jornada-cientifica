@@ -21,6 +21,8 @@ describe('EditorRico', () => {
 
       expect(marcadores).toHaveSize(2);
       expect(marcadores.every((op) => op.insert === '[ref]')).toBeTrue();
+      expect([...host.querySelectorAll<HTMLElement>('.jc-citacao-editor')]
+        .every((elemento) => elemento.contentEditable === 'false')).toBeTrue();
     } finally {
       host.remove();
     }
