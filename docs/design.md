@@ -315,8 +315,9 @@ botão do formato já aplicado fica em `--jc-primaria`.
 - Editor: `jc-editor-rico`. Área de digitação em Literata 17 px, altura 1,75.
 - Produção enviada: `jc-producao-submissao`. Ele mesmo desenha a folha nos formatos
   de texto, Literata 16 px, altura 1,75. Quem o embrulha não põe fundo próprio.
-- Preview do artigo: usa a folha em formato A4 e tipografia Times New Roman para
-  reproduzir a leitura de um artigo científico, com autoria e afiliação centralizadas.
+- Preview do artigo: usa a folha em formato A4, duas colunas em telas largas e
+  tipografia Times New Roman para reproduzir a leitura de um artigo científico, com
+  autoria e afiliação centralizadas. Em telas estreitas, volta a uma coluna.
 - Parecer e texto da orientação: `jc-campo-texto` com `[folha]="true"`, em Literata
   16 px, altura 1,6.
 - Medidas comuns: borda 1,5 px `--jc-folha-borda`, raio 14, brilho `--jc-folha-brilho`.
