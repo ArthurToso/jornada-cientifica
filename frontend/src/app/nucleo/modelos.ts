@@ -40,6 +40,48 @@ export interface Arquivo {
   enviadoPor: string;
 }
 
+/** biblioteca/api/MaterialDTO */
+export interface MaterialBiblioteca {
+  id: string;
+  titulo: string;
+  descricao: string;
+  faseId: string | null;
+  categoria: string | null;
+  visivel: boolean;
+  publicadoEm: string;
+  arquivo: Arquivo;
+}
+
+export interface FaseBiblioteca {
+  id: string;
+  ordem: number;
+  nome: string;
+}
+
+/** biblioteca/api/OpcoesBibliotecaDTO */
+export interface OpcoesBiblioteca {
+  fases: FaseBiblioteca[];
+  categorias: string[];
+}
+
+export interface EstatisticaMaterial {
+  materialId: string;
+  titulo: string;
+  faseId: string | null;
+  visualizacoes: number;
+  downloads: number;
+}
+
+/** biblioteca/api/EstatisticasBibliotecaDTO */
+export interface EstatisticasBiblioteca {
+  totalMateriais: number;
+  totalVisualizacoes: number;
+  totalDownloads: number;
+  materialMaisAcessado: EstatisticaMaterial | null;
+  distribuicaoPorFase: { faseId: string | null; acessos: number }[];
+  materiais: EstatisticaMaterial[];
+}
+
 /** artigo/api/FiguraDTO */
 export interface Figura {
   id: string;

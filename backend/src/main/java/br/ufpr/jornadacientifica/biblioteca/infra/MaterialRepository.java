@@ -10,19 +10,22 @@ import org.springframework.data.repository.query.Param;
 
 public interface MaterialRepository extends JpaRepository<Material, UUID> {
 
-    List<String> findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc();
+    @Query("select distinct m.categoria from Material m where m.categoria is not null and m.visivel = true order by m.categoria")
+    List<String> listarCategorias();
 
     List<Material> findAllByProfessorIdOrderByPublicadoEmDesc(UUID professorId);
 
-    @Query("""
-            select m from Material m
+    // O cast explicito evita que o PostgreSQL infira bytea para parametros nulos.
+    @Query(value = """
+            select * from bib_material m
             where m.visivel = true
-              and (:termo is null or lower(m.titulo) like lower(concat('%', :termo, '%'))
-                   or lower(m.descricao) like lower(concat('%', :termo, '%')))
-              and (:faseId is null or m.faseId = :faseId)
-              and (:categoria is null or m.categoria = :categoria)
-            order by m.publicadoEm desc
-            """)
+              and (cast(:termo as text) is null
+                   or lower(m.titulo) like concat('%', lower(cast(:termo as text)), '%')
+                   or lower(m.descricao) like concat('%', lower(cast(:termo as text)), '%'))
+              and (cast(:faseId as uuid) is null or m.fase_id = cast(:faseId as uuid))
+              and (cast(:categoria as text) is null or m.categoria = cast(:categoria as text))
+            order by m.publicado_em desc
+            """, nativeQuery = true)
     List<Material> buscarVisiveis(
             @Param("termo") String termo, @Param("faseId") UUID faseId, @Param("categoria") String categoria);
 

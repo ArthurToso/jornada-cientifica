@@ -31,6 +31,6 @@ public enum OrigemArquivo {
      */
     ANEXO_BENEFICIO,
 
-    /** Material publicado pelo professor na Biblioteca. */
+    /** Material da Biblioteca; download passa pela visibilidade do Material. */
     MATERIAL_BIBLIOTECA
 }

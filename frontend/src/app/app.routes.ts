@@ -22,6 +22,7 @@ import { Turmas } from './paginas/professor/turmas/turmas';
 import { Beneficios } from './paginas/professor/beneficios/beneficios';
 import { Notificacoes } from './paginas/notificacoes/notificacoes';
 import { PreviewArtigo } from './paginas/aluno/preview-artigo/preview-artigo';
+import { Biblioteca } from './paginas/biblioteca/biblioteca';
 
 /**
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
@@ -55,6 +56,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'conquistas', component: Conquistas },
       { path: 'turma', component: MinhaTurma },
+      { path: 'biblioteca', component: Biblioteca, data: { fundoCalmo: true } },
       { path: 'artigo/preview', component: PreviewArtigo, data: { fundoCalmo: true } },
       { path: 'fases/:faseId', component: FaseIntroducao, data: { fundoCalmo: true } },
       { path: 'fases/:faseId/missao', component: Missao },
@@ -96,6 +98,7 @@ export const routes: Routes = [
       { path: 'orientacoes', component: PublicarOrientacao, data: { fundoCalmo: true } },
       { path: 'turmas', component: Turmas },
       { path: 'beneficios', component: Beneficios },
+      { path: 'biblioteca', component: Biblioteca, data: { fundoCalmo: true } },
       { path: 'configuracoes', component: Configuracoes },
       { path: 'notificacoes', component: Notificacoes },
     ],

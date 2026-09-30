@@ -69,6 +69,14 @@ public class BibliotecaController {
         return materialService.buscar(termo, faseId, categoria);
     }
 
+    /** Lista materiais do professor, inclusive ocultos, para a gestão da Biblioteca. RF37, RF38. */
+    @GetMapping("/meus-materiais")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<MaterialDTO> listarMeusMateriais(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
+        return materialService.listarDoProfessor(usuarioAutenticado.id());
+    }
+
     @GetMapping("/materiais/recomendados")
     @PreAuthorize("hasRole('ALUNO')")
     public List<MaterialDTO> recomendar(

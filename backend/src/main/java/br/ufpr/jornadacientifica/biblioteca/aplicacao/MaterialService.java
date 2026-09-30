@@ -82,7 +82,7 @@ public class MaterialService {
     public OpcoesBibliotecaDTO listarOpcoes() {
         return new OpcoesBibliotecaDTO(
                 jornadaFacade.listarResumosDasFases(),
-                materialRepository.findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc());
+                materialRepository.listarCategorias());
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +93,12 @@ public class MaterialService {
                 .stream()
                 .map(this::materialDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialDTO> listarDoProfessor(UUID professorId) {
+        return materialRepository.findAllByProfessorIdOrderByPublicadoEmDesc(professorId)
+                .stream().map(this::materialDTO).toList();
     }
 
     @Transactional(readOnly = true)
@@ -181,13 +187,8 @@ public class MaterialService {
         ArquivoDTO arquivoAnterior = arquivoFacade.obterMetadado(material.getArquivoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo do material nao encontrado."));
         ArquivoDTO arquivoNovo = arquivoFacade.armazenarMaterialDaBiblioteca(arquivo, professorId);
-        try {
-            material.substituirArquivo(arquivoNovo.id());
-            arquivoFacade.remover(arquivoAnterior.id());
-        } catch (RuntimeException erro) {
-            arquivoFacade.remover(arquivoNovo.id());
-            throw erro;
-        }
+        material.substituirArquivo(arquivoNovo.id());
+        arquivoFacade.remover(arquivoAnterior.id());
     }
 
     @Transactional
