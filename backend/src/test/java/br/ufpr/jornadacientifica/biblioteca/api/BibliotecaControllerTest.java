@@ -149,6 +149,19 @@ class BibliotecaControllerTest {
     }
 
     @Test
+    void professorConsultaOsPropriosMateriaisIncluindoOcultos() throws Exception {
+        Usuario aluno = new Usuario("Aluno", "aluno@ufpr.br", "hash", Papel.ALUNO);
+
+        mockMvc.perform(get("/api/biblioteca/meus-materiais")
+                        .header("Authorization", token(professor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+        mockMvc.perform(get("/api/biblioteca/meus-materiais")
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void professorAtualizaMetadados() throws Exception {
         UUID materialId = UUID.randomUUID();
         UUID faseId = UUID.randomUUID();

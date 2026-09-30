@@ -93,7 +93,7 @@ class MaterialServiceTest {
     void listaFasesECategoriasParaOsFiltros() {
         FaseResumoDTO fase = new FaseResumoDTO(faseId, 1, "Aprendiz de Titulo");
         when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase));
-        when(repository.findDistinctCategoriaByCategoriaIsNotNullOrderByCategoriaAsc())
+        when(repository.listarCategorias())
                 .thenReturn(List.of("Metodologia"));
 
         OpcoesBibliotecaDTO resultado = service.listarOpcoes();
@@ -168,6 +168,18 @@ class MaterialServiceTest {
 
         assertThat(resultado).extracting(MaterialDTO::titulo).containsExactly("Guia de metodos");
         verify(repository).buscarVisiveis("guia", faseId, "Metodologia");
+    }
+
+    @Test
+    void listaMaterialOcultoDoProprioProfessorParaAdministracao() {
+        Material oculto = new Material(arquivoId, professorId, faseId, "Guia", "Leitura", null);
+        oculto.alterarVisibilidade(false);
+        when(repository.findAllByProfessorIdOrderByPublicadoEmDesc(professorId)).thenReturn(List.of(oculto));
+        when(arquivoFacade.obterMetadado(arquivoId)).thenReturn(Optional.of(
+                new ArquivoDTO(arquivoId, "guia.pdf", "application/pdf", 2L, professorId)));
+
+        assertThat(service.listarDoProfessor(professorId)).singleElement()
+                .satisfies(material -> assertThat(material.visivel()).isFalse());
     }
 
     @Test

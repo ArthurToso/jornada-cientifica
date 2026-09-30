@@ -7,6 +7,8 @@ import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -106,6 +108,70 @@ class ArquivoServiceTest {
 
         try (java.util.stream.Stream<Path> arquivos = Files.list(diretorioTemporario)) {
             assertThat(arquivos.toList()).isEmpty();
+        }
+    }
+
+    @Test
+    void removerSoApagaArquivoFisicoDepoisDoCommit() throws Exception {
+        Path caminho = Files.createFile(diretorioTemporario.resolve("material.pdf"));
+        Arquivo material = new Arquivo(UUID.randomUUID(), "material.pdf", caminho.toString(),
+                "application/pdf", 1L, professor, OrigemArquivo.MATERIAL_BIBLIOTECA);
+        when(arquivoRepository.findById(material.getId())).thenReturn(Optional.of(material));
+        ArquivoService service = new ArquivoService(arquivoRepository, turmaFacade, diretorioTemporario.toString());
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.remover(material.getId());
+            assertThat(Files.exists(caminho)).isTrue();
+            for (TransactionSynchronization sincronizacao : TransactionSynchronizationManager.getSynchronizations()) {
+                sincronizacao.afterCommit();
+            }
+            assertThat(Files.exists(caminho)).isFalse();
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void rollbackDaRemocaoPreservaArquivoFisico() throws Exception {
+        Path caminho = Files.createFile(diretorioTemporario.resolve("material.pdf"));
+        Arquivo material = new Arquivo(UUID.randomUUID(), "material.pdf", caminho.toString(),
+                "application/pdf", 1L, professor, OrigemArquivo.MATERIAL_BIBLIOTECA);
+        when(arquivoRepository.findById(material.getId())).thenReturn(Optional.of(material));
+        ArquivoService service = new ArquivoService(arquivoRepository, turmaFacade, diretorioTemporario.toString());
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.remover(material.getId());
+            for (TransactionSynchronization sincronizacao : TransactionSynchronizationManager.getSynchronizations()) {
+                sincronizacao.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK);
+            }
+            assertThat(Files.exists(caminho)).isTrue();
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void rollbackDoArmazenamentoLimpaArquivoNovo() throws Exception {
+        ArquivoService service = new ArquivoService(arquivoRepository, turmaFacade, diretorioTemporario.toString());
+        MockMultipartFile enviado = new MockMultipartFile(
+                "arquivo", "novo.pdf", "application/pdf", new byte[] {1, 2, 3});
+
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.armazenar(enviado, professor, OrigemArquivo.MATERIAL_BIBLIOTECA);
+            try (java.util.stream.Stream<Path> arquivos = Files.list(diretorioTemporario)) {
+                assertThat(arquivos.count()).isEqualTo(1);
+            }
+            for (TransactionSynchronization sincronizacao : TransactionSynchronizationManager.getSynchronizations()) {
+                sincronizacao.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK);
+            }
+            try (java.util.stream.Stream<Path> arquivos = Files.list(diretorioTemporario)) {
+                assertThat(arquivos.toList()).isEmpty();
+            }
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
         }
     }
 }

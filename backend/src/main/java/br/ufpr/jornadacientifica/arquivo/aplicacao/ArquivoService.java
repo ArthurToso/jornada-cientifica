@@ -6,9 +6,13 @@ import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.turma.TurmaFacade;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -22,6 +26,7 @@ import java.util.UUID;
 @Service
 public class ArquivoService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ArquivoService.class);
     private static final String TIPO_CONTEUDO_PADRAO = "application/octet-stream";
 
     private final ArquivoRepository arquivoRepository;
@@ -71,6 +76,16 @@ public class ArquivoService {
             apagarDoDisco(destino);
             throw erro;
         }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        apagarAposTransacao(destino);
+                    }
+                }
+            });
+        }
         return ArquivoDTO.de(arquivo);
     }
 
@@ -112,8 +127,8 @@ public class ArquivoService {
      * aluno fazem parte de uma submissao, e o historico e permanente (regra 2). Quem
      * decide isso e Arquivo.podeSerExcluido().
      *
-     * Silencioso quando o id nao existe: excluir duas vezes seguidas (dois cliques,
-     * duas abas) nao deve virar erro para quem chamou.
+     * A exclusao fisica ocorre apos o commit para que um rollback nao deixe um
+     * registro apontando para um arquivo ausente. Silencioso quando o id nao existe.
      */
     @Transactional
     public void remover(UUID arquivoId) {
@@ -126,11 +141,20 @@ public class ArquivoService {
                     "Este arquivo faz parte de uma submissao e nao pode ser excluido.");
         }
 
-        // O registro sai primeiro: se apagar o disco falhar, a transacao desfaz o
-        // delete da linha e o sistema continua consistente. A ordem inversa deixaria
-        // uma linha apontando para um arquivo que nao existe mais.
+        // O arquivo fisico so sai depois do commit. Um rollback preserva o arquivo
+        // apontado pelo banco; falha na exclusao deixa apenas um arquivo orfao.
         arquivoRepository.delete(arquivo.get());
-        apagarDoDisco(Paths.get(arquivo.get().getCaminhoArmazenamento()));
+        Path caminho = Paths.get(arquivo.get().getCaminhoArmazenamento());
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    apagarAposTransacao(caminho);
+                }
+            });
+        } else {
+            apagarDoDisco(caminho);
+        }
     }
 
     /** Abre o conteudo do arquivo para download. Quem chama e responsavel por fechar. */
@@ -152,6 +176,14 @@ public class ArquivoService {
             Files.deleteIfExists(caminho);
         } catch (IOException e) {
             throw new ArquivoInvalidoException("Falha ao apagar o arquivo: " + e.getMessage());
+        }
+    }
+
+    private void apagarAposTransacao(Path caminho) {
+        try {
+            apagarDoDisco(caminho);
+        } catch (ArquivoInvalidoException erro) {
+            LOG.warn("Falha ao limpar arquivo fisico apos transacao: {}", caminho, erro);
         }
     }
 

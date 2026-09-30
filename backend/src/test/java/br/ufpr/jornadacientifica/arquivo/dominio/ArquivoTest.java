@@ -50,11 +50,12 @@ class ArquivoTest {
     }
 
     @Test
-    void materialDaBibliotecaSegueAsRegrasDoMaterialDoProfessor() {
+    void materialDaBibliotecaSoPodeSerBaixadoPeloEndpointQueVerificaVisibilidade() {
         Arquivo material = arquivoCom(OrigemArquivo.MATERIAL_BIBLIOTECA);
 
         assertThat(material.podeSerExcluido()).isTrue();
-        assertThat(material.podeSerBaixadoPor(outroUsuario, false)).isTrue();
+        assertThat(material.podeSerBaixadoPor(outroUsuario, false)).isFalse();
+        assertThat(material.podeSerBaixadoPor(autor, false)).isFalse();
     }
 
     /** Regra 6: o aluno so enxerga a propria jornada — inclusive os proprios PDFs. */

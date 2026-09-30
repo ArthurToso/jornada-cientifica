@@ -115,9 +115,10 @@ public class Arquivo {
     }
 
     /**
-     * Quem pode baixar. Anexo de orientacao e material de curso, aberto a qualquer
-     * usuario autenticado. Producao de aluno e privada: so o proprio autor e um
-     * professor que tenha esse aluno em alguma turma dele (regra 6).
+     * Quem pode baixar pelo endpoint generico. Anexos de orientacao e beneficio
+     * sao abertos a autenticados. Biblioteca usa o endpoint de Material, que verifica
+     * visibilidade antes de abrir o arquivo. Producao de aluno e privada: so o
+     * proprio autor e um professor que tenha esse aluno em alguma turma dele.
      *
      * Ate a Fase 2 o segundo parametro era so {@code ehProfessor} — qualquer professor
      * baixava qualquer PDF, simplificacao documentada no ADR-003, 3.b. Agora ele exige
@@ -128,6 +129,10 @@ public class Arquivo {
      * sem subir o Spring.
      */
     public boolean podeSerBaixadoPor(UUID usuarioId, boolean ehProfessorDoAutor) {
+        // A Biblioteca verifica a visibilidade pelo material, nao pelo arquivo isolado.
+        if (origem == OrigemArquivo.MATERIAL_BIBLIOTECA) {
+            return false;
+        }
         if (ehMaterialDoProfessor()) {
             return true;
         }

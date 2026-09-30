@@ -79,6 +79,7 @@ export class Shell implements OnInit {
         { rotulo: 'Dashboard', rota: '/aluno/dashboard', icone: 'painel' },
         { rotulo: 'Conquistas', rota: '/aluno/conquistas', icone: 'medalha' },
         { rotulo: 'Minha turma', rota: '/aluno/turma', icone: 'turma' },
+        { rotulo: 'Biblioteca', rota: '/aluno/biblioteca', icone: 'livro' },
         { rotulo: 'Configurações', rota: '/aluno/configuracoes', icone: 'engrenagem' },
       ];
     }
@@ -87,6 +88,7 @@ export class Shell implements OnInit {
       { rotulo: 'Orientações', rota: '/professor/orientacoes', icone: 'orientacoes' },
       { rotulo: 'Turmas', rota: '/professor/turmas', icone: 'turma' },
       { rotulo: 'Benefícios', rota: '/professor/beneficios', icone: 'medalha' },
+      { rotulo: 'Biblioteca', rota: '/professor/biblioteca', icone: 'livro' },
       { rotulo: 'Configurações', rota: '/professor/configuracoes', icone: 'engrenagem' },
     ];
   });

@@ -5,7 +5,8 @@ import br.ufpr.jornadacientifica.arquivo.dominio.Arquivo;
 import java.util.UUID;
 
 /**
- * Metadado publico de um arquivo. O conteudo e servido por GET /api/arquivos/{id}.
+ * Metadado de um arquivo. O conteudo usa GET /api/arquivos/{id}, exceto
+ * materiais da Biblioteca, servidos pelo endpoint que verifica visibilidade.
  *
  * enviadoPor faz parte do contrato porque quem consome precisa dele para decidir
  * autorizacao: o modulo `submissao` recusa uma submissao que referencie PDF de outro

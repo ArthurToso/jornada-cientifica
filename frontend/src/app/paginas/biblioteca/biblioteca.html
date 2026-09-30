@@ -1,0 +1,185 @@
+<jc-cabecalho-tela
+  titulo="Biblioteca"
+  [subtitulo]="ehProfessor() ? 'Publique e acompanhe os materiais de apoio.' : 'Encontre leituras e vídeos para sua pesquisa.'"
+  [voltarPara]="ehProfessor() ? '/professor/avaliacoes' : '/aluno/dashboard'"
+/>
+
+@if (erro(); as mensagem) {
+  <jc-aviso tipo="erro" class="biblioteca__aviso">{{ mensagem }}</jc-aviso>
+}
+@if (sucesso(); as mensagem) {
+  <jc-aviso tipo="sucesso" class="biblioteca__aviso">{{ mensagem }}</jc-aviso>
+}
+
+@if (ehProfessor()) {
+  @if (estatisticas(); as dados) {
+    <section class="biblioteca__numeros" aria-label="Estatísticas da Biblioteca">
+      <div><strong>{{ dados.totalMateriais }}</strong><span>materiais</span></div>
+      <div><strong>{{ dados.totalVisualizacoes }}</strong><span>visualizações</span></div>
+      <div><strong>{{ dados.totalDownloads }}</strong><span>downloads</span></div>
+      @if (dados.materialMaisAcessado; as destaque) {
+        @if (destaque.visualizacoes + destaque.downloads > 0) {
+        <p>Mais acessado: <strong>{{ destaque.titulo }}</strong></p>
+        }
+      }
+    </section>
+    @if (dados.distribuicaoPorFase.length > 0) {
+      <p class="biblioteca__distribuicao">
+        Acessos por fase:
+        @for (fase of dados.distribuicaoPorFase; track fase.faseId) {
+          <span>{{ nomeDaFase(fase.faseId) }}: {{ fase.acessos }}</span>
+        }
+      </p>
+    }
+  }
+
+  <jc-cartao [rotulo]="editandoId() ? 'Editar material' : 'Novo material'" [titulo]="editandoId() ? 'Atualizar publicação' : 'Publicar na Biblioteca'">
+    <div class="biblioteca__formulario">
+      <label>Título
+        <input class="biblioteca__campo" type="text" [value]="titulo()" (input)="titulo.set($any($event.target).value)" />
+      </label>
+      <label>Descrição
+        <textarea class="biblioteca__campo" rows="3" [value]="descricao()" (input)="descricao.set($any($event.target).value)"></textarea>
+      </label>
+      <div class="biblioteca__linha">
+        <label>Fase
+          <select class="biblioteca__campo" [value]="faseFormulario()" (change)="faseFormulario.set($any($event.target).value)">
+            <option value="">Todas as fases</option>
+            @for (fase of opcoes().fases; track fase.id) {
+              <option [value]="fase.id">Fase {{ fase.ordem }} · {{ fase.nome }}</option>
+            }
+          </select>
+        </label>
+        <label>Categoria
+          <input class="biblioteca__campo" type="text" [value]="categoriaFormulario()" (input)="categoriaFormulario.set($any($event.target).value)" placeholder="Ex.: Metodologia" />
+        </label>
+      </div>
+      @if (editandoId() === null) {
+        <label class="jc-area-upload">
+          <input #campoArquivo class="jc-oculto" type="file" (change)="aoEscolherArquivo($event)" />
+          <span class="jc-area-upload__icone" aria-hidden="true"><jc-icone nome="upload" [tamanho]="26" /></span>
+          <span class="jc-area-upload__titulo">{{ arquivoNovo()?.name ?? 'Escolha um arquivo' }}</span>
+          <span class="jc-area-upload__ajuda">PDF, vídeo ou outro material de apoio · até 50 MB.</span>
+          <span class="jc-area-upload__botao" aria-hidden="true">Escolher arquivo</span>
+        </label>
+      } @else {
+        <p class="biblioteca__ajuda">O arquivo atual permanece. Use “Trocar arquivo” no cartão para substituí-lo.</p>
+      }
+      <div class="biblioteca__acoes">
+        @if (editandoId() !== null) {
+          <jc-botao variante="secundario" (acionado)="cancelarEdicao()">Cancelar</jc-botao>
+        }
+        <jc-botao [carregando]="salvando()" (acionado)="salvar()">
+          {{ editandoId() ? 'Salvar alterações' : 'Publicar material' }}
+        </jc-botao>
+      </div>
+    </div>
+  </jc-cartao>
+} @else {
+  @if (recomendados().length > 0) {
+    <section class="biblioteca__recomendados" aria-label="Recomendados para sua fase">
+      <h2>Para sua fase</h2>
+      <div class="biblioteca__recomendados-lista">
+        @for (material of recomendados(); track material.id) {
+          <button type="button" (click)="baixar(material)">
+            <jc-icone nome="livro" [tamanho]="18" />
+            <span>{{ material.titulo }}</span>
+            <jc-icone nome="baixar" [tamanho]="16" />
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <jc-cartao rotulo="Explorar" titulo="Encontre um material">
+    <div class="biblioteca__filtros">
+      <label>Buscar
+        <input class="biblioteca__campo" type="search" [value]="termo()" (input)="termo.set($any($event.target).value)" (keydown.enter)="buscar()" placeholder="Título ou descrição" />
+      </label>
+      <label>Fase
+        <select class="biblioteca__campo" [value]="faseFiltro()" (change)="faseFiltro.set($any($event.target).value); buscar()">
+          <option value="">Todas</option>
+          @for (fase of opcoes().fases; track fase.id) {
+            <option [value]="fase.id">Fase {{ fase.ordem }} · {{ fase.nome }}</option>
+          }
+        </select>
+      </label>
+      <label>Categoria
+        <select class="biblioteca__campo" [value]="categoriaFiltro()" (change)="categoriaFiltro.set($any($event.target).value); buscar()">
+          <option value="">Todas</option>
+          @for (categoria of opcoes().categorias; track categoria) {
+            <option [value]="categoria">{{ categoria }}</option>
+          }
+        </select>
+      </label>
+      <jc-botao variante="secundario" (acionado)="buscar()">Buscar</jc-botao>
+    </div>
+  </jc-cartao>
+}
+
+<section class="biblioteca__catalogo" aria-label="Materiais da Biblioteca">
+  <div class="biblioteca__catalogo-topo">
+    <h2>{{ ehProfessor() ? 'Meus materiais' : 'Catálogo' }}</h2>
+    @if (!carregando()) { <span>{{ materiais().length }} resultado(s)</span> }
+  </div>
+  @if (carregando()) {
+    <p role="status">Carregando materiais…</p>
+  } @else if (materiais().length === 0) {
+    <p class="biblioteca__vazio">{{ ehProfessor() ? 'Você ainda não publicou materiais.' : 'Nenhum material encontrado para estes filtros.' }}</p>
+  } @else {
+    <div class="biblioteca__grade">
+      @for (material of materiais(); track material.id) {
+        <article class="biblioteca__material">
+          <div class="biblioteca__material-topo">
+            <span class="biblioteca__tipo"><jc-icone [nome]="ehVideo(material) ? 'controle' : 'documento'" [tamanho]="18" /> {{ ehVideo(material) ? 'Vídeo' : 'Arquivo' }}</span>
+            @if (ehProfessor()) {
+              <span class="biblioteca__estado" [class.biblioteca__estado--oculto]="!material.visivel">{{ material.visivel ? 'Visível' : 'Oculto' }}</span>
+            }
+          </div>
+          <h3>{{ material.titulo }}</h3>
+          <p class="biblioteca__descricao">{{ material.descricao }}</p>
+          <p class="biblioteca__meta">{{ nomeDaFase(material.faseId) }} @if (material.categoria) { · {{ material.categoria }} }</p>
+          <p class="biblioteca__arquivo">{{ material.arquivo.nomeOriginal }} · {{ material.publicadoEm | date: 'dd/MM/yyyy' }}</p>
+          @if (ehProfessor()) {
+            @if (acessosDoMaterial(material.id); as acessos) {
+              <p class="biblioteca__arquivo">{{ acessos.visualizacoes }} visualizações · {{ acessos.downloads }} downloads</p>
+            }
+          }
+          <div class="biblioteca__material-acoes">
+            @if (ehVideo(material)) {
+              <jc-botao variante="secundario" [pequeno]="true" [carregando]="ocupadoId() === material.id" (acionado)="assistir(material)">Assistir</jc-botao>
+            }
+            <jc-botao variante="secundario" [pequeno]="true" [carregando]="ocupadoId() === material.id" (acionado)="baixar(material)">
+              <jc-icone nome="baixar" [tamanho]="16" /> Baixar
+            </jc-botao>
+          </div>
+          @if (ehProfessor()) {
+            <div class="biblioteca__gestao">
+              <jc-botao variante="texto" [pequeno]="true" (acionado)="editar(material)">Editar</jc-botao>
+              <jc-botao variante="texto" [pequeno]="true" [carregando]="ocupadoId() === material.id" (acionado)="alterarVisibilidade(material)">{{ material.visivel ? 'Ocultar' : 'Mostrar' }}</jc-botao>
+              <label class="biblioteca__trocar">Trocar arquivo<input type="file" (change)="substituirArquivo(material, $event)" [disabled]="ocupadoId() === material.id" /></label>
+              <jc-botao variante="destrutivo-texto" [pequeno]="true" (acionado)="paraExcluir.set(material)">Excluir</jc-botao>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (paraExcluir(); as material) {
+  <jc-modal titulo="Excluir este material?" [destaque]="material.titulo" (fechar)="paraExcluir.set(null)">
+    <p>O arquivo e seus dados de acesso serão removidos.</p>
+    <ng-container acoes>
+      <jc-botao variante="secundario" (acionado)="paraExcluir.set(null)">Cancelar</jc-botao>
+      <jc-botao variante="destrutivo" (acionado)="excluir()">Excluir</jc-botao>
+    </ng-container>
+  </jc-modal>
+}
+
+@if (videoUrl(); as video) {
+  <jc-modal [titulo]="videoTitulo()" (fechar)="fecharVideo()">
+    <video class="biblioteca__video" [src]="video" controls autoplay></video>
+    <ng-container acoes><jc-botao variante="secundario" (acionado)="fecharVideo()">Fechar</jc-botao></ng-container>
+  </jc-modal>
+}
