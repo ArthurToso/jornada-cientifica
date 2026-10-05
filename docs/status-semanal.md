@@ -7,9 +7,10 @@ lugar, não duplicado.
 A mensagem fica dentro de um bloco de código porque o WhatsApp usa `*asterisco*` para
 negrito — o bloco preserva os asteriscos na hora de copiar e colar.
 
-- **Última atualização:** 20/09/2026
-- **Reunião correspondente:** 21/09/2026
-- **Referência do código:** commit `7e23882` na `main`
+- **Última atualização:** 05/10/2026
+- **Reunião correspondente:** 05/10/2026
+- **Referência do código:** commit `055d060` na `main`
+  (período coberto: `7e23882..055d060`, 39 issues concluídas)
 - **Companheiros:** [estado-da-implementacao.md](estado-da-implementacao.md) ·
   [backlog-retroativo.md](backlog-retroativo.md) · [requisitos.md](requisitos.md)
 
@@ -19,128 +20,141 @@ negrito — o bloco preserva os asteriscos na hora de copiar e colar.
 
 ```text
 *Reunião de orientação — Jornada Científica*
-*Status do sistema (20/09)*
+*Atualização de 05/10*
 
-Segue um resumo do que já está implementado e rodando, e as dúvidas que
-precisamos fechar amanhã.
-
-━━━━━━━━━━━━━━━━━━━
-
-*1. O QUE JÁ FUNCIONA (posso demonstrar ao vivo)*
-
-*Contas e turmas*
-• Cadastro público do aluno, login com e-mail e senha, perfis de Aluno e
-  Professor com permissões separadas
-• Professor cria turma, matricula aluno por e-mail e desmatricula
-• Aluno sem turma tem tela própria explicando que precisa ser matriculado
-• Tela de configurações da conta com troca de senha
-
-*Trilha e fases*
-• Mapa com as 5 fases, desbloqueio sequencial (a fase seguinte só abre
-  quando a anterior é concluída)
-• Botão "Continuar" na fase atual e "Revisitar" nas fases já concluídas
-• Dentro da fase, as produções também abrem em ordem
-
-*Fase 1 — Aprendiz de Título: completa ponta a ponta*
-*Fase 2 — Introdução e Fundamentação: completa ponta a ponta*
-  (envio dos PDFs de referência + Introdução + Fundamentação Teórica)
-
-*Fluxo de escrita e avaliação*
-• Orientação do professor por fase, com texto e anexos
-• Editor de texto formatado (negrito, itálico, listas, citação), contador
-  de caracteres e dicas contextuais durante a escrita
-• Envio de PDFs (artigos de referência) como produção
-• Toda submissão é versionada e imutável: nova tentativa vira nova versão,
-  o histórico inteiro fica visível em formato de conversa
-• Fila de avaliação do professor (pendentes e já avaliadas), com o
-  histórico do aluno ao lado na hora de dar o parecer
-• Parecer aprova ou pede revisão; item aprovado pode ser reenviado e volta
-  para análise, sem perder o XP já ganho
-
-*Gamificação*
-• XP, 5 níveis (Iniciante → Cientista), emblema por fase concluída, aviso
-  de subida de nível
-• XP não é creditado duas vezes pela mesma conquista
-
-*Saúde técnica*
-• 243 testes automatizados no backend, todos passando
-• 122 testes de tela no frontend
-• 16 migrations de banco e 7 decisões de arquitetura documentadas (ADRs)
-
-*Roteiro sugerido da demonstração:* entrar como aluno → mapa → Fase 1 →
-escrever o título → enviar → entrar como professor → avaliar → voltar como
-aluno → ver feedback, XP, medalha e a Fase 2 liberada.
+Desde a orientação de 21/09 foram 39 itens do backlog concluídos. Tudo o que
+foi pedido na reunião passada está implementado, e a jornada agora funciona
+ponta a ponta: do título ao artigo final montado.
 
 ━━━━━━━━━━━━━━━━━━━
 
-*2. O QUE AINDA NÃO EXISTE*
+*1. O QUE VOCÊS PEDIRAM NA ÚLTIMA REUNIÃO — TUDO ENTREGUE*
 
-• Fases 3, 4 e 5 — aparecem no mapa, mas ainda sem tarefas cadastradas
-• Missão do RPG Paper Maker — a tela e a navegação existem, o jogo ainda
-  não está embutido
-• Exportação do artigo final em LaTeX — estudo técnico pronto (ADR-001),
-  sem implementação
-• Biblioteca de materiais e Comunidade/fórum — ainda não iniciados
-• Notificação ao aluno quando a submissão é avaliada
-• Recuperação de senha por e-mail
+*Fases 3, 4 e 5, com os nomes novos*
+• Fase 3 "Arquiteto de Metodologia" — etapa Metodologia
+• Fase 4 "Mestre de Resultados" — seção de Resultados
+• Fase 5 — Resumo, Conclusão, Palavras-chave e Edição final do artigo
+• Com isso as 5 fases estão completas e jogáveis
 
-━━━━━━━━━━━━━━━━━━━
+*Benefícios*
+• Professor cadastra benefícios por fase, com texto e anexo
+• Aluno recebe automaticamente ao concluir a fase
+• Professor marca o benefício como utilizado
+• Benefício de orientação abre o WhatsApp do professor com a mensagem
+  pronta — o aluno só clica em enviar
 
-*3. DÚVIDAS PARA A REUNIÃO*
+*Central de notificações (sino)*
+• Sino com contador de não lidas em todas as telas
+• Avisos de: trabalho avaliado, nova entrega para o professor, matrícula em
+  turma, subida de nível e benefício recebido
+• Tudo dentro do sistema, sem e-mail, como foi decidido
 
-*🔴 Bloqueantes (travam o próximo passo)*
+*Matrícula por lista*
+• Professor vê os alunos ainda sem turma e matricula clicando, sem precisar
+  digitar e-mail
 
-*1) Missões em RPG Paper Maker*
-Quem produz as missões dos 5 níveis e em que prazo? O conteúdo (diálogos,
-mapas, desafios) já existe em algum formato? A missão é obrigatória para
-liberar a escrita ou é opcional?
+*Identidade visual*
+• Paleta aplicada em todas as telas, com tema claro e escuro
+• Novo mapa da trilha, com as medalhas das fases
+• A fundamentação ficou registrada em documento de design
 
-*2) Escopo do TCC*
-Biblioteca de materiais e Comunidade/fórum somam ~10 itens do documento de
-requisitos e ainda não foram iniciados. Eles entram na entrega ou ficam
-registrados como trabalhos futuros? Essa resposta muda bastante o
-planejamento até a defesa.
-
-*🟡 Importantes (podemos seguir com a nossa hipótese, mas queremos validar)*
-
-*3) Requisitos que implementamos sem número oficial*
-Nove funcionalidades já prontas não têm RF correspondente na especificação
-v1.1 — por exemplo: cadastro público do aluno, histórico versionado com
-"valor do momento", e a reabertura de etapa já aprovada. Elas viram RF
-novos no documento ou já estão cobertas por algum RF existente?
-
-*4) Valores que nós definimos por conta própria*
-Precisam de validação pedagógica:
- – XP por fase: 50 / 120 / 100 / 150 / 200
- – Tamanho da Introdução: 1.500 a 6.000 caracteres
- – Tamanho da Fundamentação: 2.000 a 12.000 caracteres
- – Metodologia e Resultados: 1.500 a 10.000 caracteres
- – Resumo: 500 a 1.500; Conclusão: 1.000 a 6.000
-Esses números fazem sentido?
-
-*5) Artigo final em LaTeX (Fase 5)*
-Nosso estudo indica entregar um .zip pronto para abrir no Overleaf, em vez
-de gerar o PDF no servidor (evita instalar LaTeX na hospedagem). Concordam?
-O Resumo já virou etapa da Fase 5, mas o template SBC também pede:
- – Abstract (em inglês) e palavras-chave: o aluno escreve no sistema ou
-   completa depois no Overleaf?
- – Referências bibliográficas: como o aluno registra?
- – Afiliação: o que entra (curso, universidade)?
-
-*6) Identidade visual — referências*
-As cinco referências sobre cores enviadas no grupo estão sendo conferidas
-na fonte (volume, páginas, DOI) antes de entrar no artigo. Alguma delas é
-indispensável, ou podemos trocar por outra equivalente se alguma não bater?
-
-*7) Onde o sistema vai rodar*
-Haverá aplicação com alunos reais durante o TCC? Se sim, precisamos definir
-hospedagem, HTTPS e backup — e saber se há exigência de comitê de ética
-para coletar dados dos alunos.
+*Ajustes pontuais*
+• Artigos de referência: de 3 a 5 PDFs, e o aluno pode trocar ao revisar
+• A etapa seguinte só abre após a aprovação da anterior (antes abria no envio)
 
 ━━━━━━━━━━━━━━━━━━━
 
-Qualquer coisa que quiserem ver funcionando na reunião, é só avisar que
-deixo preparado.
+*2. O ARTIGO FINAL JÁ EXISTE — maior avanço do período*
+
+• O sistema monta o artigo com o que o aluno teve aprovado em cada fase
+• Preview dentro do site: folha A4, duas colunas, paginação e zoom. O aluno
+  acompanha o artigo tomando forma a cada fase concluída
+• Figuras com legenda e fonte, inseridas no editor e numeradas
+• Referências bibliográficas: o aluno cadastra artigo, livro ou site, insere
+  a citação no texto, e o sistema numera na ordem de aparição e monta a
+  lista de referências
+• Exportação em .zip pronto para abrir no Overleaf (artigo.tex,
+  referencias.bib e as imagens)
+
+━━━━━━━━━━━━━━━━━━━
+
+*3. BIBLIOTECA DE MATERIAIS — ENTREGUE*
+
+• Professor publica materiais, edita, controla a visibilidade e remove
+• Aluno busca no catálogo, baixa, e assiste vídeo na própria tela
+• Materiais recomendados conforme a fase atual do aluno
+• Estatísticas de acesso para o professor
+
+━━━━━━━━━━━━━━━━━━━
+
+*4. SAÚDE TÉCNICA*
+
+• 455 testes automatizados no backend (eram 243), todos passando
+• 240 testes de tela no frontend (eram 122)
+• 40 migrations de banco (eram 16) e 12 decisões de arquitetura documentadas
+• Corrigimos entradas inválidas que respondiam erro 500 e um teste instável
+
+━━━━━━━━━━━━━━━━━━━
+
+*5. O QUE AINDA FALTA*
+
+• Missão interativa em RPG Paper Maker — a tela e a navegação existem, o
+  jogo ainda não foi embutido
+• Comunidade/fórum — única funcionalidade macro ainda não iniciada
+• PDF gerado pela própria plataforma (hoje: preview no site + .zip do Overleaf)
+• Foto de perfil e recuperação de senha por e-mail
+• Infraestrutura: hospedagem com HTTPS, backup, teste de carga,
+  responsividade e compatibilidade de navegadores
+
+━━━━━━━━━━━━━━━━━━━
+
+*6. DÚVIDAS PARA HOJE*
+
+*🔴 Fechamento editorial da Fase 5*
+
+1) *Ordem das seções.* Hoje o Resumo e as Palavras-chave saem depois da
+   Conclusão, porque seguem a ordem das etapas da Fase 5. No padrão
+   acadêmico eles vêm logo depois do título. Reordenamos?
+
+2) *Abstract em inglês:* o artigo precisa ter nesta versão da plataforma? Se
+   sim, com qual limite de caracteres?
+
+3) *Autoria e afiliação:* hoje guardamos curso e universidade. Falta algum
+   campo obrigatório?
+
+4) *Figuras:* a numeração e o posicionamento atendem ao padrão exigido pelo
+   curso?
+
+*🔴 Critério do XP*
+
+5) Os valores de XP de cada etapa e fase foram definidos caso a caso, sem um
+   critério explicável — e isso vai ser perguntado na banca. Queremos fixar
+   um critério: proporcional ao tamanho exigido do texto, por tipo de
+   produção, ou crescente por fase? Observação: mexer no XP muda também os
+   limiares de subida de nível.
+
+*🟡 Escopo até a defesa*
+
+6) Comunidade/fórum entra na entrega ou fica registrado como trabalho futuro?
+
+7) A missão em RPG Paper Maker continua no escopo? Se sim, quem produz o
+   conteúdo das missões (diálogos, mapas, desafios) e em que prazo?
+
+*🟡 Pontos práticos*
+
+8) As medalhas das Fases 3 e 4 ainda têm os nomes antigos desenhados
+   ("Mestre em Metodologia" e "Arquiteto de Testes"). Conseguimos arte nova
+   com os nomes atuais?
+
+9) Vai haver aplicação com alunos reais? Se sim, precisamos definir
+   hospedagem, HTTPS e backup — e saber se há exigência de comitê de ética
+   para coletar dados dos alunos.
+
+━━━━━━━━━━━━━━━━━━━
+
+Posso demonstrar qualquer parte ao vivo. Sugestão de roteiro: a jornada
+completa de um aluno até o preview do artigo final, e depois a visão do
+professor — fila de avaliação, benefícios, biblioteca e notificações.
 ```
 
 ---
