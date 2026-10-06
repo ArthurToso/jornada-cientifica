@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { Notificacao } from '../../nucleo/modelos';
-import { DURACAO_DA_CHEGADA_MS, NotificacaoService } from '../../nucleo/notificacao-service';
+import { NotificacaoService } from '../../nucleo/notificacao-service';
 import { Sino } from './sino';
 
 const URL_LISTA = 'http://localhost:8080/api/notificacoes';
@@ -124,28 +124,38 @@ describe('Sino', () => {
     expect(link.getAttribute('href')).toBe('/aluno/notificacoes');
   });
 
-  it('sem novidade o disco aparece sem aneis de radar', () => {
+  it('sem nao lidas o sino fica parado, sem aneis de radar', () => {
     comNaoLidas(0);
 
-    expect(tela().querySelector('.jc-sino__disco')).not.toBeNull();
+    expect(tela().querySelector('.jc-sino__desenho')).not.toBeNull();
     expect(tela().querySelector('.jc-sino__radar')).toBeNull();
-    expect(tela().querySelector('.jc-sino__botao--chegou')).toBeNull();
+    expect(tela().querySelector('.jc-sino__botao--tocando')).toBeNull();
   });
 
-  it('quando chega notificacao liga radar e feixe, e desliga sozinho', fakeAsync(() => {
+  it('com nao lidas o sino toca, e continua tocando enquanto houver alguma', () => {
     comNaoLidas(2);
 
     expect(tela().querySelectorAll('.jc-sino__anel').length).toBe(2);
-    expect(tela().querySelector('.jc-sino__feixe')).not.toBeNull();
-    expect(tela().querySelector('.jc-sino__botao--chegou')).not.toBeNull();
+    expect(tela().querySelector('.jc-sino__botao--tocando')).not.toBeNull();
 
-    tick(DURACAO_DA_CHEGADA_MS);
+    // A proxima consulta traz o mesmo numero: nada mudou, o sino segue tocando.
+    comNaoLidas(2);
+
+    expect(tela().querySelector('.jc-sino__botao--tocando')).not.toBeNull();
+    expect(tela().querySelector('.jc-sino__pastilha')?.textContent?.trim()).toBe('2');
+  });
+
+  it('ler tudo volta o sino para o estado sem novidade', () => {
+    comNaoLidas(1);
+    abrirCom([aviso('e1', false)]);
+
+    (tela().querySelector('.jc-sino__marcar-todas') as HTMLButtonElement).click();
+    http.expectOne(`${URL_LISTA}/lidas`).flush(null);
     fixture.detectChanges();
 
+    expect(tela().querySelector('.jc-sino__botao--tocando')).toBeNull();
     expect(tela().querySelector('.jc-sino__radar')).toBeNull();
-    expect(tela().querySelector('.jc-sino__feixe')).toBeNull();
-    expect(tela().querySelector('.jc-sino__pastilha')?.textContent?.trim()).toBe('2');
-  }));
+  });
 
   it('lista vazia mostra o estado vazio', () => {
     abrirCom([]);

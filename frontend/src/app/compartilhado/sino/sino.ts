@@ -26,10 +26,11 @@ const ITENS_NO_PAINEL = 10;
  * "Marcar todas") marca. Assim, dar uma olhada no sino nao some com o que a pessoa ainda
  * nao leu de verdade.
  *
- * O desenho e um disco voador com um alien na cupula (JC0101, quadro B2 da pagina Sino
- * do canvas). Ele flutua o tempo todo; quando chega notificacao, o servico liga
- * `chegouNova` por alguns segundos e o template acrescenta os aneis de radar, o feixe e
- * a carta. Toda a animacao e CSS e some com prefers-reduced-motion.
+ * O desenho e um sino com cara de disco voador (JC0102, quadro C1 da pagina Sino do
+ * canvas): o alien mora na cupula, que e o corpo do sino, e a borda e o casco com as
+ * luzes. Sao so dois estados, e quem escolhe e o numero de nao lidas: com zero, o sino
+ * flutua parado; com uma ou mais, ele toca sem parar (balanca, badalo, aneis de radar)
+ * ate a pessoa ler tudo. Toda a animacao e CSS e some com prefers-reduced-motion.
  *
  * Teclado: o botao tem aria-expanded; Esc e o clique fora fecham, e o foco volta ao
  * sino — mesmo cuidado do jc-modal. Os ouvintes de documento moram no `host`, e o
@@ -60,8 +61,8 @@ export class Sino {
 
   readonly naoLidas = this.notificacoes.naoLidas;
 
-  /** Liga, por alguns segundos, os aneis de radar e o feixe do disco voador (JC0101). */
-  readonly chegouNova = this.notificacoes.chegouNova;
+  /** Liga o sino tocando e os aneis de radar enquanto houver alguma nao lida (JC0102). */
+  readonly temNaoLidas = computed(() => this.naoLidas() > 0);
 
   /** Acima de 9 a pastilha diz "9+": o numero exato fica no aria-label. */
   readonly textoDaPastilha = computed(() => {

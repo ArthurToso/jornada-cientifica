@@ -4,8 +4,9 @@
  * ponto laranja; aqui o ponto vira uma pastilha com o numero, porque a JC0043 pede o
  * contador (divergencia registrada no design.md secao 11).
  *
- * Desde a JC0101 o desenho e o disco voador do quadro B2 ("Pulso de radar") da pagina
- * Sino do canvas. As coordenadas do SVG sao as do canvas (viewBox de 48).
+ * Desde a JC0102 o desenho e o quadro C1 ("O sino e a nave") da pagina Sino do canvas:
+ * silhueta de sino para ser lido como notificacao, com o alien do disco voador dentro.
+ * As coordenadas do SVG sao as do canvas (viewBox de 48).
  */
 :host {
   position: relative;
@@ -30,8 +31,8 @@
 
 /*
  * A janela ocupa o botao inteiro, borda incluida (por isso -1px), e corta o que passa do
- * circulo: o feixe desce ate a borda de baixo. Ela existe para o corte nao pegar a
- * pastilha, que precisa sair um pouco do botao.
+ * circulo quando o sino balanca. Ela existe para o corte nao pegar a pastilha, que
+ * precisa sair um pouco do botao.
  */
 .jc-sino__janela {
   position: absolute;
@@ -43,15 +44,21 @@
   border-radius: var(--jc-raio-pilula);
 }
 
-.jc-sino__disco {
+.jc-sino__desenho {
   display: block;
 }
 
 /* --- Desenho --- */
-.jc-sino__casco {
-  fill: var(--jc-disco-casco);
+.jc-sino__haste {
   stroke: var(--jc-disco-contorno);
-  stroke-width: 1.5;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.jc-sino__puxador {
+  fill: var(--jc-disco-alien);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 0.9;
 }
 
 .jc-sino__cupula {
@@ -82,11 +89,10 @@
   fill: var(--jc-disco-contorno);
 }
 
-.jc-sino__faixa {
-  fill: none;
+.jc-sino__casco {
+  fill: var(--jc-disco-casco);
   stroke: var(--jc-disco-contorno);
-  stroke-width: 1;
-  opacity: 0.45;
+  stroke-width: 1.5;
 }
 
 .jc-sino__luz {
@@ -95,54 +101,43 @@
   stroke-width: 0.8;
 }
 
-.jc-sino__feixe {
-  fill: var(--jc-disco-alien);
-  opacity: 0.3;
-  animation: jc-sino-feixe 1.4s ease-in-out infinite alternate;
-}
-
-.jc-sino__carta rect {
-  fill: var(--jc-disco-carta);
+.jc-sino__badalo circle {
+  fill: var(--jc-disco-badalo);
   stroke: var(--jc-disco-contorno);
-  stroke-width: 1.2;
-}
-
-.jc-sino__carta path {
-  fill: none;
-  stroke: var(--jc-disco-contorno);
-  stroke-width: 1.1;
-  stroke-linejoin: round;
+  stroke-width: 1;
 }
 
 /* --- Movimento --- */
 
-/* Parado ou nao, o disco flutua devagar: 2,5 px de sobe e desce. */
-.jc-sino__nave {
+/* Sem nao lidas, o sino so flutua devagar: 2,5 px de sobe e desce. */
+.jc-sino__sino {
   animation: jc-sino-flutuar 3s ease-in-out infinite alternate;
 }
 
 /*
- * Em elemento de SVG, transform-origin em px e medido no viewBox (transform-box padrao
- * e view-box), entao "24px 27px" e o centro do casco, nao um ponto da tela.
+ * Com nao lidas, o sino toca em vez de flutuar, e continua tocando ate a pessoa ler
+ * tudo. Em elemento de SVG, transform-origin em px e medido no viewBox (transform-box
+ * padrao e view-box), entao "24px 9px" e o puxador: o sino balanca pendurado nele.
  */
-.jc-sino__botao--chegou .jc-sino__inclinacao {
-  transform-origin: 24px 27px;
-  animation: jc-sino-inclinar 1.6s ease-in-out infinite;
+.jc-sino__botao--tocando .jc-sino__sino {
+  transform-origin: 24px 9px;
+  animation: jc-sino-tocar 1.6s ease-in-out infinite;
 }
 
-.jc-sino__botao--chegou .jc-sino__luz {
+/* O badalo vai para o lado contrario do balanco, no mesmo ritmo: e o que faz "bater". */
+.jc-sino__botao--tocando .jc-sino__badalo {
+  animation: jc-sino-badalo 1.6s ease-in-out infinite;
+}
+
+.jc-sino__botao--tocando .jc-sino__luz {
   animation: jc-sino-luz 0.8s steps(1) infinite;
 }
 
-.jc-sino__botao--chegou .jc-sino__luz--meio {
+.jc-sino__botao--tocando .jc-sino__luz--meio {
   animation-delay: 0.4s;
 }
 
-.jc-sino__carta {
-  animation: jc-sino-abduzir 2.4s ease-in infinite;
-}
-
-.jc-sino__botao--chegou .jc-sino__pastilha {
+.jc-sino__botao--tocando .jc-sino__pastilha {
   animation: jc-sino-quicar 2s ease-in-out infinite;
 }
 
@@ -193,13 +188,50 @@
   }
 }
 
-@keyframes jc-sino-inclinar {
+/* Balanca forte e vai amortecendo; de 60% a 100% fica parado, a pausa entre as batidas. */
+@keyframes jc-sino-tocar {
   0%,
+  60%,
   100% {
-    transform: rotate(-5deg);
+    transform: rotate(0deg);
   }
-  50% {
-    transform: rotate(5deg);
+  8% {
+    transform: rotate(16deg);
+  }
+  18% {
+    transform: rotate(-14deg);
+  }
+  28% {
+    transform: rotate(10deg);
+  }
+  38% {
+    transform: rotate(-7deg);
+  }
+  48% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes jc-sino-badalo {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  8% {
+    transform: translateX(-2.5px);
+  }
+  18% {
+    transform: translateX(2.5px);
+  }
+  28% {
+    transform: translateX(-2px);
+  }
+  38% {
+    transform: translateX(1.5px);
+  }
+  48% {
+    transform: translateX(-0.5px);
   }
 }
 
@@ -209,30 +241,6 @@
   }
   50% {
     fill: var(--jc-disco-luz-acesa);
-  }
-}
-
-@keyframes jc-sino-feixe {
-  from {
-    opacity: 0.12;
-  }
-  to {
-    opacity: 0.5;
-  }
-}
-
-@keyframes jc-sino-abduzir {
-  0% {
-    transform: translateY(6px);
-    opacity: 0;
-  }
-  20%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-8px);
-    opacity: 0;
   }
 }
 
@@ -277,23 +285,21 @@
 }
 
 /*
- * Quem pediu ao sistema para reduzir movimento ve o disco parado. Os aneis somem (sem a
- * animacao ficariam parados com opacidade 0); o feixe e a carta ficam parados, e a
- * pastilha continua dizendo quantas sao.
+ * Quem pediu ao sistema para reduzir movimento ve o sino parado. Os aneis somem (sem a
+ * animacao ficariam parados com opacidade 0); o brilho fica parado, e a pastilha continua
+ * dizendo quantas sao.
  */
 @media (prefers-reduced-motion: reduce) {
-  .jc-sino__nave,
-  .jc-sino__inclinacao,
+  .jc-sino__sino,
+  .jc-sino__badalo,
   .jc-sino__luz,
-  .jc-sino__feixe,
-  .jc-sino__carta,
   .jc-sino__pastilha,
   .jc-sino__brilho,
   .jc-sino__anel {
     animation: none !important;
   }
 
-  .jc-sino__radar {
+  .jc-sino__anel {
     display: none;
   }
 }
