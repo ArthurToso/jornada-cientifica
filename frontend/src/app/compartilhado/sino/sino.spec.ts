@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { Notificacao } from '../../nucleo/modelos';
-import { NotificacaoService } from '../../nucleo/notificacao-service';
+import { DURACAO_DA_CHEGADA_MS, NotificacaoService } from '../../nucleo/notificacao-service';
 import { Sino } from './sino';
 
 const URL_LISTA = 'http://localhost:8080/api/notificacoes';
@@ -123,6 +123,29 @@ describe('Sino', () => {
     const link = tela().querySelector('.jc-sino__ver-todas') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/aluno/notificacoes');
   });
+
+  it('sem novidade o disco aparece sem aneis de radar', () => {
+    comNaoLidas(0);
+
+    expect(tela().querySelector('.jc-sino__disco')).not.toBeNull();
+    expect(tela().querySelector('.jc-sino__radar')).toBeNull();
+    expect(tela().querySelector('.jc-sino__botao--chegou')).toBeNull();
+  });
+
+  it('quando chega notificacao liga radar e feixe, e desliga sozinho', fakeAsync(() => {
+    comNaoLidas(2);
+
+    expect(tela().querySelectorAll('.jc-sino__anel').length).toBe(2);
+    expect(tela().querySelector('.jc-sino__feixe')).not.toBeNull();
+    expect(tela().querySelector('.jc-sino__botao--chegou')).not.toBeNull();
+
+    tick(DURACAO_DA_CHEGADA_MS);
+    fixture.detectChanges();
+
+    expect(tela().querySelector('.jc-sino__radar')).toBeNull();
+    expect(tela().querySelector('.jc-sino__feixe')).toBeNull();
+    expect(tela().querySelector('.jc-sino__pastilha')?.textContent?.trim()).toBe('2');
+  }));
 
   it('lista vazia mostra o estado vazio', () => {
     abrirCom([]);

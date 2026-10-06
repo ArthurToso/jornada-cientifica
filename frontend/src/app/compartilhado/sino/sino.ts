@@ -12,7 +12,6 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Notificacao } from '../../nucleo/modelos';
 import { NotificacaoService } from '../../nucleo/notificacao-service';
-import { Icone } from '../icone/icone';
 import { Vazio } from '../vazio/vazio';
 import { tempoDecorrido } from '../tempo-decorrido';
 
@@ -27,13 +26,18 @@ const ITENS_NO_PAINEL = 10;
  * "Marcar todas") marca. Assim, dar uma olhada no sino nao some com o que a pessoa ainda
  * nao leu de verdade.
  *
+ * O desenho e um disco voador com um alien na cupula (JC0101, quadro B2 da pagina Sino
+ * do canvas). Ele flutua o tempo todo; quando chega notificacao, o servico liga
+ * `chegouNova` por alguns segundos e o template acrescenta os aneis de radar, o feixe e
+ * a carta. Toda a animacao e CSS e some com prefers-reduced-motion.
+ *
  * Teclado: o botao tem aria-expanded; Esc e o clique fora fecham, e o foco volta ao
  * sino — mesmo cuidado do jc-modal. Os ouvintes de documento moram no `host`, e o
  * Angular os remove sozinho quando o sino sai da tela.
  */
 @Component({
   selector: 'jc-sino',
-  imports: [Icone, RouterLink, Vazio],
+  imports: [RouterLink, Vazio],
   templateUrl: './sino.html',
   styleUrl: './sino.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +59,9 @@ export class Sino {
   readonly recentes = signal<Notificacao[]>([]);
 
   readonly naoLidas = this.notificacoes.naoLidas;
+
+  /** Liga, por alguns segundos, os aneis de radar e o feixe do disco voador (JC0101). */
+  readonly chegouNova = this.notificacoes.chegouNova;
 
   /** Acima de 9 a pastilha diz "9+": o numero exato fica no aria-label. */
   readonly textoDaPastilha = computed(() => {
