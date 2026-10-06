@@ -3,6 +3,9 @@
  * mesmo fundo e borda da pilula do seletor de tema. O canvas marca a novidade com um
  * ponto laranja; aqui o ponto vira uma pastilha com o numero, porque a JC0043 pede o
  * contador (divergencia registrada no design.md secao 11).
+ *
+ * Desde a JC0101 o desenho e o disco voador do quadro B2 ("Pulso de radar") da pagina
+ * Sino do canvas. As coordenadas do SVG sao as do canvas (viewBox de 48).
  */
 :host {
   position: relative;
@@ -11,11 +14,13 @@
 
 .jc-sino__botao {
   position: relative;
+  z-index: 1; /* na frente dos aneis de radar */
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 48px;
   height: 48px;
+  padding: 0;
   border: 1px solid var(--jc-painel-borda);
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-painel);
@@ -23,20 +28,291 @@
   cursor: pointer;
 }
 
+/*
+ * A janela ocupa o botao inteiro, borda incluida (por isso -1px), e corta o que passa do
+ * circulo: o feixe desce ate a borda de baixo. Ela existe para o corte nao pegar a
+ * pastilha, que precisa sair um pouco do botao.
+ */
+.jc-sino__janela {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--jc-raio-pilula);
+}
+
+.jc-sino__disco {
+  display: block;
+}
+
+/* --- Desenho --- */
+.jc-sino__casco {
+  fill: var(--jc-disco-casco);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1.5;
+}
+
+.jc-sino__cupula {
+  fill: var(--jc-disco-cupula);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1.4;
+}
+
+.jc-sino__antena {
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.jc-sino__ponta {
+  fill: var(--jc-disco-alien);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 0.7;
+}
+
+.jc-sino__cabeca {
+  fill: var(--jc-disco-alien);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1;
+}
+
+.jc-sino__olho {
+  fill: var(--jc-disco-contorno);
+}
+
+.jc-sino__faixa {
+  fill: none;
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.jc-sino__luz {
+  fill: var(--jc-disco-luz);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 0.8;
+}
+
+.jc-sino__feixe {
+  fill: var(--jc-disco-alien);
+  opacity: 0.3;
+  animation: jc-sino-feixe 1.4s ease-in-out infinite alternate;
+}
+
+.jc-sino__carta rect {
+  fill: var(--jc-disco-carta);
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1.2;
+}
+
+.jc-sino__carta path {
+  fill: none;
+  stroke: var(--jc-disco-contorno);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+/* --- Movimento --- */
+
+/* Parado ou nao, o disco flutua devagar: 2,5 px de sobe e desce. */
+.jc-sino__nave {
+  animation: jc-sino-flutuar 3s ease-in-out infinite alternate;
+}
+
+/*
+ * Em elemento de SVG, transform-origin em px e medido no viewBox (transform-box padrao
+ * e view-box), entao "24px 27px" e o centro do casco, nao um ponto da tela.
+ */
+.jc-sino__botao--chegou .jc-sino__inclinacao {
+  transform-origin: 24px 27px;
+  animation: jc-sino-inclinar 1.6s ease-in-out infinite;
+}
+
+.jc-sino__botao--chegou .jc-sino__luz {
+  animation: jc-sino-luz 0.8s steps(1) infinite;
+}
+
+.jc-sino__botao--chegou .jc-sino__luz--meio {
+  animation-delay: 0.4s;
+}
+
+.jc-sino__carta {
+  animation: jc-sino-abduzir 2.4s ease-in infinite;
+}
+
+.jc-sino__botao--chegou .jc-sino__pastilha {
+  animation: jc-sino-quicar 2s ease-in-out infinite;
+}
+
+/* Aneis e brilho: centrados no botao, atras dele (z-index do botao e 1). */
+.jc-sino__radar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.jc-sino__brilho {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--jc-raio-pilula);
+  background: var(--jc-disco-radar-brilho);
+  animation: jc-sino-brilho 1s ease-in-out infinite alternate;
+}
+
+.jc-sino__anel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 2px solid var(--jc-disco-radar);
+  border-radius: var(--jc-raio-pilula);
+  opacity: 0;
+  animation: jc-sino-pulso 2s ease-out infinite;
+}
+
+.jc-sino__anel--atrasado {
+  animation-delay: 1s;
+}
+
+@keyframes jc-sino-flutuar {
+  from {
+    transform: translateY(1px);
+  }
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes jc-sino-inclinar {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes jc-sino-luz {
+  0% {
+    fill: var(--jc-disco-luz);
+  }
+  50% {
+    fill: var(--jc-disco-luz-acesa);
+  }
+}
+
+@keyframes jc-sino-feixe {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+@keyframes jc-sino-abduzir {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
+@keyframes jc-sino-pulso {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes jc-sino-brilho {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes jc-sino-quicar {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  65% {
+    transform: translateY(-5px);
+  }
+  75% {
+    transform: translateY(0);
+  }
+  83% {
+    transform: translateY(-2px);
+  }
+  90% {
+    transform: translateY(0);
+  }
+}
+
+/*
+ * Quem pediu ao sistema para reduzir movimento ve o disco parado. Os aneis somem (sem a
+ * animacao ficariam parados com opacidade 0); o feixe e a carta ficam parados, e a
+ * pastilha continua dizendo quantas sao.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .jc-sino__nave,
+  .jc-sino__inclinacao,
+  .jc-sino__luz,
+  .jc-sino__feixe,
+  .jc-sino__carta,
+  .jc-sino__pastilha,
+  .jc-sino__brilho,
+  .jc-sino__anel {
+    animation: none !important;
+  }
+
+  .jc-sino__radar {
+    display: none;
+  }
+}
+
 .jc-sino__pastilha {
   position: absolute;
-  top: 4px;
-  right: 2px;
-  min-width: 20px;
-  height: 20px;
+  top: -5px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
   box-sizing: border-box;
   padding: 0 5px;
+  border: 2px solid var(--jc-borda-no); /* aro que separa a pastilha do fundo, como o selinho do mapa */
   border-radius: var(--jc-raio-pilula);
   background-color: var(--jc-acao);
   color: var(--jc-acao-texto);
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-titulo);
-  line-height: 20px;
+  line-height: 18px;
   text-align: center;
 }
 

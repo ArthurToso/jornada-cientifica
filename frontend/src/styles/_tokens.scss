@@ -30,6 +30,7 @@
   --jc-escala-azul-700: #1d4ed8;
   --jc-escala-azul-300: #93c5fd;
   --jc-escala-azul-200: #bfdbfe;
+  --jc-escala-azul-100: #dbeafe;
 
   --jc-escala-turquesa-700: #0f766e;
   --jc-escala-turquesa-600: #0d9488;
@@ -278,6 +279,19 @@
   /* Texto branco sobre as cores fortes acima (primaria, especial, atual forte, erro). */
   --jc-texto-sobre-cor: var(--jc-escala-branco);
   /* Botao discreto sobre fundo de cor forte (dispensar o banner de nivel). */
+
+  /* Disco voador do sino (JC0101), igual nos dois temas: e um desenho, como as
+     medalhas. O alien e turquesa, e nao verde, porque verde e "aprovado" (secao 4). */
+  --jc-disco-casco: var(--jc-escala-lavanda-200);
+  --jc-disco-cupula: var(--jc-escala-azul-100);
+  --jc-disco-contorno: var(--jc-escala-marinho-900);
+  --jc-disco-alien: var(--jc-escala-turquesa-300);
+  --jc-disco-luz: var(--jc-escala-amarelo-400);
+  --jc-disco-luz-acesa: var(--jc-escala-laranja-400);
+  --jc-disco-carta: var(--jc-escala-branco);
+  /* Aneis de radar: laranja como a pastilha, porque os dois dizem "chegou novidade". */
+  --jc-disco-radar: var(--jc-escala-laranja-400);
+  --jc-disco-radar-brilho: radial-gradient(closest-side, rgba(94, 234, 212, 0.55), rgba(94, 234, 212, 0) 100%);
 
   /* --- Tipografia (design.md 3.3) --- */
   --jc-fonte: 'Nunito', system-ui, sans-serif;
