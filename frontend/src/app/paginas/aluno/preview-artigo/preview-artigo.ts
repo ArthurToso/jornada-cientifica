@@ -55,9 +55,26 @@ export class PreviewArtigo implements OnDestroy {
     this.liberarFiguras();
   }
 
-  titulo(): string {
-    return this.preview()?.secoes.find((secao) => secao.chave === 'titulo')?.conteudo
-      ?? 'Título ainda não submetido';
+  /**
+   * O titulo como HTML de uma linha, ja escapado. Chega em dois formatos: TEXTO_CURTO
+   * nas versoes enviadas antes da V41 e TEXTO_RICO (Delta) desde entao — quem decide e
+   * o formato da submissao, nao o da etapa. Vai para [innerHTML], que o Angular ainda
+   * sanitiza; strong, em, sub e sup passam.
+   */
+  tituloHtml(): string {
+    const secao = this.preview()?.secoes.find((item) => item.chave === 'titulo');
+    if (secao === undefined) {
+      return this.escapar('Título ainda não submetido');
+    }
+    if (secao.formato !== 'TEXTO_RICO') {
+      return this.escapar(secao.conteudo);
+    }
+    try {
+      const delta = JSON.parse(secao.conteudo) as { ops?: Array<{ insert?: unknown; attributes?: Record<string, unknown> }> };
+      return this.deltaEmLinha(delta.ops ?? []);
+    } catch {
+      return this.escapar(secao.conteudo);
+    }
   }
 
   secoesDeConteudo(): SecaoPreview[] {
@@ -191,7 +208,7 @@ export class PreviewArtigo implements OnDestroy {
     const cabecalho = document.createElement('header');
     cabecalho.className = 'jc-artigo-cabecalho';
     const titulo = document.createElement('h1');
-    titulo.textContent = this.titulo();
+    titulo.innerHTML = this.tituloHtml();
     cabecalho.append(titulo);
     for (const [classe, valor] of [
       ['jc-artigo-autor', preview.autor],
@@ -418,12 +435,38 @@ export class PreviewArtigo implements OnDestroy {
     return html + (linha ? `<p>${linha}</p>` : '');
   }
 
+  /**
+   * Mesmo trabalho de deltaParaHtml, sem paragrafo: toda quebra vira espaco. Espelha
+   * DeltaParaLatex.converterEmLinha no backend, para o preview e o PDF do Overleaf
+   * mostrarem o mesmo titulo.
+   */
+  private deltaEmLinha(ops: Array<{ insert?: unknown; attributes?: Record<string, unknown> }>): string {
+    let html = '';
+    for (const operacao of ops) {
+      if (typeof operacao.insert !== 'string') {
+        continue;
+      }
+      const partes = operacao.insert.split('\n');
+      for (let indice = 0; indice < partes.length; indice += 1) {
+        html += this.formatarTrecho(partes[indice], operacao.attributes ?? {});
+        if (indice < partes.length - 1) {
+          html += ' ';
+        }
+      }
+    }
+    return html.trim();
+  }
+
   private formatarTrecho(texto: string, atributos: Record<string, unknown>): string {
     if (typeof atributos['citacao'] === 'string') {
       const indice = this.preview()?.referencias?.findIndex((referencia) => referencia.id === atributos['citacao']) ?? -1;
       return indice < 0 ? '[?]' : `[${indice + 1}]`;
     }
     let resultado = this.escapar(texto);
+    // Sub/sobrescrito existem na barra desde o inicio, mas o preview os ignorava; o
+    // titulo (CO2, m2) e onde isso mais aparece.
+    if (atributos['script'] === 'sub') resultado = `<sub>${resultado}</sub>`;
+    if (atributos['script'] === 'super') resultado = `<sup>${resultado}</sup>`;
     if (atributos['bold'] === true) resultado = `<strong>${resultado}</strong>`;
     if (atributos['italic'] === true) resultado = `<em>${resultado}</em>`;
     if (atributos['underline'] === true) resultado = `<u>${resultado}</u>`;

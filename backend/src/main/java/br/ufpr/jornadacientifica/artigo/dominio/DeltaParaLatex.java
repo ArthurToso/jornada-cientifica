@@ -81,6 +81,49 @@ public final class DeltaParaLatex {
         return saida.toString().trim();
     }
 
+    /**
+     * Versao de uma linha so, para o titulo do artigo, que vai dentro de \title{...}.
+     *
+     * Por que nao reaproveitar converter(): ele separa paragrafos com linha em branco,
+     * e o \title do LaTeX nao aceita paragrafo — "Paragraph ended before \title was
+     * complete" e o PDF nao sai. Aqui toda quebra vira um espaco, e o que e de bloco
+     * (lista, citacao em bloco, figura) e ignorado. A barra do titulo no frontend ja
+     * nao oferece nada disso; este metodo so garante que um Delta colado de outro
+     * lugar nao quebre a compilacao.
+     */
+    public static String converterEmLinha(String deltaJson, ObjectMapper objectMapper) {
+        SubmissaoFacade.validarConteudoRico(deltaJson, objectMapper);
+
+        JsonNode raiz;
+        try {
+            raiz = objectMapper.readTree(deltaJson);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Delta invalido.", e);
+        }
+
+        StringBuilder saida = new StringBuilder();
+        for (JsonNode operacao : raiz.get("ops")) {
+            JsonNode insercaoNode = operacao.get("insert");
+            if (insercaoNode.isObject()) {
+                continue;
+            }
+            String insercao = insercaoNode.asText();
+            JsonNode atributos = operacao.get("attributes");
+            List<String> partes = dividirPreservandoQuebra(insercao);
+            for (int indice = 0; indice < partes.size(); indice++) {
+                String parte = partes.get(indice);
+                if (!parte.isEmpty()) {
+                    saida.append(formatarTrecho(parte, atributos));
+                }
+                boolean quebra = indice < partes.size() - 1;
+                if (quebra) {
+                    saida.append(' ');
+                }
+            }
+        }
+        return saida.toString().trim();
+    }
+
     private static List<String> dividirPreservandoQuebra(String texto) {
         List<String> partes = new ArrayList<>();
         int inicio = 0;

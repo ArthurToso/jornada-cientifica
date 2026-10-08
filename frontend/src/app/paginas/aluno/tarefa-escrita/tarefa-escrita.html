@@ -45,7 +45,9 @@
         [minimo]="etapaCarregada.tamanhoMinimo"
         [maximo]="etapaCarregada.tamanhoMaximo"
         [desabilitado]="enviando()"
+        [modo]="modoDoEditor()"
       />
+      @if (!ehTitulo()) {
       <div class="jc-referencia">
         <h3 class="jc-figura__titulo">Citar uma fonte</h3>
         <p>Posicione o cursor no texto, escolha uma referência e insira a citação. A numeração aparece no preview.</p>
@@ -94,6 +96,7 @@
           Visualizar artigo completo
         </jc-botao>
       </div>
+      }
     } @else {
       <jc-campo-texto
         [(valor)]="texto"

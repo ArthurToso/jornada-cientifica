@@ -5,7 +5,13 @@ import Quill from 'quill';
 import { BlockEmbed } from 'quill/blots/block';
 import Inline from 'quill/blots/inline';
 
-import { MODULOS_DO_EDITOR } from './toolbar-academica';
+import { FORMATOS_ACADEMICOS, FORMATOS_DO_TITULO, MODULOS_DO_EDITOR, MODULOS_DO_TITULO } from './toolbar-academica';
+
+/**
+ * `academico` e o editor das secoes do artigo; `titulo` e a barra reduzida, de uma
+ * linha so, da etapa de titulo (Fase 1).
+ */
+export type ModoDoEditor = 'academico' | 'titulo';
 
 /** O que o ngx-quill entrega no evento de mudanca de conteudo. */
 interface MudancaDoQuill {
@@ -85,6 +91,7 @@ Quill.register(CitacaoBlot);
   templateUrl: './editor-rico.html',
   styleUrl: './editor-rico.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.jc-editor--titulo]': "modo() === 'titulo'" },
 })
 export class EditorRico {
   private editor: InstanciaQuill | null = null;
@@ -103,7 +110,26 @@ export class EditorRico {
   readonly minimo = input<number | null>(null);
   readonly maximo = input<number | null>(null);
 
-  readonly modulos = MODULOS_DO_EDITOR;
+  /**
+   * Lido uma vez so: o Quill monta toolbar, formatos e atalhos quando o editor e
+   * criado e nao os reconfigura depois. Trocar o modo com o editor ja na tela nao
+   * teria efeito — por isso a tela decide o modo antes de desenhar o editor.
+   */
+  readonly modo = input<ModoDoEditor>('academico');
+
+  readonly modulos = computed(() => {
+    if (this.modo() === 'titulo') {
+      return MODULOS_DO_TITULO;
+    }
+    return MODULOS_DO_EDITOR;
+  });
+
+  readonly formatos = computed(() => {
+    if (this.modo() === 'titulo') {
+      return FORMATOS_DO_TITULO;
+    }
+    return FORMATOS_ACADEMICOS;
+  });
 
   readonly abaixoDoMinimo = computed(() => {
     const minimo = this.minimo();

@@ -7,6 +7,13 @@
   já está definido: título em `TEXTO_CURTO` (Fase 1), Introdução, Fundamentação e
   Metodologia em `TEXTO_RICO` — Delta do Quill, fixado no ADR-004 — e os PDFs de
   referência em `ARQUIVOS` (Fase 2).
+- **Revisão (2026-10-08):** o título deixou de ser `TEXTO_CURTO`. Desde a V41 ele é
+  escrito no editor rico (`TEXTO_RICO`), com barra reduzida (negrito, itálico e
+  sub/sobrescrito), para que todas as fases usem o mesmo editor. Dentro de `\title{}`
+  ele passa por `DeltaParaLatex.converterEmLinha`, que troca quebra de linha por espaço,
+  porque o `\title` não aceita parágrafo. Títulos enviados antes da V41 continuam
+  `TEXTO_CURTO` e são escapados como antes: quem decide é o formato gravado em cada
+  submissão. O resto deste documento não muda.
 - **Escopo:** este documento é investigação. Nenhuma linha de código de produção foi
   escrita. Tudo que aparece como resultado medido saiu de um harness descartável, fora
   do repositório (seção 9).
@@ -36,7 +43,7 @@ pede coisas que a jornada não produz.
 
 | o que o `.tex` precisa | de onde sai hoje |
 |---|---|
-| `\title` | Fase 1, `TEXTO_CURTO` — ✅ |
+| `\title` | Fase 1, `TEXTO_CURTO` — ✅ (`TEXTO_RICO` em linha desde a V41, ver Revisão) |
 | corpo (Introdução, Fundamentação, Metodologia) | Fases 2 e 3, `TEXTO_RICO` — ✅ |
 | `\author`, `\address`, `\email` | `idt_usuario.nome_completo` e `email_institucional` — ✅ nome e e-mail; **a afiliação não existe em lugar nenhum** |
 | `abstract` (obrigatório) | **não existe etapa que produza** |
