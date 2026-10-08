@@ -315,6 +315,11 @@ No editor, a barra de ferramentas segue o tema (`--jc-folha-barra`) e só a áre
 digitação é folha. Os botões da barra são exatamente os da `TOOLBAR_ACADEMICA`; o
 botão do formato já aplicado fica em `--jc-primaria`.
 
+O título do artigo (Fase 1) usa o mesmo editor em `modo="titulo"`: barra reduzida
+(`TOOLBAR_DO_TITULO`, com negrito, itálico e sub/sobrescrito), uma linha só (o Enter não
+quebra) e folha sem a altura mínima de 320 px das seções. Sem os blocos de citar
+fonte e de inserir figura.
+
 **Onde mora no código:**
 
 - Editor: `jc-editor-rico`. Área de digitação em Literata 17 px, altura 1,75.

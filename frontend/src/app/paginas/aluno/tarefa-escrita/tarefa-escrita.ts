@@ -5,7 +5,7 @@ import { forkJoin } from 'rxjs';
 
 import { Botao } from '../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
-import { EditorRico } from '../../../compartilhado/editor-rico/editor-rico';
+import { EditorRico, ModoDoEditor } from '../../../compartilhado/editor-rico/editor-rico';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ConversaEtapa } from '../../../compartilhado/conversa-etapa/conversa-etapa';
 import { DicasEtapa } from '../../../compartilhado/dicas-etapa/dicas-etapa';
@@ -93,6 +93,20 @@ export class TarefaEscrita implements OnInit {
   readonly caracteresDoEditor = signal(0);
 
   readonly ehTextoRico = computed(() => this.etapa()?.tipoProducao === 'TEXTO_RICO');
+
+  /**
+   * A etapa do titulo do artigo: etapa 1 da Fase 1, o mesmo criterio que o backend usa
+   * para montar o artigo (MontagemArtigoService). Ela usa a barra reduzida do editor e
+   * nao mostra citacao de fonte nem figura, que nao cabem num titulo.
+   */
+  readonly ehTitulo = computed(() => this.fase()?.ordem === 1 && this.etapa()?.ordem === 1);
+
+  readonly modoDoEditor = computed<ModoDoEditor>(() => {
+    if (this.ehTitulo()) {
+      return 'titulo';
+    }
+    return 'academico';
+  });
 
   readonly carregando = signal(true);
   readonly enviando = signal(false);
@@ -332,6 +346,13 @@ export class TarefaEscrita implements OnInit {
           this.texto.set(vigente.conteudo ?? '');
           if (vigente.formato === 'TEXTO_RICO') {
             this.conteudoInicial.set(vigente.conteudo);
+          } else if (this.ehTextoRico()) {
+            // Versao enviada quando a etapa ainda era TEXTO_CURTO (o titulo, antes da
+            // V41). Sem esta conversao o editor abriria vazio e texto() guardaria texto
+            // puro, que o servidor recusa numa etapa de texto rico.
+            const delta = textoPuroComoDelta(vigente.conteudo ?? '');
+            this.texto.set(delta);
+            this.conteudoInicial.set(delta);
           }
         }
 
@@ -343,6 +364,11 @@ export class TarefaEscrita implements OnInit {
       },
     });
   }
+}
+
+/** Um paragrafo sem formatacao. Todo Delta do Quill termina com a quebra da ultima linha. */
+function textoPuroComoDelta(texto: string): string {
+  return JSON.stringify({ ops: [{ insert: texto + '\n' }] });
 }
 
 function mensagemDeErro(erro: unknown): string {

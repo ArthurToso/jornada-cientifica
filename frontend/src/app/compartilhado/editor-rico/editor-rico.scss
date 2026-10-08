@@ -74,6 +74,11 @@
 
 /* Escrita longa: a caixa precisa comportar varios paragrafos sem virar um campo de
    uma linha que rola o tempo todo. */
+/* O titulo e uma linha so: a folha alta das secoes ficaria quase toda vazia. */
+:host(.jc-editor--titulo) ::ng-deep .ql-editor {
+  min-height: auto;
+}
+
 :host ::ng-deep .ql-editor {
   min-height: 320px;
   padding: 24px 28px;

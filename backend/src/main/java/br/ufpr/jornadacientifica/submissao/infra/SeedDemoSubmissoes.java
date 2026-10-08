@@ -9,6 +9,8 @@ import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
 import br.ufpr.jornadacientifica.submissao.aplicacao.FeedbackService;
 import br.ufpr.jornadacientifica.submissao.aplicacao.SubmissaoService;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -16,6 +18,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,6 +36,11 @@ import java.util.UUID;
  * controllers chamam. Consequencia importante: a ordem abaixo NAO e decorativa. O
  * FeedbackService recusa avaliar uma versao que ja foi superada, entao cada avaliacao
  * acontece enquanto aquela versao ainda e a mais recente.
+ *
+ * Desde a V41 o titulo e TEXTO_RICO: os textos abaixo sao embrulhados num Delta de uma
+ * linha (comoDelta) antes de enviar, porque o SubmissaoService recusa texto puro numa
+ * etapa de texto rico. Banco ja semeado nao e tocado — as versoes antigas continuam
+ * TEXTO_CURTO, e quem le decide pelo formato gravado em cada submissao.
  */
 @Component
 @Profile("local & demo")
@@ -84,18 +92,21 @@ public class SeedDemoSubmissoes implements ApplicationRunner {
     private final SubmissaoRepository submissaoRepository;
     private final JornadaFacade jornadaFacade;
     private final IdentidadeFacade identidadeFacade;
+    private final ObjectMapper objectMapper;
 
     public SeedDemoSubmissoes(
             SubmissaoService submissaoService,
             FeedbackService feedbackService,
             SubmissaoRepository submissaoRepository,
             JornadaFacade jornadaFacade,
-            IdentidadeFacade identidadeFacade) {
+            IdentidadeFacade identidadeFacade,
+            ObjectMapper objectMapper) {
         this.submissaoService = submissaoService;
         this.feedbackService = feedbackService;
         this.submissaoRepository = submissaoRepository;
         this.jornadaFacade = jornadaFacade;
         this.identidadeFacade = identidadeFacade;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -132,15 +143,15 @@ public class SeedDemoSubmissoes implements ApplicationRunner {
         }
 
         SubmissaoDTO v1 = submissaoService.registrarSubmissao(
-                jornada.id(), etapaId, alunoId.get(), TITULO_V1);
+                jornada.id(), etapaId, alunoId.get(), comoDelta(TITULO_V1));
         feedbackService.avaliar(v1.id(), professoraId, Decisao.REVISAO_NECESSARIA, FEEDBACK_V1);
 
         SubmissaoDTO v2 = submissaoService.registrarSubmissao(
-                jornada.id(), etapaId, alunoId.get(), TITULO_V2);
+                jornada.id(), etapaId, alunoId.get(), comoDelta(TITULO_V2));
         feedbackService.avaliar(v2.id(), professoraId, Decisao.APROVADO, FEEDBACK_V2);
 
         // Reenvio depois da aprovacao: a etapa volta para EM_ANALISE e o XP fica.
-        submissaoService.registrarSubmissao(jornada.id(), etapaId, alunoId.get(), TITULO_V3);
+        submissaoService.registrarSubmissao(jornada.id(), etapaId, alunoId.get(), comoDelta(TITULO_V3));
     }
 
     private void prepararAluno3(UUID etapaId) {
@@ -152,7 +163,22 @@ public class SeedDemoSubmissoes implements ApplicationRunner {
         if (jaTemSubmissao(jornada.id(), etapaId)) {
             return;
         }
-        submissaoService.registrarSubmissao(jornada.id(), etapaId, alunoId.get(), TITULO_ALUNO_3);
+        submissaoService.registrarSubmissao(jornada.id(), etapaId, alunoId.get(), comoDelta(TITULO_ALUNO_3));
+    }
+
+    /**
+     * Um paragrafo so, sem formatacao. A quebra de linha final e obrigatoria: todo
+     * Delta do Quill termina com a quebra da ultima linha. O ObjectMapper monta o JSON
+     * para que aspas ou barras no texto saiam escapadas.
+     */
+    private String comoDelta(String texto) {
+        Map<String, Object> operacao = Map.of("insert", texto + "\n");
+        Map<String, Object> delta = Map.of("ops", List.of(operacao));
+        try {
+            return objectMapper.writeValueAsString(delta);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Nao foi possivel montar o Delta da demonstracao.", e);
+        }
     }
 
     private Optional<UUID> resolverUsuario(String email) {

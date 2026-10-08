@@ -37,6 +37,33 @@ describe('PreviewArtigo', () => {
     expect(texto.match(/\[1\] Autora/g)?.length).toBe(1);
   });
 
+  it('desenha o titulo em Delta com italico e subscrito, numa linha so', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PreviewArtigo],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PreviewArtigo);
+    fixture.detectChanges();
+    const preview: ArtigoPreview = {
+      jornadaId: 'jornada', faseLimite: 5, autor: 'Aluno', email: '', curso: null, universidade: null,
+      referencias: [],
+      secoes: [
+        { chave: 'titulo', titulo: 'Título', etapaId: 'titulo', formato: 'TEXTO_RICO',
+          conteudo: JSON.stringify({ ops: [
+            { insert: 'Emissão de CO' }, { insert: '2', attributes: { script: 'sub' } },
+            { insert: ' em ' }, { insert: 'Zea mays', attributes: { italic: true } },
+            { insert: '\n' },
+          ] }), figuras: [] },
+      ],
+    };
+    TestBed.inject(HttpTestingController).expectOne('http://localhost:8080/api/artigo/preview?fase=5').flush(preview);
+    fixture.detectChanges();
+
+    const titulo = fixture.nativeElement.querySelector('.jc-artigo-cabecalho h1') as HTMLElement;
+    expect(titulo.innerHTML).toBe('Emissão de CO<sub>2</sub> em <em>Zea mays</em>');
+    expect(titulo.textContent).not.toContain('ops');
+  });
+
   it('pagina o texto pela altura A4 sem perder conteúdo nem criar coluna extra', async () => {
     await TestBed.configureTestingModule({
       imports: [PreviewArtigo],

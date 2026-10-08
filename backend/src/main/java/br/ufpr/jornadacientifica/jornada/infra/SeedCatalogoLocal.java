@@ -297,6 +297,10 @@ public class SeedCatalogoLocal implements ApplicationRunner {
      * ATENCAO: o texto das dicas e uma redacao provisoria, escrita para a etapa nao
      * nascer sem conteudo agora que a tela exibe o bloco (RF22). Nao veio do material
      * da professora — trocar quando o texto oficial chegar.
+     *
+     * TEXTO_RICO desde a V41: o titulo usa o editor rico, com a barra reduzida do
+     * frontend (negrito, italico, sub/sobrescrito). Banco ja semeado e corrigido pela
+     * V41, porque este seed so insere.
      */
     private void criarEtapaTituloSeNaoExistir(Fase fase) {
         if (jaTemEtapaNaOrdem(fase, 1)) {
@@ -311,7 +315,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                         + "alguém usaria para procurar o seu trabalho, evite abreviações "
                         + "e promessas que o artigo não cumpre, e leia em voz alta: se "
                         + "precisar de fôlego, ainda está comprido.",
-                TipoProducao.TEXTO_CURTO,
+                TipoProducao.TEXTO_RICO,
                 10,
                 200,
                 20);

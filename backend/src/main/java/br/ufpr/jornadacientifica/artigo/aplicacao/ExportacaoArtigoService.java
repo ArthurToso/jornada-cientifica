@@ -84,7 +84,7 @@ public class ExportacaoArtigoService {
                 .append("\\usepackage[brazil]{babel}\n")
                 .append("\\usepackage{hyperref}\n")
                 .append("\\usepackage{graphicx}\n")
-                .append("\\title{").append(escaparTexto(artigo.secoes().get(0).conteudo())).append("}\n")
+                .append("\\title{").append(montarTitulo(artigo.secoes().get(0))).append("}\n")
                 .append("\\author{").append(escaparTexto(usuario == null ? "" : usuario.nomeCompleto()))
                 .append("\\\\").append(escaparTexto(perfil.universidade() == null ? "" : perfil.universidade()))
                 .append("\\\\").append(escaparTexto(perfil.curso() == null ? "" : perfil.curso()))
@@ -109,6 +109,18 @@ public class ExportacaoArtigoService {
         }
         latex.append("\\bibliographystyle{unsrt}\n\\bibliography{referencias}\n\\end{document}\n");
         return latex.toString();
+    }
+
+    /**
+     * O titulo pode chegar nos dois formatos: TEXTO_CURTO nas versoes enviadas antes da
+     * V41 e TEXTO_RICO desde entao. Quem decide e o formato gravado na submissao, nao o
+     * da etapa — o aluno que nunca reenviou o titulo continua com a versao antiga.
+     */
+    private String montarTitulo(SecaoArtigoDTO titulo) {
+        if ("TEXTO_CURTO".equals(titulo.formato())) {
+            return escaparTexto(titulo.conteudo());
+        }
+        return DeltaParaLatex.converterEmLinha(titulo.conteudo(), objectMapper);
     }
 
     private byte[] criarZip(String latex, ArtigoMontadoDTO artigo, java.util.UUID alunoId,

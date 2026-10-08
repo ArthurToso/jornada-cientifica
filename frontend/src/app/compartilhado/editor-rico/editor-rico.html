@@ -9,7 +9,8 @@
 <quill-editor
   class="jc-editor__campo"
   format="json"
-  [modules]="modulos"
+  [modules]="modulos()"
+  [formats]="formatos()"
   [ngModel]="conteudoInicial()"
   [readOnly]="desabilitado()"
   [placeholder]="placeholder()"
