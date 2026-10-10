@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -144,5 +145,22 @@ class UsuarioServiceTest {
         usuarioService.removerTelefoneWhatsapp(professor.getId());
 
         assertThat(usuarioService.obterTelefoneWhatsapp(professor.getId())).isEmpty();
+    }
+
+    // --- nomes em lote (JC0058) ------------------------------------------------
+
+    @Test
+    void obterNomesDevolveONomeDeCadaIdEncontrado() {
+        Usuario outro = new Usuario("Bruno Lima", "bruno@ufpr.br", "hash", Papel.ALUNO);
+        UUID inexistente = UUID.randomUUID();
+        List<UUID> ids = List.of(usuario.getId(), outro.getId(), inexistente);
+        when(usuarioRepository.findAllById(ids)).thenReturn(List.of(usuario, outro));
+
+        Map<UUID, String> nomes = usuarioService.obterNomes(ids);
+
+        assertThat(nomes)
+                .containsEntry(usuario.getId(), "Aluno Um")
+                .containsEntry(outro.getId(), "Bruno Lima")
+                .doesNotContainKey(inexistente);
     }
 }

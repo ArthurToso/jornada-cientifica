@@ -15,7 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -84,6 +87,22 @@ public class UsuarioService {
             resultado.add(UsuarioDTO.de(aluno));
         }
         return resultado;
+    }
+
+    /**
+     * Nome completo de cada usuario pedido, em uma unica consulta (findAllById vira um
+     * "where id in (...)"). Id que nao existe simplesmente nao aparece no mapa.
+     *
+     * Existe para listagens de outros modulos (a Comunidade, JC0058): chamar
+     * buscarPorIdSeExistir uma vez por linha faria uma consulta por postagem.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> obterNomes(Collection<UUID> ids) {
+        Map<UUID, String> nomes = new HashMap<>();
+        for (Usuario usuario : usuarioRepository.findAllById(ids)) {
+            nomes.put(usuario.getId(), usuario.getNomeCompleto());
+        }
+        return nomes;
     }
 
     // --- telefone de WhatsApp (RF83) -------------------------------------------

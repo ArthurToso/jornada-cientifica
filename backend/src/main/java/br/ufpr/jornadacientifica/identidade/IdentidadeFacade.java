@@ -6,7 +6,9 @@ import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoRequest;
 import br.ufpr.jornadacientifica.identidade.aplicacao.UsuarioService;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +46,15 @@ public class IdentidadeFacade {
      */
     public List<UsuarioDTO> listarAlunos() {
         return usuarioService.listarAlunos();
+    }
+
+    /**
+     * Nome completo de varios usuarios de uma vez, por id. Id inexistente fica fora do
+     * mapa. So o nome, e nao o UsuarioDTO inteiro, porque quem pede (a Comunidade, para
+     * mostrar o autor de cada postagem) nao precisa de e-mail nem papel.
+     */
+    public Map<UUID, String> obterNomesDosUsuarios(Collection<UUID> ids) {
+        return usuarioService.obterNomes(ids);
     }
 
     /**
