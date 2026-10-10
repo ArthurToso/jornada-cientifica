@@ -1,0 +1,25 @@
+@if (postagem(); as aberta) {
+  <jc-cabecalho-tela
+    [rotulo]="'Fase ' + aberta.ordemFase + ' · ' + aberta.nomeFase"
+    [titulo]="aberta.titulo"
+    [voltarPara]="base()"
+    voltarRotulo="Fórum"
+  >
+    {{ aberta.nomeAutor }} ·
+    <time [attr.datetime]="aberta.publicadaEm">{{ quando() }}</time>
+  </jc-cabecalho-tela>
+
+  <jc-cartao>
+    <div class="postagem__folha">
+      <jc-visualizador-rico [conteudo]="aberta.conteudo" />
+    </div>
+  </jc-cartao>
+} @else {
+  <jc-cabecalho-tela rotulo="Comunidade" titulo="Postagem" [voltarPara]="base()" voltarRotulo="Fórum" />
+
+  @if (erro(); as mensagem) {
+    <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+  } @else {
+    <p class="postagem__carregando" role="status">Carregando postagem…</p>
+  }
+}

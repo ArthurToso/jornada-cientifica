@@ -268,9 +268,11 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 - **Menu do aluno:** marca (círculo turquesa com livro + "Jornada / Científica"), card
   de perfil (avatar turquesa com as iniciais da primeira e da última palavra, nome,
   "Nível N · nome", barra de XP de 8 px com o percentual do servidor, "N XP · próximo:
-  M"), Dashboard, Conquistas, Minha turma, Configurações, Sair no rodapé.
+  M"), Dashboard, Conquistas, Minha turma, Biblioteca, Comunidade, Configurações, Sair no
+  rodapé.
 - **Menu do professor:** marca, card de perfil (avatar roxo, nome, "Professor"),
-  Avaliações, Orientações, Turmas, Configurações, Sair. Sem XP.
+  Avaliações, Orientações, Turmas, Benefícios, Biblioteca, Comunidade, Configurações, Sair.
+  Sem XP. A Comunidade usa o ícone `conversa` (balão de fala) nos dois menus (JC0058).
 - **Sino:** no topo de toda tela, à direita do seletor de tema, para aluno e professor
   (`jc-sino`, seção 8). JC0043.
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
@@ -308,6 +310,7 @@ A **folha** (`--jc-folha`, fonte Literata) é a única superfície clara no modo
 |---|---|
 | Editor de texto rico (Quill) | Orientação do professor na Introdução da fase |
 | Produção enviada pelo aluno (resultado, histórico, avaliação) | Dicas da etapa |
+| Postagem aberta da Comunidade e editor da nova postagem (JC0058) | Lista do fórum (cards com título, fase e autor) |
 | Campo de parecer do professor | Parecer já registrado (vai em caixa de sucesso/alerta) |
 | Campo de texto da orientação (professor) | Tabelas, listas, formulários curtos |
 
@@ -319,6 +322,9 @@ O título do artigo (Fase 1) usa o mesmo editor em `modo="titulo"`: barra reduzi
 (`TOOLBAR_DO_TITULO`, com negrito, itálico e sub/sobrescrito), uma linha só (o Enter não
 quebra) e folha sem a altura mínima de 320 px das seções. Sem os blocos de citar
 fonte e de inserir figura.
+
+A postagem da Comunidade usa o editor em `modo="postagem"` (`TOOLBAR_DA_POSTAGEM`:
+negrito, itálico, listas e link, o RF62), sem citação de fonte nem figura.
 
 **Onde mora no código:**
 

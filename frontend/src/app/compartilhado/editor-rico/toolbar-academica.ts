@@ -49,6 +49,23 @@ export const TOOLBAR_DO_TITULO = [
 export const FORMATOS_DO_TITULO = ['bold', 'italic', 'script'];
 
 /**
+ * Barra da postagem da Comunidade (RF62): negrito, italico, lista e link. Sem sub/
+ * sobrescrito, citacao em bloco, citacao de fonte e figura: a postagem e conversa, nao
+ * secao de artigo, e nunca vira LaTeX. A validacao deste subconjunto no backend entra
+ * na JC0061; ate la, quem garante que so ele e gravado e FORMATOS_DA_POSTAGEM.
+ */
+export const TOOLBAR_DA_POSTAGEM = [
+  ['bold', 'italic'],
+  [{ list: 'ordered' }, { list: 'bullet' }],
+  ['link'],
+  ['clean'],
+];
+
+export const MODULOS_DA_POSTAGEM = { toolbar: TOOLBAR_DA_POSTAGEM };
+
+export const FORMATOS_DA_POSTAGEM = ['bold', 'italic', 'list', 'link'];
+
+/**
  * Titulo e uma linha so: o Enter e engolido. O modulo keyboard do Quill registra os
  * atalhos da configuracao ANTES do Enter generico (handleEnter, o que cria o paragrafo
  * novo), e devolver false interrompe a fila. Os Enter padrao que vem antes deste so

@@ -1,0 +1,37 @@
+<jc-cabecalho-tela
+  rotulo="Comunidade"
+  titulo="Fórum"
+  subtitulo="Dúvidas e experiências sobre cada fase da jornada."
+>
+  <jc-botao acoes (acionado)="novaPostagem()">
+    Nova postagem
+    <jc-icone nome="mais" [tamanho]="18" />
+  </jc-botao>
+</jc-cabecalho-tela>
+
+@if (erro(); as mensagem) {
+  <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+}
+
+@if (carregando()) {
+  <p class="comunidade__carregando" role="status">Carregando postagens…</p>
+} @else if (postagens().length === 0 && erro() === null) {
+  <jc-vazio titulo="Nenhuma postagem ainda" icone="conversa">
+    Comece a conversa: conte uma dúvida ou uma descoberta da sua fase.
+  </jc-vazio>
+} @else {
+  <ul class="comunidade__lista">
+    @for (postagem of postagens(); track postagem.id) {
+      <li>
+        <a class="comunidade__item" [routerLink]="[base(), postagem.id]">
+          <span class="comunidade__fase">Fase {{ postagem.ordemFase }} · {{ postagem.nomeFase }}</span>
+          <span class="comunidade__titulo">{{ postagem.titulo }}</span>
+          <span class="comunidade__meta">
+            {{ postagem.nomeAutor }} ·
+            <time [attr.datetime]="postagem.publicadaEm">{{ quando(postagem) }}</time>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+}

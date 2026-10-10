@@ -5,13 +5,20 @@ import Quill from 'quill';
 import { BlockEmbed } from 'quill/blots/block';
 import Inline from 'quill/blots/inline';
 
-import { FORMATOS_ACADEMICOS, FORMATOS_DO_TITULO, MODULOS_DO_EDITOR, MODULOS_DO_TITULO } from './toolbar-academica';
+import {
+  FORMATOS_ACADEMICOS,
+  FORMATOS_DA_POSTAGEM,
+  FORMATOS_DO_TITULO,
+  MODULOS_DA_POSTAGEM,
+  MODULOS_DO_EDITOR,
+  MODULOS_DO_TITULO,
+} from './toolbar-academica';
 
 /**
  * `academico` e o editor das secoes do artigo; `titulo` e a barra reduzida, de uma
- * linha so, da etapa de titulo (Fase 1).
+ * linha so, da etapa de titulo (Fase 1); `postagem` e o texto da Comunidade (RF62).
  */
-export type ModoDoEditor = 'academico' | 'titulo';
+export type ModoDoEditor = 'academico' | 'titulo' | 'postagem';
 
 /** O que o ngx-quill entrega no evento de mudanca de conteudo. */
 interface MudancaDoQuill {
@@ -121,12 +128,18 @@ export class EditorRico {
     if (this.modo() === 'titulo') {
       return MODULOS_DO_TITULO;
     }
+    if (this.modo() === 'postagem') {
+      return MODULOS_DA_POSTAGEM;
+    }
     return MODULOS_DO_EDITOR;
   });
 
   readonly formatos = computed(() => {
     if (this.modo() === 'titulo') {
       return FORMATOS_DO_TITULO;
+    }
+    if (this.modo() === 'postagem') {
+      return FORMATOS_DA_POSTAGEM;
     }
     return FORMATOS_ACADEMICOS;
   });
