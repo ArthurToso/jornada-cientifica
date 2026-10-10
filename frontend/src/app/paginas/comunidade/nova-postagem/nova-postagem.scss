@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+jc-aviso {
+  display: block;
+  margin-bottom: var(--jc-esp-5);
+}
+
+.nova-postagem__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-5);
+}
+
+/* O <select> herda a caixa de campo global; so falta o cursor de lista. */
+.nova-postagem__seletor {
+  cursor: pointer;
+}
+
+.nova-postagem__acoes {
+  display: flex;
+  justify-content: flex-end;
+}

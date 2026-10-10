@@ -23,6 +23,9 @@ import { Beneficios } from './paginas/professor/beneficios/beneficios';
 import { Notificacoes } from './paginas/notificacoes/notificacoes';
 import { PreviewArtigo } from './paginas/aluno/preview-artigo/preview-artigo';
 import { Biblioteca } from './paginas/biblioteca/biblioteca';
+import { Comunidade } from './paginas/comunidade/comunidade';
+import { NovaPostagem } from './paginas/comunidade/nova-postagem/nova-postagem';
+import { Postagem } from './paginas/comunidade/postagem/postagem';
 
 /**
  * O guard esta na rota-mae (a que desenha o Shell), entao ele vale para toda
@@ -57,6 +60,10 @@ export const routes: Routes = [
       { path: 'conquistas', component: Conquistas },
       { path: 'turma', component: MinhaTurma },
       { path: 'biblioteca', component: Biblioteca, data: { fundoCalmo: true } },
+      // O forum e um so; as tres telas existem nos dois ramos, como Configuracoes.
+      { path: 'comunidade', component: Comunidade, data: { fundoCalmo: true } },
+      { path: 'comunidade/nova', component: NovaPostagem, data: { fundoCalmo: true } },
+      { path: 'comunidade/:postagemId', component: Postagem, data: { fundoCalmo: true } },
       { path: 'artigo/preview', component: PreviewArtigo, data: { fundoCalmo: true } },
       { path: 'fases/:faseId', component: FaseIntroducao, data: { fundoCalmo: true } },
       { path: 'fases/:faseId/missao', component: Missao },
@@ -99,6 +106,9 @@ export const routes: Routes = [
       { path: 'turmas', component: Turmas },
       { path: 'beneficios', component: Beneficios },
       { path: 'biblioteca', component: Biblioteca, data: { fundoCalmo: true } },
+      { path: 'comunidade', component: Comunidade, data: { fundoCalmo: true } },
+      { path: 'comunidade/nova', component: NovaPostagem, data: { fundoCalmo: true } },
+      { path: 'comunidade/:postagemId', component: Postagem, data: { fundoCalmo: true } },
       { path: 'configuracoes', component: Configuracoes },
       { path: 'notificacoes', component: Notificacoes },
     ],

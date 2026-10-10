@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.postagem__carregando {
+  color: var(--jc-texto-suave);
+}
+
+/*
+ * Folha de leitura (design.md secao 7, medidas comuns): o texto longo que alguem
+ * escreveu aparece na superficie clara, em Literata, como a producao do aluno.
+ */
+.postagem__folha {
+  padding: 18px 22px;
+  border: 1.5px solid var(--jc-folha-borda);
+  border-radius: 14px;
+  background-color: var(--jc-folha);
+  box-shadow: var(--jc-folha-brilho);
+  color: var(--jc-folha-texto);
+  font-family: var(--jc-fonte-leitura);
+  font-size: 17px;
+  line-height: var(--jc-altura-leitura);
+}

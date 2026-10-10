@@ -114,6 +114,12 @@ public class PostagemService {
         return montarPostagem(postagem);
     }
 
+    /** As fases do catalogo, para o seletor "fase relacionada" da nova postagem. RF42. */
+    @Transactional(readOnly = true)
+    public List<FaseResumoDTO> listarFases() {
+        return jornadaFacade.listarResumosDasFases();
+    }
+
     private PostagemDTO montarPostagem(Postagem postagem) {
         Map<UUID, String> nomes = identidadeFacade.obterNomesDosUsuarios(Set.of(postagem.getAutorId()));
         String nomeAutor = nomes.getOrDefault(postagem.getAutorId(), AUTOR_DESCONHECIDO);

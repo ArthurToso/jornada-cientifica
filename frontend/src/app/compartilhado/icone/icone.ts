@@ -14,6 +14,7 @@ export type NomeIcone =
   | 'cadeado'
   | 'check'
   | 'controle'
+  | 'conversa'
   | 'coroa'
   | 'chevron-baixo'
   | 'chevron-cima'

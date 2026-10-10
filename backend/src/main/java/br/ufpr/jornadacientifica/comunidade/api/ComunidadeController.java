@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.comunidade.api;
 
 import br.ufpr.jornadacientifica.comunidade.aplicacao.PostagemService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
+import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,6 +44,18 @@ public class ComunidadeController {
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public List<PostagemResumoDTO> listar() {
         return postagemService.listar();
+    }
+
+    /**
+     * Fases que podem ser escolhidas ao criar a postagem. RF42.
+     *
+     * Rota propria em vez de reaproveitar /api/fases/apresentacao: aquela e publica e
+     * nao devolve o id da fase, que e o que a postagem guarda.
+     */
+    @GetMapping("/fases")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    public List<FaseResumoDTO> listarFases() {
+        return postagemService.listarFases();
     }
 
     /** Mostra o conteudo completo da postagem selecionada. RF44. */

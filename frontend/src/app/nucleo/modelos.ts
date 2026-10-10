@@ -433,26 +433,35 @@ export interface PerfilAcademico {
   universidade: string | null;
 }
 
-/** comunidade/api/PostagemDTO */
-export interface Postagem {
+/** comunidade/api/PostagemResumoDTO — uma linha da lista do forum, sem o conteudo. RF43 */
+export interface PostagemResumo {
   id: string;
-  autorId: string;
   titulo: string;
-  conteudo: string;
   faseId: string;
+  ordemFase: number;
   nomeFase: string;
+  autorId: string;
   nomeAutor: string;
   publicadaEm: string;
-  comentarios?: Comentario[];
 }
 
-/** comunidade/api/ComentarioDTO */
-export interface Comentario {
-  id: string;
-  autorId: string;
-  nomeAutor: string;
+/** comunidade/api/PostagemDTO — a postagem aberta, com o conteudo em Delta. RF44 */
+export interface Postagem extends PostagemResumo {
   conteudo: string;
-  publicadoEm: string;
+}
+
+/** comunidade/api/NovaPostagemRequest — RF42 */
+export interface NovaPostagem {
+  titulo: string;
+  faseId: string;
+  conteudo: string;
+}
+
+/** jornada/api/FaseResumoDTO — o minimo de uma fase para o seletor de outro modulo. */
+export interface FaseResumo {
+  id: string;
+  ordem: number;
+  nome: string;
 }
 /** gamificacao/api/BeneficioDaFaseDTO — o que o aluno ganha ao concluir a fase. RF13, RF77 */
 export interface BeneficioDaFase {

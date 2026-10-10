@@ -1,0 +1,59 @@
+<jc-cabecalho-tela
+  rotulo="Comunidade"
+  titulo="Nova postagem"
+  subtitulo="Escolha a fase do assunto para quem estiver nela encontrar a conversa."
+  [voltarPara]="base()"
+  voltarRotulo="Fórum"
+/>
+
+@if (erro(); as mensagem) {
+  <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+}
+
+<jc-cartao>
+  <!--
+    O jc-botao abaixo e type="submit" dentro do <form>: o clique ja dispara o (ngSubmit),
+    entao o (acionado) dele nao e ligado (chamaria publicar duas vezes). Enter dentro do
+    editor nao envia: o Quill e um contenteditable, nao um input do formulario.
+  -->
+  <form class="nova-postagem__formulario" (ngSubmit)="publicar()">
+    <jc-campo-linha
+      idCampo="postagem-titulo"
+      rotulo="Título"
+      placeholder="Sobre o que você quer conversar?"
+      [tamanhoMaximo]="tamanhoMaximoDoTitulo"
+      [(valor)]="titulo"
+    />
+
+    <div>
+      <label class="jc-rotulo-campo" for="postagem-fase">Fase relacionada</label>
+      <div class="jc-caixa-campo">
+        <select
+          id="postagem-fase"
+          class="jc-caixa-campo__entrada nova-postagem__seletor"
+          [value]="faseId()"
+          (change)="aoEscolherFase($event)"
+        >
+          <option value="" disabled>Escolha uma fase</option>
+          @for (fase of fases(); track fase.id) {
+            <option [value]="fase.id">Fase {{ fase.ordem }} · {{ fase.nome }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <jc-editor-rico
+      modo="postagem"
+      rotulo="Conteúdo"
+      placeholder="Conte sua dúvida ou sua experiência…"
+      [(valor)]="conteudo"
+      [(quantidadeDeCaracteres)]="caracteres"
+    />
+
+    <div class="nova-postagem__acoes">
+      <jc-botao tipo="submit" [desabilitado]="!podePublicar()" [carregando]="publicando()">
+        Publicar
+      </jc-botao>
+    </div>
+  </form>
+</jc-cartao>

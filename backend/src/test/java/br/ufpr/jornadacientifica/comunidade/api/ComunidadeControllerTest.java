@@ -7,6 +7,7 @@ import br.ufpr.jornadacientifica.identidade.dominio.Papel;
 import br.ufpr.jornadacientifica.identidade.dominio.Usuario;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.JwtService;
 import br.ufpr.jornadacientifica.identidade.infra.seguranca.SecurityConfig;
+import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -121,6 +122,18 @@ class ComunidadeControllerTest {
                 .andExpect(jsonPath("$[0].titulo").value("Duvida"))
                 .andExpect(jsonPath("$[0].nomeFase").value("Aprendiz de Titulo"))
                 .andExpect(jsonPath("$[0].conteudo").doesNotExist());
+    }
+
+    @Test
+    void listaAsFasesParaOSeletor() throws Exception {
+        UUID faseId = UUID.randomUUID();
+        given(postagemService.listarFases())
+                .willReturn(List.of(new FaseResumoDTO(faseId, 1, "Aprendiz de Titulo")));
+
+        mockMvc.perform(get("/api/comunidade/fases").header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(faseId.toString()))
+                .andExpect(jsonPath("$[0].nome").value("Aprendiz de Titulo"));
     }
 
     @Test
