@@ -52,6 +52,11 @@ public class ArquivoService {
      * O nome no disco e o proprio UUID do registro, nao o nome original: isso evita
      * dois problemas de uma vez — colisao entre arquivos de mesmo nome e path traversal
      * (um nome como "../../senha.txt" nao teria como escapar do diretorio base).
+     *
+     * O banco guarda SO esse nome, relativo a pasta configurada (jornada.arquivos.diretorio),
+     * e nao o caminho absoluto (JC0051). Com o absoluto, um backup restaurado em outra
+     * maquina, outra pasta ou num servidor Linux deixaria todas as fichas apontando para
+     * um lugar que nao existe. Quem monta o caminho completo e caminhoNoDisco.
      */
     @Transactional
     public ArquivoDTO armazenar(MultipartFile arquivoEnviado, UUID enviadoPor, OrigemArquivo origem) {
@@ -63,13 +68,14 @@ public class ArquivoService {
         String tipoConteudo = Optional.ofNullable(arquivoEnviado.getContentType()).orElse(TIPO_CONTEUDO_PADRAO);
 
         UUID id = UUID.randomUUID();
-        Path destino = diretorioBase.resolve(id.toString());
+        String nomeNoDisco = id.toString();
+        Path destino = diretorioBase.resolve(nomeNoDisco);
         gravarNoDisco(arquivoEnviado, destino);
 
         Arquivo arquivo = new Arquivo(
                 id,
                 nomeOriginal,
-                destino.toString(),
+                nomeNoDisco,
                 tipoConteudo,
                 arquivoEnviado.getSize(),
                 enviadoPor,
@@ -171,7 +177,7 @@ public class ArquivoService {
         // O arquivo fisico so sai depois do commit. Um rollback preserva o arquivo
         // apontado pelo banco; falha na exclusao deixa apenas um arquivo orfao.
         arquivoRepository.delete(arquivo.get());
-        Path caminho = Paths.get(arquivo.get().getCaminhoArmazenamento());
+        Path caminho = caminhoNoDisco(arquivo.get());
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
@@ -189,13 +195,21 @@ public class ArquivoService {
     public InputStream abrirConteudo(UUID arquivoId) {
         Arquivo arquivo = arquivoRepository.findById(arquivoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Arquivo nao encontrado."));
-        Path caminho = Paths.get(arquivo.getCaminhoArmazenamento());
+        Path caminho = caminhoNoDisco(arquivo);
         try {
             return Files.newInputStream(caminho);
         } catch (IOException e) {
             throw new RecursoNaoEncontradoException(
                     "Conteudo do arquivo nao esta mais disponivel no disco.");
         }
+    }
+
+    /**
+     * O caminho completo do arquivo: a pasta configurada mais o nome guardado na ficha
+     * (JC0051). E o unico lugar que junta os dois.
+     */
+    private Path caminhoNoDisco(Arquivo arquivo) {
+        return diretorioBase.resolve(arquivo.getCaminhoArmazenamento());
     }
 
     private void apagarDoDisco(Path caminho) {

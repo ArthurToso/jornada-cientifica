@@ -219,4 +219,47 @@ class ArquivoServiceTest {
                 .hasMessageContaining("2 MB");
         verify(arquivoRepository, never()).save(any());
     }
+
+    // --- caminho relativo (JC0051) ---------------------------------------------
+
+    @Test
+    void aFichaGuardaSoONomeDoArquivoENaoOCaminhoAbsoluto() {
+        MockMultipartFile anexo = new MockMultipartFile("arquivo", "guia.pdf", "application/pdf", new byte[] {1, 2});
+
+        servicoNoDiretorioTemporario().armazenar(anexo, autor, OrigemArquivo.ANEXO_ORIENTACAO);
+
+        ArgumentCaptor<Arquivo> gravado = ArgumentCaptor.forClass(Arquivo.class);
+        verify(arquivoRepository).save(gravado.capture());
+        String caminho = gravado.getValue().getCaminhoArmazenamento();
+        assertThat(caminho).isEqualTo(gravado.getValue().getId().toString());
+        assertThat(caminho).doesNotContain("/").doesNotContain("\\");
+        assertThat(diretorioTemporario.resolve(caminho)).exists();
+    }
+
+    /** Ler monta o caminho com a pasta configurada: e o que deixa o backup portavel. */
+    @Test
+    void lerUsaAPastaConfiguradaMaisONomeDaFicha() throws Exception {
+        Path conteudo = diretorioTemporario.resolve("ficha-relativa");
+        Files.write(conteudo, new byte[] {7, 8, 9});
+        Arquivo arquivo = new Arquivo(
+                UUID.randomUUID(), "x.pdf", "ficha-relativa", "application/pdf", 3L, autor, OrigemArquivo.ANEXO_ORIENTACAO);
+        when(arquivoRepository.findById(arquivo.getId())).thenReturn(Optional.of(arquivo));
+
+        try (java.io.InputStream entrada = servicoNoDiretorioTemporario().abrirConteudo(arquivo.getId())) {
+            assertThat(entrada.readAllBytes()).containsExactly(7, 8, 9);
+        }
+    }
+
+    @Test
+    void removerApagaOArquivoNaPastaConfigurada() throws Exception {
+        Path conteudo = diretorioTemporario.resolve("para-apagar");
+        Files.write(conteudo, new byte[] {1});
+        Arquivo arquivo = new Arquivo(
+                UUID.randomUUID(), "x.pdf", "para-apagar", "application/pdf", 1L, autor, OrigemArquivo.ANEXO_ORIENTACAO);
+        when(arquivoRepository.findById(arquivo.getId())).thenReturn(Optional.of(arquivo));
+
+        servicoNoDiretorioTemporario().remover(arquivo.getId());
+
+        assertThat(conteudo).doesNotExist();
+    }
 }
