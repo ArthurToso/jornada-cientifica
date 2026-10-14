@@ -1,0 +1,40 @@
+<section class="comentarios" aria-labelledby="comentarios-titulo">
+  <h2 id="comentarios-titulo" class="comentarios__titulo">Comentários ({{ comentarios().length }})</h2>
+
+  @if (carregando()) {
+    <p class="comentarios__apoio" role="status">Carregando comentários…</p>
+  } @else if (comentarios().length === 0) {
+    <p class="comentarios__apoio">Ninguém comentou ainda. Que tal ser a primeira resposta?</p>
+  } @else {
+    <ol class="comentarios__lista">
+      @for (comentario of comentarios(); track comentario.id) {
+        <li class="comentarios__item">
+          <p class="comentarios__cabeca">
+            <span class="comentarios__autor">{{ comentario.nomeAutor }}</span>
+            <time class="comentarios__quando" [attr.datetime]="comentario.publicadoEm">{{ quando(comentario) }}</time>
+          </p>
+          <p class="comentarios__texto">{{ comentario.conteudo }}</p>
+        </li>
+      }
+    </ol>
+  }
+
+  @if (erro(); as mensagem) {
+    <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+  }
+
+  <div class="comentarios__novo">
+    <jc-campo-texto
+      rotulo="Seu comentário"
+      placeholder="Responda, conte como foi com você ou faça outra pergunta…"
+      [linhas]="3"
+      [maximo]="tamanhoMaximo"
+      [(valor)]="texto"
+    />
+    <div class="comentarios__acoes">
+      <jc-botao [desabilitado]="!podeComentar()" [carregando]="enviando()" (acionado)="comentar()">
+        Comentar
+      </jc-botao>
+    </div>
+  </div>
+</section>

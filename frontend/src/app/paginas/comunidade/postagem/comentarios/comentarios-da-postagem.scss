@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+.comentarios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-4);
+}
+
+.comentarios__titulo {
+  margin: 0;
+  color: var(--jc-texto);
+  font-size: var(--jc-texto-lg);
+  font-weight: var(--jc-peso-titulo);
+}
+
+.comentarios__apoio {
+  margin: 0;
+  color: var(--jc-texto-suave);
+}
+
+.comentarios__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Texto curto, direto no card (design.md secao 7): sem folha. Linha de chip. */
+.comentarios__item {
+  padding: var(--jc-esp-3) var(--jc-esp-4);
+  border-radius: var(--jc-raio-sm);
+  background: var(--jc-chip);
+}
+
+.comentarios__cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: var(--jc-esp-2);
+  margin: 0 0 var(--jc-esp-1);
+}
+
+.comentarios__autor {
+  color: var(--jc-texto);
+  font-weight: var(--jc-peso-forte);
+}
+
+.comentarios__quando {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-sm);
+}
+
+/* pre-wrap: o comentario e texto simples, e a quebra de linha que a pessoa digitou fica. */
+.comentarios__texto {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  line-height: var(--jc-altura-corpo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comentarios__novo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jc-esp-3);
+}
+
+.comentarios__acoes {
+  display: flex;
+  justify-content: flex-end;
+}

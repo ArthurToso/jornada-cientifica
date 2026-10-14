@@ -450,6 +450,16 @@ export interface Postagem extends PostagemResumo {
   conteudo: string;
 }
 
+/** comunidade/api/ComentarioDTO — texto simples, ate 500 caracteres. RF45, RF64, RF65 */
+export interface ComentarioDaPostagem {
+  id: string;
+  postagemId: string;
+  autorId: string;
+  nomeAutor: string;
+  conteudo: string;
+  publicadoEm: string;
+}
+
 /** comunidade/api/NovaPostagemRequest — RF42 */
 export interface NovaPostagem {
   titulo: string;

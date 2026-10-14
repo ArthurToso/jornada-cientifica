@@ -14,6 +14,11 @@
       <jc-visualizador-rico [conteudo]="aberta.conteudo" />
     </div>
   </jc-cartao>
+
+  <!-- So nasce depois que a postagem abriu: postagem inexistente nao pede comentarios. -->
+  <jc-cartao class="postagem__comentarios">
+    <jc-comentarios-da-postagem [postagemId]="aberta.id" />
+  </jc-cartao>
 } @else {
   <jc-cabecalho-tela rotulo="Comunidade" titulo="Postagem" [voltarPara]="base()" voltarRotulo="Fórum" />
 

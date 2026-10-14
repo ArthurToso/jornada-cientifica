@@ -11,11 +11,12 @@ import { AuthService } from '../../../nucleo/auth/auth-service';
 import { ComunidadeService } from '../../../nucleo/comunidade-service';
 import { Postagem as PostagemDaComunidade } from '../../../nucleo/modelos';
 import { rotaDaComunidade } from '../rota-da-comunidade';
+import { ComentariosDaPostagem } from './comentarios/comentarios-da-postagem';
 
-/** A postagem aberta, com o conteudo completo. RF44. */
+/** A postagem aberta, com o conteudo completo (RF44) e os comentarios (RF45). */
 @Component({
   selector: 'jc-postagem',
-  imports: [Aviso, CabecalhoTela, Cartao, VisualizadorRico],
+  imports: [Aviso, CabecalhoTela, Cartao, ComentariosDaPostagem, VisualizadorRico],
   templateUrl: './postagem.html',
   styleUrl: './postagem.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

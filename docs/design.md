@@ -310,7 +310,7 @@ A **folha** (`--jc-folha`, fonte Literata) é a única superfície clara no modo
 |---|---|
 | Editor de texto rico (Quill) | Orientação do professor na Introdução da fase |
 | Produção enviada pelo aluno (resultado, histórico, avaliação) | Dicas da etapa |
-| Postagem aberta da Comunidade e editor da nova postagem (JC0058) | Lista do fórum (cards com título, fase e autor) |
+| Postagem aberta da Comunidade e editor da nova postagem (JC0058) | Lista do fórum (cards com título, fase e autor) e comentários da postagem (texto curto em linha `--jc-chip`, JC0059) |
 | Campo de parecer do professor | Parecer já registrado (vai em caixa de sucesso/alerta) |
 | Campo de texto da orientação (professor) | Tabelas, listas, formulários curtos |
 
