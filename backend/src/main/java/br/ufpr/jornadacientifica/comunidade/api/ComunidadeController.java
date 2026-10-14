@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.comunidade.api;
 
+import br.ufpr.jornadacientifica.comunidade.aplicacao.ComentarioService;
 import br.ufpr.jornadacientifica.comunidade.aplicacao.PostagemService;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioAutenticado;
 import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
@@ -24,9 +25,11 @@ import java.util.UUID;
 public class ComunidadeController {
 
     private final PostagemService postagemService;
+    private final ComentarioService comentarioService;
 
-    public ComunidadeController(PostagemService postagemService) {
+    public ComunidadeController(PostagemService postagemService, ComentarioService comentarioService) {
         this.postagemService = postagemService;
+        this.comentarioService = comentarioService;
     }
 
     /** Cria uma postagem com titulo, fase relacionada e conteudo. RF42. */
@@ -63,5 +66,23 @@ public class ComunidadeController {
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public PostagemDTO obter(@PathVariable UUID postagemId) {
         return postagemService.obter(postagemId);
+    }
+
+    /** Comenta numa postagem, com texto de ate 500 caracteres. RF45, RF64. */
+    @PostMapping("/postagens/{postagemId}/comentarios")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ComentarioDTO comentar(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID postagemId,
+            @Valid @RequestBody NovoComentarioRequest requisicao) {
+        return comentarioService.comentar(usuarioAutenticado.id(), postagemId, requisicao);
+    }
+
+    /** Lista os comentarios da postagem, do mais antigo para o mais recente. RF45, RF65. */
+    @GetMapping("/postagens/{postagemId}/comentarios")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    public List<ComentarioDTO> listarComentarios(@PathVariable UUID postagemId) {
+        return comentarioService.listar(postagemId);
     }
 }

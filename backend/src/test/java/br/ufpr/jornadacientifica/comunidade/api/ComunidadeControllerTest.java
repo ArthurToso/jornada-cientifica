@@ -1,6 +1,8 @@
 package br.ufpr.jornadacientifica.comunidade.api;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comunidade.aplicacao.ComentarioInvalidoException;
+import br.ufpr.jornadacientifica.comunidade.aplicacao.ComentarioService;
 import br.ufpr.jornadacientifica.comunidade.aplicacao.PostagemInvalidaException;
 import br.ufpr.jornadacientifica.comunidade.aplicacao.PostagemService;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
@@ -49,6 +51,9 @@ class ComunidadeControllerTest {
 
     @MockitoBean
     private PostagemService postagemService;
+
+    @MockitoBean
+    private ComentarioService comentarioService;
 
     private final Usuario aluno = new Usuario("Ana Souza", "ana@ufpr.br", "hash", Papel.ALUNO);
     private final Usuario professor = new Usuario("Professora Carla", "carla@ufpr.br", "hash", Papel.PROFESSOR);
@@ -155,6 +160,86 @@ class ComunidadeControllerTest {
 
         mockMvc.perform(get("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
                 .andExpect(status().isNotFound());
+    }
+
+    // --- comentarios (JC0059) -------------------------------------------------
+
+    @Test
+    void alunoComentaComOIdDoToken() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        ComentarioDTO criado = new ComentarioDTO(
+                UUID.randomUUID(), postagemId, aluno.getId(), "Ana Souza", "Boa pergunta!",
+                Instant.parse("2026-10-13T12:00:00Z"));
+        given(comentarioService.comentar(eq(aluno.getId()), eq(postagemId), any(NovoComentarioRequest.class)))
+                .willReturn(criado);
+
+        mockMvc.perform(post("/api/comunidade/postagens/" + postagemId + "/comentarios")
+                        .header("Authorization", token(aluno))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conteudo\":\"Boa pergunta!\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.conteudo").value("Boa pergunta!"))
+                .andExpect(jsonPath("$.nomeAutor").value("Ana Souza"));
+    }
+
+    @Test
+    void comentarioVazioE400SemChamarOService() throws Exception {
+        mockMvc.perform(post("/api/comunidade/postagens/" + UUID.randomUUID() + "/comentarios")
+                        .header("Authorization", token(aluno))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conteudo\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+        verify(comentarioService, never()).comentar(any(), any(), any());
+    }
+
+    @Test
+    void comentarioLongoDemaisE400() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        given(comentarioService.comentar(eq(aluno.getId()), eq(postagemId), any(NovoComentarioRequest.class)))
+                .willThrow(new ComentarioInvalidoException("comentario passa de 500 caracteres"));
+
+        mockMvc.perform(post("/api/comunidade/postagens/" + postagemId + "/comentarios")
+                        .header("Authorization", token(aluno))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conteudo\":\"" + "a".repeat(501) + "\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void comentarEmPostagemInexistenteE404() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        given(comentarioService.comentar(eq(professor.getId()), eq(postagemId), any(NovoComentarioRequest.class)))
+                .willThrow(new RecursoNaoEncontradoException("Postagem nao encontrada."));
+
+        mockMvc.perform(post("/api/comunidade/postagens/" + postagemId + "/comentarios")
+                        .header("Authorization", token(professor))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conteudo\":\"Oi\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void listaOsComentariosDaPostagem() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        given(comentarioService.listar(postagemId)).willReturn(List.of(
+                new ComentarioDTO(UUID.randomUUID(), postagemId, aluno.getId(), "Ana Souza", "Primeiro",
+                        Instant.parse("2026-10-13T10:00:00Z")),
+                new ComentarioDTO(UUID.randomUUID(), postagemId, professor.getId(), "Professora Carla", "Segundo",
+                        Instant.parse("2026-10-13T11:00:00Z"))));
+
+        mockMvc.perform(get("/api/comunidade/postagens/" + postagemId + "/comentarios")
+                        .header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].conteudo").value("Primeiro"))
+                .andExpect(jsonPath("$[1].nomeAutor").value("Professora Carla"));
+    }
+
+    @Test
+    void semTokenNaoComenta() throws Exception {
+        mockMvc.perform(post("/api/comunidade/postagens/" + UUID.randomUUID() + "/comentarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conteudo\":\"Oi\"}"))
+                .andExpect(status().isUnauthorized());
     }
 
     private PostagemDTO postagemDTO(UUID postagemId, UUID faseId, Usuario autor) {

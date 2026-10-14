@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_BASE } from './api';
-import { FaseResumo, NovaPostagem, Postagem, PostagemResumo } from './modelos';
+import { ComentarioDaPostagem, FaseResumo, NovaPostagem, Postagem, PostagemResumo } from './modelos';
 
 /**
  * Forum da Comunidade (JC0058). As mesmas rotas servem aluno e professor: o forum e um
@@ -28,6 +28,16 @@ export class ComunidadeService {
   /** RF42 */
   publicar(postagem: NovaPostagem): Observable<Postagem> {
     return this.http.post<Postagem>(`${this.base}/postagens`, postagem);
+  }
+
+  /** Do mais antigo para o mais recente; a ordem vem pronta do servidor. RF45, RF65 */
+  comentarios(postagemId: string): Observable<ComentarioDaPostagem[]> {
+    return this.http.get<ComentarioDaPostagem[]>(`${this.base}/postagens/${postagemId}/comentarios`);
+  }
+
+  /** RF45, RF64 */
+  comentar(postagemId: string, conteudo: string): Observable<ComentarioDaPostagem> {
+    return this.http.post<ComentarioDaPostagem>(`${this.base}/postagens/${postagemId}/comentarios`, { conteudo });
   }
 
   /** As fases do seletor "fase relacionada". */

@@ -1,0 +1,98 @@
+package br.ufpr.jornadacientifica.comunidade.aplicacao;
+
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comunidade.api.ComentarioDTO;
+import br.ufpr.jornadacientifica.comunidade.api.NovoComentarioRequest;
+import br.ufpr.jornadacientifica.comunidade.dominio.Comentario;
+import br.ufpr.jornadacientifica.comunidade.infra.ComentarioRepository;
+import br.ufpr.jornadacientifica.comunidade.infra.PostagemRepository;
+import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class ComentarioServiceTest {
+
+    private final ComentarioRepository comentarioRepository = mock(ComentarioRepository.class);
+    private final PostagemRepository postagemRepository = mock(PostagemRepository.class);
+    private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
+
+    private final ComentarioService service =
+            new ComentarioService(comentarioRepository, postagemRepository, identidadeFacade);
+
+    private final UUID postagemId = UUID.randomUUID();
+    private final UUID autorId = UUID.randomUUID();
+
+    @Test
+    void comentaComOAutorDoTokenEDevolveONome() {
+        when(postagemRepository.existsById(postagemId)).thenReturn(true);
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of(autorId, "Ana Souza"));
+
+        ComentarioDTO comentario = service.comentar(autorId, postagemId, new NovoComentarioRequest(" Boa pergunta! "));
+
+        verify(comentarioRepository).save(any(Comentario.class));
+        assertThat(comentario.autorId()).isEqualTo(autorId);
+        assertThat(comentario.postagemId()).isEqualTo(postagemId);
+        assertThat(comentario.nomeAutor()).isEqualTo("Ana Souza");
+        assertThat(comentario.conteudo()).isEqualTo("Boa pergunta!");
+    }
+
+    @Test
+    void naoComentaEmPostagemInexistente() {
+        when(postagemRepository.existsById(postagemId)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.comentar(autorId, postagemId, new NovoComentarioRequest("Oi")))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+        verify(comentarioRepository, never()).save(any());
+    }
+
+    @Test
+    void recusaComentarioLongoDemaisSemGravar() {
+        when(postagemRepository.existsById(postagemId)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.comentar(
+                autorId, postagemId, new NovoComentarioRequest("a".repeat(501))))
+                .isInstanceOf(ComentarioInvalidoException.class);
+        verify(comentarioRepository, never()).save(any());
+    }
+
+    @Test
+    void listaNaOrdemDoRepositorioComNomesEmUmaChamadaSo() {
+        UUID outroAutor = UUID.randomUUID();
+        Comentario primeiro = Comentario.comentar(
+                postagemId, autorId, "Primeiro", Instant.parse("2026-10-13T10:00:00Z"));
+        Comentario segundo = Comentario.comentar(
+                postagemId, outroAutor, "Segundo", Instant.parse("2026-10-13T11:00:00Z"));
+        when(postagemRepository.existsById(postagemId)).thenReturn(true);
+        when(comentarioRepository.findAllByPostagemIdOrderByPublicadoEmAsc(postagemId))
+                .thenReturn(List.of(primeiro, segundo));
+        when(identidadeFacade.obterNomesDosUsuarios(any()))
+                .thenReturn(Map.of(autorId, "Ana Souza", outroAutor, "Bruno Lima"));
+
+        List<ComentarioDTO> comentarios = service.listar(postagemId);
+
+        assertThat(comentarios).extracting(ComentarioDTO::conteudo).containsExactly("Primeiro", "Segundo");
+        assertThat(comentarios).extracting(ComentarioDTO::nomeAutor).containsExactly("Ana Souza", "Bruno Lima");
+        verify(identidadeFacade, times(1)).obterNomesDosUsuarios(any());
+    }
+
+    @Test
+    void listarDePostagemInexistenteE404() {
+        when(postagemRepository.existsById(postagemId)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.listar(postagemId))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+}
