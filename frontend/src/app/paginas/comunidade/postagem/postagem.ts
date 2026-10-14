@@ -34,6 +34,7 @@ export class Postagem implements OnInit {
   readonly postagem = signal<PostagemDaComunidade | null>(null);
   readonly erro = signal<string | null>(null);
   readonly confirmandoExclusao = signal(false);
+  readonly fixando = signal(false);
   readonly excluindo = signal(false);
 
   readonly quando = computed(() => {
@@ -53,6 +54,27 @@ export class Postagem implements OnInit {
     this.api.obter(postagemId).subscribe({
       next: (postagem) => this.postagem.set(postagem),
       error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
+    });
+  }
+
+  /** RF61. Fixa ou desafixa e troca a postagem pela resposta do servidor. */
+  alternarFixacao(): void {
+    const postagem = this.postagem();
+    if (postagem === null) {
+      return;
+    }
+    const fixar = !postagem.fixada;
+    this.fixando.set(true);
+    this.erro.set(null);
+    this.api.definirFixacao(postagem.id, fixar).subscribe({
+      next: (atualizada) => {
+        this.postagem.set(atualizada);
+        this.fixando.set(false);
+      },
+      error: () => {
+        this.fixando.set(false);
+        this.erro.set('Não foi possível mudar a fixação da postagem.');
+      },
     });
   }
 

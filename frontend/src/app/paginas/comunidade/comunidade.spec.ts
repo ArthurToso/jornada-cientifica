@@ -18,6 +18,7 @@ function postagem(id: string, titulo: string): PostagemResumo {
     autorId: 'autor-1',
     nomeAutor: 'Ana Souza',
     publicadaEm: new Date().toISOString(),
+    fixada: false,
   };
 }
 
@@ -56,6 +57,18 @@ describe('Comunidade', () => {
 
     const link = tela().querySelector('a.comunidade__item') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/aluno/comunidade/p1');
+  });
+
+  it('marca a postagem fixada com selo e destaque', () => {
+    const fixada = postagem('p1', 'Aviso da professora');
+    fixada.fixada = true;
+    http.expectOne(URL_LISTA).flush([fixada, postagem('p2', 'Dúvida')]);
+    fixture.detectChanges();
+
+    const itens = tela().querySelectorAll('a.comunidade__item');
+    expect(itens[0].classList).toContain('comunidade__item--fixada');
+    expect(itens[0].querySelector('.comunidade__selo')?.textContent).toContain('Fixada');
+    expect(itens[1].querySelector('.comunidade__selo')).toBeNull();
   });
 
   it('sem postagens, convida a começar a conversa', () => {

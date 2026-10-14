@@ -5,6 +5,8 @@ import Quill from 'quill';
 import { BlockEmbed } from 'quill/blots/block';
 import Inline from 'quill/blots/inline';
 
+import { contarPalavras } from '../contar-palavras';
+
 import {
   FORMATOS_ACADEMICOS,
   FORMATOS_DA_POSTAGEM,
@@ -111,6 +113,15 @@ export class EditorRico {
   /** Caracteres do TEXTO escrito, nunca do JSON. Atualizado a cada digitacao. */
   readonly quantidadeDeCaracteres = model(0);
 
+  /** Palavras do TEXTO escrito (contarPalavras), para o limite da postagem. RF63 */
+  readonly quantidadeDePalavras = model(0);
+
+  /**
+   * Limite em palavras, em vez de caracteres. Hoje so a postagem da Comunidade usa (RF63:
+   * 5.000 palavras). Com ele preenchido, o contador mostra palavras.
+   */
+  readonly maximoDePalavras = input<number | null>(null);
+
   readonly rotulo = input<string | null>(null);
   readonly placeholder = input('');
   readonly desabilitado = input(false);
@@ -151,7 +162,19 @@ export class EditorRico {
 
   readonly acimaDoMaximo = computed(() => {
     const maximo = this.maximo();
-    return maximo !== null && this.quantidadeDeCaracteres() > maximo;
+    const passouDosCaracteres = maximo !== null && this.quantidadeDeCaracteres() > maximo;
+    const maximoDePalavras = this.maximoDePalavras();
+    const passouDasPalavras = maximoDePalavras !== null && this.quantidadeDePalavras() > maximoDePalavras;
+    return passouDosCaracteres || passouDasPalavras;
+  });
+
+  /** "5.000", com ponto de milhar, para o contador. */
+  readonly maximoDePalavrasLegivel = computed(() => {
+    const maximo = this.maximoDePalavras();
+    if (maximo === null) {
+      return '';
+    }
+    return maximo.toLocaleString('pt-BR');
   });
 
   readonly foraDoLimite = computed(() => this.abaixoDoMinimo() || this.acimaDoMaximo());
@@ -159,7 +182,9 @@ export class EditorRico {
   aoMudarConteudo(mudanca: MudancaDoQuill): void {
     // getText() sempre termina com o "\n" que o Quill mantem internamente e que o
     // aluno nao digitou; sem o trim, um campo vazio contaria 1 caractere.
-    this.quantidadeDeCaracteres.set(mudanca.editor.getText().trim().length);
+    const texto = mudanca.editor.getText();
+    this.quantidadeDeCaracteres.set(texto.trim().length);
+    this.quantidadeDePalavras.set(contarPalavras(texto));
     this.valor.set(JSON.stringify(mudanca.content));
   }
 

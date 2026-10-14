@@ -443,6 +443,8 @@ export interface PostagemResumo {
   autorId: string;
   nomeAutor: string;
   publicadaEm: string;
+  /** Fixada pelo professor no topo da lista. RF61 */
+  fixada: boolean;
 }
 
 /** comunidade/api/PostagemDTO — a postagem aberta, com o conteudo em Delta. RF44 */
@@ -450,6 +452,8 @@ export interface Postagem extends PostagemResumo {
   conteudo: string;
   /** Quem esta vendo pode excluir? Calculado no servidor. RF46, RF47 */
   podeExcluir: boolean;
+  /** Quem esta vendo pode fixar ou desafixar? So professor. RF61 */
+  podeFixar: boolean;
 }
 
 /** comunidade/api/ComentarioDTO — texto simples, ate 500 caracteres. RF45, RF64, RF65 */

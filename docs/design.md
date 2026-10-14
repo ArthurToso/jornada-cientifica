@@ -324,7 +324,12 @@ quebra) e folha sem a altura mínima de 320 px das seções. Sem os blocos de ci
 fonte e de inserir figura.
 
 A postagem da Comunidade usa o editor em `modo="postagem"` (`TOOLBAR_DA_POSTAGEM`:
-negrito, itálico, listas e link, o RF62), sem citação de fonte nem figura.
+negrito, itálico, listas e link, o RF62), sem citação de fonte nem figura. Com
+`[maximoDePalavras]` o contador mostra palavras ("N/5.000 palavras", RF63) em vez de
+caracteres, pela mesma regra de `contarPalavras` do backend (JC0061).
+
+Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc-atual`
+(como o card destacado) e um selo "Fixada" em pílula `--jc-info-*`, sempre com texto.
 
 **Onde mora no código:**
 

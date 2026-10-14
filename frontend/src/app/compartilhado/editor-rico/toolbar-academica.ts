@@ -51,8 +51,9 @@ export const FORMATOS_DO_TITULO = ['bold', 'italic', 'script'];
 /**
  * Barra da postagem da Comunidade (RF62): negrito, italico, lista e link. Sem sub/
  * sobrescrito, citacao em bloco, citacao de fonte e figura: a postagem e conversa, nao
- * secao de artigo, e nunca vira LaTeX. A validacao deste subconjunto no backend entra
- * na JC0061; ate la, quem garante que so ele e gravado e FORMATOS_DA_POSTAGEM.
+ * secao de artigo, e nunca vira LaTeX. E o espelho de ATRIBUTOS_PERMITIDOS em
+ * ConteudoDaPostagem (backend), que recusa qualquer outro formato e link que nao seja
+ * http(s) (JC0061).
  */
 export const TOOLBAR_DA_POSTAGEM = [
   ['bold', 'italic'],

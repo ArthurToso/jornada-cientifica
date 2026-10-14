@@ -23,8 +23,13 @@
   <ul class="comunidade__lista">
     @for (postagem of postagens(); track postagem.id) {
       <li>
-        <a class="comunidade__item" [routerLink]="[base(), postagem.id]">
-          <span class="comunidade__fase">Fase {{ postagem.ordemFase }} · {{ postagem.nomeFase }}</span>
+        <a class="comunidade__item" [class.comunidade__item--fixada]="postagem.fixada" [routerLink]="[base(), postagem.id]">
+          <span class="comunidade__linha">
+            <span class="comunidade__fase">Fase {{ postagem.ordemFase }} · {{ postagem.nomeFase }}</span>
+            @if (postagem.fixada) {
+              <span class="comunidade__selo">Fixada</span>
+            }
+          </span>
           <span class="comunidade__titulo">{{ postagem.titulo }}</span>
           <span class="comunidade__meta">
             {{ postagem.nomeAutor }} ·

@@ -17,6 +17,9 @@ import { rotaDaComunidade } from '../rota-da-comunidade';
 /** Mesmo limite de com_postagem.titulo e de Postagem.TAMANHO_MAXIMO_DO_TITULO. */
 const TAMANHO_MAXIMO_DO_TITULO = 200;
 
+/** RF63. Mesmo limite de ConteudoDaPostagem.LIMITE_DE_PALAVRAS no backend. */
+const LIMITE_DE_PALAVRAS = 5000;
+
 /** Cria uma postagem com titulo, fase relacionada e conteudo. RF42. */
 @Component({
   selector: 'jc-nova-postagem',
@@ -31,22 +34,27 @@ export class NovaPostagem implements OnInit {
   private readonly router = inject(Router);
 
   readonly tamanhoMaximoDoTitulo = TAMANHO_MAXIMO_DO_TITULO;
+  readonly limiteDePalavras = LIMITE_DE_PALAVRAS;
   readonly base = computed(() => rotaDaComunidade(this.auth.papel()));
   readonly fases = signal<FaseResumo[]>([]);
   readonly titulo = signal('');
   readonly faseId = signal('');
   /** O Delta do editor, como string JSON (ADR-004). */
   readonly conteudo = signal('');
-  /** Caracteres do texto escrito, nao do JSON: e o que diz se o editor esta vazio. */
-  readonly caracteres = signal(0);
+  /**
+   * Palavras do texto escrito, nao do JSON (contarPalavras, a mesma regra do servidor).
+   * Zero palavras e editor vazio; acima de 5.000 o servidor recusa (RF63).
+   */
+  readonly palavras = signal(0);
   readonly publicando = signal(false);
   readonly erro = signal<string | null>(null);
 
   readonly podePublicar = computed(() => {
     const temTitulo = this.titulo().trim().length > 0;
     const temFase = this.faseId() !== '';
-    const temTexto = this.caracteres() > 0;
-    return temTitulo && temFase && temTexto && !this.publicando();
+    const temTexto = this.palavras() > 0;
+    const cabeNoLimite = this.palavras() <= this.limiteDePalavras;
+    return temTitulo && temFase && temTexto && cabeNoLimite && !this.publicando();
   });
 
   ngOnInit(): void {

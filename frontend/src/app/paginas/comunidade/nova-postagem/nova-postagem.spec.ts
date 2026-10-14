@@ -39,7 +39,7 @@ describe('NovaPostagem', () => {
     componente.titulo.set('Dúvida sobre a introdução');
     componente.faseId.set('fase-2');
     componente.conteudo.set(DELTA);
-    componente.caracteres.set(23);
+    componente.palavras.set(5);
   }
 
   it('lista as fases no seletor', () => {
@@ -55,7 +55,13 @@ describe('NovaPostagem', () => {
     expect(componente.podePublicar()).toBeTrue();
 
     // Editor vazio: o Delta existe, mas nao ha texto.
-    componente.caracteres.set(0);
+    componente.palavras.set(0);
+    expect(componente.podePublicar()).toBeFalse();
+
+    // RF63: 5.000 palavras cabem, 5.001 nao.
+    componente.palavras.set(5000);
+    expect(componente.podePublicar()).toBeTrue();
+    componente.palavras.set(5001);
     expect(componente.podePublicar()).toBeFalse();
   });
 
