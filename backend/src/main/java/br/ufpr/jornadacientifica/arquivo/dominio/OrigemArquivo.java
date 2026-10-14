@@ -32,5 +32,13 @@ public enum OrigemArquivo {
     ANEXO_BENEFICIO,
 
     /** Material da Biblioteca; download passa pela visibilidade do Material. */
-    MATERIAL_BIBLIOTECA
+    MATERIAL_BIBLIOTECA,
+
+    /**
+     * Foto de perfil do usuario (JC0064, ADR-013). Qualquer autenticado ve, porque ela
+     * aparece para outras pessoas (menu, conversa, turma, comunidade). Pode ser excluida:
+     * trocar de foto apaga a anterior. Quem decide QUANDO trocar e a identidade, dona do
+     * usuario; este modulo so guarda.
+     */
+    FOTO_PERFIL
 }

@@ -66,6 +66,28 @@ public class IdentidadeFacade {
         return usuarioService.obterTelefoneWhatsapp(usuarioId);
     }
 
+    /**
+     * Aponta o usuario para a foto de perfil recem-guardada pelo modulo arquivo e
+     * devolve a anterior, se havia, para o arquivo apagar (JC0064, ADR-013).
+     *
+     * Quem chama e o arquivo, e nao o contrario, de proposito: arquivo ja depende de
+     * turma, que depende de identidade. Se identidade chamasse arquivo, os tres
+     * formariam um ciclo.
+     */
+    public Optional<UUID> trocarFotoDePerfil(UUID usuarioId, UUID fotoArquivoId) {
+        return usuarioService.trocarFoto(usuarioId, fotoArquivoId);
+    }
+
+    /** Tira a foto de perfil e devolve o id dela, se havia (JC0064). */
+    public Optional<UUID> removerFotoDePerfil(UUID usuarioId) {
+        return usuarioService.removerFoto(usuarioId);
+    }
+
+    /** O id do arquivo da foto de perfil; vazio sem foto (JC0064). */
+    public Optional<UUID> obterFotoDePerfil(UUID usuarioId) {
+        return usuarioService.obterFoto(usuarioId);
+    }
+
     public PerfilAcademicoDTO obterPerfilAcademico(UUID usuarioId) {
         return usuarioService.obterPerfilAcademico(usuarioId);
     }

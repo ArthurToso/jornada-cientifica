@@ -163,4 +163,29 @@ class UsuarioServiceTest {
                 .containsEntry(outro.getId(), "Bruno Lima")
                 .doesNotContainKey(inexistente);
     }
+
+    // --- foto de perfil (JC0064) -----------------------------------------------
+
+    @Test
+    void trocarFotoDevolveAAnterior() {
+        UUID primeira = UUID.randomUUID();
+        usuario.trocarFoto(primeira);
+        when(usuarioRepository.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+        UUID nova = UUID.randomUUID();
+
+        Optional<UUID> anterior = usuarioService.trocarFoto(usuario.getId(), nova);
+
+        assertThat(anterior).contains(primeira);
+        assertThat(usuario.getFotoArquivoId()).isEqualTo(nova);
+    }
+
+    @Test
+    void obterFotoDeUsuarioSemFotoOuInexistenteEVazio() {
+        when(usuarioRepository.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+        UUID inexistente = UUID.randomUUID();
+        when(usuarioRepository.findById(inexistente)).thenReturn(Optional.empty());
+
+        assertThat(usuarioService.obterFoto(usuario.getId())).isEmpty();
+        assertThat(usuarioService.obterFoto(inexistente)).isEmpty();
+    }
 }

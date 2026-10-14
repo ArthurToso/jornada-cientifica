@@ -2,6 +2,8 @@ package br.ufpr.jornadacientifica.identidade.dominio;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -85,5 +87,29 @@ class UsuarioTest {
         assertThatThrownBy(() -> aluno.definirTelefoneWhatsapp(TelefoneWhatsapp.doQueFoiDigitado("41999998888")))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(aluno.getTelefoneWhatsapp()).isNull();
+    }
+
+    // --- foto de perfil (JC0064) -----------------------------------------------
+
+    @Test
+    void trocarFotoDevolveAAnteriorParaSerApagada() {
+        Usuario usuario = new Usuario("Ana Souza", "ana@ufpr.br", "hash", Papel.ALUNO);
+        UUID primeira = UUID.randomUUID();
+        UUID segunda = UUID.randomUUID();
+
+        assertThat(usuario.trocarFoto(primeira)).isNull();
+        assertThat(usuario.trocarFoto(segunda)).isEqualTo(primeira);
+        assertThat(usuario.getFotoArquivoId()).isEqualTo(segunda);
+    }
+
+    @Test
+    void removerFotoDevolveAQueEstavaEZeraOCampo() {
+        Usuario usuario = new Usuario("Ana Souza", "ana@ufpr.br", "hash", Papel.ALUNO);
+        UUID foto = UUID.randomUUID();
+        usuario.trocarFoto(foto);
+
+        assertThat(usuario.removerFoto()).isEqualTo(foto);
+        assertThat(usuario.getFotoArquivoId()).isNull();
+        assertThat(usuario.removerFoto()).isNull();
     }
 }
