@@ -40,6 +40,14 @@ public class Postagem {
     @Column(name = "publicada_em", nullable = false)
     private Instant publicadaEm;
 
+    /** RF61. So o professor muda, pelo PUT de fixacao (o @PreAuthorize barra o aluno). */
+    @Column(name = "fixada", nullable = false)
+    private boolean fixada;
+
+    /** Quando foi fixada; nulo se nao estiver. Ordena as fixadas entre si. */
+    @Column(name = "fixada_em")
+    private Instant fixadaEm;
+
     protected Postagem() {
         // exigido pelo JPA
     }
@@ -51,6 +59,8 @@ public class Postagem {
         this.titulo = titulo;
         this.conteudo = conteudo;
         this.publicadaEm = publicadaEm;
+        this.fixada = false;
+        this.fixadaEm = null;
     }
 
     /**
@@ -86,6 +96,27 @@ public class Postagem {
         return autorId.equals(usuarioId);
     }
 
+    /**
+     * Fixa a postagem no topo do forum. RF61.
+     *
+     * Fixar de novo uma postagem ja fixada nao muda nada: ela mantem a data da primeira
+     * fixacao e nao "pula" para cima das outras so por um segundo clique.
+     */
+    public void fixar(Instant agora) {
+        Objects.requireNonNull(agora, "agora e obrigatorio");
+        if (fixada) {
+            return;
+        }
+        this.fixada = true;
+        this.fixadaEm = agora;
+    }
+
+    /** Tira a postagem do topo; ela volta ao seu lugar pela data de publicacao. RF61. */
+    public void desafixar() {
+        this.fixada = false;
+        this.fixadaEm = null;
+    }
+
     private static void validarTitulo(String titulo) {
         if (titulo == null || titulo.isBlank()) {
             throw new IllegalArgumentException("titulo e obrigatorio");
@@ -101,4 +132,6 @@ public class Postagem {
     public String getTitulo() { return titulo; }
     public String getConteudo() { return conteudo; }
     public Instant getPublicadaEm() { return publicadaEm; }
+    public boolean isFixada() { return fixada; }
+    public Instant getFixadaEm() { return fixadaEm; }
 }

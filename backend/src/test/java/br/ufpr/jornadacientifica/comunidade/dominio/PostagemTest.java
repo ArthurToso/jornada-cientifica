@@ -89,4 +89,47 @@ class PostagemTest {
 
         assertThat(item.podeSerExcluidaPor(UUID.randomUUID(), true)).isTrue();
     }
+
+    // --- fixacao (JC0061, RF61) ------------------------------------------------
+
+    @Test
+    void nasceSemFixacao() {
+        Postagem postagem = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+
+        assertThat(postagem.isFixada()).isFalse();
+        assertThat(postagem.getFixadaEm()).isNull();
+    }
+
+    @Test
+    void fixarGuardaQuando() {
+        Postagem postagem = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+        Instant depois = agora.plusSeconds(60);
+
+        postagem.fixar(depois);
+
+        assertThat(postagem.isFixada()).isTrue();
+        assertThat(postagem.getFixadaEm()).isEqualTo(depois);
+    }
+
+    /** Um segundo clique em "Fixar" nao faz a postagem pular para cima das outras. */
+    @Test
+    void fixarDeNovoMantemADataDaPrimeiraVez() {
+        Postagem postagem = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+        postagem.fixar(agora.plusSeconds(60));
+
+        postagem.fixar(agora.plusSeconds(3600));
+
+        assertThat(postagem.getFixadaEm()).isEqualTo(agora.plusSeconds(60));
+    }
+
+    @Test
+    void desafixarLimpaAData() {
+        Postagem postagem = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+        postagem.fixar(agora);
+
+        postagem.desafixar();
+
+        assertThat(postagem.isFixada()).isFalse();
+        assertThat(postagem.getFixadaEm()).isNull();
+    }
 }

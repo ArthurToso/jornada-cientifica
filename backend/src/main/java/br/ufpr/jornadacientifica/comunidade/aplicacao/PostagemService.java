@@ -64,7 +64,7 @@ public class PostagemService {
      * O autorId vem do token, nunca do corpo: ninguem publica em nome de outra pessoa.
      */
     @Transactional
-    public PostagemDTO publicar(UUID autorId, NovaPostagemRequest requisicao) {
+    public PostagemDTO publicar(UUID autorId, boolean ehProfessor, NovaPostagemRequest requisicao) {
         Postagem postagem;
         try {
             ConteudoDaPostagem.validar(requisicao.conteudo(), objectMapper);
@@ -79,13 +79,13 @@ public class PostagemService {
 
         postagemRepository.save(postagem);
         // Quem acabou de publicar e o autor: sempre pode excluir o que escreveu (RF46).
-        return montarPostagem(postagem, true);
+        return montarPostagem(postagem, true, ehProfessor);
     }
 
     /** Todas as postagens, mais recente primeiro. RF43. */
     @Transactional(readOnly = true)
     public List<PostagemResumoDTO> listar() {
-        List<Postagem> postagens = postagemRepository.findAllByOrderByPublicadaEmDesc();
+        List<Postagem> postagens = postagemRepository.findAllByOrderByFixadaDescFixadaEmDescPublicadaEmDesc();
 
         Set<UUID> autores = new HashSet<>();
         for (Postagem postagem : postagens) {
@@ -107,7 +107,8 @@ public class PostagemService {
                     fase.nome(),
                     postagem.getAutorId(),
                     nomeAutor,
-                    postagem.getPublicadaEm()));
+                    postagem.getPublicadaEm(),
+                    postagem.isFixada()));
         }
         return resultado;
     }
@@ -122,7 +123,29 @@ public class PostagemService {
     public PostagemDTO obter(UUID postagemId, UUID usuarioId, boolean ehProfessor) {
         Postagem postagem = buscar(postagemId);
         boolean podeExcluir = postagem.podeSerExcluidaPor(usuarioId, ehProfessor);
-        return montarPostagem(postagem, podeExcluir);
+        return montarPostagem(postagem, podeExcluir, ehProfessor);
+    }
+
+    /**
+     * Fixa ou desafixa a postagem no topo do forum. RF61.
+     *
+     * So professor chega aqui: o @PreAuthorize("hasRole('PROFESSOR')") do controller
+     * devolve 403 ao aluno antes de o metodo rodar. Qualquer professor fixa qualquer
+     * postagem, porque o forum e um so.
+     *
+     * Nao ha "salvar": a postagem foi carregada nesta transacao, e o JPA grava a mudanca
+     * no commit (dirty checking).
+     */
+    @Transactional
+    public PostagemDTO definirFixacao(UUID postagemId, boolean fixada, UUID professorId) {
+        Postagem postagem = buscar(postagemId);
+        if (fixada) {
+            postagem.fixar(Instant.now());
+        } else {
+            postagem.desafixar();
+        }
+        boolean podeExcluir = postagem.podeSerExcluidaPor(professorId, true);
+        return montarPostagem(postagem, podeExcluir, true);
     }
 
     /**
@@ -160,7 +183,8 @@ public class PostagemService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Postagem nao encontrada."));
     }
 
-    private PostagemDTO montarPostagem(Postagem postagem, boolean podeExcluir) {
+    /** podeFixar e o proprio ehProfessor: fixar e acao so de professor (RF61). */
+    private PostagemDTO montarPostagem(Postagem postagem, boolean podeExcluir, boolean podeFixar) {
         Map<UUID, String> nomes = identidadeFacade.obterNomesDosUsuarios(Set.of(postagem.getAutorId()));
         String nomeAutor = nomes.getOrDefault(postagem.getAutorId(), AUTOR_DESCONHECIDO);
         FaseResumoDTO fase = faseDa(postagem, fasesPorId());
@@ -174,7 +198,9 @@ public class PostagemService {
                 nomeAutor,
                 postagem.getPublicadaEm(),
                 postagem.getConteudo(),
-                podeExcluir);
+                podeExcluir,
+                postagem.isFixada(),
+                podeFixar);
     }
 
     private Map<UUID, FaseResumoDTO> fasesPorId() {

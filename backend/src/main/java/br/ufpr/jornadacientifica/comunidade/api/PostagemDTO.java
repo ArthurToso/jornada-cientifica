@@ -15,5 +15,9 @@ public record PostagemDTO(
         Instant publicadaEm,
         String conteudo,
         /** O usuario que pediu pode excluir esta postagem? Mostra ou esconde o botao. RF46, RF47 */
-        boolean podeExcluir) {
+        boolean podeExcluir,
+        /** Fixada pelo professor no topo da lista. RF61 */
+        boolean fixada,
+        /** O usuario que pediu pode fixar ou desafixar? So professor. RF61 */
+        boolean podeFixar) {
 }
