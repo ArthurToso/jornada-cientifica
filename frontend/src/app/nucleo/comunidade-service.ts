@@ -40,6 +40,16 @@ export class ComunidadeService {
     return this.http.post<ComentarioDaPostagem>(`${this.base}/postagens/${postagemId}/comentarios`, { conteudo });
   }
 
+  /** Exclui a postagem e os comentarios dela. RF46, RF47 */
+  excluirPostagem(postagemId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/postagens/${postagemId}`);
+  }
+
+  /** RF46, RF47 */
+  excluirComentario(comentarioId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/comentarios/${comentarioId}`);
+  }
+
   /** As fases do seletor "fase relacionada". */
   fases(): Observable<FaseResumo[]> {
     return this.http.get<FaseResumo[]>(`${this.base}/fases`);

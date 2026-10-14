@@ -12,6 +12,16 @@
           <p class="comentarios__cabeca">
             <span class="comentarios__autor">{{ comentario.nomeAutor }}</span>
             <time class="comentarios__quando" [attr.datetime]="comentario.publicadoEm">{{ quando(comentario) }}</time>
+            @if (comentario.podeExcluir) {
+              <jc-botao
+                class="comentarios__excluir"
+                variante="destrutivo-texto"
+                [pequeno]="true"
+                (acionado)="paraExcluir.set(comentario)"
+              >
+                Excluir
+              </jc-botao>
+            }
           </p>
           <p class="comentarios__texto">{{ comentario.conteudo }}</p>
         </li>
@@ -38,3 +48,13 @@
     </div>
   </div>
 </section>
+
+@if (paraExcluir(); as comentario) {
+  <jc-modal titulo="Excluir este comentário?" [destaque]="comentario.conteudo" (fechar)="paraExcluir.set(null)">
+    <p class="jc-modal__calma">O comentário será apagado. Não dá para desfazer.</p>
+    <ng-container acoes>
+      <jc-botao variante="secundario" (acionado)="paraExcluir.set(null)">Cancelar</jc-botao>
+      <jc-botao variante="destrutivo" [carregando]="excluindo()" (acionado)="excluir()">Excluir</jc-botao>
+    </ng-container>
+  </jc-modal>
+}

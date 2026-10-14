@@ -10,5 +10,7 @@ public record ComentarioDTO(
         UUID autorId,
         String nomeAutor,
         String conteudo,
-        Instant publicadoEm) {
+        Instant publicadoEm,
+        /** O usuario que pediu pode excluir este comentario? RF46, RF47 */
+        boolean podeExcluir) {
 }

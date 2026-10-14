@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { Aviso } from '../../../../compartilhado/aviso/aviso';
 import { Botao } from '../../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../../compartilhado/campo-texto/campo-texto';
+import { Modal } from '../../../../compartilhado/modal/modal';
 import { tempoDecorrido } from '../../../../compartilhado/tempo-decorrido';
 import { ComunidadeService } from '../../../../nucleo/comunidade-service';
 import { ComentarioDaPostagem } from '../../../../nucleo/modelos';
@@ -21,7 +22,7 @@ const TAMANHO_MAXIMO_DO_COMENTARIO = 500;
  */
 @Component({
   selector: 'jc-comentarios-da-postagem',
-  imports: [Aviso, Botao, CampoTexto],
+  imports: [Aviso, Botao, CampoTexto, Modal],
   templateUrl: './comentarios-da-postagem.html',
   styleUrl: './comentarios-da-postagem.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +38,9 @@ export class ComentariosDaPostagem implements OnInit {
   readonly texto = signal('');
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
+  /** O comentario esperando confirmacao no modal; nulo com o modal fechado. */
+  readonly paraExcluir = signal<ComentarioDaPostagem | null>(null);
+  readonly excluindo = signal(false);
 
   /**
    * Mesma conta do contador do jc-campo-texto e do Comentario.comentar no servidor:
@@ -79,6 +83,28 @@ export class ComentariosDaPostagem implements OnInit {
       error: (erro: unknown) => {
         this.erro.set(mensagemDeErro(erro, 'Não foi possível enviar o comentário.'));
         this.enviando.set(false);
+      },
+    });
+  }
+
+  /** RF46 (autor), RF47 (professor). Tira o comentario da lista sem recarregar. */
+  excluir(): void {
+    const comentario = this.paraExcluir();
+    if (comentario === null) {
+      return;
+    }
+    this.excluindo.set(true);
+    this.erro.set(null);
+    this.api.excluirComentario(comentario.id).subscribe({
+      next: () => {
+        this.comentarios.update((atuais) => atuais.filter((c) => c.id !== comentario.id));
+        this.paraExcluir.set(null);
+        this.excluindo.set(false);
+      },
+      error: (erro: unknown) => {
+        this.paraExcluir.set(null);
+        this.excluindo.set(false);
+        this.erro.set(mensagemDeErro(erro, 'Não foi possível excluir o comentário.'));
       },
     });
   }

@@ -448,6 +448,8 @@ export interface PostagemResumo {
 /** comunidade/api/PostagemDTO — a postagem aberta, com o conteudo em Delta. RF44 */
 export interface Postagem extends PostagemResumo {
   conteudo: string;
+  /** Quem esta vendo pode excluir? Calculado no servidor. RF46, RF47 */
+  podeExcluir: boolean;
 }
 
 /** comunidade/api/ComentarioDTO — texto simples, ate 500 caracteres. RF45, RF64, RF65 */
@@ -458,6 +460,8 @@ export interface ComentarioDaPostagem {
   nomeAutor: string;
   conteudo: string;
   publicadoEm: string;
+  /** Quem esta vendo pode excluir? Calculado no servidor. RF46, RF47 */
+  podeExcluir: boolean;
 }
 
 /** comunidade/api/NovaPostagemRequest — RF42 */

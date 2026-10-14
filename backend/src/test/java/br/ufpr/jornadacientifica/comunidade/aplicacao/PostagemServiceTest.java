@@ -5,12 +5,15 @@ import br.ufpr.jornadacientifica.comunidade.api.NovaPostagemRequest;
 import br.ufpr.jornadacientifica.comunidade.api.PostagemDTO;
 import br.ufpr.jornadacientifica.comunidade.api.PostagemResumoDTO;
 import br.ufpr.jornadacientifica.comunidade.dominio.Postagem;
+import br.ufpr.jornadacientifica.comunidade.infra.ComentarioRepository;
 import br.ufpr.jornadacientifica.comunidade.infra.PostagemRepository;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,6 +24,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -35,8 +39,10 @@ class PostagemServiceTest {
     private final JornadaFacade jornadaFacade = mock(JornadaFacade.class);
     private final IdentidadeFacade identidadeFacade = mock(IdentidadeFacade.class);
 
+    private final ComentarioRepository comentarioRepository = mock(ComentarioRepository.class);
+
     private final PostagemService service = new PostagemService(
-            postagemRepository, jornadaFacade, identidadeFacade, new ObjectMapper());
+            postagemRepository, comentarioRepository, jornadaFacade, identidadeFacade, new ObjectMapper());
 
     private final UUID autorId = UUID.randomUUID();
     private final FaseResumoDTO fase1 = new FaseResumoDTO(UUID.randomUUID(), 1, "Aprendiz de Titulo");
@@ -120,7 +126,7 @@ class PostagemServiceTest {
         when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
         when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of(autorId, "Ana Souza"));
 
-        PostagemDTO encontrada = service.obter(postagem.getId());
+        PostagemDTO encontrada = service.obter(postagem.getId(), autorId, false);
 
         assertThat(encontrada.titulo()).isEqualTo("Titulo");
         assertThat(encontrada.conteudo()).isEqualTo(DELTA);
@@ -131,7 +137,64 @@ class PostagemServiceTest {
         UUID inexistente = UUID.randomUUID();
         when(postagemRepository.findById(inexistente)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.obter(inexistente))
+        assertThatThrownBy(() -> service.obter(inexistente, autorId, false))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    // --- exclusao (JC0060) -----------------------------------------------------
+
+    @Test
+    void obterDizQueOAutorPodeExcluirEOutroAlunoNao() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+        when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
+
+        assertThat(service.obter(postagem.getId(), autorId, false).podeExcluir()).isTrue();
+        assertThat(service.obter(postagem.getId(), UUID.randomUUID(), false).podeExcluir()).isFalse();
+        assertThat(service.obter(postagem.getId(), UUID.randomUUID(), true).podeExcluir()).isTrue();
+    }
+
+    /** A ordem e o que a FK da V43 exige: comentarios antes da postagem. */
+    @Test
+    void autorExcluiAPostagemApagandoOsComentariosAntes() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+
+        service.excluir(postagem.getId(), autorId, false);
+
+        InOrder ordem = inOrder(comentarioRepository, postagemRepository);
+        ordem.verify(comentarioRepository).deleteAllByPostagemId(postagem.getId());
+        ordem.verify(postagemRepository).delete(postagem);
+    }
+
+    @Test
+    void professorExcluiPostagemDeAluno() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+
+        service.excluir(postagem.getId(), UUID.randomUUID(), true);
+
+        verify(postagemRepository).delete(postagem);
+    }
+
+    @Test
+    void outroAlunoNaoExcluiENadaEApagado() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+
+        assertThatThrownBy(() -> service.excluir(postagem.getId(), UUID.randomUUID(), false))
+                .isInstanceOf(AccessDeniedException.class);
+        verify(comentarioRepository, never()).deleteAllByPostagemId(any());
+        verify(postagemRepository, never()).delete(any());
+    }
+
+    @Test
+    void excluirPostagemInexistenteE404() {
+        UUID inexistente = UUID.randomUUID();
+        when(postagemRepository.findById(inexistente)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.excluir(inexistente, autorId, true))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
     }
 }

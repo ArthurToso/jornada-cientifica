@@ -6,11 +6,13 @@ import br.ufpr.jornadacientifica.comunidade.api.PostagemDTO;
 import br.ufpr.jornadacientifica.comunidade.api.PostagemResumoDTO;
 import br.ufpr.jornadacientifica.comunidade.dominio.ConteudoDaPostagem;
 import br.ufpr.jornadacientifica.comunidade.dominio.Postagem;
+import br.ufpr.jornadacientifica.comunidade.infra.ComentarioRepository;
 import br.ufpr.jornadacientifica.comunidade.infra.PostagemRepository;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,16 +40,19 @@ public class PostagemService {
     private static final String FASE_DESCONHECIDA = "Fase desconhecida";
 
     private final PostagemRepository postagemRepository;
+    private final ComentarioRepository comentarioRepository;
     private final JornadaFacade jornadaFacade;
     private final IdentidadeFacade identidadeFacade;
     private final ObjectMapper objectMapper;
 
     public PostagemService(
             PostagemRepository postagemRepository,
+            ComentarioRepository comentarioRepository,
             JornadaFacade jornadaFacade,
             IdentidadeFacade identidadeFacade,
             ObjectMapper objectMapper) {
         this.postagemRepository = postagemRepository;
+        this.comentarioRepository = comentarioRepository;
         this.jornadaFacade = jornadaFacade;
         this.identidadeFacade = identidadeFacade;
         this.objectMapper = objectMapper;
@@ -73,7 +78,8 @@ public class PostagemService {
         }
 
         postagemRepository.save(postagem);
-        return montarPostagem(postagem);
+        // Quem acabou de publicar e o autor: sempre pode excluir o que escreveu (RF46).
+        return montarPostagem(postagem, true);
     }
 
     /** Todas as postagens, mais recente primeiro. RF43. */
@@ -106,12 +112,41 @@ public class PostagemService {
         return resultado;
     }
 
-    /** A postagem completa, com o conteudo. RF44. */
+    /**
+     * A postagem completa, com o conteudo. RF44.
+     *
+     * Recebe quem esta vendo so para responder {@code podeExcluir}; o que a postagem
+     * mostra e igual para todos.
+     */
     @Transactional(readOnly = true)
-    public PostagemDTO obter(UUID postagemId) {
-        Postagem postagem = postagemRepository.findById(postagemId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Postagem nao encontrada."));
-        return montarPostagem(postagem);
+    public PostagemDTO obter(UUID postagemId, UUID usuarioId, boolean ehProfessor) {
+        Postagem postagem = buscar(postagemId);
+        boolean podeExcluir = postagem.podeSerExcluidaPor(usuarioId, ehProfessor);
+        return montarPostagem(postagem, podeExcluir);
+    }
+
+    /**
+     * Exclui a postagem e os comentarios dela. RF46 (autor), RF47 (professor).
+     *
+     * A exclusao apaga de verdade (decisao de 14/10/2026): a regra de historico
+     * permanente do CLAUDE.md vale para submissoes e feedbacks, nao para o forum.
+     *
+     * A ordem importa: primeiro os comentarios, depois a postagem. A FK de
+     * com_comentario para com_postagem (V43) nao tem ON DELETE, de proposito: se esta
+     * ordem for invertida, o banco recusa em vez de deixar comentario orfao. As duas
+     * exclusoes estao na mesma transacao (@Transactional), entao ou somem as duas ou
+     * nenhuma.
+     *
+     * @throws AccessDeniedException se quem pede nao e o autor nem professor (vira 403)
+     */
+    @Transactional
+    public void excluir(UUID postagemId, UUID usuarioId, boolean ehProfessor) {
+        Postagem postagem = buscar(postagemId);
+        if (!postagem.podeSerExcluidaPor(usuarioId, ehProfessor)) {
+            throw new AccessDeniedException("So o autor ou um professor exclui esta postagem.");
+        }
+        comentarioRepository.deleteAllByPostagemId(postagemId);
+        postagemRepository.delete(postagem);
     }
 
     /** As fases do catalogo, para o seletor "fase relacionada" da nova postagem. RF42. */
@@ -120,7 +155,12 @@ public class PostagemService {
         return jornadaFacade.listarResumosDasFases();
     }
 
-    private PostagemDTO montarPostagem(Postagem postagem) {
+    private Postagem buscar(UUID postagemId) {
+        return postagemRepository.findById(postagemId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Postagem nao encontrada."));
+    }
+
+    private PostagemDTO montarPostagem(Postagem postagem, boolean podeExcluir) {
         Map<UUID, String> nomes = identidadeFacade.obterNomesDosUsuarios(Set.of(postagem.getAutorId()));
         String nomeAutor = nomes.getOrDefault(postagem.getAutorId(), AUTOR_DESCONHECIDO);
         FaseResumoDTO fase = faseDa(postagem, fasesPorId());
@@ -133,7 +173,8 @@ public class PostagemService {
                 postagem.getAutorId(),
                 nomeAutor,
                 postagem.getPublicadaEm(),
-                postagem.getConteudo());
+                postagem.getConteudo(),
+                podeExcluir);
     }
 
     private Map<UUID, FaseResumoDTO> fasesPorId() {

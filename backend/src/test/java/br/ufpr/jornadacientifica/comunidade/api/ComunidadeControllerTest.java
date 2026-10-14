@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,10 +25,13 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -144,7 +148,7 @@ class ComunidadeControllerTest {
     @Test
     void abreAPostagemCompleta() throws Exception {
         UUID postagemId = UUID.randomUUID();
-        given(postagemService.obter(postagemId))
+        given(postagemService.obter(eq(postagemId), any(), anyBoolean()))
                 .willReturn(postagemDTO(postagemId, UUID.randomUUID(), aluno));
 
         mockMvc.perform(get("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
@@ -155,7 +159,7 @@ class ComunidadeControllerTest {
     @Test
     void postagemInexistenteE404() throws Exception {
         UUID postagemId = UUID.randomUUID();
-        given(postagemService.obter(postagemId))
+        given(postagemService.obter(eq(postagemId), any(), anyBoolean()))
                 .willThrow(new RecursoNaoEncontradoException("Postagem nao encontrada."));
 
         mockMvc.perform(get("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
@@ -169,7 +173,7 @@ class ComunidadeControllerTest {
         UUID postagemId = UUID.randomUUID();
         ComentarioDTO criado = new ComentarioDTO(
                 UUID.randomUUID(), postagemId, aluno.getId(), "Ana Souza", "Boa pergunta!",
-                Instant.parse("2026-10-13T12:00:00Z"));
+                Instant.parse("2026-10-13T12:00:00Z"), true);
         given(comentarioService.comentar(eq(aluno.getId()), eq(postagemId), any(NovoComentarioRequest.class)))
                 .willReturn(criado);
 
@@ -221,11 +225,11 @@ class ComunidadeControllerTest {
     @Test
     void listaOsComentariosDaPostagem() throws Exception {
         UUID postagemId = UUID.randomUUID();
-        given(comentarioService.listar(postagemId)).willReturn(List.of(
+        given(comentarioService.listar(eq(postagemId), any(), anyBoolean())).willReturn(List.of(
                 new ComentarioDTO(UUID.randomUUID(), postagemId, aluno.getId(), "Ana Souza", "Primeiro",
-                        Instant.parse("2026-10-13T10:00:00Z")),
+                        Instant.parse("2026-10-13T10:00:00Z"), false),
                 new ComentarioDTO(UUID.randomUUID(), postagemId, professor.getId(), "Professora Carla", "Segundo",
-                        Instant.parse("2026-10-13T11:00:00Z"))));
+                        Instant.parse("2026-10-13T11:00:00Z"), false)));
 
         mockMvc.perform(get("/api/comunidade/postagens/" + postagemId + "/comentarios")
                         .header("Authorization", token(aluno)))
@@ -242,10 +246,90 @@ class ComunidadeControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    // --- exclusao (JC0060) -----------------------------------------------------
+
+    @Test
+    void autorExcluiAPostagem() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+
+        mockMvc.perform(delete("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
+                .andExpect(status().isNoContent());
+        verify(postagemService).excluir(postagemId, aluno.getId(), false);
+    }
+
+    @Test
+    void professorExcluiComOPapelDoToken() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+
+        mockMvc.perform(delete("/api/comunidade/postagens/" + postagemId).header("Authorization", token(professor)))
+                .andExpect(status().isNoContent());
+        verify(postagemService).excluir(postagemId, professor.getId(), true);
+    }
+
+    @Test
+    void quemNaoPodeExcluirPostagemRecebe403() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        willThrow(new AccessDeniedException("So o autor ou um professor exclui esta postagem."))
+                .given(postagemService).excluir(postagemId, aluno.getId(), false);
+
+        mockMvc.perform(delete("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void excluirPostagemInexistenteE404() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        willThrow(new RecursoNaoEncontradoException("Postagem nao encontrada."))
+                .given(postagemService).excluir(postagemId, professor.getId(), true);
+
+        mockMvc.perform(delete("/api/comunidade/postagens/" + postagemId).header("Authorization", token(professor)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void semTokenNaoExclui() throws Exception {
+        mockMvc.perform(delete("/api/comunidade/postagens/" + UUID.randomUUID()))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/comunidade/comentarios/" + UUID.randomUUID()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void autorExcluiOComentario() throws Exception {
+        UUID comentarioId = UUID.randomUUID();
+
+        mockMvc.perform(delete("/api/comunidade/comentarios/" + comentarioId).header("Authorization", token(aluno)))
+                .andExpect(status().isNoContent());
+        verify(comentarioService).excluir(comentarioId, aluno.getId(), false);
+    }
+
+    @Test
+    void quemNaoPodeExcluirComentarioRecebe403() throws Exception {
+        UUID comentarioId = UUID.randomUUID();
+        willThrow(new AccessDeniedException("So o autor ou um professor exclui este comentario."))
+                .given(comentarioService).excluir(comentarioId, aluno.getId(), false);
+
+        mockMvc.perform(delete("/api/comunidade/comentarios/" + comentarioId).header("Authorization", token(aluno)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void aPostagemAbertaDizSeOUsuarioPodeExcluir() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        given(postagemService.obter(postagemId, aluno.getId(), false))
+                .willReturn(new PostagemDTO(
+                        postagemId, "Duvida", UUID.randomUUID(), 1, "Aprendiz de Titulo",
+                        aluno.getId(), "Ana Souza", Instant.parse("2026-10-14T12:00:00Z"), DELTA, true));
+
+        mockMvc.perform(get("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.podeExcluir").value(true));
+    }
+
     private PostagemDTO postagemDTO(UUID postagemId, UUID faseId, Usuario autor) {
         return new PostagemDTO(
                 postagemId, "Duvida", faseId, 1, "Aprendiz de Titulo",
-                autor.getId(), autor.getNomeCompleto(), Instant.parse("2026-10-10T12:00:00Z"), DELTA);
+                autor.getId(), autor.getNomeCompleto(), Instant.parse("2026-10-10T12:00:00Z"), DELTA, false);
     }
 
     private String corpo(String titulo, UUID faseId) {
