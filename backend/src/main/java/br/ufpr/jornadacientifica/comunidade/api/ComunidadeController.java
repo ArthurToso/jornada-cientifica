@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -40,7 +41,7 @@ public class ComunidadeController {
     public PostagemDTO publicar(
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @Valid @RequestBody NovaPostagemRequest requisicao) {
-        return postagemService.publicar(usuarioAutenticado.id(), requisicao);
+        return postagemService.publicar(usuarioAutenticado.id(), usuarioAutenticado.ehProfessor(), requisicao);
     }
 
     /** Lista as postagens em ordem cronologica decrescente. RF43. */
@@ -82,6 +83,18 @@ public class ComunidadeController {
             @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
             @PathVariable UUID postagemId) {
         postagemService.excluir(postagemId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
+    }
+
+    /**
+     * Fixa ou desafixa a postagem no topo do forum. So professor; aluno recebe 403. RF61.
+     */
+    @PutMapping("/postagens/{postagemId}/fixacao")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public PostagemDTO definirFixacao(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID postagemId,
+            @Valid @RequestBody FixacaoRequest requisicao) {
+        return postagemService.definirFixacao(postagemId, requisicao.fixada(), usuarioAutenticado.id());
     }
 
     /** Comenta numa postagem, com texto de ate 500 caracteres. RF45, RF64. */

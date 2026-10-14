@@ -43,6 +43,27 @@ jc-aviso {
   outline-offset: 2px;
 }
 
+/* Fixada (RF61): borda turquesa de "destaque", como o card destacado (design.md 8). */
+.comunidade__item--fixada {
+  border: 2px solid var(--jc-atual);
+}
+
+.comunidade__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+}
+
+/* Selo informativo (design.md 4: azul claro e informacao), sempre com texto. */
+.comunidade__selo {
+  padding: 2px 10px;
+  border-radius: var(--jc-raio-pilula);
+  background: var(--jc-info-fundo);
+  color: var(--jc-info-texto);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+}
+
 .comunidade__fase {
   color: var(--jc-destaque);
   font-size: var(--jc-texto-xs);

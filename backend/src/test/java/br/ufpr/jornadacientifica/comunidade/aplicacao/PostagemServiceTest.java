@@ -55,7 +55,7 @@ class PostagemServiceTest {
         when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of(autorId, "Ana Souza"));
 
         PostagemDTO postagem = service.publicar(
-                autorId, new NovaPostagemRequest("Duvida", fase2.id(), DELTA));
+                autorId, false, new NovaPostagemRequest("Duvida", fase2.id(), DELTA));
 
         verify(postagemRepository).save(any(Postagem.class));
         assertThat(postagem.autorId()).isEqualTo(autorId);
@@ -71,7 +71,7 @@ class PostagemServiceTest {
         when(jornadaFacade.existeFase(faseInventada)).thenReturn(false);
 
         assertThatThrownBy(() -> service.publicar(
-                autorId, new NovaPostagemRequest("Duvida", faseInventada, DELTA)))
+                autorId, false, new NovaPostagemRequest("Duvida", faseInventada, DELTA)))
                 .isInstanceOf(PostagemInvalidaException.class)
                 .hasMessageContaining("fase");
         verify(postagemRepository, never()).save(any());
@@ -82,7 +82,7 @@ class PostagemServiceTest {
         String editorVazio = "{\"ops\":[{\"insert\":\"\\n\"}]}";
 
         assertThatThrownBy(() -> service.publicar(
-                autorId, new NovaPostagemRequest("Duvida", fase1.id(), editorVazio)))
+                autorId, false, new NovaPostagemRequest("Duvida", fase1.id(), editorVazio)))
                 .isInstanceOf(PostagemInvalidaException.class);
         verify(postagemRepository, never()).save(any());
     }
@@ -94,7 +94,7 @@ class PostagemServiceTest {
                 autorId, fase1.id(), "Recente", DELTA, Instant.parse("2026-10-10T12:00:00Z"));
         Postagem antiga = Postagem.publicar(
                 outroAutor, fase2.id(), "Antiga", DELTA, Instant.parse("2026-10-01T12:00:00Z"));
-        when(postagemRepository.findAllByOrderByPublicadaEmDesc()).thenReturn(List.of(recente, antiga));
+        when(postagemRepository.findAllByOrderByFixadaDescFixadaEmDescPublicadaEmDesc()).thenReturn(List.of(recente, antiga));
         when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1, fase2));
         when(identidadeFacade.obterNomesDosUsuarios(any()))
                 .thenReturn(Map.of(autorId, "Ana Souza", outroAutor, "Bruno Lima"));
@@ -110,7 +110,7 @@ class PostagemServiceTest {
     @Test
     void listaComAutorDesconhecidoQuandoAIdentidadeNaoAcha() {
         Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
-        when(postagemRepository.findAllByOrderByPublicadaEmDesc()).thenReturn(List.of(postagem));
+        when(postagemRepository.findAllByOrderByFixadaDescFixadaEmDescPublicadaEmDesc()).thenReturn(List.of(postagem));
         when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
         when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
 
@@ -196,5 +196,81 @@ class PostagemServiceTest {
 
         assertThatThrownBy(() -> service.excluir(inexistente, autorId, true))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    // --- fixacao (JC0061, RF61) ------------------------------------------------
+
+    @Test
+    void professorFixaEADevolveFixadaComPodeFixar() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+        when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
+
+        PostagemDTO resposta = service.definirFixacao(postagem.getId(), true, UUID.randomUUID());
+
+        assertThat(postagem.isFixada()).isTrue();
+        assertThat(resposta.fixada()).isTrue();
+        assertThat(resposta.podeFixar()).isTrue();
+    }
+
+    @Test
+    void professorDesafixa() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        postagem.fixar(Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+        when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
+
+        PostagemDTO resposta = service.definirFixacao(postagem.getId(), false, UUID.randomUUID());
+
+        assertThat(postagem.isFixada()).isFalse();
+        assertThat(resposta.fixada()).isFalse();
+    }
+
+    @Test
+    void fixarPostagemInexistenteE404() {
+        UUID inexistente = UUID.randomUUID();
+        when(postagemRepository.findById(inexistente)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.definirFixacao(inexistente, true, UUID.randomUUID()))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void alunoVePodeFixarFalsoEProfessorVerdadeiro() {
+        Postagem postagem = Postagem.publicar(autorId, fase1.id(), "Titulo", DELTA, Instant.now());
+        when(postagemRepository.findById(postagem.getId())).thenReturn(Optional.of(postagem));
+        when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
+
+        assertThat(service.obter(postagem.getId(), autorId, false).podeFixar()).isFalse();
+        assertThat(service.obter(postagem.getId(), UUID.randomUUID(), true).podeFixar()).isTrue();
+    }
+
+    @Test
+    void aListaLevaAMarcaDeFixada() {
+        Postagem fixada = Postagem.publicar(autorId, fase1.id(), "Fixada", DELTA, Instant.now());
+        fixada.fixar(Instant.now());
+        Postagem comum = Postagem.publicar(autorId, fase1.id(), "Comum", DELTA, Instant.now());
+        when(postagemRepository.findAllByOrderByFixadaDescFixadaEmDescPublicadaEmDesc())
+                .thenReturn(List.of(fixada, comum));
+        when(jornadaFacade.listarResumosDasFases()).thenReturn(List.of(fase1));
+        when(identidadeFacade.obterNomesDosUsuarios(any())).thenReturn(Map.of());
+
+        List<PostagemResumoDTO> lista = service.listar();
+
+        assertThat(lista).extracting(PostagemResumoDTO::fixada).containsExactly(true, false);
+    }
+
+    @Test
+    void conteudoComLinkInseguroERecusadoSemGravar() {
+        String perigoso = "{\"ops\":[{\"insert\":\"clique\",\"attributes\":{\"link\":\"javascript:alert(1)\"}},{\"insert\":\"\\n\"}]}";
+
+        assertThatThrownBy(() -> service.publicar(
+                autorId, false, new NovaPostagemRequest("Titulo", fase1.id(), perigoso)))
+                .isInstanceOf(PostagemInvalidaException.class)
+                .hasMessageContaining("http");
+        verify(postagemRepository, never()).save(any());
     }
 }

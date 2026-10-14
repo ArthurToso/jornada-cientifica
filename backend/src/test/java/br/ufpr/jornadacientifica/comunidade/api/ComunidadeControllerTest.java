@@ -34,6 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,7 +73,7 @@ class ComunidadeControllerTest {
     void alunoPublicaComOIdDoToken() throws Exception {
         UUID faseId = UUID.randomUUID();
         PostagemDTO criada = postagemDTO(UUID.randomUUID(), faseId, aluno);
-        given(postagemService.publicar(eq(aluno.getId()), any(NovaPostagemRequest.class))).willReturn(criada);
+        given(postagemService.publicar(eq(aluno.getId()), eq(false), any(NovaPostagemRequest.class))).willReturn(criada);
 
         mockMvc.perform(post("/api/comunidade/postagens")
                         .header("Authorization", token(aluno))
@@ -86,7 +87,7 @@ class ComunidadeControllerTest {
     @Test
     void professorTambemPublica() throws Exception {
         UUID faseId = UUID.randomUUID();
-        given(postagemService.publicar(eq(professor.getId()), any(NovaPostagemRequest.class)))
+        given(postagemService.publicar(eq(professor.getId()), eq(true), any(NovaPostagemRequest.class)))
                 .willReturn(postagemDTO(UUID.randomUUID(), faseId, professor));
 
         mockMvc.perform(post("/api/comunidade/postagens")
@@ -103,13 +104,13 @@ class ComunidadeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titulo\":\"Duvida\",\"conteudo\":\"" + deltaComoStringJson() + "\"}"))
                 .andExpect(status().isBadRequest());
-        verify(postagemService, never()).publicar(any(), any());
+        verify(postagemService, never()).publicar(any(), anyBoolean(), any());
     }
 
     @Test
     void postagemRecusadaPeloServiceE400() throws Exception {
         UUID faseId = UUID.randomUUID();
-        given(postagemService.publicar(eq(aluno.getId()), any(NovaPostagemRequest.class)))
+        given(postagemService.publicar(eq(aluno.getId()), eq(false), any(NovaPostagemRequest.class)))
                 .willThrow(new PostagemInvalidaException("A fase informada nao existe."));
 
         mockMvc.perform(post("/api/comunidade/postagens")
@@ -123,7 +124,7 @@ class ComunidadeControllerTest {
     void listaAsPostagens() throws Exception {
         PostagemResumoDTO resumo = new PostagemResumoDTO(
                 UUID.randomUUID(), "Duvida", UUID.randomUUID(), 1, "Aprendiz de Titulo",
-                aluno.getId(), "Ana Souza", Instant.parse("2026-10-10T12:00:00Z"));
+                aluno.getId(), "Ana Souza", Instant.parse("2026-10-10T12:00:00Z"), false);
         given(postagemService.listar()).willReturn(List.of(resumo));
 
         mockMvc.perform(get("/api/comunidade/postagens").header("Authorization", token(professor)))
@@ -319,7 +320,7 @@ class ComunidadeControllerTest {
         given(postagemService.obter(postagemId, aluno.getId(), false))
                 .willReturn(new PostagemDTO(
                         postagemId, "Duvida", UUID.randomUUID(), 1, "Aprendiz de Titulo",
-                        aluno.getId(), "Ana Souza", Instant.parse("2026-10-14T12:00:00Z"), DELTA, true));
+                        aluno.getId(), "Ana Souza", Instant.parse("2026-10-14T12:00:00Z"), DELTA, true, false, false));
 
         mockMvc.perform(get("/api/comunidade/postagens/" + postagemId).header("Authorization", token(aluno)))
                 .andExpect(status().isOk())
@@ -329,7 +330,7 @@ class ComunidadeControllerTest {
     private PostagemDTO postagemDTO(UUID postagemId, UUID faseId, Usuario autor) {
         return new PostagemDTO(
                 postagemId, "Duvida", faseId, 1, "Aprendiz de Titulo",
-                autor.getId(), autor.getNomeCompleto(), Instant.parse("2026-10-10T12:00:00Z"), DELTA, false);
+                autor.getId(), autor.getNomeCompleto(), Instant.parse("2026-10-10T12:00:00Z"), DELTA, false, false, false);
     }
 
     private String corpo(String titulo, UUID faseId) {
@@ -344,5 +345,44 @@ class ComunidadeControllerTest {
 
     private String token(Usuario usuario) {
         return "Bearer " + jwtService.gerarToken(usuario);
+    }
+
+    // --- fixacao (JC0061, RF61) ------------------------------------------------
+
+    @Test
+    void professorFixaAPostagem() throws Exception {
+        UUID postagemId = UUID.randomUUID();
+        given(postagemService.definirFixacao(postagemId, true, professor.getId()))
+                .willReturn(new PostagemDTO(
+                        postagemId, "Aviso", UUID.randomUUID(), 1, "Aprendiz de Titulo",
+                        aluno.getId(), "Ana Souza", Instant.parse("2026-10-14T12:00:00Z"), DELTA,
+                        true, true, true));
+
+        mockMvc.perform(put("/api/comunidade/postagens/" + postagemId + "/fixacao")
+                        .header("Authorization", token(professor))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fixada\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fixada").value(true));
+    }
+
+    @Test
+    void alunoNaoFixa() throws Exception {
+        mockMvc.perform(put("/api/comunidade/postagens/" + UUID.randomUUID() + "/fixacao")
+                        .header("Authorization", token(aluno))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fixada\":true}"))
+                .andExpect(status().isForbidden());
+        verify(postagemService, never()).definirFixacao(any(), anyBoolean(), any());
+    }
+
+    @Test
+    void corpoSemFixadaE400() throws Exception {
+        mockMvc.perform(put("/api/comunidade/postagens/" + UUID.randomUUID() + "/fixacao")
+                        .header("Authorization", token(professor))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+        verify(postagemService, never()).definirFixacao(any(), anyBoolean(), any());
     }
 }

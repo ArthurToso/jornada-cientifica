@@ -46,8 +46,9 @@
       modo="postagem"
       rotulo="Conteúdo"
       placeholder="Conte sua dúvida ou sua experiência…"
+      [maximoDePalavras]="limiteDePalavras"
       [(valor)]="conteudo"
-      [(quantidadeDeCaracteres)]="caracteres"
+      [(quantidadeDePalavras)]="palavras"
     />
 
     <div class="nova-postagem__acoes">

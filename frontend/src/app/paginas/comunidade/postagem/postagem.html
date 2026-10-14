@@ -7,6 +7,20 @@
   >
     {{ aberta.nomeAutor }} ·
     <time [attr.datetime]="aberta.publicadaEm">{{ quando() }}</time>
+    @if (aberta.fixada) {
+      · <strong>Fixada no topo</strong>
+    }
+
+    <!-- So professor fixa (RF61); o servidor manda podeFixar e confere de novo no PUT. -->
+    @if (aberta.podeFixar) {
+      <jc-botao acoes variante="secundario" [carregando]="fixando()" (acionado)="alternarFixacao()">
+        @if (aberta.fixada) {
+          Desafixar
+        } @else {
+          Fixar no topo
+        }
+      </jc-botao>
+    }
 
     <!-- O servidor diz quem pode (autor ou professor); ele confere de novo no DELETE. -->
     @if (aberta.podeExcluir) {

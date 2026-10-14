@@ -8,7 +8,7 @@ import { Postagem } from './postagem';
 
 const URL_POSTAGEM = 'http://localhost:8080/api/comunidade/postagens/p1';
 
-function postagem(podeExcluir: boolean): PostagemDaComunidade {
+function postagem(podeExcluir: boolean, podeFixar = false, fixada = false): PostagemDaComunidade {
   return {
     id: 'p1',
     titulo: 'Dúvida',
@@ -20,6 +20,8 @@ function postagem(podeExcluir: boolean): PostagemDaComunidade {
     publicadaEm: new Date().toISOString(),
     conteudo: '{"ops":[{"insert":"Oi\\n"}]}',
     podeExcluir,
+    podeFixar,
+    fixada,
   };
 }
 
@@ -67,6 +69,30 @@ describe('Postagem', () => {
     responderComentarios();
 
     expect(botaoExcluir()).toBeNull();
+  });
+
+  it('só o professor vê o botão de fixar', () => {
+    http.expectOne(URL_POSTAGEM).flush(postagem(false, false));
+    fixture.detectChanges();
+    responderComentarios();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('jc-botao[variante="secundario"]')).toBeNull();
+  });
+
+  it('professor fixa e a tela passa a mostrar Desafixar', () => {
+    http.expectOne(URL_POSTAGEM).flush(postagem(true, true, false));
+    fixture.detectChanges();
+    responderComentarios();
+
+    fixture.componentInstance.alternarFixacao();
+    const chamada = http.expectOne(URL_POSTAGEM + '/fixacao');
+    expect(chamada.request.method).toBe('PUT');
+    expect(chamada.request.body).toEqual({ fixada: true });
+    chamada.flush(postagem(true, true, true));
+    fixture.detectChanges();
+
+    const botao = (fixture.nativeElement as HTMLElement).querySelector('jc-botao[variante="secundario"]');
+    expect(botao?.textContent).toContain('Desafixar');
   });
 
   it('exclui e volta para o fórum', () => {

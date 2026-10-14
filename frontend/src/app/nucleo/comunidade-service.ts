@@ -40,6 +40,11 @@ export class ComunidadeService {
     return this.http.post<ComentarioDaPostagem>(`${this.base}/postagens/${postagemId}/comentarios`, { conteudo });
   }
 
+  /** Fixa (true) ou desafixa (false) a postagem no topo do forum. So professor. RF61 */
+  definirFixacao(postagemId: string, fixada: boolean): Observable<Postagem> {
+    return this.http.put<Postagem>(`${this.base}/postagens/${postagemId}/fixacao`, { fixada });
+  }
+
   /** Exclui a postagem e os comentarios dela. RF46, RF47 */
   excluirPostagem(postagemId: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/postagens/${postagemId}`);

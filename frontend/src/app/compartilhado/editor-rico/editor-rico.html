@@ -19,11 +19,15 @@
 />
 
 <p class="jc-editor__contador" [class.jc-editor__contador--fora]="foraDoLimite()">
-  {{ quantidadeDeCaracteres() }} caracteres
-  @if (minimo() !== null && maximo() !== null) {
-    · entre {{ minimo() }} e {{ maximo() }}
-  } @else if (minimo() !== null) {
-    · mínimo de {{ minimo() }}
+  @if (maximoDePalavras() !== null) {
+    {{ quantidadeDePalavras() }}/{{ maximoDePalavrasLegivel() }} palavras
+  } @else {
+    {{ quantidadeDeCaracteres() }} caracteres
+    @if (minimo() !== null && maximo() !== null) {
+      · entre {{ minimo() }} e {{ maximo() }}
+    } @else if (minimo() !== null) {
+      · mínimo de {{ minimo() }}
+    }
   }
 
   @if (abaixoDoMinimo()) {

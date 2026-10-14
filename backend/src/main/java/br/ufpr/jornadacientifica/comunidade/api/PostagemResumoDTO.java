@@ -15,5 +15,7 @@ public record PostagemResumoDTO(
         String nomeFase,
         UUID autorId,
         String nomeAutor,
-        Instant publicadaEm) {
+        Instant publicadaEm,
+        /** Fixada pelo professor no topo da lista. RF61 */
+        boolean fixada) {
 }
