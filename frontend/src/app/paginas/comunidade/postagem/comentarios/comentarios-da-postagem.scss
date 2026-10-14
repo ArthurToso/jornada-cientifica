@@ -53,6 +53,11 @@
   font-size: var(--jc-texto-sm);
 }
 
+/* Empurra o botao para a direita da linha do autor. */
+.comentarios__excluir {
+  margin-left: auto;
+}
+
 /* pre-wrap: o comentario e texto simples, e a quebra de linha que a pessoa digitou fica. */
 .comentarios__texto {
   margin: 0;

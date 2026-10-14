@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { Botao } from '../../../compartilhado/botao/botao';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
+import { Modal } from '../../../compartilhado/modal/modal';
 import { tempoDecorrido } from '../../../compartilhado/tempo-decorrido';
 import { VisualizadorRico } from '../../../compartilhado/visualizador-rico/visualizador-rico';
 import { AuthService } from '../../../nucleo/auth/auth-service';
@@ -16,7 +18,7 @@ import { ComentariosDaPostagem } from './comentarios/comentarios-da-postagem';
 /** A postagem aberta, com o conteudo completo (RF44) e os comentarios (RF45). */
 @Component({
   selector: 'jc-postagem',
-  imports: [Aviso, CabecalhoTela, Cartao, ComentariosDaPostagem, VisualizadorRico],
+  imports: [Aviso, Botao, CabecalhoTela, Cartao, ComentariosDaPostagem, Modal, VisualizadorRico],
   templateUrl: './postagem.html',
   styleUrl: './postagem.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,10 +28,13 @@ export class Postagem implements OnInit {
   private readonly auth = inject(AuthService);
 
   private readonly rota = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly base = computed(() => rotaDaComunidade(this.auth.papel()));
   readonly postagem = signal<PostagemDaComunidade | null>(null);
   readonly erro = signal<string | null>(null);
+  readonly confirmandoExclusao = signal(false);
+  readonly excluindo = signal(false);
 
   readonly quando = computed(() => {
     const postagem = this.postagem();
@@ -50,6 +55,33 @@ export class Postagem implements OnInit {
       error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
     });
   }
+
+  /** RF46 (autor), RF47 (professor). Depois de excluir, volta para o forum. */
+  excluir(): void {
+    const postagem = this.postagem();
+    if (postagem === null) {
+      return;
+    }
+    this.excluindo.set(true);
+    this.api.excluirPostagem(postagem.id).subscribe({
+      next: () => this.router.navigate([this.base()]),
+      error: (erro: unknown) => {
+        this.confirmandoExclusao.set(false);
+        this.excluindo.set(false);
+        this.erro.set(mensagemDeErroAoExcluir(erro));
+      },
+    });
+  }
+}
+
+function mensagemDeErroAoExcluir(erro: unknown): string {
+  if (erro instanceof HttpErrorResponse && erro.status === 403) {
+    return 'Só o autor ou um professor pode excluir esta postagem.';
+  }
+  if (erro instanceof HttpErrorResponse && erro.status === 404) {
+    return 'Esta postagem já foi excluída.';
+  }
+  return 'Não foi possível excluir a postagem.';
 }
 
 function mensagemDeErro(erro: unknown): string {

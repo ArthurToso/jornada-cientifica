@@ -7,7 +7,18 @@
   >
     {{ aberta.nomeAutor }} ·
     <time [attr.datetime]="aberta.publicadaEm">{{ quando() }}</time>
+
+    <!-- O servidor diz quem pode (autor ou professor); ele confere de novo no DELETE. -->
+    @if (aberta.podeExcluir) {
+      <jc-botao acoes variante="destrutivo-texto" (acionado)="confirmandoExclusao.set(true)">
+        Excluir postagem
+      </jc-botao>
+    }
   </jc-cabecalho-tela>
+
+  @if (erro(); as mensagem) {
+    <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+  }
 
   <jc-cartao>
     <div class="postagem__folha">
@@ -19,6 +30,16 @@
   <jc-cartao class="postagem__comentarios">
     <jc-comentarios-da-postagem [postagemId]="aberta.id" />
   </jc-cartao>
+
+  @if (confirmandoExclusao()) {
+    <jc-modal titulo="Excluir esta postagem?" [destaque]="aberta.titulo" (fechar)="confirmandoExclusao.set(false)">
+      <p class="jc-modal__calma">A postagem e todos os comentários dela serão apagados. Não dá para desfazer.</p>
+      <ng-container acoes>
+        <jc-botao variante="secundario" (acionado)="confirmandoExclusao.set(false)">Cancelar</jc-botao>
+        <jc-botao variante="destrutivo" [carregando]="excluindo()" (acionado)="excluir()">Excluir</jc-botao>
+      </ng-container>
+    </jc-modal>
+  }
 } @else {
   <jc-cabecalho-tela rotulo="Comunidade" titulo="Postagem" [voltarPara]="base()" voltarRotulo="Fórum" />
 

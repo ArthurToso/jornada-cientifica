@@ -7,7 +7,7 @@ import { ComentariosDaPostagem } from './comentarios-da-postagem';
 
 const URL = 'http://localhost:8080/api/comunidade/postagens/p1/comentarios';
 
-function comentario(id: string, conteudo: string, nomeAutor: string): ComentarioDaPostagem {
+function comentario(id: string, conteudo: string, nomeAutor: string, podeExcluir = false): ComentarioDaPostagem {
   return {
     id,
     postagemId: 'p1',
@@ -15,6 +15,7 @@ function comentario(id: string, conteudo: string, nomeAutor: string): Comentario
     nomeAutor,
     conteudo,
     publicadoEm: new Date().toISOString(),
+    podeExcluir,
   };
 }
 
@@ -97,5 +98,47 @@ describe('ComentariosDaPostagem', () => {
     expect(componente.erro()).toBe('Postagem nao encontrada.');
     expect(componente.texto()).toBe('Oi');
     expect(componente.podeComentar()).toBeTrue();
+  });
+
+  it('mostra Excluir só nos comentários que o servidor liberou', () => {
+    http.expectOne(URL).flush([
+      comentario('c1', 'Meu', 'Ana Souza', true),
+      comentario('c2', 'De outro', 'Bruno Lima', false),
+    ]);
+    fixture.detectChanges();
+
+    const itens = tela().querySelectorAll('.comentarios__item');
+    expect(itens[0].querySelector('.comentarios__excluir')).not.toBeNull();
+    expect(itens[1].querySelector('.comentarios__excluir')).toBeNull();
+  });
+
+  it('exclui depois de confirmar e tira o comentário da lista', () => {
+    const meu = comentario('c1', 'Meu', 'Ana Souza', true);
+    http.expectOne(URL).flush([meu, comentario('c2', 'Outro', 'Bruno Lima')]);
+    componente.paraExcluir.set(meu);
+
+    componente.excluir();
+
+    const chamada = http.expectOne('http://localhost:8080/api/comunidade/comentarios/c1');
+    expect(chamada.request.method).toBe('DELETE');
+    chamada.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(componente.comentarios().map((c) => c.id)).toEqual(['c2']);
+    expect(componente.paraExcluir()).toBeNull();
+  });
+
+  it('se o servidor recusa a exclusão, o comentário fica e o erro aparece', () => {
+    const outro = comentario('c2', 'Outro', 'Bruno Lima', true);
+    http.expectOne(URL).flush([outro]);
+    componente.paraExcluir.set(outro);
+
+    componente.excluir();
+    http.expectOne('http://localhost:8080/api/comunidade/comentarios/c2').flush(
+      { detail: 'So o autor ou um professor exclui este comentario.' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+
+    expect(componente.comentarios().length).toBe(1);
+    expect(componente.erro()).toContain('So o autor');
   });
 });
