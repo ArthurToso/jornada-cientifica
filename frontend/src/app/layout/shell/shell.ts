@@ -19,7 +19,7 @@ import {
 } from '@angular/router';
 
 import { Icone, NomeIcone } from '../../compartilhado/icone/icone';
-import { iniciaisDoNome } from '../../compartilhado/iniciais';
+import { Avatar, CorDoAvatar } from '../../compartilhado/avatar/avatar';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { GamificacaoService } from '../../nucleo/gamificacao-service';
 import { JornadaService } from '../../nucleo/jornada-service';
@@ -49,7 +49,7 @@ interface ItemDeMenu {
  */
 @Component({
   selector: 'jc-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icone],
+  imports: [Avatar, RouterOutlet, RouterLink, RouterLinkActive, Icone],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,7 +68,13 @@ export class Shell implements OnInit {
   readonly ehAluno = computed(() => this.auth.papel() === 'ALUNO');
 
   /** Iniciais do avatar: primeira e ultima palavra do nome ("Ana Beatriz Souza" -> "AS"). */
-  readonly iniciais = computed(() => iniciaisDoNome(this.usuario()?.nomeCompleto ?? ''));
+  /** Avatar turquesa para aluno e roxo para professor (design.md secao 6). */
+  readonly corDoAvatar = computed<CorDoAvatar>(() => {
+    if (this.ehAluno()) {
+      return 'aluno';
+    }
+    return 'professor';
+  });
 
   readonly xpTotal = computed(() => this.gamificacao.conquistas()?.xpTotal ?? null);
   readonly nivel = computed(() => this.gamificacao.conquistas()?.nivel ?? null);

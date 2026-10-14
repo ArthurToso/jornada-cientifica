@@ -60,25 +60,6 @@
 }
 
 /* Aluno em turquesa, professor em roxo: os dois papeis se distinguem sem ler o texto. */
-.jc-menu__avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-atual);
-  color: var(--jc-texto-sobre-atual);
-  font-size: 18px;
-  font-weight: var(--jc-peso-forte);
-}
-
-.jc-menu__avatar--professor {
-  background-color: var(--jc-especial);
-  color: var(--jc-texto-sobre-cor);
-}
-
 .jc-menu__identidade {
   display: flex;
   flex-direction: column;

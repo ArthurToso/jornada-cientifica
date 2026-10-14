@@ -16,6 +16,8 @@ public record DetalheAvaliacaoDTO(
         UUID etapaId,
         String etapaNome,
         String alunoNome,
+        /** Para o avatar do aluno na conversa (foto de perfil, JC0064). */
+        UUID alunoId,
         boolean ehAVersaoMaisRecente,
         SubmissaoNoHistoricoDTO submissao,
         List<SubmissaoNoHistoricoDTO> historico) {

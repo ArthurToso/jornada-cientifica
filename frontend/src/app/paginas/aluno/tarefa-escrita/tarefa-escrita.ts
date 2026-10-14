@@ -68,6 +68,8 @@ export class TarefaEscrita implements OnInit {
 
   /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
   readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
+  /** Para a foto de perfil no avatar da conversa (JC0064). */
+  readonly idDoUsuario = computed(() => this.auth.usuario()?.id ?? null);
 
   readonly etapa = signal<EtapaNaFase | null>(null);
   /** A fase da etapa: so o nome e a ordem, para o link de voltar do topo. */

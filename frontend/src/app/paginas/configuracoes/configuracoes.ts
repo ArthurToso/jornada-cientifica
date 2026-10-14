@@ -9,6 +9,7 @@ import { Cartao } from '../../compartilhado/cartao/cartao';
 import { Aviso } from '../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../compartilhado/cabecalho-tela/cabecalho-tela';
 import { WhatsappDoProfessor } from './whatsapp-do-professor/whatsapp-do-professor';
+import { FotoDePerfil } from './foto-de-perfil/foto-de-perfil';
 import { PerfilAcademicoService } from '../../nucleo/perfil-academico-service';
 
 /** Mesmo minimo exigido pelo backend em AlterarSenhaRequest. */
@@ -29,7 +30,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-configuracoes',
-  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela, WhatsappDoProfessor],
+  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela, FotoDePerfil, WhatsappDoProfessor],
   templateUrl: './configuracoes.html',
   styleUrl: './configuracoes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

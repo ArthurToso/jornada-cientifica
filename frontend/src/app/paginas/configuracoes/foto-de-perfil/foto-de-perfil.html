@@ -1,0 +1,43 @@
+@if (usuario(); as eu) {
+  <jc-cartao rotulo="Perfil" titulo="Foto de perfil">
+    <div class="jc-foto">
+      <jc-avatar [usuarioId]="eu.id" [nome]="eu.nomeCompleto" [cor]="cor()" [tamanho]="96" />
+
+      <div class="jc-foto__acoes">
+        <label class="jc-area-upload jc-foto__upload">
+          <input
+            #campoArquivo
+            class="jc-oculto"
+            type="file"
+            accept="image/png,image/jpeg"
+            [disabled]="enviando()"
+            (change)="aoEscolherArquivo($event)"
+          />
+          <span class="jc-area-upload__icone" aria-hidden="true"><jc-icone nome="upload" [tamanho]="26" /></span>
+          <span class="jc-area-upload__titulo">
+            @if (temFoto()) {
+              Trocar foto
+            } @else {
+              Escolher foto
+            }
+          </span>
+          <span class="jc-area-upload__ajuda">PNG ou JPEG, até 2 MB. Ela aparece no lugar das suas iniciais.</span>
+          <span class="jc-area-upload__botao" aria-hidden="true">Escolher arquivo</span>
+        </label>
+
+        @if (temFoto()) {
+          <jc-botao variante="destrutivo-texto" [desabilitado]="enviando()" (acionado)="remover()">
+            Remover foto
+          </jc-botao>
+        }
+      </div>
+    </div>
+
+    @if (erro(); as mensagem) {
+      <jc-aviso tipo="erro">{{ mensagem }}</jc-aviso>
+    }
+    @if (sucesso(); as mensagem) {
+      <jc-aviso tipo="sucesso">{{ mensagem }}</jc-aviso>
+    }
+  </jc-cartao>
+}

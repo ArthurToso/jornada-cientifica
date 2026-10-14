@@ -1,0 +1,25 @@
+/* Avatar (design.md secao 8). Largura, altura e letra vem do input tamanho. */
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-atual);
+  color: var(--jc-texto-sobre-atual);
+  font-weight: var(--jc-peso-forte);
+  line-height: 1;
+}
+
+:host(.jc-avatar--professor) {
+  background-color: var(--jc-especial);
+  color: var(--jc-texto-sobre-cor);
+}
+
+/* cover: a foto preenche o circulo sem distorcer; sobra de cima ou dos lados e cortada. */
+.jc-avatar__foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -10,6 +10,7 @@
       @for (comentario of comentarios(); track comentario.id) {
         <li class="comentarios__item">
           <p class="comentarios__cabeca">
+            <jc-avatar [usuarioId]="comentario.autorId" [nome]="comentario.nomeAutor" [tamanho]="32" />
             <span class="comentarios__autor">{{ comentario.nomeAutor }}</span>
             <time class="comentarios__quando" [attr.datetime]="comentario.publicadoEm">{{ quando(comentario) }}</time>
             @if (comentario.podeExcluir) {

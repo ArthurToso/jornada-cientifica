@@ -15,7 +15,7 @@
 
   @if (historico().length > 0) {
     <jc-cartao rotulo="Conversa desta etapa" titulo="Suas entregas e os pareceres do professor">
-      <jc-conversa-etapa [submissoes]="conversa()" [nomeAluno]="nomeDoUsuario()" />
+      <jc-conversa-etapa [submissoes]="conversa()" [nomeAluno]="nomeDoUsuario()" [alunoId]="idDoUsuario()" />
     </jc-cartao>
   }
 

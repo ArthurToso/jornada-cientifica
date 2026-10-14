@@ -125,7 +125,7 @@
             <ul class="jc-alunos">
               @for (aluno of alunos(); track aluno.alunoId) {
                 <li class="jc-alunos__item">
-                  <span class="jc-alunos__avatar" aria-hidden="true">{{ iniciais(aluno.nomeCompleto) }}</span>
+                  <jc-avatar class="jc-alunos__avatar" [usuarioId]="aluno.alunoId" [nome]="aluno.nomeCompleto" />
                   <span class="jc-alunos__corpo">
                     <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
                     <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>
@@ -172,7 +172,7 @@
               <ul class="jc-alunos">
                 @for (aluno of alunosSemTurmaFiltrados(); track aluno.alunoId) {
                   <li class="jc-alunos__item">
-                    <span class="jc-alunos__avatar" aria-hidden="true">{{ iniciais(aluno.nomeCompleto) }}</span>
+                    <jc-avatar class="jc-alunos__avatar" [usuarioId]="aluno.alunoId" [nome]="aluno.nomeCompleto" />
                     <span class="jc-alunos__corpo">
                       <span class="jc-alunos__nome">{{ aluno.nomeCompleto }}</span>
                       <span class="jc-alunos__email">{{ aluno.emailInstitucional }}</span>

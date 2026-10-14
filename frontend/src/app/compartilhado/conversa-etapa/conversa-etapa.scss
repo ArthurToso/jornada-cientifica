@@ -19,26 +19,9 @@
   padding-left: 54px;
 }
 
+/* Cor (turquesa do aluno, roxo do professor), tamanho e foto sao do jc-avatar. */
 .jc-conversa__avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--jc-raio-pilula);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-forte);
-}
-
-.jc-conversa__avatar--aluno {
-  background-color: var(--jc-atual);
-  color: var(--jc-texto-sobre-atual);
-}
-
-.jc-conversa__avatar--professor {
-  background-color: var(--jc-especial);
-  color: var(--jc-texto-sobre-cor);
 }
 
 /* Balao: o canto de cima a esquerda quase reto aponta para o avatar. */
