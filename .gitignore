@@ -27,6 +27,10 @@ yarn-error.log*
 # Anexos gravados no filesystem local (ver jornada.arquivos.diretorio)
 dados/
 
+# Backups do backup.ps1/backup.sh (JC0051): banco e arquivos dos alunos, dado pessoal.
+# Nunca vao para o repositorio.
+backups/
+
 # SO
 .DS_Store
 Thumbs.db

@@ -30,6 +30,11 @@ public class Arquivo {
     @Column(name = "nome_original", nullable = false)
     private String nomeOriginal;
 
+    /**
+     * Nome do arquivo dentro da pasta configurada (jornada.arquivos.diretorio), e nao o
+     * caminho absoluto: e o UUID do registro. Ate a V46 era o caminho absoluto, o que
+     * prendia o backup a uma maquina so (JC0051).
+     */
     @Column(name = "caminho_armazenamento", nullable = false)
     private String caminhoArmazenamento;
 

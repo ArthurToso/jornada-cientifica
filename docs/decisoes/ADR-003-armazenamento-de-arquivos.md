@@ -115,15 +115,59 @@ A regra 2 do CLAUDE.md diz que o histórico é permanente. Com os bytes fora do 
 materialmente vazio:** todas as linhas de submissão continuam lá, todos os pareceres
 continuam lá, e nenhum dos PDFs abre.
 
-Portanto, o backup do sistema é:
-
-```bash
-pg_dump -h localhost -p 5433 -U jornada jornada_cientifica > jornada.sql
-tar -czf arquivos.tar.gz backend/dados/arquivos
-```
-
 As duas coisas precisam ser tiradas juntas e restauradas juntas. Restaurar uma sem a
 outra é perder o histórico, mesmo que o banco pareça completo.
+
+### 5.a. O procedimento (JC0051)
+
+Três scripts na raiz do repositório, em PowerShell (`.ps1`) e em shell (`.sh`):
+
+| Script | O que faz |
+|---|---|
+| `backup` | Grava `backups/<AAAA-MM-DD_HHMMSS>/` com `banco.sql` (pg_dump), `arquivos.tar.gz` (a pasta) e `manifesto.txt` (instante, versão do schema, contagens, SHA-256 das duas peças e o resultado da verificação). O mesmo instante no nome é a identificação comum das duas peças. |
+| `restaurar <pasta>` | Ordem: (1) confere as três peças e os hashes; (2) exige o backend parado; (3) pede para digitar `RESTAURAR`; (4) tira um backup de segurança do estado atual (`..._antes-de-restaurar`), se o banco existir; (5) recria o banco e carrega `banco.sql`; (6) troca a pasta pelo `arquivos.tar.gz`; (7) verifica. Banco antes da pasta: se o banco falhar, a pasta ainda não foi tocada. |
+| `verificar-arquivos` | Compara cada ficha de `arq_arquivo` com o disco: **faltando** (ficha sem arquivo, defeito grave), **tamanho diferente** e **órfão** (arquivo sem ficha, só aviso). Roda sozinho e ao fim dos outros dois. |
+
+```powershell
+.\backup.ps1                                        # backend parado
+.\restaurar.ps1 -Backup backups\2026-10-14_153000   # backend parado
+.\verificar-arquivos.ps1
+```
+
+Decisões de 14/10/2026: o backup **recusa** rodar com algo na porta 8080
+(`-MesmoComBackendLigado` força; com o backend no ar, um envio entre o dump e a cópia da
+pasta descasa as duas peças); restaurar sempre tira o backup de segurança antes; nenhum
+backup é apagado automaticamente. `backups/` está no `.gitignore`: é dado pessoal.
+
+Um backup de versão antiga do schema pode ser restaurado: ao subir, o backend roda as
+migrations que faltam.
+
+**Caminho relativo (V46).** Até a V45, `arq_arquivo.caminho_armazenamento` guardava o
+caminho absoluto (`D:\jornada-cientifica\backend\dados\arquivos\<uuid>`), e um backup só
+restaurava na mesma pasta da mesma máquina. Desde a V46 a ficha guarda só o nome (o UUID)
+e o `ArquivoService` monta o caminho com `jornada.arquivos.diretorio`. Testado: um backup
+feito no Windows pelo `backup.ps1` foi restaurado pelo `restaurar.sh` com o mesmo
+resultado.
+
+**Testado em 14/10/2026** num banco descartável: backup, destruição do banco e da pasta,
+restauração e download pela API de cada foto e anexo, com os mesmos bytes (SHA-256) e as
+mesmas contagens de usuários, jornadas, submissões, pareceres e arquivos.
+
+### 5.b. Limitações para a implantação
+
+Ficam para quando houver servidor (a hospedagem ainda está em aberto com a orientação):
+
+- **Agendamento.** Os scripts são manuais. No servidor, rodar o backup todo dia em
+  horário sem uso (cron ou tarefa agendada), com o backend parado por alguns segundos ou
+  com `--mesmo-com-backend-ligado` e atenção à verificação.
+- **Cópia para fora da máquina.** Um backup no mesmo disco morre junto com ele. É preciso
+  copiar `backups/` para outro lugar (outro disco, armazenamento em nuvem da instituição).
+- **Retenção.** Hoje nada é apagado; no servidor, decidir quantos backups manter.
+- **Disco que some no restart.** Em hospedagens gratuitas como Render, Railway ou Fly, o
+  disco local é apagado a cada reinício: a pasta de arquivos sumiria sozinha. Nesses
+  lugares é preciso um volume persistente, ou a migração para `bytea` (seção 6).
+- **Mais de uma instância do backend.** Com duas máquinas servindo a API, cada uma teria
+  a sua pasta. O filesystem local só vale com uma instância.
 
 ---
 
