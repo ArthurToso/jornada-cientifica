@@ -128,16 +128,9 @@
 }
 
 /* Avatar de iniciais em turquesa, a cor do aluno no sistema (como na conversa). */
+/* Cor, tamanho e foto sao do jc-avatar; aqui so o lugar na linha. */
 .jc-alunos__avatar {
-  display: grid;
   flex: 0 0 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-atual);
-  color: var(--jc-texto-sobre-atual);
-  font-size: var(--jc-texto-md);
-  font-weight: var(--jc-peso-forte);
 }
 
 .jc-alunos__corpo {

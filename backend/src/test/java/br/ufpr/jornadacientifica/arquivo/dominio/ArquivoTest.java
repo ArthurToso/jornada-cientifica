@@ -79,4 +79,22 @@ class ArquivoTest {
 
         assertThat(producao.podeSerBaixadoPor(outroUsuario, false)).isFalse();
     }
+
+    // --- foto de perfil (JC0064) -----------------------------------------------
+
+    @Test
+    void fotoDePerfilQualquerAutenticadoVe() {
+        Arquivo foto = new Arquivo(
+                UUID.randomUUID(), "eu.png", "x", "image/png", 10L, UUID.randomUUID(), OrigemArquivo.FOTO_PERFIL);
+
+        assertThat(foto.podeSerBaixadoPor(UUID.randomUUID(), false)).isTrue();
+    }
+
+    @Test
+    void fotoDePerfilPodeSerExcluidaParaATroca() {
+        Arquivo foto = new Arquivo(
+                UUID.randomUUID(), "eu.png", "x", "image/png", 10L, UUID.randomUUID(), OrigemArquivo.FOTO_PERFIL);
+
+        assertThat(foto.podeSerExcluido()).isTrue();
+    }
 }

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 
 import { Aviso } from '../../../../compartilhado/aviso/aviso';
+import { Avatar } from '../../../../compartilhado/avatar/avatar';
 import { Botao } from '../../../../compartilhado/botao/botao';
 import { CampoTexto } from '../../../../compartilhado/campo-texto/campo-texto';
 import { Modal } from '../../../../compartilhado/modal/modal';
@@ -22,7 +23,7 @@ const TAMANHO_MAXIMO_DO_COMENTARIO = 500;
  */
 @Component({
   selector: 'jc-comentarios-da-postagem',
-  imports: [Aviso, Botao, CampoTexto, Modal],
+  imports: [Avatar, Aviso, Botao, CampoTexto, Modal],
   templateUrl: './comentarios-da-postagem.html',
   styleUrl: './comentarios-da-postagem.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

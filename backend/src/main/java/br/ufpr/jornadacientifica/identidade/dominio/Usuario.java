@@ -53,6 +53,14 @@ public class Usuario {
     @Column(name = "universidade")
     private String universidade;
 
+    /**
+     * Id do arquivo da foto de perfil, no modulo arquivo (JC0064, ADR-013). So o UUID,
+     * sem FK nem relacionamento JPA: arq_arquivo e de outro modulo (ADR-007). Nulo =
+     * sem foto.
+     */
+    @Column(name = "foto_arquivo_id")
+    private UUID fotoArquivoId;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -116,6 +124,28 @@ public class Usuario {
         }
         this.curso = curso.trim();
         this.universidade = universidade.trim();
+    }
+
+    /**
+     * Passa a usar a foto nova e devolve a anterior (nula se nao havia), para quem chama
+     * apagar o arquivo antigo e nao deixar orfao no disco. RF58.
+     */
+    public UUID trocarFoto(UUID novaFotoArquivoId) {
+        Objects.requireNonNull(novaFotoArquivoId, "novaFotoArquivoId e obrigatorio");
+        UUID anterior = this.fotoArquivoId;
+        this.fotoArquivoId = novaFotoArquivoId;
+        return anterior;
+    }
+
+    /** Tira a foto e devolve o id dela (nulo se nao havia), para apagar o arquivo. */
+    public UUID removerFoto() {
+        UUID anterior = this.fotoArquivoId;
+        this.fotoArquivoId = null;
+        return anterior;
+    }
+
+    public UUID getFotoArquivoId() {
+        return fotoArquivoId;
     }
 
     public UUID getId() {

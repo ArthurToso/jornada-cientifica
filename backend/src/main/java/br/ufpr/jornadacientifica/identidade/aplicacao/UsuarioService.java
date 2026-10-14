@@ -105,6 +105,47 @@ public class UsuarioService {
         return nomes;
     }
 
+    // --- foto de perfil (RF58, JC0064, ADR-013) --------------------------------
+    //
+    // A identidade guarda so o id do arquivo. Quem recebe a imagem, grava no disco e
+    // apaga a anterior e o modulo arquivo, que chama estes metodos pela IdentidadeFacade.
+    // Assim a identidade continua sem depender de nenhum outro modulo.
+
+    /**
+     * Aponta o usuario para a foto nova e devolve a anterior, se havia, para o arquivo
+     * apagar. Roda dentro da transacao de quem chama (o @Transactional daqui se junta a
+     * ela), entao um erro depois desta linha desfaz a troca.
+     */
+    @Transactional
+    public Optional<UUID> trocarFoto(UUID usuarioId, UUID fotoArquivoId) {
+        Usuario usuario = buscar(usuarioId);
+        UUID anterior = usuario.trocarFoto(fotoArquivoId);
+        return Optional.ofNullable(anterior);
+    }
+
+    /** Tira a foto e devolve o id dela, se havia, para o arquivo apagar. */
+    @Transactional
+    public Optional<UUID> removerFoto(UUID usuarioId) {
+        Usuario usuario = buscar(usuarioId);
+        UUID anterior = usuario.removerFoto();
+        return Optional.ofNullable(anterior);
+    }
+
+    /** O id do arquivo da foto do usuario; vazio se ele nao tem foto ou nao existe. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> obterFoto(UUID usuarioId) {
+        Optional<Usuario> usuario = usuarioRepository.findById(usuarioId);
+        if (usuario.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(usuario.get().getFotoArquivoId());
+    }
+
+    private Usuario buscar(UUID usuarioId) {
+        return usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+    }
+
     // --- telefone de WhatsApp (RF83) -------------------------------------------
 
     /** O telefone do usuario, so digitos; vazio quando nao cadastrado. */

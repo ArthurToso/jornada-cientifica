@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.arquivo.aplicacao;
 
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
 import br.ufpr.jornadacientifica.arquivo.dominio.Arquivo;
+import br.ufpr.jornadacientifica.arquivo.dominio.AssinaturaDeImagem;
 import br.ufpr.jornadacientifica.arquivo.dominio.OrigemArquivo;
 import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
@@ -28,6 +29,9 @@ public class ArquivoService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ArquivoService.class);
     private static final String TIPO_CONTEUDO_PADRAO = "application/octet-stream";
+
+    /** Foto de perfil: ate 2 MB (decisao de 14/10/2026). */
+    static final long TAMANHO_MAXIMO_DA_FOTO = 2L * 1024 * 1024;
 
     private final ArquivoRepository arquivoRepository;
     private final TurmaFacade turmaFacade;
@@ -87,6 +91,29 @@ public class ArquivoService {
             });
         }
         return ArquivoDTO.de(arquivo);
+    }
+
+    /**
+     * Guarda a foto de perfil depois de conferir tamanho e formato (JC0064).
+     *
+     * <p>O formato e conferido nos primeiros bytes do arquivo, a "assinatura" que todo
+     * PNG e todo JPEG tem no comeco, e nao so no tipo declarado pelo navegador
+     * (Content-Type). O tipo declarado e so um texto que o cliente manda: um script
+     * renomeado para foto.png passaria por ele, mas nao pela assinatura.
+     */
+    @Transactional
+    public ArquivoDTO armazenarFotoDePerfil(MultipartFile arquivoEnviado, UUID usuarioId) {
+        if (arquivoEnviado.isEmpty()) {
+            throw new ArquivoInvalidoException("Arquivo vazio.");
+        }
+        if (arquivoEnviado.getSize() > TAMANHO_MAXIMO_DA_FOTO) {
+            throw new ArquivoInvalidoException("A foto passa de 2 MB.");
+        }
+        byte[] inicio = lerInicio(arquivoEnviado);
+        if (!AssinaturaDeImagem.ehPngOuJpeg(inicio)) {
+            throw new ArquivoInvalidoException("A foto precisa ser PNG ou JPEG.");
+        }
+        return armazenar(arquivoEnviado, usuarioId, OrigemArquivo.FOTO_PERFIL);
     }
 
     @Transactional(readOnly = true)
@@ -184,6 +211,15 @@ public class ArquivoService {
             apagarDoDisco(caminho);
         } catch (ArquivoInvalidoException erro) {
             LOG.warn("Falha ao limpar arquivo fisico apos transacao: {}", caminho, erro);
+        }
+    }
+
+    /** Os primeiros bytes do arquivo, o suficiente para a assinatura de imagem. */
+    private byte[] lerInicio(MultipartFile arquivoEnviado) {
+        try (InputStream entrada = arquivoEnviado.getInputStream()) {
+            return entrada.readNBytes(AssinaturaDeImagem.BYTES_NECESSARIOS);
+        } catch (IOException e) {
+            throw new ArquivoInvalidoException("Falha ao ler o arquivo: " + e.getMessage());
         }
     }
 

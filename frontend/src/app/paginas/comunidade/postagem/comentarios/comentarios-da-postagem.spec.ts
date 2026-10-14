@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
+import { FotoDePerfilService } from '../../../../nucleo/foto-de-perfil-service';
 import { ComentarioDaPostagem } from '../../../../nucleo/modelos';
 import { ComentariosDaPostagem } from './comentarios-da-postagem';
 
@@ -26,7 +28,12 @@ describe('ComentariosDaPostagem', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // Os avatares tem os proprios testes; aqui ninguem tem foto, sem pedido extra.
+        { provide: FotoDePerfilService, useValue: { foto: () => signal(null) } },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ComentariosDaPostagem);

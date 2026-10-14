@@ -39,6 +39,8 @@ export class HistoricoEtapa implements OnInit {
 
   /** Nome de quem esta logado, para as iniciais do avatar na conversa. */
   readonly nomeDoUsuario = computed(() => this.auth.usuario()?.nomeCompleto ?? null);
+  /** Para a foto de perfil no avatar da conversa (JC0064). */
+  readonly idDoUsuario = computed(() => this.auth.usuario()?.id ?? null);
 
   readonly historico = signal<SubmissaoNoHistorico[]>([]);
   readonly carregando = signal(true);

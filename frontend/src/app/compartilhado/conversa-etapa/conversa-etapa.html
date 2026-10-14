@@ -6,9 +6,11 @@
 <ol class="jc-conversa">
   @for (submissao of submissoes(); track submissao.id) {
     <li class="jc-conversa__fala">
-      <span class="jc-conversa__avatar jc-conversa__avatar--aluno" aria-hidden="true">
-        {{ iniciaisAluno() }}
-      </span>
+      <jc-avatar
+        class="jc-conversa__avatar jc-conversa__avatar--aluno"
+        [usuarioId]="alunoId()"
+        [nome]="nomeDoAvatarAluno()"
+      />
       <article class="jc-conversa__balao">
         <header class="jc-conversa__cabecalho">
           <strong class="jc-conversa__autor">{{ autorAluno() }}</strong>
@@ -30,9 +32,12 @@
 
     @if (submissao.feedback; as feedback) {
       <li class="jc-conversa__fala jc-conversa__fala--resposta">
-        <span class="jc-conversa__avatar jc-conversa__avatar--professor" aria-hidden="true">
-          {{ iniciaisProfessor() }}
-        </span>
+        <jc-avatar
+          class="jc-conversa__avatar jc-conversa__avatar--professor"
+          cor="professor"
+          [usuarioId]="feedback.professorId"
+          [nome]="nomeDoAvatarProfessor()"
+        />
         <article
           class="jc-conversa__balao jc-conversa__balao--revisao"
           [class.jc-conversa__balao--aprovado]="feedback.decisao === 'APROVADO'"

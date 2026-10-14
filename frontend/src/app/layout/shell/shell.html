@@ -10,13 +10,12 @@
     <!-- Card de perfil (design.md secao 6): o aluno ve nivel e XP; o professor, so o papel. -->
     <div class="jc-menu__perfil">
       <div class="jc-menu__perfil-topo">
-        <span
-          class="jc-menu__avatar"
-          [class.jc-menu__avatar--professor]="!ehAluno()"
-          aria-hidden="true"
-        >
-          {{ iniciais() }}
-        </span>
+        <jc-avatar
+          [usuarioId]="usuario()?.id ?? null"
+          [nome]="usuario()?.nomeCompleto ?? ''"
+          [cor]="corDoAvatar()"
+          [tamanho]="48"
+        />
         <div class="jc-menu__identidade">
           <span class="jc-menu__nome">{{ usuario()?.nomeCompleto }}</span>
           @if (ehAluno()) {

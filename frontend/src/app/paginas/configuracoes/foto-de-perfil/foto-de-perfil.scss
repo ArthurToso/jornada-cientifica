@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.jc-foto {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-5);
+  margin-bottom: var(--jc-esp-3);
+}
+
+.jc-foto__acoes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--jc-esp-3);
+}
+
+.jc-foto__upload {
+  align-self: stretch;
+}
+
+jc-aviso {
+  display: block;
+  margin-top: var(--jc-esp-3);
+}

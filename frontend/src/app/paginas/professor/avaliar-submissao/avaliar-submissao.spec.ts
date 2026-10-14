@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { FotoDePerfilService } from '../../../nucleo/foto-de-perfil-service';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -39,6 +41,7 @@ function detalhe(historico: SubmissaoNoHistorico[], emAvaliacao: string): Detalh
     etapaId: 'etapa-1',
     etapaNome: 'Título do Artigo',
     alunoNome: 'Aluno Um',
+    alunoId: 'aluno-1',
     ehAVersaoMaisRecente: true,
     submissao: historico.filter((s) => s.id === emAvaliacao)[0],
     historico,
@@ -51,7 +54,12 @@ describe('AvaliarSubmissao', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AvaliarSubmissao],
-      providers: [provideHttpClient(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        // A conversa desenha avatares; sem isto, eles buscariam a foto na rede de verdade.
+        { provide: FotoDePerfilService, useValue: { foto: () => signal(null) } },
+      ],
     }).compileComponents();
 
     tela = TestBed.createComponent(AvaliarSubmissao).componentInstance;

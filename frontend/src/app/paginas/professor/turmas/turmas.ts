@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 
 import { Botao } from '../../../compartilhado/botao/botao';
-import { iniciaisDoNome } from '../../../compartilhado/iniciais';
+import { Avatar } from '../../../compartilhado/avatar/avatar';
 import { CampoLinha } from '../../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { AlunoNaTurma, AlunoSemTurma, DetalheTurma, Turma } from '../../../nucleo/modelos';
@@ -29,7 +29,7 @@ import { Vazio } from '../../../compartilhado/vazio/vazio';
  */
 @Component({
   selector: 'jc-turmas',
-  imports: [Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal, CabecalhoTela, Vazio],
+  imports: [Avatar, Cartao, Botao, CampoLinha, DatePipe, Icone, Aviso, Modal, CabecalhoTela, Vazio],
   templateUrl: './turmas.html',
   styleUrl: './turmas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +59,6 @@ export class Turmas implements OnInit {
   /** Formulario de nova turma, aberto sob demanda para nao poluir a tela. */
   readonly formularioAberto = signal(false);
   /** Iniciais do avatar de cada aluno na lista (canvas Turmas). */
-  readonly iniciais = iniciaisDoNome;
 
   readonly nome = signal('');
   readonly codigo = signal('');

@@ -5,7 +5,7 @@ import { BadgeEstado } from '../badge-estado/badge-estado';
 import { ProducaoSubmissao } from '../producao-submissao/producao-submissao';
 import { SubmissaoNoHistorico } from '../../nucleo/modelos';
 import { Icone } from '../icone/icone';
-import { iniciaisDoNome } from '../iniciais';
+import { Avatar } from '../avatar/avatar';
 
 /**
  * Historico de uma etapa desenhado como conversa: cada versao que o aluno
@@ -23,7 +23,7 @@ import { iniciaisDoNome } from '../iniciais';
  */
 @Component({
   selector: 'jc-conversa-etapa',
-  imports: [BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
+  imports: [Avatar, BadgeEstado, DatePipe, ProducaoSubmissao, Icone],
   templateUrl: './conversa-etapa.html',
   styleUrl: './conversa-etapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,8 +48,12 @@ export class ConversaEtapa {
   readonly nomeAluno = input<string | null>(null);
   readonly nomeProfessor = input<string | null>(null);
 
-  readonly iniciaisAluno = computed(() => iniciaisDoNome(this.nomeAluno() ?? this.autorAluno()));
-  readonly iniciaisProfessor = computed(() =>
-    iniciaisDoNome(this.nomeProfessor() ?? this.autorProfessor()),
-  );
+  /**
+   * Id do aluno, para a foto de perfil no avatar (JC0064). O do professor vem em cada
+   * parecer (feedback.professorId). Sem id, o avatar mostra so as iniciais.
+   */
+  readonly alunoId = input<string | null>(null);
+
+  readonly nomeDoAvatarAluno = computed(() => this.nomeAluno() ?? this.autorAluno());
+  readonly nomeDoAvatarProfessor = computed(() => this.nomeProfessor() ?? this.autorProfessor());
 }

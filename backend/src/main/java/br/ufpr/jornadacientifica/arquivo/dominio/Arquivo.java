@@ -111,6 +111,9 @@ public class Arquivo {
      * orientacao ou de beneficio), sim.
      */
     public boolean podeSerExcluido() {
+        if (origem == OrigemArquivo.FOTO_PERFIL) {
+            return true;
+        }
         return ehMaterialDoProfessor();
     }
 
@@ -132,6 +135,10 @@ public class Arquivo {
         // A Biblioteca verifica a visibilidade pelo material, nao pelo arquivo isolado.
         if (origem == OrigemArquivo.MATERIAL_BIBLIOTECA) {
             return false;
+        }
+        // Foto de perfil: qualquer autenticado ve (decisao de 14/10/2026).
+        if (origem == OrigemArquivo.FOTO_PERFIL) {
+            return true;
         }
         if (ehMaterialDoProfessor()) {
             return true;

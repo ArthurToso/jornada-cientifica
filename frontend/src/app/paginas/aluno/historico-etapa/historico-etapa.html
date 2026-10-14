@@ -14,7 +14,7 @@
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else {
   <div class="jc-historico-conversa">
-    <jc-conversa-etapa [submissoes]="historico()" [nomeAluno]="nomeDoUsuario()" />
+    <jc-conversa-etapa [submissoes]="historico()" [nomeAluno]="nomeDoUsuario()" [alunoId]="idDoUsuario()" />
   </div>
 
   <jc-botao variante="texto" (acionado)="voltar()">

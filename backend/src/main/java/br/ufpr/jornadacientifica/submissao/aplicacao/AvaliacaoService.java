@@ -176,6 +176,7 @@ public class AvaliacaoService {
                 submissao.getEtapaId(),
                 nomeDaEtapa(submissao.getEtapaId()),
                 nomeDoAluno(submissao.getEnviadaPor()),
+                submissao.getEnviadaPor(),
                 ehAVersaoMaisRecente(submissao),
                 estaSubmissao,
                 historico);

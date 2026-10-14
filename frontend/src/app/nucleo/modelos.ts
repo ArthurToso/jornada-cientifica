@@ -308,6 +308,8 @@ export interface DetalheAvaliacao {
   etapaId: string;
   etapaNome: string;
   alunoNome: string;
+  /** Para o avatar do aluno (foto de perfil, JC0064). */
+  alunoId: string;
   ehAVersaoMaisRecente: boolean;
   submissao: SubmissaoNoHistorico;
   historico: SubmissaoNoHistorico[];

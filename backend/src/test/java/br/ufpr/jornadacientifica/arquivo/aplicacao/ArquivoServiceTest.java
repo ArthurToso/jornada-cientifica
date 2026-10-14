@@ -6,6 +6,7 @@ import br.ufpr.jornadacientifica.arquivo.infra.ArquivoRepository;
 import br.ufpr.jornadacientifica.turma.TurmaFacade;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -173,5 +175,48 @@ class ArquivoServiceTest {
         } finally {
             TransactionSynchronizationManager.clearSynchronization();
         }
+    }
+
+    // --- foto de perfil (JC0064) -----------------------------------------------
+
+    private static final byte[] PNG = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3};
+
+    private ArquivoService servicoNoDiretorioTemporario() {
+        return new ArquivoService(arquivoRepository, turmaFacade, diretorioTemporario.toString());
+    }
+
+    @Test
+    void guardaFotoPngComOrigemDeFotoDePerfil() {
+        MockMultipartFile foto = new MockMultipartFile("foto", "eu.png", "image/png", PNG);
+
+        servicoNoDiretorioTemporario().armazenarFotoDePerfil(foto, autor);
+
+        ArgumentCaptor<Arquivo> gravado = ArgumentCaptor.forClass(Arquivo.class);
+        verify(arquivoRepository).save(gravado.capture());
+        assertThat(gravado.getValue().getOrigem()).isEqualTo(OrigemArquivo.FOTO_PERFIL);
+        assertThat(gravado.getValue().getEnviadoPor()).isEqualTo(autor);
+    }
+
+    /** Content-Type de imagem nao basta: os bytes precisam ser de PNG ou JPEG. */
+    @Test
+    void recusaTextoDisfarcadoDeFotoSemGravar() {
+        MockMultipartFile falsa = new MockMultipartFile("foto", "eu.png", "image/png", "<script>".getBytes());
+
+        assertThatThrownBy(() -> servicoNoDiretorioTemporario().armazenarFotoDePerfil(falsa, autor))
+                .isInstanceOf(ArquivoInvalidoException.class)
+                .hasMessageContaining("PNG ou JPEG");
+        verify(arquivoRepository, never()).save(any());
+    }
+
+    @Test
+    void recusaFotoAcimaDe2Mb() {
+        byte[] grande = new byte[(int) ArquivoService.TAMANHO_MAXIMO_DA_FOTO + 1];
+        System.arraycopy(PNG, 0, grande, 0, PNG.length);
+        MockMultipartFile foto = new MockMultipartFile("foto", "grande.png", "image/png", grande);
+
+        assertThatThrownBy(() -> servicoNoDiretorioTemporario().armazenarFotoDePerfil(foto, autor))
+                .isInstanceOf(ArquivoInvalidoException.class)
+                .hasMessageContaining("2 MB");
+        verify(arquivoRepository, never()).save(any());
     }
 }
