@@ -66,4 +66,27 @@ class ComentarioTest {
 
         assertThat(comentario.getConteudo()).hasSize(500);
     }
+
+    // --- quem pode excluir (JC0060, RF46, RF47) ---------------------------------
+
+    @Test
+    void oAutorPodeExcluir() {
+        Comentario item = Comentario.comentar(postagemId, autorId, "Oi", agora);
+
+        assertThat(item.podeSerExcluidoPor(autorId, false)).isTrue();
+    }
+
+    @Test
+    void outroAlunoNaoPodeExcluir() {
+        Comentario item = Comentario.comentar(postagemId, autorId, "Oi", agora);
+
+        assertThat(item.podeSerExcluidoPor(UUID.randomUUID(), false)).isFalse();
+    }
+
+    @Test
+    void qualquerProfessorPodeExcluir() {
+        Comentario item = Comentario.comentar(postagemId, autorId, "Oi", agora);
+
+        assertThat(item.podeSerExcluidoPor(UUID.randomUUID(), true)).isTrue();
+    }
 }

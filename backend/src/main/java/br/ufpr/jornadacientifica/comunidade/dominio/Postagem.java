@@ -72,6 +72,20 @@ public class Postagem {
         return new Postagem(autorId, faseId, titulo.trim(), conteudo, agora);
     }
 
+    /**
+     * Quem pode excluir esta postagem: o autor (RF46) ou qualquer professor (RF47). Sem
+     * recorte por turma, porque o forum e um so (decisao de 08/10/2026).
+     *
+     * A regra mora so aqui. O service usa este metodo para barrar o DELETE e tambem para
+     * preencher o {@code podeExcluir} que a tela usa para mostrar ou esconder o botao.
+     */
+    public boolean podeSerExcluidaPor(UUID usuarioId, boolean ehProfessor) {
+        if (ehProfessor) {
+            return true;
+        }
+        return autorId.equals(usuarioId);
+    }
+
     private static void validarTitulo(String titulo) {
         if (titulo == null || titulo.isBlank()) {
             throw new IllegalArgumentException("titulo e obrigatorio");

@@ -73,6 +73,17 @@ public class Comentario {
         return new Comentario(postagemId, autorId, semEspacosNasPontas, agora);
     }
 
+    /**
+     * Quem pode excluir este comentario: o autor (RF46) ou qualquer professor (RF47). Mesma
+     * regra de {@link Postagem#podeSerExcluidaPor}.
+     */
+    public boolean podeSerExcluidoPor(UUID usuarioId, boolean ehProfessor) {
+        if (ehProfessor) {
+            return true;
+        }
+        return autorId.equals(usuarioId);
+    }
+
     public UUID getId() { return id; }
     public UUID getPostagemId() { return postagemId; }
     public UUID getAutorId() { return autorId; }

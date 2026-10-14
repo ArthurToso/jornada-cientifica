@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,8 +65,23 @@ public class ComunidadeController {
     /** Mostra o conteudo completo da postagem selecionada. RF44. */
     @GetMapping("/postagens/{postagemId}")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
-    public PostagemDTO obter(@PathVariable UUID postagemId) {
-        return postagemService.obter(postagemId);
+    public PostagemDTO obter(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID postagemId) {
+        return postagemService.obter(postagemId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
+    }
+
+    /**
+     * Exclui a postagem e os comentarios dela. O autor exclui a propria (RF46); o
+     * professor exclui qualquer uma (RF47). Outro usuario recebe 403.
+     */
+    @DeleteMapping("/postagens/{postagemId}")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirPostagem(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID postagemId) {
+        postagemService.excluir(postagemId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
     }
 
     /** Comenta numa postagem, com texto de ate 500 caracteres. RF45, RF64. */
@@ -82,7 +98,22 @@ public class ComunidadeController {
     /** Lista os comentarios da postagem, do mais antigo para o mais recente. RF45, RF65. */
     @GetMapping("/postagens/{postagemId}/comentarios")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
-    public List<ComentarioDTO> listarComentarios(@PathVariable UUID postagemId) {
-        return comentarioService.listar(postagemId);
+    public List<ComentarioDTO> listarComentarios(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID postagemId) {
+        return comentarioService.listar(postagemId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
+    }
+
+    /**
+     * Exclui um comentario. O autor exclui o proprio (RF46); o professor exclui qualquer
+     * um (RF47). Outro usuario recebe 403.
+     */
+    @DeleteMapping("/comentarios/{comentarioId}")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirComentario(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @PathVariable UUID comentarioId) {
+        comentarioService.excluir(comentarioId, usuarioAutenticado.id(), usuarioAutenticado.ehProfessor());
     }
 }

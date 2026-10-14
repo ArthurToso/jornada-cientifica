@@ -13,5 +13,7 @@ public record PostagemDTO(
         UUID autorId,
         String nomeAutor,
         Instant publicadaEm,
-        String conteudo) {
+        String conteudo,
+        /** O usuario que pediu pode excluir esta postagem? Mostra ou esconde o botao. RF46, RF47 */
+        boolean podeExcluir) {
 }

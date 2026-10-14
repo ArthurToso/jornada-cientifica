@@ -66,4 +66,27 @@ class PostagemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("conteudo");
     }
+
+    // --- quem pode excluir (JC0060, RF46, RF47) ---------------------------------
+
+    @Test
+    void oAutorPodeExcluir() {
+        Postagem item = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+
+        assertThat(item.podeSerExcluidaPor(autorId, false)).isTrue();
+    }
+
+    @Test
+    void outroAlunoNaoPodeExcluir() {
+        Postagem item = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+
+        assertThat(item.podeSerExcluidaPor(UUID.randomUUID(), false)).isFalse();
+    }
+
+    @Test
+    void qualquerProfessorPodeExcluir() {
+        Postagem item = Postagem.publicar(autorId, faseId, "Titulo", DELTA, agora);
+
+        assertThat(item.podeSerExcluidaPor(UUID.randomUUID(), true)).isTrue();
+    }
 }
