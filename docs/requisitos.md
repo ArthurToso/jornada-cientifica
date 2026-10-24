@@ -1,138 +1,190 @@
 # Requisitos — Jornada Científica
 
-Este arquivo é citado no `CLAUDE.md` e nos ADRs, mas nunca existiu no repositório. Os
-códigos RF viviam apenas no Javadoc dos controllers e em alguns comentários de
-serviço, migration e componente Angular.
+Matriz de rastreabilidade entre a especificação e o código. É a base da seção de
+resultados do artigo: para cada requisito, diz se está implementado, onde e qual teste
+o cobre.
 
-**O que este documento é:** um levantamento do que o código sustenta hoje, a partir da
-varredura do Javadoc e do código de produção em `backend/` e `frontend/`.
+- **Especificação:** [requisitos-originais-v1.1.md](requisitos-originais-v1.1.md) (RF01–RF65,
+  RNF01–RNF16), mais os requisitos pedidos pelos professores nas reuniões de orientação
+  (RF75–RF88, Parte 4).
+- **Conferido contra o código em:** 24/10/2026, `main` depois dos PRs #214 e #215.
+- **Retrato técnico do mesmo dia:** [estado-da-implementacao.md](estado-da-implementacao.md).
+- **Testes nesse ponto:** 621 no backend (`mvnw test`), 307 no frontend (`ng test`).
 
-**O que este documento NÃO é:** a especificação original. Os textos da Parte 1 descrevem
-o comportamento *implementado* sob cada código RF; não são a redação oficial do
-requisito, que continua fora do repositório. Nenhum requisito foi inventado aqui: tudo
-que aparece nas Partes 1 a 3 tem código correspondente. A Parte 4 é a exceção: são
-requisitos pedidos nas reuniões de orientação e ainda não implementados.
-
-- **Referência:** commit `8691622`
-- **Data do levantamento:** 10/09/2026
-- **Companheiro:** [estado-da-implementacao.md](estado-da-implementacao.md)
-
----
-
-## Parte 1 — Requisitos implementados
-
-Ordenado por código RF. A coluna **Rota** traz o endpoint do controller; quando o
-código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
-
-### 1.1 Requisitos citados no Javadoc dos controllers
-
-| RF | O que faz | Módulo | Rota |
-|---|---|---|---|
-| RF06 | Devolve o XP total do aluno e o nível atual, com a barra de progresso para o próximo nível | `gamificacao` | `GET /api/gamificacao/conquistas` |
-| RF07 | Devolve os emblemas do aluno, separando os conquistados dos ainda bloqueados | `gamificacao` | `GET /api/gamificacao/conquistas` |
-| RF09 | Devolve a trilha do aluno: as cinco fases com estado e progresso | `jornada` | `GET /api/jornada` |
-| RF10 | Orientação do professor na fase — publicar/revisar o texto, anexar arquivos, excluir anexo, listar as fases com a orientação já publicada, e baixar o anexo | `jornada`, `arquivo` | `GET /api/jornada/fases/{faseId}`<br>`GET /api/professor/fases`<br>`PUT /api/professor/fases/{faseId}/orientacao`<br>`POST /api/professor/fases/{faseId}/orientacao/anexos`<br>`DELETE /api/professor/fases/{faseId}/orientacao/anexos/{arquivoId}`<br>`GET /api/arquivos/{arquivoId}` |
-| RF12 | Desbloqueio sequencial das fases: a Fase 1 nasce aberta e cada fase seguinte abre quando todas as etapas obrigatórias da anterior já tiverem sido aprovadas. A trilha diz quais estão liberadas, e o detalhe de fase bloqueada é recusado com 409 (`codigo: FASE_BLOQUEADA`), assim como o envio de produção nela | `jornada` | `GET /api/jornada`<br>`GET /api/jornada/fases/{faseId}`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
-| RF13 | Detalhe da fase para o aluno: orientação do professor com anexos, etapas, estado de cada etapa e progresso — e a contraparte do professor, que publica esse conteúdo | `jornada`, `arquivo` | mesmas rotas de RF10 |
-| RF20 | Envio de arquivos (PDFs de artigos de referência) pelo aluno — de 3 a 5, configurados na etapa (JC0079): um arquivo por requisição, e depois a submissão que os agrupa; numa nova versão, a lista parte dos PDFs da última entrega; inclui o download desses arquivos | `submissao`, `arquivo` | `POST /api/jornada/etapas/{etapaId}/arquivos`<br>`POST /api/jornada/etapas/{etapaId}/submissoes/arquivos`<br>`GET /api/arquivos/{arquivoId}` |
-| RF24 | Submete a produção escrita ou os arquivos do aluno para avaliação do professor, sempre criando uma nova versão | `submissao` | `POST /api/jornada/etapas/{etapaId}/submissoes`<br>`POST /api/jornada/etapas/{etapaId}/submissoes/arquivos` |
-| RF25 | Organiza a fase em sub-etapas sequenciais quando ela exige várias produções: o detalhe da fase diz qual etapa está liberada e qual é a atual, e o envio numa etapa ainda bloqueada é recusado com 409 (`codigo: ETAPA_BLOQUEADA`) | `jornada` | `GET /api/jornada/fases/{faseId}`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
-| RF26 | Fila de avaliação do professor: submissões aguardando parecer, as que esperam há mais tempo primeiro, com nome do aluno e tempo de espera — e a lista dos pareceres que ele já registrou | `submissao` | `GET /api/avaliacao/pendentes`<br>`GET /api/avaliacao/avaliadas` |
-| RF27 | Abre uma submissão específica com todo o histórico do aluno naquela etapa, para o professor avaliar a evolução, e registra o parecer | `submissao` | `GET /api/avaliacao/submissoes/{submissaoId}`<br>`POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
-| RF28 | O parecer aprova ou pede revisão e move o estado da etapa de acordo | `submissao` | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
-| RF35 | Emblemas: catálogo e concessão, apresentados na tela de conquistas | `gamificacao` | `GET /api/gamificacao/conquistas` |
-| RF36 | Aviso de subida de nível. Desde a JC0086, no sino: a `gamificacao` publica `SubidaDeNivelEvent` e o `notificacao` grava o aviso `NIVEL_ALCANCADO` | `gamificacao` → `notificacao` | rotas da central (RF79) |
-| RF48 | Tela de Configurações da conta, para aluno e professor: nome, e-mail, foto, senha; curso (aluno) e WhatsApp (professor) | `identidade` | `/aluno/configuracoes`, `/professor/configuracoes` |
-| RF57 | O usuário troca o próprio nome completo, e o menu mostra o nome novo sem novo login. **Sem instituição** (decisão de 24/10/2026): só alunos da UFPR usam a plataforma, e a afiliação do artigo é fixa, "Universidade Federal do Paraná" | `identidade` | `PUT /api/usuarios/eu/nome` |
-| RF60 | E-mail institucional só leitura: aparece em Configurações, não tem rota de troca, e um e-mail mandado no corpo de `PUT /eu/nome` é ignorado | `identidade` | `PUT /api/usuarios/eu/nome` |
-| RF86 | Edição final do artigo: o rascunho traz as oito seções (Título, Introdução, Fundamentação, Metodologia, Resultados, Resumo, Conclusão, Palavras-chave), cada uma com o texto da última versão enviada do artigo final ou, na primeira vez, o valor do momento da etapa de origem, e o valor atual da origem para reimportar. O envio passa pela submissão comum, no formato `ARTIGO_FINAL`, com o limite de tamanho da etapa de origem em cada seção; as etapas de origem não mudam. O preview e a exportação da Fase 5 leem o artigo final quando ele existe (ADR-014) | `artigo`, `submissao` | `GET /api/artigo/edicao-final`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
-
-### 1.2 Requisitos citados fora do Javadoc de controller
-
-Estes códigos RF existem no código, mas em serviço, entidade, migration ou componente
-Angular — não em controller. Estão aqui para o levantamento não perdê-los.
-
-| RF | O que faz | Onde está citado | Rota / tela |
-|---|---|---|---|
-| RF05 | Identificação do usuário e progresso (XP, nível) sempre visíveis na moldura de toda tela autenticada | `frontend` — `layout/shell/shell.ts` | toda rota sob `/aluno` e `/professor` |
-| RF08 | Tabela de níveis: cinco níveis configuráveis em banco, do Iniciante ao Cientista | `gamificacao` — `dominio/Nivel.java`, `ConquistasService`, migration `V11` | `GET /api/gamificacao/conquistas` |
-| RF14 | Concede XP quando uma submissão é aprovada | `gamificacao` — `ConcessaoDeXpService`, `OuvinteDeSubmissaoAprovada` | reação a `SubmissaoAprovadaEvent` (sem rota) |
-| RF15 | Missão interativa da fase como passo do percurso (introdução → missão → escrita) | `frontend` — `paginas/aluno/missao/missao.ts`, `fase-introducao.ts` | `/aluno/fases/:faseId/missao` |
-| RF21 | Campo de produção com contador de caracteres e limites vindos da configuração da etapa em banco, nunca fixados na tela — inclui o editor de texto formatado (Quill/Delta) | `frontend` — `editor-rico.ts`, `campo-texto.ts`; `submissao` — `NovaSubmissaoRequest`; `SeedCatalogoLocal` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
-| RF22 | Seção expansível de dicas contextuais durante a tarefa de escrita, com o texto vindo da etapa em banco | `frontend` — `tarefa-escrita.ts` / `.html`; `jornada` — `SeedCatalogoLocal` | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
-| RF23 | Retorno ao conteúdo introdutório da fase antes de submeter a tarefa | `frontend` — `tarefa-escrita.ts` (`voltarParaOrientacao`) | `/aluno/fases/:faseId/etapas/:etapaId/escrita` |
-| RF30 | Apresenta ao aluno o feedback de uma submissão aprovada | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
-| RF31 | Apresenta ao aluno o pedido de revisão do professor | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
-| RF32 | Permite ao aluno reenviar a produção depois de um pedido de revisão | `frontend` — `resultado-etapa.ts` / `.html` | `/aluno/fases/:faseId/etapas/:etapaId/resultado` |
-| RF33 | Concede XP quando uma fase é concluída | `gamificacao` — `ConcessaoDeXpService`, `OuvinteDeFaseConcluida` | reação a `FaseConcluidaEvent` (sem rota) |
-| RF34 | Concede o emblema da fase quando todas as etapas obrigatórias dela são aprovadas | `gamificacao` — `ConcessaoDeEmblemaService`, `Emblema`; `jornada` — `Etapa`; migration `V12` | reação a `FaseConcluidaEvent` (sem rota) |
-
-### 1.3 Códigos RF que o código não usa
-
-O `CLAUDE.md` menciona a faixa **RF01–RF65**. Fora os listados acima, nenhum outro
-código aparece no repositório. Dois casos merecem registro:
-
-- **RF25** — resolvido em JC0075: o requisito original é a progressão sequencial entre as
-  produções de uma fase, e agora está anotado no Javadoc de
-  `JornadaController.obterDetalheDaFase` (ver a tabela 1.1). O que `CLAUDE.md` (seção 6) e
-  `docs/estado-da-implementacao.md` atribuíam a RF25 — o endpoint de histórico — continua
-  sendo outro requisito: ver RF69 na Parte 2.
-- **RF20** — a linha da tabela 1.1 continua descrevendo o envio de PDFs, mas esse **não**
-  é o RF20 da especificação original, que é a tarefa prática de escrita com enunciado
-  contextualizado (hoje em `tarefa-escrita.ts`). JC0073 corrigiu a numeração do fluxo de
-  escrita (RF20–RF23); a citação de RF20 em `tarefa-arquivos.ts` e em
-  `SeedCatalogoLocal.criarEtapaArtigosDeReferenciaSeNaoExistir` ficou pendente, porque o
-  envio de arquivos como produção do aluno não tem RF próprio na v1.1 e escolher um
-  número é decisão de requisito, não de código.
-- **RNF04, RNF06, RNF14** — requisitos *não funcionais*, citados no `CLAUDE.md`, nos
-  ADRs e no código (`tarefa-arquivos.ts`, `ArquivoController`). Fora do escopo desta
-  tabela, que é só de RF.
+**Situação:** ✅ implementado · 🟡 parcial · ⏳ pendente · ⛔ descartado por decisão.
+A coluna **Código** traz a rota da API ou a tela do Angular; **Testes** traz as classes
+que cobrem o requisito (backend em `*Test.java`, frontend em `*.spec.ts`); "—" quer dizer
+que o requisito funciona na tela mas não tem teste automatizado específico.
 
 ---
 
-## Parte 2 — Capacidades implementadas sem RF documentado
+## Parte 1 — Matriz de rastreabilidade
 
-Tudo abaixo tem código de produção funcionando e **nenhum código RF atribuído no
-Javadoc**. A numeração começa em RF66 apenas para dar um identificador à conversa.
+### 1.1 Requisitos funcionais da especificação (RF01–RF65)
 
-> ⚠️ Todos os itens desta parte estão marcados **PROPOSTO — confirmar com a
-> orientadora**. Podem já estar cobertos por um RF da especificação original que não
-> chegou ao código, podem virar RF novo, ou podem ser RNF.
+#### Acesso e conta
 
-### RF66 — Cadastro público de aluno
-**PROPOSTO — confirmar com a orientadora**
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF01 | Cadastro com e-mail institucional e senha | ✅ | `POST /api/auth/cadastro` · tela `/cadastro` (as fases vêm de `GET /api/fases/apresentacao`) | `AuthControllerTest`, `CadastroServiceTest`, `cadastro.spec` |
+| RF02 | Autenticação por e-mail e senha | ✅ | `POST /api/auth/login` · tela `/login` | `AuthControllerTest`, `JwtServiceTest` |
+| RF03 | Recuperação de senha por e-mail | ⏳ | — | Issue JC0062 (#73). Depende de decidir o envio de e-mail (dependência nova e servidor SMTP) |
+| RF04 | Encerrar a sessão em "Sair" | ✅ | Botão Sair do menu (`shell.ts`) | — |
+| RF05 | Nome, nível e XP do usuário sempre visíveis | ✅ | `GET /api/usuarios/eu`, `GET /api/gamificacao/conquistas` · menu lateral | `UsuarioControllerTest`, `shell.spec` |
+| RF48 | Tela de Configurações | ✅ | `/aluno/configuracoes`, `/professor/configuracoes` | `configuracoes.spec` |
+| RF57 | Editar nome completo e instituição | ✅ (sem instituição) | `PUT /api/usuarios/eu/nome` · Configurações | `UsuarioTest`, `UsuarioControllerTest`, `configuracoes.spec`, `auth-service.spec` |
+| RF58 | Foto de perfil | ✅ | `PUT`/`DELETE /api/arquivos/fotos-de-perfil/eu` · Configurações | `FotoDePerfilControllerTest`, `FotoDePerfilServiceTest`, `avatar.spec` |
+| RF59 | Alterar senha confirmando a atual | ✅ | `PUT /api/usuarios/eu/senha` · Configurações | `UsuarioControllerTest`, `UsuarioServiceTest`, `configuracoes.spec` |
+| RF60 | E-mail institucional só leitura | ✅ | Configurações; nenhuma rota troca o e-mail | `UsuarioControllerTest` (e-mail no corpo ignorado), `UsuarioTest` |
 
-O aluno cria a própria conta sem intervenção do professor, e já recebe o JWT para seguir
-direto para a jornada. Endpoint público.
+RF57: só alunos da UFPR usam a plataforma, então **não há campo de instituição**
+(decisão de 24/10/2026). Pelo mesmo motivo, a afiliação do artigo é fixa,
+"Universidade Federal do Paraná".
 
-- Módulo: `identidade` · Rota: `POST /api/auth/cadastro` · Tela: `/cadastro`
-- A tela apresenta as fases antes de a pessoa ter conta: módulo `jornada`, rota pública
-  `GET /api/fases/apresentacao` (ordem, nome da fase e nomes das etapas, vindos do banco
-  pela RNF14). Só o `GET` é liberado sem token.
-- O Javadoc diz literalmente *"Sem codigo de RF: docs/requisitos.md ainda nao existe
-  neste repositorio."*
+#### Trilha, fases e gamificação
 
-### RF67 — Autenticação por e-mail institucional e senha, com papéis
-**PROPOSTO — confirmar com a orientadora**
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF06 | Barra de progresso para o próximo nível | ✅ | `GET /api/gamificacao/conquistas` · menu lateral, `/aluno/conquistas` | `ConquistasControllerTest`, `conquistas.spec` |
+| RF07 | Medalhas e emblemas conquistados | ✅ | `GET /api/gamificacao/conquistas` · `/aluno/conquistas` | `ConcessaoDeEmblemaServiceTest`, `conquistas.spec` |
+| RF08 | Nível sobe sozinho ao atingir o XP | ✅ | `TabelaDeNiveis`, `Pontuacao` (níveis em `gam_nivel`) | `TabelaDeNiveisTest`, `PontuacaoTest` |
+| RF09 | Trilha com as fases e o estado de cada uma | ✅ | `GET /api/jornada` · `/aluno/dashboard` | `JornadaControllerTest`, `dashboard.spec` |
+| RF10 | Progresso percentual na fase ativa | ✅ | `GET /api/jornada/fases/{faseId}` · barra na introdução da fase | — |
+| RF11 | Botão "Continuar" no dashboard | ✅ | `faseAtualId` de `GET /api/jornada` · `/aluno/dashboard` | `SequenciaDeFasesTest`, `dashboard.spec` |
+| RF12 | Fases desbloqueadas em sequência | ✅ | `GET /api/jornada`, `GET /api/jornada/fases/{faseId}` (409 `FASE_BLOQUEADA`) | `DesbloqueioDeFasesTest`, `JornadaServiceTest` |
+| RF13 | Introdução da fase com descrição, tempo estimado e recompensas | ✅ | `GET /api/jornada/fases/{faseId}`, `GET /api/gamificacao/fases/{faseId}/beneficios` · `/aluno/fases/:faseId`; orientação do professor em `/api/professor/fases/{faseId}/orientacao` | `OrientacaoTest`, `fase-introducao.spec` |
+| RF14 | XP ao concluir a fase | ✅ | `OuvinteDeFaseConcluida` (reage a `FaseConcluidaEvent`) | `OuvinteDeFaseConcluidaTest`, `ConcessaoDeXpServiceTest` |
+| RF15 | Stepper Jogar Missão → Escrever → Receber Feedback | ✅ | `jc-stepper`, `passos-da-fase.ts` | `passos-da-fase.spec` |
+| RF33 | XP ao concluir etapas e fases | ✅ | `OuvinteDeSubmissaoAprovada`, `OuvinteDeFaseConcluida` | `ConcessaoDeXpServiceTest` |
+| RF34 | Emblema ao concluir as etapas obrigatórias da fase | ✅ | `ConcessaoDeEmblemaService` | `ConcessaoDeEmblemaServiceTest` |
+| RF35 | Tela de Conquistas com obtidas e bloqueadas | ✅ | `/aluno/conquistas` | `conquistas.spec` |
+| RF36 | Aviso ao subir de nível | ✅ | sino (`NIVEL_ALCANCADO`) e pop-up `jc-celebracao-de-nivel` | `OuvinteDeSubidaDeNivelTest`, `celebracao-de-nivel.spec`, `shell.spec` |
+| RF49 | Revisitar fase concluída sem perder progresso | ✅ | `/aluno/fases/:faseId` com aviso de revisita | `passos-da-fase.spec`, `fase-introducao.spec` |
 
-Login de aluno ou professor devolvendo um JWT; o papel no token define o que cada um
-enxerga (`hasRole('ALUNO')` / `hasRole('PROFESSOR')` em todo endpoint, guard por papel
-na rota-mãe do Angular).
+#### Missão interativa (RPG Paper Maker)
 
-- Módulo: `identidade` · Rota: `POST /api/auth/login` · Tela: `/login`
-- Mesmo Javadoc explicitamente sem RF.
-- **Possível RNF:** a regra 6 da seção 2 do `CLAUDE.md` trata disso como restrição
-  transversal, o que costuma virar RNF e não RF.
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF16 | Jogo do RPG Paper Maker embutido | ⏳ | `/aluno/fases/:faseId/missao` é um placeholder sem `<iframe>` | Issue JC0036 (#47); desenho no ADR-002 |
+| RF17 | Carregamento enquanto o jogo inicia | 🟡 | A tela tem estado de carregamento, mas não há jogo para esperar | — |
+| RF18 | Registrar as escolhas feitas na missão | ⏳ | — | Issue JC0072 (#83) |
+| RF19 | Painel lateral de instruções na missão | 🟡 | O painel existe na tela da missão, ao lado do espaço do jogo | — |
 
-### RF68 — Consulta dos dados do usuário autenticado
-**PROPOSTO — confirmar com a orientadora**
+#### Produção escrita e avaliação
 
-Devolve nome e papel de quem está logado. É o que alimenta a identificação no menu
-lateral.
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF20 | Tarefa de escrita com enunciado da fase | ✅ | `/aluno/fases/:faseId/etapas/:etapaId/escrita` (enunciado da etapa, em banco) | `tarefa-escrita.spec` |
+| RF21 | Campo com contador de caracteres e limite | ✅ | `jc-editor-rico`, `jc-campo-texto`; limites da etapa validados em `SubmissaoService` | `SubmissaoServiceTest`, `ConteudoRicoTest`, `editor-rico.spec` |
+| RF22 | Dicas expansíveis durante a escrita | ✅ | `jc-dicas-etapa` (texto da etapa, em banco) | `dicas-etapa.spec` |
+| RF23 | Voltar à introdução antes de enviar | ✅ | "Voltar à orientação" na escrita, nos PDFs e na edição final | — |
+| RF24 | Enviar a produção para avaliação | ✅ | `POST /api/jornada/etapas/{etapaId}/submissoes` (sempre uma versão nova) | `SubmissaoServiceTest`, `ProgressoEtapaTest` |
+| RF25 | Sub-etapas em sequência quando a fase tem várias produções | ✅ | `GET /api/jornada/fases/{faseId}` (409 `ETAPA_BLOQUEADA` no envio) | `SequenciaDeEtapasTest` |
+| RF26 | Professor vê as submissões dos alunos | ✅ | `GET /api/avaliacao/pendentes`, `GET /api/avaliacao/avaliadas` · `/professor/avaliacoes` | `AvaliacaoServiceTest`, `AvaliacaoControllerTest`, `fila-avaliacao.spec` |
+| RF27 | Avaliar como Aprovada ou Revisão Necessária | ✅ | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` · `/professor/avaliacoes/:submissaoId` | `FeedbackServiceTest`, `avaliar-submissao.spec` |
+| RF28 | Texto de feedback do professor | ✅ | mesmo endpoint; comentário obrigatório na revisão | `FeedbackTest`, `FeedbackServiceTest` |
+| RF29 | Avisar o aluno quando a entrega for avaliada | ✅ | sino (`OuvinteDeSubmissaoAvaliada`) | `OuvinteDeSubmissaoAvaliadaTest` |
+| RF30 | Aprovação: confirmação, texto enviado e XP ganho | ✅ | `/aluno/fases/:faseId/etapas/:etapaId/resultado` | — |
+| RF31 | Revisão: texto enviado e feedback do professor | ✅ | mesma tela | `conversa-etapa.spec` |
+| RF32 | Revisão: opções de rever a introdução ou tentar de novo | ✅ | mesma tela | — |
 
-- Módulo: `identidade` · Rota: `GET /api/usuarios/eu`
-- **Pode já estar coberto por RF05** ("identificação do usuário sempre visível"), que o
-  `shell.ts` cita. Se estiver, basta anotar RF05 no Javadoc e apagar este item.
+#### Biblioteca
+
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF37 | Professor envia materiais (PDF, vídeo, planilha) | ✅ | `POST /api/biblioteca/materiais` · `/professor/biblioteca` | `MaterialServiceTest`, `BibliotecaControllerTest` |
+| RF38 | Organizar por categoria ou fase | ✅ | campos do material; `GET /api/biblioteca/opcoes` | `MaterialServiceTest` |
+| RF39 | Excluir ou substituir material | ✅ | `DELETE /api/biblioteca/materiais/{id}`, `PUT .../{id}/arquivo` | `MaterialServiceTest`, `BibliotecaControllerTest` |
+| RF40 | Aluno vê a lista de materiais | ✅ | `GET /api/biblioteca/materiais` · `/aluno/biblioteca` | `biblioteca.spec` |
+| RF41 | Aluno baixa o material | ✅ | `GET /api/biblioteca/materiais/{id}/download` | `BibliotecaControllerTest`, `biblioteca-service.spec` |
+| RF50 | Busca por nome ou descrição | ✅ | parâmetro `termo` de `GET /api/biblioteca/materiais` | `MaterialServiceTest`, `biblioteca.spec` |
+| RF51 | Materiais recomendados pela fase atual | ✅ | `GET /api/biblioteca/materiais/recomendados` | `MaterialServiceTest` |
+| RF52 | Ver vídeo na plataforma, sem baixar | ✅ | `GET /api/biblioteca/materiais/{id}/reproducao` | `BibliotecaControllerTest` |
+| RF53 | Material Visível ou Oculto | ✅ | `PUT /api/biblioteca/materiais/{id}/visibilidade` | `MaterialTest`, `MaterialServiceTest` |
+| RF54 | Painel de estatísticas da biblioteca | ✅ | `GET /api/biblioteca/estatisticas` | `MaterialServiceTest` |
+| RF55 | Contagem de downloads e visualizações | ✅ | contadores do material, somados no download e na reprodução | `MaterialTest`, `MaterialServiceTest` |
+| RF56 | Editar título, fase e tipo do material | ✅ | `PUT /api/biblioteca/materiais/{id}` | `MaterialServiceTest` |
+
+#### Comunidade
+
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF42 | Criar postagem com título, fase e conteúdo | ✅ | `POST /api/comunidade/postagens` · `/{papel}/comunidade/nova` | `PostagemServiceTest`, `nova-postagem.spec` |
+| RF43 | Postagens em ordem cronológica decrescente | ✅ | `GET /api/comunidade/postagens` | `PostagemServiceTest`, `comunidade.spec` |
+| RF44 | Ver a postagem completa | ✅ | `GET /api/comunidade/postagens/{id}` | `ComunidadeControllerTest`, `postagem.spec` |
+| RF45 | Comentar em postagens | ✅ | `POST`/`GET /api/comunidade/postagens/{id}/comentarios` | `ComentarioServiceTest`, `comentarios-da-postagem.spec` |
+| RF46 | Autor exclui a própria postagem ou comentário | ✅ | `DELETE /api/comunidade/postagens/{id}`, `DELETE /api/comunidade/comentarios/{id}` | `PostagemTest`, `ComentarioTest` |
+| RF47 | Professor exclui qualquer postagem ou comentário | ✅ | mesmas rotas | `PostagemTest`, `ComentarioTest`, `ComunidadeControllerTest` |
+| RF61 | Professor fixa postagens no topo | ✅ | `PUT /api/comunidade/postagens/{id}/fixacao` | `PostagemServiceTest` |
+| RF62 | Editor com negrito, itálico, lista e link | ✅ | `jc-editor-rico` em `modo="postagem"` | — |
+| RF63 | Postagem com até 5.000 palavras e contador | ✅ | `ConteudoDaPostagem` · contador de palavras | `ConteudoDaPostagemTest`, `contar-palavras.spec` |
+| RF64 | Comentário com até 500 caracteres e contador | ✅ | `Comentario` · contador na tela | `ComentarioTest` |
+| RF65 | Tempo relativo de publicação ("Há 1 hora") | ✅ | `tempo-decorrido.ts` | `tempo-decorrido.spec` |
+
+### 1.2 Requisitos pedidos pelos professores (RF75–RF88)
+
+O texto completo de cada um está na Parte 4.
+
+| RF | Requisito (resumo) | Situação | Código | Testes |
+|---|---|---|---|---|
+| RF75 | Matricular alunos sem turma a partir de uma lista | ✅ | `GET /api/professor/turmas/alunos-sem-turma`, `POST .../{turmaId}/matriculas` | `MatriculaServiceTest`, `turmas.spec` |
+| RF76 | Professor cadastra benefícios por fase | ✅ | `/api/professor/beneficios` · `/professor/beneficios` | `BeneficioServiceTest`, `ProfessorBeneficioControllerTest`, `beneficios.spec` |
+| RF77 | Benefícios concedidos ao concluir a fase | ✅ | `OuvinteDeFaseConcluida`; `GET /api/gamificacao/fases/{faseId}/beneficios` | `ConcessaoDeBeneficioServiceTest`, `BeneficiosDoAlunoServiceTest` |
+| RF78 | Professor registra o uso do benefício | ✅ | `POST`/`DELETE /api/professor/beneficios/{id}/concessoes/{concessaoId}/uso` | `UsoDeBeneficioServiceTest` |
+| RF79 | Central de notificações | ✅ | `/api/notificacoes` · sino e `/{papel}/notificacoes` | `NotificacaoServiceTest`, `NotificacaoControllerTest`, `sino.spec` |
+| RF80 | Aviso ao professor quando o aluno envia | ✅ | `SubmissaoRegistradaEvent` → `ENTREGA_RECEBIDA` | `OuvinteDeSubmissaoRegistradaTest` |
+| RF81 | Aviso ao aluno quando é matriculado | ✅ | `MatriculaRealizadaEvent` → `MATRICULA_REALIZADA` | `OuvinteDeMatriculaRealizadaTest` |
+| RF82 | Aviso ao aluno quando ganha um benefício | ✅ | `BeneficioConcedidoEvent` → `BENEFICIO_CONCEDIDO` | `OuvinteDeBeneficioConcedidoTest` |
+| RF83 | WhatsApp do professor | ✅ | `GET`/`PUT`/`DELETE /api/usuarios/eu/whatsapp` | `TelefoneWhatsappTest`, `whatsapp-do-professor.spec` |
+| RF84 | Resgate de benefício pelo WhatsApp | ✅ | `/api/professor/beneficios/{id}/resgate-por-whatsapp`; `linkWhatsapp` em Conquistas | `LinkWhatsappTest`, `BeneficioServiceTest` |
+| RF85 | Resumo e Conclusão na Fase 5 | ✅ | etapas no catálogo (`SeedCatalogoLocal`) | `SeedCatalogoLocalTest` |
+| RF86 | Edição final do artigo por seção | ✅ | `GET /api/artigo/edicao-final` · `/aluno/fases/:faseId/etapas/:etapaId/edicao-final`; preview e exportação LaTeX | `EdicaoFinalServiceTest`, `MontagemArtigoServiceTest`, `ConteudoArtigoFinalTest`, `edicao-final.spec` |
+| RF87 | Turmas, matrícula e vínculo professor-aluno | ✅ | `/api/professor/turmas`, `GET /api/aluno/turmas` · `/professor/turmas`, `/aluno/turma` | `MatriculaServiceTest`, `TurmaControllerTest`, `TurmaSemDependenciasTest`, `turmas.spec` |
+| RF88 | Envio de 3 a 5 PDFs de artigos de referência (Fase 2) | ✅ | `POST /api/jornada/etapas/{etapaId}/arquivos`, `POST .../submissoes/arquivos` · `/aluno/fases/:faseId/etapas/:etapaId/arquivos` | `SubmissaoServiceTest`, `ArquivoServiceTest`, `tarefa-arquivos.spec` |
+
+### 1.3 Requisitos não funcionais (RNF01–RNF16)
+
+| RNF | Requisito (resumo) | Situação | Evidência |
+|---|---|---|---|
+| RNF01 | Padrão visual consistente | ✅ | `design.md`, ADR-008, componentes em `compartilhado/` e tokens em `_tokens.scss` |
+| RNF02 | Indicadores de progresso no fluxo | ✅ | stepper, barra de XP, barra da fase (RF06, RF10, RF15) |
+| RNF03 | Mensagens claras e orientadas à ação | ✅ | textos das telas e dos avisos; erros em `ProblemDetail` com `detail` legível |
+| RNF04 | Jogo inicia em até 5 s | ⏳ | depende do jogo (RF16); ressalva no ADR-002 |
+| RNF05 | Transições em até 2 s | ⏳ | sem medição formal. Issue JC0047 (#58) |
+| RNF06 | Upload de até 50 MB | ✅ | `spring.servlet.multipart` (50 MB por arquivo) |
+| RNF07 | Senha com hash seguro | ✅ | BCrypt (`PasswordEncoder`); `UsuarioServiceTest` |
+| RNF08 | Acesso só autenticado, com JWT | ✅ | `SecurityConfig`, `JwtAuthenticationFilter`; `JwtServiceTest`, testes 401 dos controllers |
+| RNF09 | Só HTTPS | ⏳ | depende do ambiente implantado. Issue JC0048 (#59) |
+| RNF10 | Área do professor restrita por perfil | ✅ | `@PreAuthorize` por papel em todo endpoint; guard de rota no Angular; testes 403 dos controllers |
+| RNF11 | Navegadores modernos | ⏳ | sem rodada de homologação. Issue JC0045 (#56) |
+| RNF12 | Telas a partir de 1280 px | 🟡 | layout pensado para 1280 px (`design.md` §1); falta homologação. Issue JC0046 (#57) |
+| RNF13 | Código organizado em camadas | ✅ | monólito modular, ADR-007; `TurmaSemDependenciasTest` |
+| RNF14 | Conteúdo das fases configurável sem código | ✅ | fases, etapas, enunciados, dicas, limites e XP em banco (`jrn_fase`, `jrn_etapa`) |
+| RNF15 | Disponibilidade de 95% | ⏳ | depende do ambiente implantado. Issue JC0050 (#61) |
+| RNF16 | 100 usuários simultâneos | ⏳ | sem teste de carga. Issue JC0049 (#60) |
+
+### 1.4 Resumo
+
+| Grupo | Total | ✅ | 🟡 | ⏳ |
+|---|---|---|---|---|
+| RF01–RF65 (especificação) | 65 | 60 | 2 | 3 |
+| RF75–RF88 (professores) | 14 | 14 | 0 | 0 |
+| RNF01–RNF16 | 16 | 9 | 1 | 6 |
+
+Os ⏳ de RF são a recuperação de senha (RF03) e o jogo (RF16, RF18). Os ⏳ de RNF
+dependem do jogo ou de um ambiente implantado para medir.
+
+---
+## Parte 2 — Capacidades implementadas sem número na especificação
+
+Tudo abaixo tem código funcionando e testado, mas nenhum texto da v1.1 descreve. Os
+números são só identificadores para a conversa com a orientadora.
+
+> ⚠️ Itens marcados **PROPOSTO — confirmar com a orientadora**. Podem virar RF novo,
+> ou ser classificados como RNF ou regra de domínio.
+>
+> Em 24/10/2026 saíram desta parte os itens cujo texto bate com a v1.1: RF66 virou
+> **RF01**, RF67 virou **RF02**, RF68 virou **RF05** e RF71 virou **RF26**.
 
 ### RF69 — Histórico versionado das submissões da etapa, com o valor do momento
 **PROPOSTO — confirmar com a orientadora**
@@ -145,10 +197,9 @@ enviada). O cálculo mora em um único método de domínio, `SubmissaoService.va
 - Módulo: `submissao` · Rota: `GET /api/jornada/etapas/{etapaId}/submissoes`
 - Telas: `/aluno/fases/:faseId/etapas/:etapaId/historico` e o componente de conversa
   embutido na tela de escrita
-- **Confirma a suspeita.** O `docs/estado-da-implementacao.md` atribui RF25 a este
-  endpoint, e o `CLAUDE.md` cita RF25 ao lado de RF24 no exemplo de Javadoc — mas o
-  Javadoc real do método não tem código nenhum. Se RF25 for mesmo este requisito, o
-  caminho é anotar RF25 no controller em vez de criar RF69.
+- Não é o RF25: na v1.1 o RF25 é a organização em sub-etapas sequenciais (ver a matriz).
+  O RF31 cobre só *mostrar* o texto enviado com o feedback; o histórico de todas as
+  versões e o valor do momento (regra 4) não têm texto na v1.1.
 
 ### RF70 — Reabertura de etapa já aprovada, exigindo nova aprovação
 **PROPOSTO — confirmar com a orientadora**
@@ -163,18 +214,6 @@ removido, e reaprovar não credita XP de novo.
   `CLAUDE.md` chama de *"a que mais gente esquece"*. Tem teste em `ProgressoEtapaTest`,
   mas nenhum código RF em lugar algum.
 
-### RF71 — Aba de submissões já avaliadas na fila do professor
-**PROPOSTO — confirmar com a orientadora**
-
-Lista os pareceres que o professor autenticado já registrou, do mais recente para o mais
-antigo, como contrapartida da fila de pendentes. O filtro é pelo id do token — um
-professor não lista as avaliações de outro.
-
-- Módulo: `submissao` · Rota: `GET /api/avaliacao/avaliadas` · Tela: `/professor/avaliacoes` (aba)
-- **Confirma a suspeita, com ressalva.** O Javadoc marca RF26, mas RF26 descreve a fila
-  de *pendentes*; o endpoint de avaliadas reaproveita o código do requisito vizinho. São
-  duas capacidades distintas sob um código só.
-
 ### RF72 — Exclusão de anexo da orientação pelo professor
 **PROPOSTO — confirmar com a orientadora**
 
@@ -183,7 +222,7 @@ vínculo, remove o metadado e apaga o conteúdo do disco. A tela confirma antes 
 
 - Módulo: `jornada`, `arquivo`
 - Rota: `DELETE /api/professor/fases/{faseId}/orientacao/anexos/{arquivoId}`
-- **Ressalva:** o Javadoc marca RF10/RF13, que tratam de *publicar* a orientação. Se a
+- **Ressalva:** o Javadoc marca RF13, que trata da orientação da fase. Se a
   especificação original não previa excluir anexo, esta é uma capacidade a mais sob um
   código emprestado. Note que `ArquivoService.remover` recusa apagar arquivo citado em
   alguma submissão — a exclusão vale só para material do professor, nunca para produção
@@ -210,31 +249,35 @@ ponto único que decide: sem ele, um aluno baixaria o PDF de outro só trocando 
 URL.
 
 - Módulo: `arquivo` · Rota: `GET /api/arquivos/{arquivoId}`
-- O Javadoc marca RF10/RF13/RF20, que descrevem *baixar*, não *quem pode baixar*.
+- O Javadoc marca RF13/RF88, que descrevem *baixar*, não *quem pode baixar*.
 - **Possível RNF.** É a regra 6 da seção 2 aplicada a um caso concreto.
 
 ---
 
-## Parte 3 — Suspeitas levantadas: veredito
+---
 
-| # | Suspeita | Veredito |
-|---|---|---|
-| 1 | Orientação da fase com texto e anexos, publicada pelo professor | ❌ **Refutada.** Tem RF10 e RF13 no Javadoc dos quatro endpoints. Ressalva: a *exclusão* de anexo reaproveita esses códigos — ver RF72. |
-| 2 | Histórico versionado de submissões, com "valor do momento" | ✅ **Confirmada.** Nenhum RF no Javadoc. RF25 é citado para isso em `estado-da-implementacao.md` e no exemplo do `CLAUDE.md`, mas nunca no código. → RF69 |
-| 3 | Reabertura de etapa já aprovada, exigindo nova aprovação | ✅ **Confirmada.** Implementada e testada, sem RF em lugar nenhum. → RF70 |
-| 4 | Upload de artigos de referência pelo aluno | ❌ **Refutada.** RF20, nos dois endpoints (subir arquivo e submeter os ids) e no download. |
-| 5 | Editor de texto rico para produção acadêmica | ❌ **Refutada.** RF21 (limites da etapa), RF22 (editor e contador) e RF23 (dicas), citados no frontend. Ressalva: nenhum Javadoc de *controller* cita RF21/RF22 — a validação do Delta no backend (`ConteudoRico`) está sem código. |
-| 6 | Geração do artigo final em LaTeX | ❌ **Refutada — não está implementado.** O módulo `artigo` tem só `package-info.java`; não há código de produção, endpoint nem tela. O assunto está investigado no ADR-001, com status *proposto*. Não entra nem na Parte 1 nem na Parte 2. |
-| 7 | Aba de submissões já avaliadas na fila do professor | ✅ **Confirmada, com ressalva.** Existe e funciona, mas sob o RF26 do endpoint de pendentes. → RF71 |
-| 8 | Notificação de subida de nível | ❌ **Refutada.** RF36, tanto na leitura (junto das conquistas) quanto no endpoint que marca como lida. |
+## Parte 3 — Citações de RF corrigidas (24/10/2026)
+
+O código citava alguns números de RF que, na v1.1, querem dizer outra coisa. As
+citações foram corrigidas no Javadoc e nos comentários; nenhum comportamento mudou.
+
+| Onde | Citava | Na v1.1 esse número é | Passou a citar |
+|---|---|---|---|
+| Turma e matrícula (`turma`, telas de turma) | RF03 | Recuperação de senha por e-mail | **RF87** (Parte 4) |
+| PDFs de referência da Fase 2 | RF20 | Tarefa prática de escrita | **RF88** (Parte 4) |
+| Orientação do professor | RF10, RF13 | RF10 é o progresso percentual da fase | **RF13**; RF10 foi para a barra de progresso da introdução |
+| XP da aprovação de etapa | RF14 | XP ao concluir a fase | **RF33** |
+| XP da conclusão de fase | RF33 | XP de etapas e fases | **RF14, RF33** |
+| Login, cadastro, sair, `/eu` | "sem código de RF", RF66–RF68 | — | **RF02, RF01, RF04, RF05** |
+| Endpoints da Biblioteca | só RF37/RF38 | — | **RF39–RF41, RF50–RF56**, um por endpoint |
 
 ---
 
 ## Parte 4 — Requisitos novos vindos da orientação
 
-Pedidos feitos nas reuniões de orientação. Diferente da Parte 2, estes **não precisam
-de confirmação**, porque vieram da própria orientadora. Mas ainda **não têm código**.
-Cada um aponta para a issue que o implementa.
+Pedidos feitos pelos professores nas reuniões de orientação. Diferente da Parte 2, estes
+**não precisam de confirmação**. Todos estão implementados (ver a tabela 1.2); cada um
+aponta para a issue que o implementou.
 
 ### RF75 — Matrícula de alunos sem turma a partir de uma lista
 **Origem:** reunião de orientação de 21/09/2026 · **Issue:** JC0077
@@ -375,15 +418,39 @@ final; as submissões das fases anteriores não mudam.
   tabela 1.1. A ordem das seções segue a da exportação; a definitiva é dúvida em aberto
   com a orientadora (JC0093).
 
+### RF87 — Turmas, matrícula e vínculo professor-aluno
+**Origem:** pedido dos professores · **Numerado em:** 24/10/2026 (o código citava RF03 por engano)
+
+O professor cria turmas e matricula alunos; o aluno sem matrícula ativa não tem jornada.
+Cada aluno tem no máximo uma matrícula ativa, e o professor só avalia alunos das turmas
+dele (regra 6 do `CLAUDE.md`).
+
+- Módulo: `turma` (ADR-006), que só depende de `identidade`
+- Rotas: `/api/professor/turmas` (criar, listar, detalhar, matricular, desmatricular) e
+  `GET /api/aluno/turmas` · Telas `/professor/turmas` e `/aluno/turma`
+
+### RF88 — Envio dos PDFs de artigos de referência
+**Origem:** pedido dos professores · **Numerado em:** 24/10/2026 (o código citava RF20 por engano) · **Issue:** JC0079
+
+Na Fase 2, o aluno envia de 3 a 5 PDFs de artigos relacionados como uma produção
+avaliada pelo professor, versionada como qualquer submissão. Os limites ficam na etapa,
+em banco.
+
+- Módulos: `submissao` e `arquivo` (ADR-003)
+- Rotas: `POST /api/jornada/etapas/{etapaId}/arquivos` (um arquivo por requisição) e
+  `POST /api/jornada/etapas/{etapaId}/submissoes/arquivos` · Tela
+  `/aluno/fases/:faseId/etapas/:etapaId/arquivos`
+
 ---
 
 ## Como manter este arquivo
 
-1. Endpoint novo que atende requisito documentado leva o código no Javadoc (seção 6 do
-   `CLAUDE.md`) **e** entra na tabela 1.1.
-2. Item da Parte 2 que a orientadora confirmar vira RF de verdade: sobe para a Parte 1,
-   e o código vai para o Javadoc do controller.
-3. Item da Parte 2 que a orientadora identificar como RF já existente na especificação:
-   troque o número proposto pelo real, anote no Javadoc e remova da Parte 2.
-4. Item da Parte 4, quando implementado, sobe para a Parte 1 e o código vai para o
-   Javadoc do controller.
+1. Endpoint novo que atende requisito leva o código no Javadoc (seção 6 do `CLAUDE.md`)
+   **e** atualiza a linha dele na matriz da Parte 1.
+2. Antes de citar um número, confira o texto dele em `requisitos-originais-v1.1.md`: o
+   número precisa dizer a mesma coisa que o código faz (ver a Parte 3).
+3. Requisito novo pedido pelos professores entra na Parte 4 com o próximo número livre
+   e ganha linha na tabela 1.2.
+4. Item da Parte 2 que a orientadora confirmar vira RF da Parte 4; se ela apontar um RF
+   da v1.1, troque o número e mova para a tabela 1.1.
+5. Ao mudar a situação de um requisito, atualize também o resumo (1.4).
