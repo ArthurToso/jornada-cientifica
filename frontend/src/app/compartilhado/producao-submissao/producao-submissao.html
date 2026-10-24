@@ -22,6 +22,21 @@
   @if (erro() !== null) {
     <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
   }
+} @else if (ehArtigoFinal()) {
+  @for (secao of secoesDoArtigoFinal(); track secao.chave) {
+    <section class="jc-producao-secao">
+      <h3 class="jc-producao-secao__titulo">{{ secao.titulo ?? secao.chave }}</h3>
+      <div class="jc-folha">
+        @if (secao.formato === 'TEXTO_RICO') {
+          <jc-visualizador-rico [conteudo]="secao.conteudo" />
+        } @else {
+          <p class="jc-producao-texto">{{ secao.conteudo }}</p>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="jc-producao-arquivos__vazio">Não foi possível ler as seções desta versão.</p>
+  }
 } @else if (ehTextoRico()) {
   <div class="jc-folha">
     <jc-visualizador-rico [conteudo]="conteudo()" />

@@ -22,5 +22,12 @@ public enum FormatoConteudo {
     TEXTO_RICO,
 
     /** A producao sao os arquivos anexados, e nao ha texto. PDFs de referencia. */
-    ARQUIVOS
+    ARQUIVOS,
+
+    /**
+     * JSON com as secoes do artigo final, cada uma apontando para a etapa de origem e
+     * guardando o proprio texto (curto ou Delta). Quem entende esse JSON e
+     * ConteudoArtigoFinal. Edicao final da Fase 5, JC0066, ADR-014.
+     */
+    ARTIGO_FINAL
 }

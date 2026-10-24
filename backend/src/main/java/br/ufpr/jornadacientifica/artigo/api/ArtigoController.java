@@ -1,5 +1,6 @@
 package br.ufpr.jornadacientifica.artigo.api;
 
+import br.ufpr.jornadacientifica.artigo.aplicacao.EdicaoFinalService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ExportacaoArtigoService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.ReferenciaBibliograficaService;
 import br.ufpr.jornadacientifica.artigo.aplicacao.FiguraService;
@@ -32,16 +33,30 @@ public class ArtigoController {
     private final ReferenciaBibliograficaService referenciaService;
     private final FiguraService figuraService;
     private final ArtigoPreviewService artigoPreviewService;
+    private final EdicaoFinalService edicaoFinalService;
 
     public ArtigoController(
             ExportacaoArtigoService exportacaoArtigoService,
             ReferenciaBibliograficaService referenciaService,
             FiguraService figuraService,
-            ArtigoPreviewService artigoPreviewService) {
+            ArtigoPreviewService artigoPreviewService,
+            EdicaoFinalService edicaoFinalService) {
         this.exportacaoArtigoService = exportacaoArtigoService;
         this.referenciaService = referenciaService;
         this.figuraService = figuraService;
         this.artigoPreviewService = artigoPreviewService;
+        this.edicaoFinalService = edicaoFinalService;
+    }
+
+    /**
+     * Rascunho da edicao final: o artigo inteiro, uma secao por etapa de origem, com o
+     * texto de onde o aluno parou e o valor atual da origem para reimportar. O envio
+     * usa o endpoint de submissao comum. RF86, JC0066, ADR-014.
+     */
+    @GetMapping("/edicao-final")
+    @PreAuthorize("hasRole('ALUNO')")
+    public EdicaoFinalDTO obterEdicaoFinal(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return edicaoFinalService.montarRascunho(usuario.id());
     }
 
     /** Monta o preview interno do artigo ate a fase solicitada. JC0094, ADR-011. */

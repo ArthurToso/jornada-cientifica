@@ -8,12 +8,15 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
+import br.ufpr.jornadacientifica.submissao.api.SecaoDoArtigoFinalDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoRegistradaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.ArquivoDaSubmissao;
+import br.ufpr.jornadacientifica.submissao.dominio.ConteudoArtigoFinal;
 import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
 import br.ufpr.jornadacientifica.submissao.dominio.Decisao;
 import br.ufpr.jornadacientifica.submissao.dominio.FormatoConteudo;
+import br.ufpr.jornadacientifica.submissao.dominio.SecaoDoArtigoFinal;
 import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.ArquivoDaSubmissaoRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
@@ -39,6 +42,7 @@ public class SubmissaoService {
     private static final String TIPO_TEXTO_CURTO = "TEXTO_CURTO";
     private static final String TIPO_TEXTO_RICO = "TEXTO_RICO";
     private static final String TIPO_ARQUIVOS = "ARQUIVOS";
+    private static final String TIPO_ARTIGO_FINAL = "ARTIGO_FINAL";
 
     private static final String TIPO_CONTEUDO_PDF = "application/pdf";
 
@@ -51,7 +55,8 @@ public class SubmissaoService {
     /**
      * O mesmo ObjectMapper que o Spring ja usa para ler e escrever JSON nas
      * requisicoes, injetado em vez de criado com `new`: nao pode haver duas
-     * configuracoes de JSON diferentes no mesmo processo. So ConteudoRico o usa.
+     * configuracoes de JSON diferentes no mesmo processo. So ConteudoRico e
+     * ConteudoArtigoFinal o usam.
      */
     private final ObjectMapper objectMapper;
 
@@ -191,6 +196,35 @@ public class SubmissaoService {
         return Optional.of(SubmissaoDTO.de(maisRecente.get(), listarArquivosDe(maisRecente.get())));
     }
 
+    /**
+     * As secoes de um conteudo ARTIGO_FINAL, para o modulo artigo, pela SubmissaoFacade.
+     * O artigo recebe DTO e nunca le o JSON sozinho: so ConteudoArtigoFinal entende essa
+     * forma (mesmo raciocinio do ADR-001 §7 para o Delta).
+     */
+    public List<SecaoDoArtigoFinalDTO> lerSecoesDoArtigoFinal(String conteudo) {
+        List<SecaoDoArtigoFinalDTO> dtos = new ArrayList<>();
+        for (SecaoDoArtigoFinal secao : ConteudoArtigoFinal.ler(conteudo, objectMapper)) {
+            dtos.add(new SecaoDoArtigoFinalDTO(
+                    secao.chave(), secao.etapaOrigemId(), secao.formato().name(), secao.conteudo()));
+        }
+        return dtos;
+    }
+
+    /**
+     * A versao mais recente enviada, aprovada ou nao. NAO e o valor do momento (regra 4):
+     * serve a quem precisa continuar de onde o aluno parou, como o rascunho da edicao
+     * final do artigo, que parte sempre da ultima versao enviada (ADR-014).
+     */
+    @Transactional(readOnly = true)
+    public Optional<SubmissaoDTO> maisRecente(UUID jornadaId, UUID etapaId) {
+        Optional<Submissao> submissao =
+                submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId);
+        if (submissao.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(SubmissaoDTO.de(submissao.get(), listarArquivosDe(submissao.get())));
+    }
+
     /** Metadados dos PDFs de uma submissao, na ordem em que o aluno os enviou. */
     @Transactional(readOnly = true)
     public List<ArquivoDTO> listarArquivosDe(Submissao submissao) {
@@ -245,8 +279,68 @@ public class SubmissaoService {
                     jornadaId, etapaId, proximaVersao, conteudo, textoSimples.length(), alunoId);
         }
 
+        if (TIPO_ARTIGO_FINAL.equals(etapa.tipoProducao())) {
+            int tamanhoTotal = validarSecoesDoArtigoFinal(conteudo, alunoId);
+            return Submissao.deArtigoFinal(jornadaId, etapaId, proximaVersao, conteudo, tamanhoTotal, alunoId);
+        }
+
         throw new ConteudoInvalidoException(
                 "Esta etapa espera producao do tipo " + etapa.tipoProducao() + ".");
+    }
+
+    /**
+     * Valida cada secao do artigo final contra a etapa de onde ela veio, e devolve a
+     * soma do texto de todas, que vira o tamanho da submissao.
+     *
+     * Os limites de tamanho sao os da etapa de ORIGEM: a Introducao do artigo final
+     * respeita o minimo e o maximo da etapa Introducao. A etapa de edicao final nao tem
+     * limite proprio (V47).
+     *
+     * Quais secoes o artigo precisa ter nao e checado aqui: quem monta o rascunho com
+     * todas elas e o modulo artigo, e o professor ve o artigo inteiro ao avaliar.
+     */
+    private int validarSecoesDoArtigoFinal(String conteudo, UUID alunoId) {
+        List<SecaoDoArtigoFinal> secoes = ConteudoArtigoFinal.ler(conteudo, objectMapper);
+        int tamanhoTotal = 0;
+        for (SecaoDoArtigoFinal secao : secoes) {
+            tamanhoTotal = tamanhoTotal + validarSecaoDoArtigoFinal(secao, alunoId);
+        }
+        return tamanhoTotal;
+    }
+
+    private int validarSecaoDoArtigoFinal(SecaoDoArtigoFinal secao, UUID alunoId) {
+        EtapaDTO origem = jornadaFacade.obterEtapa(secao.etapaOrigemId())
+                .orElseThrow(() -> new ConteudoInvalidoException(
+                        "A secao '" + secao.chave() + "' aponta para uma etapa que nao existe."));
+        boolean origemEhTexto =
+                TIPO_TEXTO_CURTO.equals(origem.tipoProducao()) || TIPO_TEXTO_RICO.equals(origem.tipoProducao());
+        if (!origemEhTexto) {
+            throw new ConteudoInvalidoException(
+                    "A secao '" + secao.chave() + "' precisa vir de uma etapa de escrita.");
+        }
+
+        int tamanho;
+        if (secao.formato() == FormatoConteudo.TEXTO_RICO) {
+            ConteudoRico.validar(secao.conteudo(), objectMapper);
+            artigoFacade.validarReferencias(
+                    alunoId, ConteudoRico.extrairReferencias(secao.conteudo(), objectMapper));
+            tamanho = ConteudoRico.extrairTextoSimples(secao.conteudo(), objectMapper).trim().length();
+        } else {
+            tamanho = secao.conteudo().trim().length();
+        }
+        validarTamanhoDaSecao(origem, tamanho);
+        return tamanho;
+    }
+
+    private void validarTamanhoDaSecao(EtapaDTO origem, int tamanho) {
+        if (origem.tamanhoMinimo() != null && tamanho < origem.tamanhoMinimo()) {
+            throw new ConteudoInvalidoException("A secao " + origem.nome() + " esta abaixo do minimo de "
+                    + origem.tamanhoMinimo() + " caracteres.");
+        }
+        if (origem.tamanhoMaximo() != null && tamanho > origem.tamanhoMaximo()) {
+            throw new ConteudoInvalidoException("A secao " + origem.nome() + " esta acima do maximo de "
+                    + origem.tamanhoMaximo() + " caracteres.");
+        }
     }
 
     /**

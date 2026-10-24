@@ -54,8 +54,11 @@ function passoDeFeedback(estado: EstadoEtapa): PassoStepper['estado'] {
   return 'PENDENTE';
 }
 
+/** Tela em que o aluno produz. E tambem o ultimo segmento da rota da etapa. */
+export type TelaDeProducao = 'escrita' | 'arquivos' | 'edicao-final';
+
 /** Tela correspondente a cada passo da fase. */
-export type DestinoDaFase = 'missao' | 'escrita' | 'arquivos' | 'resultado';
+export type DestinoDaFase = 'missao' | 'escrita' | 'arquivos' | 'edicao-final' | 'resultado';
 
 /**
  * Em que tela o aluno produz, conforme o formato que a etapa pede. Uma funcao so,
@@ -63,9 +66,13 @@ export type DestinoDaFase = 'missao' | 'escrita' | 'arquivos' | 'resultado';
  * de uma etapa de PDFs para a tela de escrita mostraria um campo de texto que o
  * servidor vai recusar.
  */
-export function telaDeProducao(etapa: EtapaNaFase): 'escrita' | 'arquivos' {
+export function telaDeProducao(etapa: EtapaNaFase): TelaDeProducao {
   if (etapa.tipoProducao === 'ARQUIVOS') {
     return 'arquivos';
+  }
+  // O artigo inteiro, uma secao por editor (JC0066): a tela de escrita so tem um campo.
+  if (etapa.tipoProducao === 'ARTIGO_FINAL') {
+    return 'edicao-final';
   }
   return 'escrita';
 }
@@ -111,7 +118,7 @@ export function faseEstaConcluida(fase: DetalheFase | null): boolean {
  * reenviar sem passar pelo aviso de que a etapa volta para analise (regra 3). O aviso
  * mora na tela de resultado, no botao "Editar".
  */
-export function destinoDaMissao(fase: DetalheFase | null): 'escrita' | 'arquivos' | 'resultado' | null {
+export function destinoDaMissao(fase: DetalheFase | null): TelaDeProducao | 'resultado' | null {
   const etapa = etapaAtualDaFase(fase);
   if (etapa === null) {
     return null;

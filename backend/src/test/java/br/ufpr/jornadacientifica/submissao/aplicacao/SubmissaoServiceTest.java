@@ -9,6 +9,7 @@ import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.jornada.JornadaFacade;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDTO;
+import br.ufpr.jornadacientifica.submissao.api.SecaoDoArtigoFinalDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
 import br.ufpr.jornadacientifica.submissao.api.evento.SubmissaoRegistradaEvent;
 import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRicoInvalidoException;
@@ -18,6 +19,7 @@ import br.ufpr.jornadacientifica.submissao.dominio.Submissao;
 import br.ufpr.jornadacientifica.submissao.infra.ArquivoDaSubmissaoRepository;
 import br.ufpr.jornadacientifica.submissao.infra.SubmissaoRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -475,6 +477,159 @@ class SubmissaoServiceTest {
         submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, "Meu Titulo");
 
         assertThat(registroPublicado().professorId()).isNull();
+    }
+
+    // --- edicao final do artigo (ARTIGO_FINAL, JC0066) --------------------------
+
+    private final UUID origemIntroducao = UUID.randomUUID();
+    private final UUID origemPalavrasChave = UUID.randomUUID();
+
+    private EtapaDTO etapaEdicaoFinal() {
+        return new EtapaDTO(etapaId, UUID.randomUUID(), "Edição final do artigo", "ARTIGO_FINAL", null, null, 80);
+    }
+
+    /** As etapas de origem, cada uma com o proprio limite: e ele que vale para a secao. */
+    private void configurarArtigoFinal() {
+        when(jornadaFacade.obterEtapa(etapaId)).thenReturn(Optional.of(etapaEdicaoFinal()));
+        when(jornadaFacade.obterEtapa(origemIntroducao)).thenReturn(Optional.of(
+                new EtapaDTO(origemIntroducao, UUID.randomUUID(), "Introdução", "TEXTO_RICO", 10, 200, 60)));
+        when(jornadaFacade.obterEtapa(origemPalavrasChave)).thenReturn(Optional.of(
+                new EtapaDTO(origemPalavrasChave, UUID.randomUUID(), "Palavras-chave", "TEXTO_CURTO", 5, 300, 20)));
+        when(submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId))
+                .thenReturn(Optional.empty());
+    }
+
+    private String secao(String chave, UUID origem, String formato, String conteudo) {
+        ObjectNode secao = new ObjectMapper().createObjectNode();
+        secao.put("chave", chave);
+        secao.put("etapaOrigemId", origem.toString());
+        secao.put("formato", formato);
+        secao.put("conteudo", conteudo);
+        return secao.toString();
+    }
+
+    private String artigoFinal(String... secoes) {
+        return "{\"secoes\":[" + String.join(",", secoes) + "]}";
+    }
+
+    private String artigoFinalValido() {
+        return artigoFinal(
+                secao("introducao", origemIntroducao, "TEXTO_RICO", delta("Uma introducao ajustada.")),
+                secao("palavras-chave", origemPalavrasChave, "TEXTO_CURTO", "ciencia, escrita"));
+    }
+
+    @Test
+    void deveRegistrarArtigoFinalSomandoOTextoDeTodasAsSecoes() {
+        configurarArtigoFinal();
+        String conteudo = artigoFinalValido();
+
+        SubmissaoDTO resultado = submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo);
+
+        assertThat(resultado.formato()).isEqualTo("ARTIGO_FINAL");
+        assertThat(resultado.conteudo()).isEqualTo(conteudo);
+        int esperado = "Uma introducao ajustada.".length() + "ciencia, escrita".length();
+        assertThat(resultado.tamanhoCaracteres()).isEqualTo(esperado);
+    }
+
+    /**
+     * Regras 1 e 3: ajustar uma secao no artigo final NAO cria versao na etapa de origem
+     * nem reabre a fase dela. So a etapa de edicao final recebe o envio.
+     */
+    @Test
+    void artigoFinalNaoMexeNasEtapasDeOrigem() {
+        configurarArtigoFinal();
+
+        submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, artigoFinalValido());
+
+        verify(submissaoRepository).save(any(Submissao.class));
+        verify(jornadaFacade).registrarEnvio(jornadaId, etapaId);
+        verify(jornadaFacade, never()).registrarEnvio(jornadaId, origemIntroducao);
+        verify(jornadaFacade, never()).registrarEnvio(jornadaId, origemPalavrasChave);
+    }
+
+    @Test
+    void secaoDoArtigoFinalRespeitaOMinimoDaEtapaDeOrigem() {
+        configurarArtigoFinal();
+        String conteudo = artigoFinal(
+                secao("introducao", origemIntroducao, "TEXTO_RICO", delta("Curta")));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(ConteudoInvalidoException.class)
+                .hasMessageContaining("Introdução")
+                .hasMessageContaining("10");
+        verify(submissaoRepository, never()).save(any());
+    }
+
+    @Test
+    void secaoDoArtigoFinalRespeitaOMaximoDaEtapaDeOrigem() {
+        configurarArtigoFinal();
+        String conteudo = artigoFinal(
+                secao("palavras-chave", origemPalavrasChave, "TEXTO_CURTO", "x".repeat(301)));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(ConteudoInvalidoException.class)
+                .hasMessageContaining("Palavras-chave");
+    }
+
+    @Test
+    void secaoDoArtigoFinalNaoPodeVirDeEtapaInexistente() {
+        configurarArtigoFinal();
+        UUID inexistente = UUID.randomUUID();
+        when(jornadaFacade.obterEtapa(inexistente)).thenReturn(Optional.empty());
+        String conteudo = artigoFinal(secao("metodologia", inexistente, "TEXTO_CURTO", "texto qualquer"));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(ConteudoInvalidoException.class);
+    }
+
+    /** Os PDFs de referencia nao sao secao de texto do artigo. */
+    @Test
+    void secaoDoArtigoFinalNaoPodeVirDeEtapaDeArquivos() {
+        configurarArtigoFinal();
+        UUID origemArquivos = UUID.randomUUID();
+        when(jornadaFacade.obterEtapa(origemArquivos)).thenReturn(Optional.of(
+                new EtapaDTO(origemArquivos, UUID.randomUUID(), "Artigos de Referência", "ARQUIVOS", 3, 5, 40)));
+        String conteudo = artigoFinal(secao("pdfs", origemArquivos, "TEXTO_CURTO", "texto qualquer"));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(ConteudoInvalidoException.class);
+    }
+
+    @Test
+    void secaoDeTextoRicoDoArtigoFinalPassaPelaMesmaValidacaoDoDelta() {
+        configurarArtigoFinal();
+        String comCor = "{\"ops\":[{\"insert\":\"Um texto longo o bastante\","
+                + "\"attributes\":{\"color\":\"#ff0000\"}}]}";
+        String conteudo = artigoFinal(secao("introducao", origemIntroducao, "TEXTO_RICO", comCor));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
+    }
+
+    @Test
+    void secaoDoArtigoFinalRecusaCitacaoIndisponivel() {
+        configurarArtigoFinal();
+        UUID referenciaId = UUID.randomUUID();
+        String comCitacao = "{\"ops\":[{\"insert\":\"Uma introducao \"},"
+                + "{\"insert\":\"[ref]\",\"attributes\":{\"citacao\":\"" + referenciaId + "\"}}]}";
+        doThrow(new RequisicaoInvalidaException("Referência indisponível."))
+                .when(artigoFacade).validarReferencias(alunoId, Set.of(referenciaId));
+        String conteudo = artigoFinal(secao("introducao", origemIntroducao, "TEXTO_RICO", comCitacao));
+
+        assertThatThrownBy(() -> submissaoService.registrarSubmissao(jornadaId, etapaId, alunoId, conteudo))
+                .isInstanceOf(RequisicaoInvalidaException.class);
+        verify(submissaoRepository, never()).save(any());
+    }
+
+    @Test
+    void lerSecoesDoArtigoFinalDevolveDtoNaOrdemDoArtigo() {
+        List<SecaoDoArtigoFinalDTO> secoes = submissaoService.lerSecoesDoArtigoFinal(artigoFinalValido());
+
+        assertThat(secoes).hasSize(2);
+        assertThat(secoes.get(0).chave()).isEqualTo("introducao");
+        assertThat(secoes.get(0).etapaOrigemId()).isEqualTo(origemIntroducao);
+        assertThat(secoes.get(0).formato()).isEqualTo("TEXTO_RICO");
+        assertThat(secoes.get(1).conteudo()).isEqualTo("ciencia, escrita");
     }
 
     private SubmissaoRegistradaEvent registroPublicado() {
