@@ -85,3 +85,16 @@
     </div>
   </main>
 </div>
+
+<!-- Pop-up de subida de nivel (JC0113). So abre depois que as conquistas recarregaram,
+     entao o nivel aqui ja e o novo. -->
+@if (celebracaoAberta()) {
+  @if (nivel(); as nivelAtual) {
+    <jc-celebracao-de-nivel
+      [nivel]="nivelAtual"
+      [xpTotal]="xpTotal() ?? 0"
+      (fechar)="fecharCelebracao()"
+      (verConquistas)="verConquistas()"
+    />
+  }
+}

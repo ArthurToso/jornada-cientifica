@@ -416,6 +416,17 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
   canvas da gamificação; a definitiva substitui os arquivos sem mudar código. Os SVG
   têm as próprias cores, na mesma exceção à regra do hexadecimal do fundo espacial
   (seção 5): imagem não lê custom property.
+- **Pop-up de subida de nível (`jc-celebracao-de-nivel`, JC0113):** `jc-modal
+  [especial]` aberto pelo shell do aluno quando o contador do sino sobe e há aviso
+  `NIVEL_ALCANCADO` não lido. No slot `topo`: rótulo "Novo nível" (13 px 800, caixa
+  alta, `--jc-especial-texto-suave`) e a medalha do nível em 180 px sobre
+  `--jc-recompensa-aura` (220 px), chegando com giro e escala em 0,9 s, e três estrelas
+  piscando (`--jc-recompensa`, `--jc-xp-texto`, `--jc-especial-texto-suave`). Título
+  neutro "Você chegou ao nível {nome}!", depois "Nível N alcançado com X XP." e o próximo
+  nível ("Você chegou ao último nível da jornada." no último). Botões "Fechar"
+  (secundário) e "Ver conquistas" (principal). Fechar por qualquer caminho marca o aviso
+  como lido, e é isso que faz o pop-up aparecer uma única vez. Com
+  `prefers-reduced-motion`, nada se mexe.
 
 ---
 

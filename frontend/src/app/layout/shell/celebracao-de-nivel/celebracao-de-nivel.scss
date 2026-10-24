@@ -1,0 +1,94 @@
+/* Pop-up de subida de nivel (JC0113, design.md secao 8). O card roxo e do jc-modal
+   [especial]; aqui so a vitrine da medalha, acima do titulo. */
+
+.jc-celebracao__vitrine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  margin-bottom: var(--jc-esp-3);
+}
+
+.jc-celebracao__rotulo {
+  margin: 0;
+  color: var(--jc-especial-texto-suave);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Brilho amarelo de recompensa atras da medalha, o mesmo da fase concluida. */
+.jc-celebracao__aura {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 220px;
+  background: var(--jc-recompensa-aura);
+}
+
+.jc-celebracao__medalha {
+  width: 180px;
+  height: 180px;
+  animation: jc-medalha-chegar 0.9s 0.2s ease-out both;
+}
+
+.jc-celebracao__estrela {
+  position: absolute;
+  display: flex;
+  animation: jc-estrela-brilhar 1.6s ease-in-out infinite;
+}
+
+.jc-celebracao__estrela--1 {
+  top: 18px;
+  left: -40px;
+  color: var(--jc-recompensa);
+}
+
+.jc-celebracao__estrela--2 {
+  top: 70px;
+  right: -48px;
+  color: var(--jc-xp-texto);
+  animation-delay: 0.5s;
+}
+
+.jc-celebracao__estrela--3 {
+  bottom: 30px;
+  left: -24px;
+  color: var(--jc-especial-texto-suave);
+  animation-delay: 0.9s;
+}
+
+@keyframes jc-medalha-chegar {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes jc-estrela-brilhar {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Com movimento reduzido nada se mexe; a medalha e as estrelas continuam visiveis. */
+@media (prefers-reduced-motion: reduce) {
+  .jc-celebracao__medalha,
+  .jc-celebracao__estrela {
+    animation: none;
+  }
+}

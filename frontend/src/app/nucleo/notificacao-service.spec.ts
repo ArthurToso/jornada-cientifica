@@ -64,6 +64,29 @@ describe('NotificacaoService', () => {
     expect(service.naoLidas()).toBe(0);
   });
 
+  it('subidas de nivel nao lidas: so NIVEL_ALCANCADO e so as nao lidas', () => {
+    let recebidas: string[] = [];
+    service.buscarSubidasDeNivelNaoLidas().subscribe((avisos) => {
+      recebidas = avisos.map((aviso) => aviso.id);
+    });
+
+    const requisicao = http.expectOne((r) => r.url === 'http://localhost:8080/api/notificacoes');
+    expect(requisicao.request.params.get('pagina')).toBe('0');
+    expect(requisicao.request.params.get('tamanho')).toBe('10');
+    requisicao.flush({
+      itens: [
+        { id: 'n1', tipo: 'NIVEL_ALCANCADO', titulo: 'Novo nível: Aprendiz', texto: '', link: '', lida: false, criadaEm: '' },
+        { id: 'n2', tipo: 'AVALIACAO_APROVADA', titulo: '', texto: '', link: '', lida: false, criadaEm: '' },
+        { id: 'n3', tipo: 'NIVEL_ALCANCADO', titulo: 'Novo nível: Iniciante', texto: '', link: '', lida: true, criadaEm: '' },
+      ],
+      pagina: 0,
+      tamanho: 10,
+      total: 3,
+    });
+
+    expect(recebidas).toEqual(['n1']);
+  });
+
   it('lista pede a pagina e o tamanho', () => {
     service.listar(1, 20).subscribe();
 
