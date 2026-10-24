@@ -36,6 +36,11 @@ public class SubmissaoFacade {
         return submissaoService.valorDoMomento(jornadaId, etapaId);
     }
 
+    /** A ultima versao enviada, aprovada ou nao. Ver SubmissaoService.maisRecente. */
+    public Optional<SubmissaoDTO> obterMaisRecente(UUID jornadaId, UUID etapaId) {
+        return submissaoService.maisRecente(jornadaId, etapaId);
+    }
+
     /** As secoes de um conteudo no formato ARTIGO_FINAL. JC0066, ADR-014. */
     public List<SecaoDoArtigoFinalDTO> lerSecoesDoArtigoFinal(String conteudo) {
         return submissaoService.lerSecoesDoArtigoFinal(conteudo);

@@ -210,6 +210,21 @@ public class SubmissaoService {
         return dtos;
     }
 
+    /**
+     * A versao mais recente enviada, aprovada ou nao. NAO e o valor do momento (regra 4):
+     * serve a quem precisa continuar de onde o aluno parou, como o rascunho da edicao
+     * final do artigo, que parte sempre da ultima versao enviada (ADR-014).
+     */
+    @Transactional(readOnly = true)
+    public Optional<SubmissaoDTO> maisRecente(UUID jornadaId, UUID etapaId) {
+        Optional<Submissao> submissao =
+                submissaoRepository.findTopByJornadaIdAndEtapaIdOrderByNumeroVersaoDesc(jornadaId, etapaId);
+        if (submissao.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(SubmissaoDTO.de(submissao.get(), listarArquivosDe(submissao.get())));
+    }
+
     /** Metadados dos PDFs de uma submissao, na ordem em que o aluno os enviou. */
     @Transactional(readOnly = true)
     public List<ArquivoDTO> listarArquivosDe(Submissao submissao) {
