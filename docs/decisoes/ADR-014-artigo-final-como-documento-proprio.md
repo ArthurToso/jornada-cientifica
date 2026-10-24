@@ -24,10 +24,11 @@ no artigo final.
    conteúdo é um JSON com a lista de seções, em `sub_submissao.conteudo`:
 
    ```json
-   {"secoes":[{"chave":"introducao","etapaOrigemId":"…","formato":"TEXTO_RICO","conteudo":"<Delta>"}]}
+   {"secoes":[{"chave":"introducao","titulo":"Introdução","etapaOrigemId":"…","formato":"TEXTO_RICO","conteudo":"<Delta>"}]}
    ```
 
-   O `conteudo` de cada seção é a mesma String que uma submissão `TEXTO_CURTO` ou
+   O `titulo` é gravado pela tela só para mostrar o nome da seção ao ler uma versão
+   antiga; o servidor o ignora. O `conteudo` de cada seção é a mesma String que uma submissão `TEXTO_CURTO` ou
    `TEXTO_RICO` guarda. Assim o `artigo` lê uma seção do artigo final exatamente como
    lia a submissão da etapa de origem.
 

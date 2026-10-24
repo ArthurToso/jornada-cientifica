@@ -10,6 +10,7 @@ import { Dashboard } from './paginas/aluno/dashboard/dashboard';
 import { FaseIntroducao } from './paginas/aluno/fase-introducao/fase-introducao';
 import { Missao } from './paginas/aluno/missao/missao';
 import { TarefaArquivos } from './paginas/aluno/tarefa-arquivos/tarefa-arquivos';
+import { EdicaoFinal } from './paginas/aluno/edicao-final/edicao-final';
 import { TarefaEscrita } from './paginas/aluno/tarefa-escrita/tarefa-escrita';
 import { ResultadoEtapa } from './paginas/aluno/resultado-etapa/resultado-etapa';
 import { HistoricoEtapa } from './paginas/aluno/historico-etapa/historico-etapa';
@@ -75,6 +76,11 @@ export const routes: Routes = [
       {
         path: 'fases/:faseId/etapas/:etapaId/arquivos',
         component: TarefaArquivos,
+        data: { fundoCalmo: true },
+      },
+      {
+        path: 'fases/:faseId/etapas/:etapaId/edicao-final',
+        component: EdicaoFinal,
         data: { fundoCalmo: true },
       },
       { path: 'fases/:faseId/etapas/:etapaId/resultado', component: ResultadoEtapa },

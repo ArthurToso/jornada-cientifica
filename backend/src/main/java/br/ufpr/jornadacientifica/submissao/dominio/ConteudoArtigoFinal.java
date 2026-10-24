@@ -28,6 +28,9 @@ import java.util.UUID;
  * sub_submissao.conteudo. Assim o modulo artigo le a secao do artigo final exatamente
  * como lia a submissao da etapa de origem, sem um segundo caminho de conversao.
  *
+ * <p>Campo a mais numa secao e ignorado. A tela grava o {@code titulo} de cada secao,
+ * para mostrar o nome dela ao ler uma versao antiga; o servidor nao depende dele.
+ *
  * <p>Aqui so se valida a FORMA. O que depende da etapa de origem (limite de tamanho,
  * Delta valido, citacoes) e validado por SubmissaoService, secao por secao.
  */

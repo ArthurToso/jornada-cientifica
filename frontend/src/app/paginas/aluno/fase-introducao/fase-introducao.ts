@@ -19,6 +19,7 @@ import {
   passosDaEtapa,
   rotuloDaProducao,
   telaDeProducao,
+  TelaDeProducao,
 } from '../passos-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -209,7 +210,7 @@ export class FaseIntroducao implements OnInit {
    * tela de producao. A missao nao entra aqui: ela e da fase inteira e quem leva a ela
    * e o botao principal.
    */
-  private destinoDaLista(etapa: EtapaNaFase): 'escrita' | 'arquivos' | 'resultado' {
+  private destinoDaLista(etapa: EtapaNaFase): TelaDeProducao | 'resultado' {
     if (etapa.estado === 'EM_ANALISE' || etapa.estado === 'APROVADA') {
       return 'resultado';
     }
@@ -243,7 +244,7 @@ export class FaseIntroducao implements OnInit {
     return 'Iniciar Missão';
   }
 
-  private irParaEtapa(destino: 'escrita' | 'arquivos' | 'resultado'): void {
+  private irParaEtapa(destino: TelaDeProducao | 'resultado'): void {
     const fase = this.fase();
     const etapa = this.etapaPrincipal();
     if (fase === null || etapa === null) {

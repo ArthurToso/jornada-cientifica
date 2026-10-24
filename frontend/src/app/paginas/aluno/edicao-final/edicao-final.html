@@ -1,0 +1,109 @@
+@if (carregando()) {
+  <div class="jc-carregando">
+    <span class="spinner-border" aria-hidden="true"></span>
+    <span>Montando o seu artigo…</span>
+  </div>
+} @else if (etapa(); as etapaCarregada) {
+  <jc-cabecalho-tela
+    [titulo]="etapaCarregada.nome"
+    rotulo="Edição final"
+    [voltarPara]="destinoDoVoltar()"
+    [voltarRotulo]="rotuloDoVoltarDaEtapa()"
+  />
+
+  <jc-stepper [passos]="passos()" />
+
+  @if (historico().length > 0) {
+    <jc-cartao rotulo="Conversa desta etapa" titulo="Suas entregas e os pareceres do professor">
+      <jc-conversa-etapa [submissoes]="conversa()" [nomeAluno]="nomeDoUsuario()" [alunoId]="idDoUsuario()" />
+    </jc-cartao>
+  }
+
+  <jc-cartao rotulo="Tarefa prática" [destacado]="true">
+    <h2 class="jc-edicao__titulo">O seu artigo, seção por seção</h2>
+    <p class="jc-edicao__enunciado">{{ etapaCarregada.enunciado }}</p>
+    <p class="jc-edicao__enunciado">
+      Cada seção começa com o que você escreveu na etapa dela. Os ajustes feitos aqui ficam
+      só no artigo final: as etapas das fases anteriores não mudam.
+    </p>
+
+    @if (ultimaVersao() !== null) {
+      <jc-aviso class="jc-edicao__versao">
+        Você já enviou {{ ultimaVersao() }} versão(ões) do artigo final, e o texto abaixo parte
+        da última. Enviar de novo cria a versão {{ proximaVersao() }}.
+      </jc-aviso>
+    }
+
+    <jc-dicas-etapa [dicas]="etapaCarregada.dicas" />
+  </jc-cartao>
+
+  @for (secao of secoes(); track secao.dados.chave + '-' + secao.geracao; let indice = $index) {
+    <jc-cartao [rotulo]="'Seção ' + (indice + 1)" [titulo]="secao.dados.titulo">
+      @if (ehTextoRico(secao)) {
+        <jc-editor-rico
+          [(valor)]="secao.valor"
+          [(quantidadeDeCaracteres)]="secao.caracteresDoEditor"
+          [conteudoInicial]="secao.conteudoInicial"
+          [minimo]="secao.dados.tamanhoMinimo"
+          [maximo]="secao.dados.tamanhoMaximo"
+          [desabilitado]="enviando()"
+          [modo]="modoDoEditor(secao)"
+        />
+      } @else {
+        <jc-campo-texto
+          [(valor)]="secao.valor"
+          [rotulo]="secao.dados.titulo"
+          [linhas]="2"
+          [minimo]="secao.dados.tamanhoMinimo"
+          [maximo]="secao.dados.tamanhoMaximo"
+          [desabilitado]="enviando()"
+        />
+      }
+
+      <div class="jc-edicao__secao-acoes">
+        <jc-botao variante="secundario" [pequeno]="true" [desabilitado]="enviando()" (acionado)="pedirReimportacao(secao)">
+          <jc-icone nome="revisitar" [tamanho]="16" />
+          Reimportar da etapa {{ secao.dados.titulo }}
+        </jc-botao>
+      </div>
+    </jc-cartao>
+  }
+
+  @if (secoesForaDoLimite().length > 0) {
+    <jc-aviso tipo="alerta" class="jc-edicao__pendencias">
+      Para enviar, ajuste o tamanho de: {{ secoesForaDoLimite().join(', ') }}.
+    </jc-aviso>
+  }
+
+  @if (erro() !== null) {
+    <jc-aviso tipo="erro" class="jc-edicao__erro">{{ erro() }}</jc-aviso>
+  }
+
+  <div class="jc-edicao__rodape">
+    <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
+      <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
+    </jc-botao>
+
+    <jc-botao [desabilitado]="!podeEnviar()" [carregando]="enviando()" (acionado)="enviar()">
+      {{ rotuloDoEnvio() }} <jc-icone nome="enviar" [tamanho]="18" />
+    </jc-botao>
+  </div>
+
+  @if (secaoParaReimportar(); as alvo) {
+    <jc-modal titulo="Reimportar esta seção?" [destaque]="alvo.dados.titulo" (fechar)="cancelarReimportacao()">
+      <p>
+        O texto desta seção volta a ser o da etapa <strong>{{ alvo.dados.titulo }}</strong> como
+        ela está agora. Os ajustes que você fez nesta seção, aqui no artigo final, são descartados.
+      </p>
+      <p class="jc-modal__calma">
+        As outras seções não mudam, e nada do que você já enviou é apagado.
+      </p>
+      <ng-container acoes>
+        <jc-botao variante="secundario" (acionado)="cancelarReimportacao()">Cancelar</jc-botao>
+        <jc-botao (acionado)="confirmarReimportacao()">Reimportar</jc-botao>
+      </ng-container>
+    </jc-modal>
+  }
+} @else {
+  <jc-aviso tipo="erro">{{ erro() ?? 'Etapa não encontrada nesta fase.' }}</jc-aviso>
+}

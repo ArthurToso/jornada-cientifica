@@ -37,3 +37,17 @@
   color: var(--jc-texto-secundario);
   font-size: var(--jc-texto-sm);
 }
+
+/* Artigo final (ADR-014): uma folha por secao, com o nome da secao acima. */
+.jc-producao-secao + .jc-producao-secao {
+  margin-top: var(--jc-esp-4);
+}
+
+.jc-producao-secao__titulo {
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-destaque);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

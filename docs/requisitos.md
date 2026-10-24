@@ -42,6 +42,7 @@ código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
 | RF28 | O parecer aprova ou pede revisão e move o estado da etapa de acordo | `submissao` | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
 | RF35 | Emblemas: catálogo e concessão, apresentados na tela de conquistas | `gamificacao` | `GET /api/gamificacao/conquistas` |
 | RF36 | Aviso de subida de nível. Desde a JC0086, no sino: a `gamificacao` publica `SubidaDeNivelEvent` e o `notificacao` grava o aviso `NIVEL_ALCANCADO` | `gamificacao` → `notificacao` | rotas da central (RF79) |
+| RF86 | Edição final do artigo: o rascunho traz as oito seções (Título, Introdução, Fundamentação, Metodologia, Resultados, Resumo, Conclusão, Palavras-chave), cada uma com o texto da última versão enviada do artigo final ou, na primeira vez, o valor do momento da etapa de origem, e o valor atual da origem para reimportar. O envio passa pela submissão comum, no formato `ARTIGO_FINAL`, com o limite de tamanho da etapa de origem em cada seção; as etapas de origem não mudam. O preview e a exportação da Fase 5 leem o artigo final quando ele existe (ADR-014) | `artigo`, `submissao` | `GET /api/artigo/edicao-final`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
 
 ### 1.2 Requisitos citados fora do Javadoc de controller
 
@@ -367,7 +368,9 @@ Resumo, Introdução, Fundamentação, Metodologia, Resultados e Conclusão). O 
 cada seção e encaminha o resultado final para avaliação. Os ajustes ficam só no artigo
 final; as submissões das fases anteriores não mudam.
 
-- Módulo: `artigo` (ADR-011, a escrever)
+- Módulo: `artigo` e `submissao` (ADR-014). **Implementado em 24/10/2026** — ver a
+  tabela 1.1. A ordem das seções segue a da exportação; a definitiva é dúvida em aberto
+  com a orientadora (JC0093).
 
 ---
 

@@ -59,6 +59,15 @@ class ConteudoArtigoFinalTest {
         assertThat(secoes.get(1).conteudo()).isEqualTo("a, b, c");
     }
 
+    /** A tela grava o titulo para exibir versoes antigas; o servidor nao depende dele. */
+    @Test
+    void deveIgnorarCampoAMaisNaSecao() {
+        ObjectNode comTitulo = secao("titulo", origemTitulo, "TEXTO_CURTO", "Meu titulo");
+        comTitulo.put("titulo", "Título do Artigo");
+
+        assertThat(ler(artigo(comTitulo))).hasSize(1);
+    }
+
     @Test
     void deveRecusarTextoQueNaoEhJson() {
         assertThatThrownBy(() -> ler("isto nao e json"))

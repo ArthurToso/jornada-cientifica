@@ -336,7 +336,15 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
 
 - Editor: `jc-editor-rico`. Área de digitação em Literata 17 px, altura 1,75.
 - Produção enviada: `jc-producao-submissao`. Ele mesmo desenha a folha nos formatos
-  de texto, Literata 16 px, altura 1,75. Quem o embrulha não põe fundo próprio.
+  de texto, Literata 16 px, altura 1,75. Quem o embrulha não põe fundo próprio. No
+  artigo final (`ARTIGO_FINAL`, JC0066) desenha uma folha por seção, com o nome da
+  seção acima em rótulo de caixa alta (`--jc-destaque`, 13 px 800).
+- Edição final do artigo (`/aluno/fases/:faseId/etapas/:etapaId/edicao-final`, fundo
+  calmo): a mesma coluna de 800 px da tarefa de escrita, um `jc-cartao` por seção
+  ("Seção N" + nome) com o editor da seção (`modo="titulo"` no título, campo de texto
+  nas palavras-chave) e o botão secundário pequeno "Reimportar da etapa …", que pede
+  confirmação num `jc-modal`. Seção fora do limite vira um aviso de alerta acima do
+  rodapé.
 - Preview do artigo: usa a folha em formato A4, duas colunas em telas largas e
   tipografia Times New Roman para reproduzir a leitura de um artigo científico, com
   autoria e afiliação centralizadas. Em telas estreitas, volta a uma coluna.
