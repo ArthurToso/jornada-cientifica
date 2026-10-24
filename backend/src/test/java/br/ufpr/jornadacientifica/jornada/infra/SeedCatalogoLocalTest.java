@@ -93,9 +93,9 @@ class SeedCatalogoLocalTest {
         assertThat(etapas.get(2).getTipoProducao()).isEqualTo(TipoProducao.TEXTO_CURTO);
         assertThat(etapas.get(3).getOrdem()).isEqualTo(4);
         assertThat(etapas.get(3).getNome()).isEqualTo("Edição final do artigo");
-        assertThat(etapas.get(3).getTipoProducao()).isEqualTo(TipoProducao.TEXTO_RICO);
-        assertThat(etapas.get(3).getTamanhoMinimo()).isEqualTo(3000);
-        assertThat(etapas.get(3).getTamanhoMaximo()).isEqualTo(50000);
+        assertThat(etapas.get(3).getTipoProducao()).isEqualTo(TipoProducao.ARTIGO_FINAL);
+        assertThat(etapas.get(3).getTamanhoMinimo()).isNull();
+        assertThat(etapas.get(3).getTamanhoMaximo()).isNull();
     }
 
     @Test
@@ -109,7 +109,7 @@ class SeedCatalogoLocalTest {
         Etapa palavrasChave = new Etapa(
                 fase5.getId(), 3, "Palavras-chave", "Enunciado.", null, TipoProducao.TEXTO_CURTO, 10, 300, 20);
         Etapa edicaoFinal = new Etapa(
-                fase5.getId(), 4, "Edição final do artigo", "Enunciado.", null, TipoProducao.TEXTO_RICO, 3000, 50000, 80);
+                fase5.getId(), 4, "Edição final do artigo", "Enunciado.", null, TipoProducao.ARTIGO_FINAL, null, null, 80);
         when(etapaRepository.findByFaseIdOrderByOrdem(fase5.getId()))
                 .thenReturn(List.of(resumo, conclusao, palavrasChave, edicaoFinal));
 

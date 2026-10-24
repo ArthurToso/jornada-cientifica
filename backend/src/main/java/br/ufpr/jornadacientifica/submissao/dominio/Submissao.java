@@ -22,13 +22,14 @@ import java.util.UUID;
  * jornadaId e etapaId sao opacos: apontam para entidades do modulo jornada, sem
  * foreign key entre modulos — resolvidos via JornadaFacade quando necessario.
  *
- * <p><b>Tres formas de producao.</b> A criacao passa por uma das fabricas estaticas,
- * e nao por construtor publico, porque as tres nao preenchem os mesmos campos nem
+ * <p><b>Quatro formas de producao.</b> A criacao passa por uma das fabricas estaticas,
+ * e nao por construtor publico, porque elas nao preenchem os mesmos campos nem
  * calculam o tamanho do mesmo jeito:
  *
  * <ul>
  *   <li>{@link #deTextoCurto} e {@link #deTextoRico} — a producao e o texto de
  *       {@code conteudo};
+ *   <li>{@link #deArtigoFinal} — {@code conteudo} e o JSON com as secoes do artigo;
  *   <li>{@link #deArquivos} — a producao sao os PDFs, gravados em
  *       {@link ArquivoDaSubmissao}, e {@code conteudo} fica nulo.
  * </ul>
@@ -134,6 +135,31 @@ public class Submissao {
                 numeroVersao,
                 FormatoConteudo.TEXTO_RICO,
                 deltaJson,
+                tamanhoDoTextoSimples,
+                enviadaPor);
+    }
+
+    /**
+     * Submissao cuja producao e o artigo final inteiro: o conteudo e o JSON das secoes
+     * (ver ConteudoArtigoFinal). JC0066.
+     *
+     * tamanhoDoTextoSimples e a soma do texto de todas as secoes, pelo mesmo motivo de
+     * deTextoRico: o comprimento do JSON nao diz quanto o aluno escreveu.
+     */
+    public static Submissao deArtigoFinal(
+            UUID jornadaId,
+            UUID etapaId,
+            int numeroVersao,
+            String secoesJson,
+            int tamanhoDoTextoSimples,
+            UUID enviadaPor) {
+        Objects.requireNonNull(secoesJson, "conteudo e obrigatorio");
+        return new Submissao(
+                jornadaId,
+                etapaId,
+                numeroVersao,
+                FormatoConteudo.ARTIGO_FINAL,
+                secoesJson,
                 tamanhoDoTextoSimples,
                 enviadaPor);
     }

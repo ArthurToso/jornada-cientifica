@@ -1,11 +1,13 @@
 package br.ufpr.jornadacientifica.submissao;
 
 import br.ufpr.jornadacientifica.submissao.aplicacao.SubmissaoService;
+import br.ufpr.jornadacientifica.submissao.api.SecaoDoArtigoFinalDTO;
 import br.ufpr.jornadacientifica.submissao.api.SubmissaoDTO;
 import br.ufpr.jornadacientifica.submissao.dominio.ConteudoRico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +34,11 @@ public class SubmissaoFacade {
     /** Regra 4 — ver SubmissaoService.valorDoMomento. */
     public Optional<SubmissaoDTO> obterValorDoMomento(UUID jornadaId, UUID etapaId) {
         return submissaoService.valorDoMomento(jornadaId, etapaId);
+    }
+
+    /** As secoes de um conteudo no formato ARTIGO_FINAL. JC0066, ADR-014. */
+    public List<SecaoDoArtigoFinalDTO> lerSecoesDoArtigoFinal(String conteudo) {
+        return submissaoService.lerSecoesDoArtigoFinal(conteudo);
     }
 
     public static void validarConteudoRico(String delta, ObjectMapper mapper) {
