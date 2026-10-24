@@ -29,7 +29,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
  * tempo estimado, recompensa e o ponto onde a missao interativa vai entrar.
- * RF13, RF15, RF49.
+ * RF10, RF13, RF15, RF49.
  */
 @Component({
   selector: 'jc-fase-introducao',
@@ -268,7 +268,7 @@ export class FaseIntroducao implements OnInit {
 
 
   /**
-   * Largura da barra de etapas aprovadas. E so a proporcao de dois numeros que ja vieram
+   * Largura da barra de etapas aprovadas: o progresso percentual da fase (RF10). E so a proporcao de dois numeros que ja vieram
    * do backend (aprovadas e total): a regra de quais etapas contam continua la.
    */
   percentualAprovado(aprovadas: number, total: number): number {

@@ -39,7 +39,7 @@ public class TurmaController {
         this.matriculaService = matriculaService;
     }
 
-    /** Cria uma turma para o professor autenticado. RF03. */
+    /** Cria uma turma para o professor autenticado. RF87. */
     @PostMapping
     @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -50,14 +50,14 @@ public class TurmaController {
                 usuarioAutenticado.id(), requisicao.nome(), requisicao.codigo(), requisicao.periodo());
     }
 
-    /** As turmas deste professor, da mais recente para a mais antiga. RF03. */
+    /** As turmas deste professor, da mais recente para a mais antiga. RF87. */
     @GetMapping
     @PreAuthorize("hasRole('PROFESSOR')")
     public List<TurmaDTO> listarMinhasTurmas(@AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado) {
         return turmaService.listarDoProfessor(usuarioAutenticado.id());
     }
 
-    /** Uma turma com a lista de alunos matriculados. RF03. */
+    /** Uma turma com a lista de alunos matriculados. RF87. */
     @GetMapping("/{turmaId}")
     @PreAuthorize("hasRole('PROFESSOR')")
     public DetalheTurmaDTO obterDetalhe(
@@ -78,7 +78,7 @@ public class TurmaController {
         return matriculaService.listarAlunosSemTurma();
     }
 
-    /** Matricula na turma um aluno escolhido na lista de alunos sem turma. RF03, RF75. */
+    /** Matricula na turma um aluno escolhido na lista de alunos sem turma. RF87, RF75. */
     @PostMapping("/{turmaId}/matriculas")
     @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -90,7 +90,7 @@ public class TurmaController {
     }
 
     /**
-     * Desmatricula um aluno. RF03.
+     * Desmatricula um aluno. RF87.
      *
      * DELETE na rota, mas NAO apaga linha nenhuma: a matricula vira INATIVA e fica no
      * historico. O verbo descreve o que o professor faz com o vinculo, nao o que o

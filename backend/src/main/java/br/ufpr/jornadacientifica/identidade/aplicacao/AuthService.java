@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Autentica um usuario por e-mail institucional e senha, emitindo um JWT.
- * Sem codigo de RF: docs/requisitos.md ainda nao existe neste repositorio.
+ * RF02.
  */
 @Service
 public class AuthService {

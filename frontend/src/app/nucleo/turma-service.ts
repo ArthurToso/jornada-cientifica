@@ -6,7 +6,7 @@ import { API_BASE } from './api';
 import { AlunoSemTurma, DetalheTurma, Matricula, Turma, TurmaDoAluno } from './modelos';
 
 /**
- * Turmas e matriculas. RF03.
+ * Turmas e matriculas. RF87.
  *
  * Nenhum metodo manda o id de quem esta chamando: o professor e o aluno saem do
  * token, no servidor. E por construcao que um professor nao gerencia a turma de
@@ -35,7 +35,7 @@ export class TurmaService {
     return this.http.get<AlunoSemTurma[]>(`${API_BASE}/professor/turmas/alunos-sem-turma`);
   }
 
-  /** Matricula pelo id, escolhido na lista de alunos sem turma. RF03, RF75 */
+  /** Matricula pelo id, escolhido na lista de alunos sem turma. RF87, RF75 */
   matricular(turmaId: string, alunoId: string): Observable<Matricula> {
     return this.http.post<Matricula>(`${API_BASE}/professor/turmas/${turmaId}/matriculas`, {
       alunoId,

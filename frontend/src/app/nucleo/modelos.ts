@@ -552,7 +552,7 @@ export interface Conquistas {
   beneficios: BeneficioConquistado[];
 }
 
-/** turma/api/TurmaDTO — a turma na lista do professor. RF03 */
+/** turma/api/TurmaDTO — a turma na lista do professor. RF87 */
 export interface Turma {
   id: string;
   nome: string;
@@ -562,7 +562,7 @@ export interface Turma {
   criadaEm: string;
 }
 
-/** turma/api/AlunoNaTurmaDTO — RF03 */
+/** turma/api/AlunoNaTurmaDTO — RF87 */
 export interface AlunoNaTurma {
   alunoId: string;
   nomeCompleto: string;
@@ -577,7 +577,7 @@ export interface AlunoSemTurma {
   emailInstitucional: string;
 }
 
-/** turma/api/DetalheTurmaDTO — a turma com os alunos ativos. RF03 */
+/** turma/api/DetalheTurmaDTO — a turma com os alunos ativos. RF87 */
 export interface DetalheTurma {
   id: string;
   nome: string;
@@ -588,7 +588,7 @@ export interface DetalheTurma {
 }
 
 /**
- * turma/api/TurmaDoAlunoDTO — a mesma turma vista pelo ALUNO. RF03
+ * turma/api/TurmaDoAlunoDTO — a mesma turma vista pelo ALUNO. RF87
  *
  * Sem a lista de colegas e com o nome do professor: o que o aluno precisa saber e
  * quem o avalia, nao quem mais esta na turma.
@@ -605,7 +605,7 @@ export interface TurmaDoAluno {
 /** turma/dominio/EstadoMatricula */
 export type EstadoMatricula = 'ATIVA' | 'INATIVA';
 
-/** turma/api/MatriculaDTO — resultado de matricular ou desmatricular. RF03 */
+/** turma/api/MatriculaDTO — resultado de matricular ou desmatricular. RF87 */
 export interface Matricula {
   id: string;
   turmaId: string;

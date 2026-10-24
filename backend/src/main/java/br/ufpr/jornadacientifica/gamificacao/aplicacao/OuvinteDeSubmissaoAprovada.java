@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Converte a aprovacao de uma etapa em XP. RF14.
+ * Converte a aprovacao de uma etapa em XP. RF33.
  *
  * Esta classe e a UNICA porta de entrada de {@code submissao} para {@code gamificacao},
  * e a seta aponta so num sentido: aqui importamos {@code submissao.api.evento} (um

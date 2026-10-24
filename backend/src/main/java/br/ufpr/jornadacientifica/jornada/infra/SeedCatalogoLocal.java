@@ -103,7 +103,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
     }
 
     /**
-     * Etapa 1 da Fase 2: os PDFs de artigos relacionados. RF20.
+     * Etapa 1 da Fase 2: os PDFs de artigos relacionados. RF88.
      *
      * ATENCAO ao significado dos dois numeros no fim: numa etapa do tipo ARQUIVOS,
      * tamanhoMinimo e tamanhoMaximo contam ARQUIVOS, e nao caracteres. Sao as mesmas

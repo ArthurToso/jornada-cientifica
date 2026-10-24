@@ -232,6 +232,7 @@ export class Shell implements OnInit {
     this.router.navigate(['/aluno/conquistas']);
   }
 
+  /** Encerra a sessao pelo botao Sair do menu. RF04. */
   sair(): void {
     this.avisosDeNivel.set([]);
     this.ultimaContagem = 0;

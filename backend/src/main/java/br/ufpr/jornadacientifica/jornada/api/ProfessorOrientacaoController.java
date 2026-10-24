@@ -45,7 +45,7 @@ public class ProfessorOrientacaoController {
 
     /**
      * As fases do catalogo com a orientacao que o professor ja publicou em cada uma,
-     * incluindo a lista de anexos. RF10, RF13.
+     * incluindo a lista de anexos. RF13.
      */
     @GetMapping("/fases")
     @PreAuthorize("hasRole('PROFESSOR')")
@@ -54,7 +54,7 @@ public class ProfessorOrientacaoController {
     }
 
     /**
-     * Publica ou revisa o TEXTO da orientacao de uma fase. RF10, RF13.
+     * Publica ou revisa o TEXTO da orientacao de uma fase. RF13.
      *
      * Recebe JSON, e nao multipart: desde a V8 os anexos tem endpoints proprios, entao
      * este metodo nao mexe em arquivo nenhum. Antes disso ele era multipart e reenviar
@@ -69,7 +69,7 @@ public class ProfessorOrientacaoController {
     }
 
     /**
-     * Acrescenta um ou mais anexos a orientacao da fase. RF10, RF13.
+     * Acrescenta um ou mais anexos a orientacao da fase. RF13.
      *
      * ACRESCENTA: os anexos que ja estavam la continuam. O parametro chega como lista
      * porque o campo de arquivo da tela aceita selecao multipla — o navegador manda
@@ -94,7 +94,7 @@ public class ProfessorOrientacaoController {
     }
 
     /**
-     * Exclui um anexo da orientacao. RF10, RF13.
+     * Exclui um anexo da orientacao. RF13.
      *
      * Apaga de verdade: tira o vinculo, remove o metadado e apaga o conteudo do disco.
      * Nao ha lixeira — a tela confirma antes de chamar.

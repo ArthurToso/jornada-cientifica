@@ -16,7 +16,7 @@ import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
  * Gestao das turmas do professor: criar, ver quem esta matriculado, matricular e
- * desmatricular. RF03.
+ * desmatricular. RF87.
  *
  * Esta tela e o que faz o resto do sistema funcionar para um aluno novo. Desde o
  * ADR-006, sem matricula ativa o aluno nao tem jornada — entao quem nao aparece aqui
@@ -155,7 +155,7 @@ export class Turmas implements OnInit {
 
   // --- matricular --------------------------------------------------------
 
-  /** Matricula na turma aberta um aluno da lista de sem turma. RF03, RF75. */
+  /** Matricula na turma aberta um aluno da lista de sem turma. RF87, RF75. */
   matricular(aluno: AlunoSemTurma): void {
     const turmaId = this.turmaSelecionadaId();
     if (turmaId === null || this.matriculandoId() !== null) {

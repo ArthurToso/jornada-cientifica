@@ -24,8 +24,8 @@ public class UsuarioController {
     }
 
     /**
-     * Retorna os dados do usuario autenticado (aluno ou professor).
-     * Sem codigo de RF: docs/requisitos.md ainda nao existe neste repositorio.
+     * Retorna os dados do usuario autenticado (aluno ou professor): o nome que o menu
+     * mostra. RF05.
      */
     @GetMapping("/eu")
     @PreAuthorize("isAuthenticated()")

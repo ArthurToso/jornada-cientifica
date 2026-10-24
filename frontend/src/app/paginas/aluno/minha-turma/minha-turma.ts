@@ -9,7 +9,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 import { Vazio } from '../../../compartilhado/vazio/vazio';
 
 /**
- * A turma do aluno e quem o avalia. RF03.
+ * A turma do aluno e quem o avalia. RF87.
  *
  * Sem a lista de colegas de propósito: o aluno só enxerga a própria jornada
  * (regra 6), e o backend nem devolve os outros nomes por esta rota.

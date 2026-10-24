@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  * jornada na primeira vez que o aluno abre o dashboard, e manter isso assim evita que o
  * modulo identidade passe a depender do modulo jornada so por causa do cadastro.
  *
- * Sem codigo de RF: docs/requisitos.md ainda nao existe neste repositorio.
+ * RF01.
  */
 @Service
 public class CadastroService {

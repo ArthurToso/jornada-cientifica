@@ -53,13 +53,14 @@ public class BibliotecaController {
                 usuarioAutenticado.id(), arquivo, titulo, descricao, faseId, categoria);
     }
 
-    /** Fases e categorias existentes para montar os filtros de Biblioteca. */
+    /** Fases e categorias existentes para montar os filtros de Biblioteca. RF38, RF50. */
     @GetMapping("/opcoes")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public OpcoesBibliotecaDTO listarOpcoes() {
         return materialService.listarOpcoes();
     }
 
+    /** Materiais visiveis ao aluno, com busca por titulo ou descricao e filtro por fase e categoria. RF40, RF50. */
     @GetMapping("/materiais")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public List<MaterialDTO> buscar(
@@ -77,6 +78,7 @@ public class BibliotecaController {
         return materialService.listarDoProfessor(usuarioAutenticado.id());
     }
 
+    /** Materiais recomendados para a fase atual do aluno. RF51. */
     @GetMapping("/materiais/recomendados")
     @PreAuthorize("hasRole('ALUNO')")
     public List<MaterialDTO> recomendar(
@@ -84,6 +86,7 @@ public class BibliotecaController {
         return materialService.recomendarPara(usuarioAutenticado.id());
     }
 
+    /** Baixa o arquivo do material e conta o download do aluno. RF41, RF55. */
     @GetMapping("/materiais/{materialId}/download")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public ResponseEntity<InputStreamResource> baixar(
@@ -100,6 +103,7 @@ public class BibliotecaController {
                 .body(new InputStreamResource(conteudo));
     }
 
+    /** Reproduz o video na propria plataforma, sem baixar, e conta a visualizacao. RF52, RF55. */
     @GetMapping("/materiais/{materialId}/reproducao")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR')")
     public ResponseEntity<InputStreamResource> reproduzir(
@@ -116,6 +120,7 @@ public class BibliotecaController {
                 .body(new InputStreamResource(conteudo));
     }
 
+    /** Painel do professor: total, distribuicao por fase e material mais acessado. RF54, RF55. */
     @GetMapping("/estatisticas")
     @PreAuthorize("hasRole('PROFESSOR')")
     public EstatisticasBibliotecaDTO estatisticas(
@@ -123,6 +128,7 @@ public class BibliotecaController {
         return materialService.estatisticas(usuarioAutenticado.id());
     }
 
+    /** Edita titulo, fase associada e tipo de um material publicado. RF56. */
     @PutMapping("/materiais/{materialId}")
     @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO atualizarMetadados(
@@ -132,6 +138,7 @@ public class BibliotecaController {
         return materialService.atualizarMetadados(usuarioAutenticado.id(), materialId, requisicao);
     }
 
+    /** Alterna o material entre Visivel e Oculto, sem excluir. RF53. */
     @PutMapping("/materiais/{materialId}/visibilidade")
     @PreAuthorize("hasRole('PROFESSOR')")
     public MaterialDTO alterarVisibilidade(
@@ -141,6 +148,7 @@ public class BibliotecaController {
         return materialService.alterarVisibilidade(usuarioAutenticado.id(), materialId, requisicao.visivel());
     }
 
+    /** Substitui o arquivo de um material ja publicado. RF39. */
     @PutMapping(path = "/materiais/{materialId}/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -151,6 +159,7 @@ public class BibliotecaController {
         materialService.substituirArquivo(usuarioAutenticado.id(), materialId, arquivo);
     }
 
+    /** Exclui um material publicado. RF39. */
     @DeleteMapping("/materiais/{materialId}")
     @PreAuthorize("hasRole('PROFESSOR')")
     @ResponseStatus(HttpStatus.NO_CONTENT)

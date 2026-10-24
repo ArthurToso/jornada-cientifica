@@ -24,8 +24,7 @@ public class AuthController {
 
     /**
      * Autentica aluno ou professor por e-mail institucional e senha, devolvendo um JWT.
-     * Endpoint publico (ver SecurityConfig).
-     * Sem codigo de RF: docs/requisitos.md ainda nao existe neste repositorio.
+     * Endpoint publico (ver SecurityConfig). RF02.
      */
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest requisicao) {
@@ -34,8 +33,7 @@ public class AuthController {
 
     /**
      * Cria a conta de um novo aluno e ja devolve o JWT dele, para a tela de cadastro
-     * seguir direto para a jornada. Endpoint publico (ver SecurityConfig).
-     * Sem codigo de RF: docs/requisitos.md ainda nao existe neste repositorio.
+     * seguir direto para a jornada. Endpoint publico (ver SecurityConfig). RF01.
      */
     @PostMapping("/cadastro")
     @ResponseStatus(HttpStatus.CREATED)
