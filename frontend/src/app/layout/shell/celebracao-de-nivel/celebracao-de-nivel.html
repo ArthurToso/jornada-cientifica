@@ -1,0 +1,26 @@
+<jc-modal [titulo]="titulo()" [especial]="true" (fechar)="fechar.emit()">
+  <div topo class="jc-celebracao__vitrine">
+    <p class="jc-celebracao__rotulo">Novo nível</p>
+    <div class="jc-celebracao__aura">
+      <!-- Estrelas so decoram: o leitor de tela ja tem o titulo e o texto. -->
+      <span class="jc-celebracao__estrela jc-celebracao__estrela--1" aria-hidden="true">
+        <jc-icone nome="estrela" [tamanho]="22" />
+      </span>
+      <span class="jc-celebracao__estrela jc-celebracao__estrela--2" aria-hidden="true">
+        <jc-icone nome="estrela" [tamanho]="16" />
+      </span>
+      <span class="jc-celebracao__estrela jc-celebracao__estrela--3" aria-hidden="true">
+        <jc-icone nome="estrela" [tamanho]="12" />
+      </span>
+      <img class="jc-celebracao__medalha" [src]="imagemDaMedalha()" [alt]="descricaoDaMedalha()" />
+    </div>
+  </div>
+
+  <p>{{ textoDoXp() }}</p>
+  <p>{{ textoDoProximo() }}</p>
+
+  <ng-container acoes>
+    <jc-botao variante="secundario" (acionado)="fechar.emit()">Fechar</jc-botao>
+    <jc-botao (acionado)="verConquistas.emit()">Ver conquistas</jc-botao>
+  </ng-container>
+</jc-modal>

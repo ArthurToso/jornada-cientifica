@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 import { API_BASE } from './api';
-import { ContagemDeNaoLidas, PaginaDeNotificacoes } from './modelos';
+import { ContagemDeNaoLidas, Notificacao, PaginaDeNotificacoes } from './modelos';
 
 /**
  * O sino (RF79, ADR-010): o contador de nao lidas e as acoes sobre as notificacoes.
@@ -36,6 +36,17 @@ export class NotificacaoService {
   listar(pagina: number, tamanho: number): Observable<PaginaDeNotificacoes> {
     const parametros = new HttpParams().set('pagina', pagina).set('tamanho', tamanho);
     return this.http.get<PaginaDeNotificacoes>(`${API_BASE}/notificacoes`, { params: parametros });
+  }
+
+  /**
+   * Os avisos de subida de nivel ainda nao lidos, entre os 10 mais recentes. O Shell
+   * usa para decidir se abre o pop-up (JC0113). Dez basta: o Shell pergunta assim que o
+   * contador do sino sobe, entao um aviso de nivel recem-criado esta no topo da lista.
+   */
+  buscarSubidasDeNivelNaoLidas(): Observable<Notificacao[]> {
+    return this.listar(0, 10).pipe(
+      map((pagina) => pagina.itens.filter((aviso) => aviso.tipo === 'NIVEL_ALCANCADO' && !aviso.lida)),
+    );
   }
 
   marcarComoLida(notificacaoId: string): Observable<void> {

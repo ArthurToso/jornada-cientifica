@@ -27,6 +27,14 @@ let proximoNumero = 0;
  *     </ng-container>
  *   </jc-modal>
  *
+ * Variante especial (JC0113): `[especial]="true"` troca o card pelo roxo da subida de
+ * nivel, centralizado e com titulo grande. O slot `topo` desenha algo acima do titulo
+ * (a medalha do nivel), porque o titulo e o primeiro elemento da caixa:
+ *   <jc-modal [titulo]="..." [especial]="true" (fechar)="...">
+ *     <img topo src="medalha-nivel2.svg" alt="..." />
+ *     ...
+ *   </jc-modal>
+ *
  * Teclado: Esc e o clique no veu emitem `fechar`. Ao abrir, o foco entra no modal;
  * ao fechar, volta para o elemento que estava focado antes (em geral, o botao que abriu).
  * Sem isso, quem usa teclado abriria o modal e continuaria navegando atras do veu.
@@ -49,6 +57,8 @@ export class Modal implements AfterViewInit, OnDestroy {
   readonly titulo = input.required<string>();
   /** Nome do que a acao afeta (arquivo, aluno), mostrado numa faixa abaixo do titulo. */
   readonly destaque = input<string | null>(null);
+  /** Card roxo da celebracao (design.md secao 8), em vez do painel comum. */
+  readonly especial = input(false);
 
   readonly fechar = output<void>();
 

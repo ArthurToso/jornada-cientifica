@@ -1,6 +1,13 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Modal } from './modal';
+
+@Component({
+  imports: [Modal],
+  template: `<jc-modal titulo="Novo nível"><img topo alt="Medalha" /><p>corpo</p></jc-modal>`,
+})
+class ModalComTopo {}
 
 describe('Modal', () => {
   function montar() {
@@ -28,6 +35,26 @@ describe('Modal', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     expect(vezesQueFechou()).toBe(2);
+  });
+
+  it('so usa o card roxo quando pedem a variante especial', () => {
+    const { fixture } = montar();
+    const caixa: HTMLElement = fixture.nativeElement.querySelector('[role="dialog"]');
+    expect(caixa.classList).not.toContain('jc-modal--especial');
+
+    fixture.componentRef.setInput('especial', true);
+    fixture.detectChanges();
+
+    expect(caixa.classList).toContain('jc-modal--especial');
+  });
+
+  it('desenha o slot topo antes do titulo, e o resto no corpo', () => {
+    const fixture = TestBed.createComponent(ModalComTopo);
+    fixture.detectChanges();
+    const caixa: HTMLElement = fixture.nativeElement.querySelector('[role="dialog"]');
+
+    expect(caixa.firstElementChild?.tagName).toBe('IMG');
+    expect(caixa.querySelector('.jc-modal__corpo p')?.textContent).toBe('corpo');
   });
 
   it('leva o foco para dentro do modal ao abrir', () => {
