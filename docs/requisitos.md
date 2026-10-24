@@ -45,6 +45,7 @@ código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
 | RF48 | Tela de Configurações da conta, para aluno e professor: nome, e-mail, foto, senha; curso (aluno) e WhatsApp (professor) | `identidade` | `/aluno/configuracoes`, `/professor/configuracoes` |
 | RF57 | O usuário troca o próprio nome completo, e o menu mostra o nome novo sem novo login. **Sem instituição** (decisão de 24/10/2026): só alunos da UFPR usam a plataforma, e a afiliação do artigo é fixa, "Universidade Federal do Paraná" | `identidade` | `PUT /api/usuarios/eu/nome` |
 | RF60 | E-mail institucional só leitura: aparece em Configurações, não tem rota de troca, e um e-mail mandado no corpo de `PUT /eu/nome` é ignorado | `identidade` | `PUT /api/usuarios/eu/nome` |
+| RF86 | Edição final do artigo: o rascunho traz as oito seções (Título, Introdução, Fundamentação, Metodologia, Resultados, Resumo, Conclusão, Palavras-chave), cada uma com o texto da última versão enviada do artigo final ou, na primeira vez, o valor do momento da etapa de origem, e o valor atual da origem para reimportar. O envio passa pela submissão comum, no formato `ARTIGO_FINAL`, com o limite de tamanho da etapa de origem em cada seção; as etapas de origem não mudam. O preview e a exportação da Fase 5 leem o artigo final quando ele existe (ADR-014) | `artigo`, `submissao` | `GET /api/artigo/edicao-final`<br>`POST /api/jornada/etapas/{etapaId}/submissoes` |
 
 ### 1.2 Requisitos citados fora do Javadoc de controller
 
@@ -370,7 +371,9 @@ Resumo, Introdução, Fundamentação, Metodologia, Resultados e Conclusão). O 
 cada seção e encaminha o resultado final para avaliação. Os ajustes ficam só no artigo
 final; as submissões das fases anteriores não mudam.
 
-- Módulo: `artigo` (ADR-011, a escrever)
+- Módulo: `artigo` e `submissao` (ADR-014). **Implementado em 24/10/2026** — ver a
+  tabela 1.1. A ordem das seções segue a da exportação; a definitiva é dúvida em aberto
+  com a orientadora (JC0093).
 
 ---
 

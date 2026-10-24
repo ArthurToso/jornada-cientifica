@@ -131,10 +131,54 @@ export interface SecaoPreview {
 /**
  * submissao/dominio/FormatoConteudo
  *
- * Diz qual campo da submissao carrega a producao: TEXTO_CURTO e TEXTO_RICO usam
- * `conteudo`, ARQUIVOS usa `arquivos`. O outro vem nulo/vazio.
+ * Diz qual campo da submissao carrega a producao: TEXTO_CURTO, TEXTO_RICO e
+ * ARTIGO_FINAL usam `conteudo`, ARQUIVOS usa `arquivos`. O outro vem nulo/vazio.
+ * Em ARTIGO_FINAL o conteudo e o JSON das secoes do artigo (ADR-014).
  */
-export type FormatoConteudo = 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS';
+export type FormatoConteudo = 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS' | 'ARTIGO_FINAL';
+
+/** Os dois formatos que uma secao do artigo final pode ter. */
+export type FormatoDaSecao = 'TEXTO_CURTO' | 'TEXTO_RICO';
+
+/**
+ * artigo/api/SecaoEdicaoFinalDTO — uma secao no editor da edicao final (RF86).
+ *
+ * formato/conteudo e o que o editor abre (a ultima versao enviada do artigo final ou,
+ * na primeira vez, a etapa de origem). formatoDeOrigem/conteudoDeOrigem e o valor do
+ * momento atual da origem: e o que o "Reimportar" traz. Limites da etapa de origem.
+ */
+export interface SecaoEdicaoFinal {
+  chave: string;
+  titulo: string;
+  etapaOrigemId: string;
+  formato: FormatoDaSecao;
+  conteudo: string;
+  formatoDeOrigem: FormatoDaSecao;
+  conteudoDeOrigem: string;
+  tamanhoMinimo: number | null;
+  tamanhoMaximo: number | null;
+}
+
+/** artigo/api/EdicaoFinalDTO — GET /api/artigo/edicao-final */
+export interface EdicaoFinal {
+  etapaId: string;
+  /** Nula enquanto o aluno nunca enviou o artigo final. */
+  ultimaVersao: number | null;
+  secoes: SecaoEdicaoFinal[];
+}
+
+/**
+ * Uma secao como ela e GRAVADA no conteudo de uma submissao ARTIGO_FINAL
+ * (submissao/dominio/ConteudoArtigoFinal). O titulo vai junto so para a tela mostrar o
+ * nome da secao ao ler uma versao antiga; o servidor nao o usa.
+ */
+export interface SecaoGravadaDoArtigoFinal {
+  chave: string;
+  titulo?: string;
+  etapaOrigemId: string;
+  formato: FormatoDaSecao;
+  conteudo: string;
+}
 
 /**
  * jornada/api/FaseApresentadaDTO — GET /api/fases/apresentacao, publico. Uma fase como a
@@ -194,7 +238,7 @@ export interface EtapaNaFase {
   nome: string;
   enunciado: string;
   dicas: string | null;
-  tipoProducao: 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS';
+  tipoProducao: 'TEXTO_CURTO' | 'TEXTO_RICO' | 'ARQUIVOS' | 'ARTIGO_FINAL';
   tamanhoMinimo: number | null;
   tamanhoMaximo: number | null;
   xpConclusao: number;

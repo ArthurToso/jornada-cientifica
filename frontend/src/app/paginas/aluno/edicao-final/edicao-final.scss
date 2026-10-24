@@ -1,0 +1,48 @@
+/* Mesmas medidas da tarefa de escrita: coluna de 800 px, cartoes empilhados. */
+jc-cartao {
+  display: block;
+  max-width: 800px;
+}
+
+jc-cartao + jc-cartao {
+  margin-top: var(--jc-esp-5);
+}
+
+.jc-edicao__titulo {
+  margin: 0 0 var(--jc-esp-2);
+  font-size: var(--jc-texto-lg);
+}
+
+.jc-edicao__enunciado {
+  margin: 0 0 var(--jc-esp-4);
+  color: var(--jc-texto-secundario);
+}
+
+.jc-edicao__versao {
+  margin: 0 0 var(--jc-esp-4);
+}
+
+.jc-edicao__secao-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--jc-esp-3);
+}
+
+.jc-edicao__pendencias,
+.jc-edicao__erro {
+  display: block;
+  max-width: 800px;
+  margin-top: var(--jc-esp-4);
+}
+
+.jc-edicao__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 800px;
+  margin-top: var(--jc-esp-4);
+  padding: var(--jc-esp-4) var(--jc-esp-5);
+  background-color: var(--jc-painel);
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+}

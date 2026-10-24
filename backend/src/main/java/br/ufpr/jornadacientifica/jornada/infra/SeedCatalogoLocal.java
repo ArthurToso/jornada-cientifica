@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
  * semeadas porque a trilha (GET /api/jornada) mostra todas — toda fase ja tem etapa
- * cadastrada. Da Fase 5 falta a terceira etapa, a edicao final (JC0066).
+ * cadastrada.
  */
 @Component
 @Profile("local")
@@ -214,9 +214,10 @@ public class SeedCatalogoLocal implements ApplicationRunner {
      * (500 a 1.500 caracteres) e Conclusao (1.000 a 6.000), no mesmo editor rico da Fase 2.
      * JC0039, RF85.
      *
-     * A terceira etapa, a edicao final do artigo, e da JC0066. Ate ela entrar, aprovar
-     * Resumo e Conclusao conclui a Fase 5 (XP da fase e emblema) — estado intermediario
-     * aceito na JC0039, que se resolve sozinho quando a terceira etapa for cadastrada.
+     * Depois vem as Palavras-chave (V37) e, por ultimo, a edicao final do artigo
+     * (V38): o artigo inteiro, uma secao por etapa de origem. ARTIGO_FINAL desde a V47
+     * e sem limite de tamanho na etapa, porque o limite vale por secao, com o da etapa
+     * de origem (JC0066, ADR-014).
      *
      * Mesmos provisorios das fases 3 e 4: dicas nulas ("a definir") e XP 60 ate o criterio
      * de calculo da JC0090 (#127).
@@ -253,15 +254,23 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 10,
                 300,
                 20);
-        criarEtapaDeTextoRicoSeNaoExistir(
-                fase,
+        criarEtapaEdicaoFinalSeNaoExistir(fase);
+    }
+
+    private void criarEtapaEdicaoFinalSeNaoExistir(Fase fase) {
+        if (jaTemEtapaNaOrdem(fase, 4)) {
+            return;
+        }
+        etapaRepository.save(new Etapa(
+                fase.getId(),
                 4,
                 "Edição final do artigo",
                 "Revise o artigo completo, incorporando as seções aprovadas e os ajustes orientados pelo professor.",
                 "Confira título, resumo, palavras-chave, seções, figuras, referências e formatação antes de enviar.",
-                3000,
-                50000,
-                80);
+                TipoProducao.ARTIGO_FINAL,
+                null,
+                null,
+                80));
     }
 
     private void criarEtapaDeTextoCurtoSeNaoExistir(

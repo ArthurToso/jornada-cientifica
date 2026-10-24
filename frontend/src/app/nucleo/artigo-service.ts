@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE } from './api';
-import { ArtigoPreview, ReferenciaBibliografica } from './modelos';
+import { ArtigoPreview, EdicaoFinal, ReferenciaBibliografica } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class ArtigoService {
@@ -9,6 +9,11 @@ export class ArtigoService {
 
   preview(fase: number) {
     return this.http.get<ArtigoPreview>(`${API_BASE}/artigo/preview?fase=${fase}`);
+  }
+
+  /** O rascunho da edicao final, uma secao por etapa de origem. RF86. */
+  edicaoFinal() {
+    return this.http.get<EdicaoFinal>(`${API_BASE}/artigo/edicao-final`);
   }
 
   figura(arquivoId: string) {

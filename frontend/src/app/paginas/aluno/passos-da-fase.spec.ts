@@ -114,6 +114,10 @@ describe('telaDeProducao', () => {
     expect(telaDeProducao(etapa({ tipoProducao: 'TEXTO_CURTO' }))).toBe('escrita');
     expect(telaDeProducao(etapa({ tipoProducao: 'TEXTO_RICO' }))).toBe('escrita');
   });
+
+  it('manda a edicao final do artigo para a tela de secoes', () => {
+    expect(telaDeProducao(etapa({ tipoProducao: 'ARTIGO_FINAL' }))).toBe('edicao-final');
+  });
 });
 
 describe('destinoDaEtapa', () => {
