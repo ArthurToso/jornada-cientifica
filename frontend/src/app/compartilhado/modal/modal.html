@@ -8,7 +8,10 @@
   aria-modal="true"
   tabindex="-1"
   [attr.aria-labelledby]="idTitulo"
+  [class.jc-modal--especial]="especial()"
 >
+  <ng-content select="[topo]" />
+
   <h2 class="jc-modal__titulo" [id]="idTitulo">{{ titulo() }}</h2>
 
   @if (destaque() !== null) {

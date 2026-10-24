@@ -66,3 +66,62 @@
   gap: var(--jc-esp-3);
   margin-top: var(--jc-esp-5);
 }
+
+/*
+ * Variante especial (JC0113): o card roxo da subida de nivel. Os tokens --jc-especial-*
+ * sao fixos nos dois temas (design.md 3.2), entao o card e roxo tambem no modo claro;
+ * por isso o texto usa --jc-texto-sobre-cor, e nao --jc-texto, que fica escuro no claro.
+ */
+.jc-modal--especial {
+  width: 560px;
+  border: 2px solid var(--jc-especial-borda);
+  border-radius: var(--jc-raio-xl);
+  background-color: var(--jc-especial-profundo);
+  box-shadow: var(--jc-especial-brilho);
+  color: var(--jc-texto-sobre-cor);
+  text-align: center;
+  animation: jc-modal-entrar 0.5s ease-out both;
+
+  /* O botao secundario le estes tokens; redefinidos aqui, ele fica legivel no roxo sem
+     variante nova de botao. Custom property atravessa o encapsulamento do componente. */
+  --jc-botao-sec-borda: var(--jc-especial-texto-suave);
+  --jc-botao-sec-texto: var(--jc-especial-texto-suave);
+  --jc-botao-sec-fundo: transparent;
+}
+
+.jc-modal--especial .jc-modal__titulo {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+:host ::ng-deep .jc-modal--especial .jc-modal__corpo p {
+  color: var(--jc-especial-texto-suave);
+  font-size: var(--jc-texto-base);
+  line-height: 1.6;
+}
+
+.jc-modal--especial .jc-modal__acoes {
+  justify-content: center;
+}
+
+/*
+ * A caixa e centralizada com transform: translate(-50%, -50%). A animacao mexe no mesmo
+ * transform, entao os dois quadros repetem o translate; sem isso o card pularia para o
+ * canto durante a entrada.
+ */
+@keyframes jc-modal-entrar {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-modal--especial {
+    animation: none;
+  }
+}
