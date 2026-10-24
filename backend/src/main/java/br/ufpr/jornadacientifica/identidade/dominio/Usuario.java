@@ -50,10 +50,8 @@ public class Usuario {
     @Column(name = "curso")
     private String curso;
 
-    // A coluna idt_usuario.universidade (V35) ficou sem uso em 24/10/2026: so alunos da
-    // UFPR usam a plataforma, e a afiliacao do artigo e fixa (artigo/dominio/Afiliacao).
-    // Ela nao e mapeada aqui; o ddl-auto validate so confere as colunas mapeadas. Pode
-    // ser apagada por uma migration futura.
+    // Sem campo de universidade: so alunos da UFPR usam a plataforma, e a afiliacao do
+    // artigo e fixa (artigo/dominio/Afiliacao). A coluna da V35 foi apagada pela V48.
 
     /**
      * Id do arquivo da foto de perfil, no modulo arquivo (JC0064, ADR-013). So o UUID,
