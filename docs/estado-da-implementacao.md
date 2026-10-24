@@ -107,11 +107,11 @@ depois do commit de quem publicou, numa transação própria.
 
 ## 3. Banco de dados
 
-PostgreSQL 16, Flyway com `ddl-auto: validate`. **47 migrations** (V1 a V47). As últimas:
+PostgreSQL 16, Flyway com `ddl-auto: validate`. **48 migrations** (V1 a V48). As últimas:
 
 | Migration | O que faz |
 |---|---|
-| V35 | Perfil acadêmico do aluno (curso; a coluna `universidade` ficou sem uso em 24/10/2026) |
+| V35 | Perfil acadêmico do aluno (curso; a coluna `universidade` saiu na V48) |
 | V36, V39, V40 | Referências bibliográficas, figuras e tipos de referência do artigo |
 | V37, V38 | Palavras-chave e edição final na Fase 5 |
 | V41 | Título da Fase 1 passa a usar o editor rico |
@@ -119,6 +119,7 @@ PostgreSQL 16, Flyway com `ddl-auto: validate`. **47 migrations** (V1 a V47). As
 | V45 | Foto de perfil |
 | V46 | Arquivo guarda caminho relativo (backup e restauração) |
 | V47 | Formato `ARTIGO_FINAL` e edição final por seção (ADR-014) |
+| V48 | Remove a coluna `universidade` do usuário (afiliação fixa na UFPR) |
 
 Cada módulo prefixa as próprias tabelas: `idt_`, `trm_`, `jrn_`, `sub_`, `arq_`, `gam_`,
 `ntf_`, `art_`, `bib_`, `com_`.
