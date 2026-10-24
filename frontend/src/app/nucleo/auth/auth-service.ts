@@ -64,6 +64,17 @@ export class AuthService {
     return this.http.put<void>(`${API_BASE}/usuarios/eu/senha`, { senhaAtual, novaSenha });
   }
 
+  /**
+   * Troca o nome completo do usuario autenticado (RF57) e atualiza a sessao com o que o
+   * servidor devolveu: o menu lateral le o nome deste signal, entao ele muda na hora,
+   * sem novo login. O token nao carrega o nome, por isso continua valendo.
+   */
+  alterarNome(nomeCompleto: string): Observable<Usuario> {
+    return this.http
+      .put<Usuario>(`${API_BASE}/usuarios/eu/nome`, { nomeCompleto })
+      .pipe(tap((usuario) => this.atualizarUsuario(usuario)));
+  }
+
   sair(): void {
     this.tokenAtual.set(null);
     this.usuarioAtual.set(null);
@@ -77,6 +88,12 @@ export class AuthService {
       return '/professor/avaliacoes';
     }
     return '/aluno/dashboard';
+  }
+
+  /** Troca so o usuario da sessao, mantendo o token. Grava tambem no localStorage, para o F5 nao trazer o nome antigo. */
+  private atualizarUsuario(usuario: Usuario): void {
+    this.usuarioAtual.set(usuario);
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
   }
 
   private guardarSessao(resposta: RespostaLogin): void {

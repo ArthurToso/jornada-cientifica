@@ -429,10 +429,12 @@ export interface BeneficioConquistado {
   linkWhatsapp: string | null;
 }
 
-/** identidade/api/PerfilAcademicoDTO */
+/**
+ * identidade/api/PerfilAcademicoDTO. So o curso: a universidade da afiliacao e fixa
+ * (Universidade Federal do Parana), porque so alunos da UFPR usam a plataforma.
+ */
 export interface PerfilAcademico {
   curso: string | null;
-  universidade: string | null;
 }
 
 /** comunidade/api/PostagemResumoDTO — uma linha da lista do forum, sem o conteudo. RF43 */

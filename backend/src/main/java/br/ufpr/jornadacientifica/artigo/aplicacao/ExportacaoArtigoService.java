@@ -6,6 +6,7 @@ import br.ufpr.jornadacientifica.artigo.api.SecaoArtigoDTO;
 import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
 import br.ufpr.jornadacientifica.artigo.api.ReferenciaBibliograficaDTO;
 import br.ufpr.jornadacientifica.artigo.api.TipoReferencia;
+import br.ufpr.jornadacientifica.artigo.dominio.Afiliacao;
 import br.ufpr.jornadacientifica.artigo.dominio.DeltaParaLatex;
 import br.ufpr.jornadacientifica.arquivo.ArquivoFacade;
 import br.ufpr.jornadacientifica.arquivo.api.ArquivoDTO;
@@ -86,7 +87,7 @@ public class ExportacaoArtigoService {
                 .append("\\usepackage{graphicx}\n")
                 .append("\\title{").append(montarTitulo(artigo.secoes().get(0))).append("}\n")
                 .append("\\author{").append(escaparTexto(usuario == null ? "" : usuario.nomeCompleto()))
-                .append("\\\\").append(escaparTexto(perfil.universidade() == null ? "" : perfil.universidade()))
+                .append("\\\\").append(escaparTexto(Afiliacao.UNIVERSIDADE))
                 .append("\\\\").append(escaparTexto(perfil.curso() == null ? "" : perfil.curso()))
                 .append("\\\\").append(escaparTexto(usuario == null ? "" : usuario.emailInstitucional()))
                 .append("}\n\\date{}\n\\begin{document}\n\\maketitle\n");

@@ -50,8 +50,10 @@ public class Usuario {
     @Column(name = "curso")
     private String curso;
 
-    @Column(name = "universidade")
-    private String universidade;
+    // A coluna idt_usuario.universidade (V35) ficou sem uso em 24/10/2026: so alunos da
+    // UFPR usam a plataforma, e a afiliacao do artigo e fixa (artigo/dominio/Afiliacao).
+    // Ela nao e mapeada aqui; o ddl-auto validate so confere as colunas mapeadas. Pode
+    // ser apagada por uma migration futura.
 
     /**
      * Id do arquivo da foto de perfil, no modulo arquivo (JC0064, ADR-013). So o UUID,
@@ -118,12 +120,31 @@ public class Usuario {
         this.telefoneWhatsapp = null;
     }
 
-    public void definirPerfilAcademico(String curso, String universidade) {
+    /**
+     * Troca o nome completo (RF57). Vale para aluno e professor.
+     *
+     * Os modulos que mostram o nome (turma, avaliacao, comunidade, artigo) o leem pela
+     * IdentidadeFacade na hora, entao passam a mostrar o novo sozinhos. As notificacoes
+     * ja gravadas continuam com o nome antigo: o texto delas e fixado na criacao
+     * (ADR-010). O JWT nao carrega o nome, entao nao precisa ser reemitido.
+     *
+     * O e-mail institucional nao tem metodo de troca, de proposito (RF60).
+     */
+    public void alterarNome(String novoNomeCompleto) {
+        Objects.requireNonNull(novoNomeCompleto, "nomeCompleto e obrigatorio");
+        String aparado = novoNomeCompleto.trim();
+        if (aparado.isEmpty()) {
+            throw new IllegalArgumentException("nomeCompleto nao pode ficar em branco");
+        }
+        this.nomeCompleto = aparado;
+    }
+
+    /** O curso que aparece na afiliacao do artigo. So aluno tem. */
+    public void definirPerfilAcademico(String curso) {
         if (papel != Papel.ALUNO) {
             throw new IllegalStateException("So aluno cadastra perfil academico.");
         }
         this.curso = curso.trim();
-        this.universidade = universidade.trim();
     }
 
     /**
@@ -181,7 +202,4 @@ public class Usuario {
         return curso;
     }
 
-    public String getUniversidade() {
-        return universidade;
-    }
 }

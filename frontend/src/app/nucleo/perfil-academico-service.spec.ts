@@ -18,13 +18,13 @@ describe('PerfilAcademicoService', () => {
 
   it('carrega o perfil do aluno', () => {
     service.obter().subscribe((perfil) => expect(perfil.curso).toBe('TADS'));
-    http.expectOne('http://localhost:8080/api/usuarios/eu/perfil-academico').flush({ curso: 'TADS', universidade: 'UFPR' });
+    http.expectOne('http://localhost:8080/api/usuarios/eu/perfil-academico').flush({ curso: 'TADS' });
   });
 
-  it('salva curso e universidade', () => {
-    service.salvar('TADS', 'UFPR').subscribe();
+  it('salva o curso', () => {
+    service.salvar('TADS').subscribe();
     const pedido = http.expectOne('http://localhost:8080/api/usuarios/eu/perfil-academico');
     expect(pedido.request.method).toBe('PUT');
-    expect(pedido.request.body).toEqual({ curso: 'TADS', universidade: 'UFPR' });
+    expect(pedido.request.body).toEqual({ curso: 'TADS' });
   });
 });

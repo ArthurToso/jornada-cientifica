@@ -49,6 +49,19 @@ public class UsuarioController {
         usuarioService.alterarSenha(usuarioAutenticado.id(), requisicao);
     }
 
+    /**
+     * Troca o nome completo do usuario autenticado, aluno ou professor. RF48, RF57.
+     * O e-mail institucional nao muda por aqui nem por nenhuma outra rota: RF60.
+     * Devolve o usuario atualizado, para a tela trocar o nome no menu sem novo login.
+     */
+    @PutMapping("/eu/nome")
+    @PreAuthorize("isAuthenticated()")
+    public UsuarioDTO alterarNome(
+            @AuthenticationPrincipal UsuarioAutenticado usuarioAutenticado,
+            @Valid @RequestBody AlterarNomeRequest requisicao) {
+        return usuarioService.alterarNome(usuarioAutenticado.id(), requisicao);
+    }
+
     // --- telefone de WhatsApp (RF83) -------------------------------------------
     //
     // Rotas proprias, e nao um campo no /eu: o telefone e dado pessoal e nao pode

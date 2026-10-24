@@ -42,6 +42,9 @@ código RF aparece só no frontend, a coluna traz a rota de tela do Angular.
 | RF28 | O parecer aprova ou pede revisão e move o estado da etapa de acordo | `submissao` | `POST /api/avaliacao/submissoes/{submissaoId}/feedback` |
 | RF35 | Emblemas: catálogo e concessão, apresentados na tela de conquistas | `gamificacao` | `GET /api/gamificacao/conquistas` |
 | RF36 | Aviso de subida de nível. Desde a JC0086, no sino: a `gamificacao` publica `SubidaDeNivelEvent` e o `notificacao` grava o aviso `NIVEL_ALCANCADO` | `gamificacao` → `notificacao` | rotas da central (RF79) |
+| RF48 | Tela de Configurações da conta, para aluno e professor: nome, e-mail, foto, senha; curso (aluno) e WhatsApp (professor) | `identidade` | `/aluno/configuracoes`, `/professor/configuracoes` |
+| RF57 | O usuário troca o próprio nome completo, e o menu mostra o nome novo sem novo login. **Sem instituição** (decisão de 24/10/2026): só alunos da UFPR usam a plataforma, e a afiliação do artigo é fixa, "Universidade Federal do Paraná" | `identidade` | `PUT /api/usuarios/eu/nome` |
+| RF60 | E-mail institucional só leitura: aparece em Configurações, não tem rota de troca, e um e-mail mandado no corpo de `PUT /eu/nome` é ignorado | `identidade` | `PUT /api/usuarios/eu/nome` |
 
 ### 1.2 Requisitos citados fora do Javadoc de controller
 

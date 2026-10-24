@@ -276,6 +276,12 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   Sem XP. A Comunidade usa o ícone `conversa` (balão de fala) nos dois menus (JC0058).
 - **Sino:** no topo de toda tela, à direita do seletor de tema, para aluno e professor
   (`jc-sino`, seção 8). JC0043.
+- **Configurações:** cartões empilhados. "Sua conta" tem o nome completo em
+  `jc-campo-linha` com o botão principal "Salvar nome" (liberado só quando o nome muda) e,
+  abaixo de uma linha `--jc-linha`, o e-mail institucional só leitura com "não pode ser
+  alterado" em `--jc-texto-suave` 13 px (RF57, RF60). Depois vêm a foto, o perfil
+  acadêmico (só aluno, só o curso: a universidade da afiliação é fixa), o WhatsApp (só
+  professor) e a senha. Sem campo de instituição.
 - **Colunas:** conteúdo principal + coluna lateral de 300–360 px (recompensa, parecer,
   dicas, histórico). Listas de seleção do professor (fases, turmas) ficam à esquerda com
   330 px.

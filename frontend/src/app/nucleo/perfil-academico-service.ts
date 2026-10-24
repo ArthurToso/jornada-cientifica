@@ -14,7 +14,7 @@ export class PerfilAcademicoService {
     return this.http.get<PerfilAcademico>(ROTA);
   }
 
-  salvar(curso: string, universidade: string): Observable<PerfilAcademico> {
-    return this.http.put<PerfilAcademico>(ROTA, { curso, universidade });
+  salvar(curso: string): Observable<PerfilAcademico> {
+    return this.http.put<PerfilAcademico>(ROTA, { curso });
   }
 }

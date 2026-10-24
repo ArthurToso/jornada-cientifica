@@ -133,6 +133,70 @@ class UsuarioControllerTest {
         verify(usuarioService, never()).alterarSenha(any(), any());
     }
 
+    // --- alterar o nome (RF57, RF60) -----------------------------------------------
+
+    @Test
+    void professorTambemAlteraOProprioNome() throws Exception {
+        Usuario professor = new Usuario("Professora Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+        String token = jwtService.gerarToken(professor);
+        given(usuarioService.alterarNome(eq(professor.getId()), any())).willReturn(
+                new UsuarioDTO(professor.getId(), "Ana Maria Souza", "ana@ufpr.br", "PROFESSOR"));
+
+        mockMvc.perform(put("/api/usuarios/eu/nome")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"Ana Maria Souza\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nomeCompleto").value("Ana Maria Souza"));
+    }
+
+    /**
+     * RF60: um e-mail mandado no corpo nao chega ao servico. O request nao tem esse campo,
+     * entao o servico recebe so o nome, e a conta alterada e a do token.
+     */
+    @Test
+    void emailNoCorpoEIgnorado() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(put("/api/usuarios/eu/nome")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"Aluno Renomeado\",\"emailInstitucional\":\"outro@ufpr.br\"}"))
+                .andExpect(status().isOk());
+
+        verify(usuarioService).alterarNome(eq(aluno.getId()), eq(new AlterarNomeRequest("Aluno Renomeado")));
+    }
+
+    @Test
+    void recusaNomeEmBrancoOuLongoDemaisAntesDoServico() throws Exception {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+        String token = jwtService.gerarToken(aluno);
+
+        mockMvc.perform(put("/api/usuarios/eu/nome")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(put("/api/usuarios/eu/nome")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"" + "a".repeat(151) + "\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(usuarioService, never()).alterarNome(any(), any());
+    }
+
+    @Test
+    void naoAlteraNomeSemToken() throws Exception {
+        mockMvc.perform(put("/api/usuarios/eu/nome")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nomeCompleto\":\"Qualquer\"}"))
+                .andExpect(status().isUnauthorized());
+
+        verify(usuarioService, never()).alterarNome(any(), any());
+    }
+
     @Test
     void naoDeveTrocarSenhaSemToken() throws Exception {
         mockMvc.perform(put("/api/usuarios/eu/senha")
