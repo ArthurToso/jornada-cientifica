@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../nucleo/auth/auth-service';
 import { Botao } from '../../compartilhado/botao/botao';
 import { CampoSenha } from '../../compartilhado/campo-senha/campo-senha';
+import { CampoLinha } from '../../compartilhado/campo-linha/campo-linha';
 import { Cartao } from '../../compartilhado/cartao/cartao';
 import { Aviso } from '../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../compartilhado/cabecalho-tela/cabecalho-tela';
@@ -15,14 +16,18 @@ import { PerfilAcademicoService } from '../../nucleo/perfil-academico-service';
 /** Mesmo minimo exigido pelo backend em AlterarSenhaRequest. */
 const MINIMO_SENHA = 8;
 
+/** Mesmo maximo exigido pelo backend em AlterarNomeRequest (e no cadastro). */
+const MAXIMO_NOME = 150;
+
 /**
- * Configuracoes da conta. RF59 (alterar a senha), RF83 (WhatsApp do professor).
+ * Configuracoes da conta. RF48, RF57 (alterar o nome), RF59 (alterar a senha), RF60
+ * (e-mail so leitura), RF83 (WhatsApp do professor).
  *
  * A mesma tela atende aluno e professor: ela esta pendurada em /aluno/configuracoes e
  * /professor/configuracoes, e o guard de papel continua morando na rota-mae de cada um.
  *
- * Nome e e-mail aparecem so para leitura — o e-mail institucional nao muda, e editar o
- * nome e outro requisito, ainda nao implementado.
+ * O nome pode ser editado; o e-mail institucional aparece so para leitura e nao muda.
+ * Nao ha campo de instituicao: so alunos da UFPR usam a plataforma (24/10/2026).
  *
  * As mensagens de erro de cada campo so aparecem depois da primeira tentativa de envio
  * (`tentouEnviar`), como no cadastro: marcar o formulario de vermelho enquanto a pessoa
@@ -30,7 +35,7 @@ const MINIMO_SENHA = 8;
  */
 @Component({
   selector: 'jc-configuracoes',
-  imports: [Cartao, Botao, CampoSenha, Aviso, CabecalhoTela, FotoDePerfil, WhatsappDoProfessor],
+  imports: [Cartao, Botao, CampoSenha, CampoLinha, Aviso, CabecalhoTela, FotoDePerfil, WhatsappDoProfessor],
   templateUrl: './configuracoes.html',
   styleUrl: './configuracoes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,8 +54,22 @@ export class Configuracoes {
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly tentouEnviar = signal(false);
+  readonly maximoNome = MAXIMO_NOME;
+  readonly nome = signal(this.auth.usuario()?.nomeCompleto ?? '');
+  readonly salvandoNome = signal(false);
+  readonly erroNome = signal<string | null>(null);
+  readonly nomeSalvo = signal(false);
+
+  /** Liberado so com um nome valido e diferente do atual: salvar o mesmo nome nao faz nada. */
+  readonly podeSalvarNome = computed<boolean>(() => {
+    const aparado = this.nome().trim();
+    if (aparado === '' || aparado.length > MAXIMO_NOME || this.salvandoNome()) {
+      return false;
+    }
+    return aparado !== this.usuario()?.nomeCompleto;
+  });
+
   readonly curso = signal('');
-  readonly universidade = signal('');
   readonly salvandoPerfil = signal(false);
   readonly erroPerfil = signal<string | null>(null);
 
@@ -94,23 +113,41 @@ export class Configuracoes {
       this.perfilAcademico.obter().subscribe({
         next: (perfil) => {
           this.curso.set(perfil.curso ?? '');
-          this.universidade.set(perfil.universidade ?? '');
         },
         error: () => this.erroPerfil.set('Não foi possível carregar seu perfil acadêmico.'),
       });
     }
   }
 
+  salvarNome(): void {
+    if (!this.podeSalvarNome()) {
+      return;
+    }
+    this.salvandoNome.set(true);
+    this.erroNome.set(null);
+    this.nomeSalvo.set(false);
+    this.auth.alterarNome(this.nome().trim()).subscribe({
+      next: (usuario) => {
+        this.nome.set(usuario.nomeCompleto);
+        this.salvandoNome.set(false);
+        this.nomeSalvo.set(true);
+      },
+      error: (erro: unknown) => {
+        this.salvandoNome.set(false);
+        this.erroNome.set(mensagemDeErro(erro, 'Não foi possível salvar o seu nome. Tente novamente.'));
+      },
+    });
+  }
+
   salvarPerfilAcademico(): void {
-    if (this.curso().trim() === '' || this.universidade().trim() === '' || this.salvandoPerfil()) {
+    if (this.curso().trim() === '' || this.salvandoPerfil()) {
       return;
     }
     this.salvandoPerfil.set(true);
     this.erroPerfil.set(null);
-    this.perfilAcademico.salvar(this.curso().trim(), this.universidade().trim()).subscribe({
+    this.perfilAcademico.salvar(this.curso().trim()).subscribe({
       next: (perfil) => {
         this.curso.set(perfil.curso ?? '');
-        this.universidade.set(perfil.universidade ?? '');
         this.salvandoPerfil.set(false);
       },
       error: () => {
@@ -147,13 +184,13 @@ export class Configuracoes {
       },
       error: (erro: unknown) => {
         this.enviando.set(false);
-        this.erro.set(mensagemDeErro(erro));
+        this.erro.set(mensagemDeErro(erro, 'Não foi possível alterar sua senha. Tente novamente.'));
       },
     });
   }
 }
 
-function mensagemDeErro(erro: unknown): string {
+function mensagemDeErro(erro: unknown, padrao: string): string {
   // O backend responde RFC 7807 (ProblemDetail): `detail` traz a mensagem de negocio,
   // por exemplo a senha atual que nao confere.
   if (erro instanceof HttpErrorResponse && typeof erro.error?.detail === 'string') {
@@ -162,5 +199,5 @@ function mensagemDeErro(erro: unknown): string {
   if (erro instanceof HttpErrorResponse && erro.status === 0) {
     return 'Não foi possível falar com o servidor. A API está no ar?';
   }
-  return 'Não foi possível alterar sua senha. Tente novamente.';
+  return padrao;
 }

@@ -144,3 +144,65 @@ describe('Configuracoes: cartao do WhatsApp', () => {
     expect(desenharComo('ALUNO').querySelector('jc-whatsapp-do-professor')).toBeNull();
   });
 });
+
+describe('Configuracoes: nome completo (RF57)', () => {
+  let tela: Configuracoes;
+  let auth: AuthService;
+
+  beforeEach(() => {
+    localStorage.setItem(
+      'jc.usuario',
+      JSON.stringify({ id: 'u1', nomeCompleto: 'Maria Silva', emailInstitucional: 'maria@ufpr.br', papel: 'PROFESSOR' }),
+    );
+    TestBed.configureTestingModule({
+      imports: [Configuracoes],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    tela = TestBed.createComponent(Configuracoes).componentInstance;
+    auth = TestBed.inject(AuthService);
+  });
+
+  afterEach(() => localStorage.removeItem('jc.usuario'));
+
+  it('abre com o nome atual e so libera o botao quando o nome muda', () => {
+    expect(tela.nome()).toBe('Maria Silva');
+    expect(tela.podeSalvarNome()).toBeFalse();
+
+    tela.nome.set('Maria Silva Souza');
+
+    expect(tela.podeSalvarNome()).toBeTrue();
+  });
+
+  it('nao libera nome em branco nem acima de 150 caracteres', () => {
+    tela.nome.set('   ');
+    expect(tela.podeSalvarNome()).toBeFalse();
+
+    tela.nome.set('a'.repeat(151));
+    expect(tela.podeSalvarNome()).toBeFalse();
+  });
+
+  it('envia o nome sem espacos nas pontas e avisa que salvou', () => {
+    const alterar = spyOn(auth, 'alterarNome').and.returnValue(
+      of({ id: 'u1', nomeCompleto: 'Maria Souza', emailInstitucional: 'maria@ufpr.br', papel: 'PROFESSOR' }),
+    );
+    tela.nome.set('  Maria Souza  ');
+
+    tela.salvarNome();
+
+    expect(alterar).toHaveBeenCalledWith('Maria Souza');
+    expect(tela.nomeSalvo()).toBeTrue();
+    expect(tela.erroNome()).toBeNull();
+  });
+
+  it('mostra a mensagem do servidor quando a troca falha', () => {
+    spyOn(auth, 'alterarNome').and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: { detail: 'Dados invalidos.' } })),
+    );
+    tela.nome.set('Maria Souza');
+
+    tela.salvarNome();
+
+    expect(tela.erroNome()).toBe('Dados invalidos.');
+    expect(tela.salvandoNome()).toBeFalse();
+  });
+});

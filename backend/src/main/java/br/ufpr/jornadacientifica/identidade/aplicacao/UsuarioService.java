@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.identidade.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.api.AlterarNomeRequest;
 import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
 import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoRequest;
@@ -181,14 +182,26 @@ public class UsuarioService {
     public PerfilAcademicoDTO obterPerfilAcademico(UUID usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
-        return new PerfilAcademicoDTO(usuario.getCurso(), usuario.getUniversidade());
+        return new PerfilAcademicoDTO(usuario.getCurso());
+    }
+
+    /**
+     * Troca o nome do usuario autenticado. RF57. O id vem do token, nunca do corpo, e o
+     * e-mail nao entra (RF60). Mesmo dirty checking de alterarSenha: sem save explicito.
+     */
+    @Transactional
+    public UsuarioDTO alterarNome(UUID usuarioId, AlterarNomeRequest requisicao) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
+        usuario.alterarNome(requisicao.nomeCompleto());
+        return UsuarioDTO.de(usuario);
     }
 
     @Transactional
     public PerfilAcademicoDTO definirPerfilAcademico(UUID usuarioId, PerfilAcademicoRequest requisicao) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado."));
-        usuario.definirPerfilAcademico(requisicao.curso(), requisicao.universidade());
-        return new PerfilAcademicoDTO(usuario.getCurso(), usuario.getUniversidade());
+        usuario.definirPerfilAcademico(requisicao.curso());
+        return new PerfilAcademicoDTO(usuario.getCurso());
     }
 }

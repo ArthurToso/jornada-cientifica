@@ -4,6 +4,7 @@ import br.ufpr.jornadacientifica.artigo.api.ArtigoMontadoDTO;
 import br.ufpr.jornadacientifica.artigo.api.ArtigoPreviewDTO;
 import br.ufpr.jornadacientifica.artigo.api.FiguraDTO;
 import br.ufpr.jornadacientifica.artigo.api.SecaoPreviewDTO;
+import br.ufpr.jornadacientifica.artigo.dominio.Afiliacao;
 import br.ufpr.jornadacientifica.identidade.IdentidadeFacade;
 import br.ufpr.jornadacientifica.identidade.api.PerfilAcademicoDTO;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
@@ -58,7 +59,7 @@ public class ArtigoPreviewService {
                 usuario == null ? "" : usuario.nomeCompleto(),
                 usuario == null ? "" : usuario.emailInstitucional(),
                 perfil.curso(),
-                perfil.universidade(),
+                Afiliacao.UNIVERSIDADE,
                 List.copyOf(secoes),
                 CitacoesArtigo.selecionar(artigo, referenciaService.listar(alunoId), objectMapper));
     }

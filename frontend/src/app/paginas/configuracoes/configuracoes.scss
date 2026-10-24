@@ -54,3 +54,18 @@
 .jc-configuracoes__erro {
   margin-bottom: var(--jc-esp-4);
 }
+
+/* O e-mail fica abaixo do botao de salvar o nome, separado por uma linha. */
+.jc-configuracoes__email {
+  margin-top: var(--jc-esp-5);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-linha);
+}
+
+.jc-configuracoes__ajuda-email {
+  display: block;
+  margin-top: var(--jc-esp-1);
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-normal);
+}

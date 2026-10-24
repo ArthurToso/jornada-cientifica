@@ -1,6 +1,7 @@
 package br.ufpr.jornadacientifica.identidade.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.identidade.api.AlterarNomeRequest;
 import br.ufpr.jornadacientifica.identidade.api.AlterarSenhaRequest;
 import br.ufpr.jornadacientifica.identidade.api.UsuarioDTO;
 import br.ufpr.jornadacientifica.identidade.dominio.Papel;
@@ -38,6 +39,16 @@ class UsuarioServiceTest {
 
     private final Usuario usuario =
             new Usuario("Aluno Um", "aluno1@ufpr.br", HASH_ANTIGO, Papel.ALUNO);
+
+    @Test
+    void alterarNomeDevolveOUsuarioComONomeNovo() {
+        prepararUsuarioEncontrado();
+
+        UsuarioDTO resultado = usuarioService.alterarNome(usuario.getId(), new AlterarNomeRequest("Aluno Renomeado"));
+
+        assertThat(resultado.nomeCompleto()).isEqualTo("Aluno Renomeado");
+        assertThat(usuario.getNomeCompleto()).isEqualTo("Aluno Renomeado");
+    }
 
     @Test
     void deveTrocarASenhaQuandoASenhaAtualConfere() {

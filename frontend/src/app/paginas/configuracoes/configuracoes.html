@@ -5,12 +5,31 @@
 
 @if (usuario(); as usuarioAutenticado) {
   <jc-cartao rotulo="Sua conta" class="jc-configuracoes__bloco">
-    <dl class="jc-dados">
-      <dt class="jc-dados__rotulo">Nome</dt>
-      <dd class="jc-dados__valor">{{ usuarioAutenticado.nomeCompleto }}</dd>
+    <jc-campo-linha
+      [(valor)]="nome"
+      idCampo="nome-completo"
+      rotulo="Nome completo"
+      nome="nomeCompleto"
+      autocomplete="name"
+      [tamanhoMaximo]="maximoNome"
+      [desabilitado]="salvandoNome()"
+    />
+    @if (erroNome() !== null) {
+      <jc-aviso tipo="erro" class="jc-configuracoes__erro">{{ erroNome() }}</jc-aviso>
+    }
+    @if (nomeSalvo()) {
+      <jc-aviso tipo="sucesso" class="jc-configuracoes__erro">Nome atualizado.</jc-aviso>
+    }
+    <jc-botao [desabilitado]="!podeSalvarNome()" [carregando]="salvandoNome()" (acionado)="salvarNome()">
+      Salvar nome
+    </jc-botao>
 
+    <dl class="jc-dados jc-configuracoes__email">
       <dt class="jc-dados__rotulo">E-mail institucional</dt>
-      <dd class="jc-dados__valor">{{ usuarioAutenticado.emailInstitucional }}</dd>
+      <dd class="jc-dados__valor">
+        {{ usuarioAutenticado.emailInstitucional }}
+        <span class="jc-configuracoes__ajuda-email">O e-mail institucional não pode ser alterado.</span>
+      </dd>
     </dl>
   </jc-cartao>
 
@@ -18,14 +37,12 @@
 
   @if (usuarioAutenticado.papel === 'ALUNO') {
     <jc-cartao rotulo="Artigo final" titulo="Perfil acadêmico" class="jc-configuracoes__bloco">
-      <p class="jc-configuracoes__ajuda">Esses dados aparecem na afiliação do seu artigo.</p>
+      <p class="jc-configuracoes__ajuda">
+        O curso aparece na afiliação do seu artigo, junto com a Universidade Federal do Paraná.
+      </p>
       <label class="jc-configuracoes__campo">
         Curso
         <input [value]="curso()" (input)="curso.set($any($event.target).value)" maxlength="150" />
-      </label>
-      <label class="jc-configuracoes__campo">
-        Universidade
-        <input [value]="universidade()" (input)="universidade.set($any($event.target).value)" maxlength="150" />
       </label>
       @if (erroPerfil() !== null) {
         <jc-aviso tipo="erro">{{ erroPerfil() }}</jc-aviso>

@@ -42,7 +42,7 @@ class ExportacaoArtigoServiceTest {
         ReferenciaBibliograficaService referencias = mock(ReferenciaBibliograficaService.class);
         when(identidade.obterUsuario(alunoId)).thenReturn(Optional.of(
                 new UsuarioDTO(alunoId, "Ana", "ana@ufpr.br", "ALUNO")));
-        when(identidade.obterPerfilAcademico(alunoId)).thenReturn(new PerfilAcademicoDTO("TADS", "UFPR"));
+        when(identidade.obterPerfilAcademico(alunoId)).thenReturn(new PerfilAcademicoDTO("TADS"));
         when(referencias.listar(alunoId)).thenReturn(List.of());
         when(figuras.listar(eq(alunoId), org.mockito.ArgumentMatchers.any())).thenReturn(List.of());
         when(montagem.montar(jornadaId)).thenReturn(new ArtigoMontadoDTO(jornadaId, List.of(
@@ -79,6 +79,14 @@ class ExportacaoArtigoServiceTest {
         assertThat(latex).contains("\\title{P\\&D em 100\\% dos casos}");
     }
 
+    /** So alunos da UFPR usam a plataforma (24/10/2026): a afiliacao e fixa. */
+    @Test
+    void afiliacaoUsaAUniversidadeFederalDoParana() throws Exception {
+        String latex = exportarComTitulo("TEXTO_CURTO", "Um titulo");
+
+        assertThat(latex).contains("Ana\\\\Universidade Federal do Paraná\\\\TADS");
+    }
+
     private String exportarComTitulo(String formato, String conteudo) throws Exception {
         UUID alunoId = UUID.randomUUID();
         UUID jornadaId = UUID.randomUUID();
@@ -91,7 +99,7 @@ class ExportacaoArtigoServiceTest {
         ReferenciaBibliograficaService referencias = mock(ReferenciaBibliograficaService.class);
         when(identidade.obterUsuario(alunoId)).thenReturn(Optional.of(
                 new UsuarioDTO(alunoId, "Ana", "ana@ufpr.br", "ALUNO")));
-        when(identidade.obterPerfilAcademico(alunoId)).thenReturn(new PerfilAcademicoDTO("TADS", "UFPR"));
+        when(identidade.obterPerfilAcademico(alunoId)).thenReturn(new PerfilAcademicoDTO("TADS"));
         when(referencias.listar(alunoId)).thenReturn(List.of());
         when(figuras.listar(eq(alunoId), org.mockito.ArgumentMatchers.any())).thenReturn(List.of());
         when(montagem.montar(jornadaId)).thenReturn(new ArtigoMontadoDTO(jornadaId, List.of(

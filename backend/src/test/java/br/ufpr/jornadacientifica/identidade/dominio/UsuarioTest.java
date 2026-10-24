@@ -112,4 +112,34 @@ class UsuarioTest {
         assertThat(usuario.getFotoArquivoId()).isNull();
         assertThat(usuario.removerFoto()).isNull();
     }
+
+    // --- alterar o nome (RF57) ------------------------------------------------
+
+    @Test
+    void alterarNomeGuardaONomeSemEspacosNasPontas() {
+        Usuario professor = new Usuario("Ana", "ana@ufpr.br", "hash", Papel.PROFESSOR);
+
+        professor.alterarNome("  Ana Maria Souza  ");
+
+        assertThat(professor.getNomeCompleto()).isEqualTo("Ana Maria Souza");
+    }
+
+    @Test
+    void alterarNomeRecusaNomeEmBranco() {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+
+        assertThatThrownBy(() -> aluno.alterarNome("   "))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(aluno.getNomeCompleto()).isEqualTo("Aluno Um");
+    }
+
+    /** RF60: trocar o nome nao toca no e-mail institucional. */
+    @Test
+    void alterarNomeNaoMudaOEmail() {
+        Usuario aluno = new Usuario("Aluno Um", "aluno1@ufpr.br", "hash", Papel.ALUNO);
+
+        aluno.alterarNome("Aluno Renomeado");
+
+        assertThat(aluno.getEmailInstitucional()).isEqualTo("aluno1@ufpr.br");
+    }
 }
