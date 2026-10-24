@@ -25,7 +25,7 @@ public class ApresentacaoDeFasesController {
 
     /**
      * As fases em ordem, com os nomes das etapas, para o painel da tela de cadastro.
-     * Os nomes vem do banco, como o resto do conteudo das fases (RNF14). RF66.
+     * Os nomes vem do banco, como o resto do conteudo das fases (RNF14). RF01.
      */
     @GetMapping("/api/fases/apresentacao")
     public List<FaseApresentadaDTO> listarFases() {

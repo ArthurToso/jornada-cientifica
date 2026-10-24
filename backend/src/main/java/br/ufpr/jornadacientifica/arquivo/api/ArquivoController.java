@@ -28,7 +28,7 @@ public class ArquivoController {
     }
 
     /**
-     * Baixa o conteudo de um arquivo. RF10, RF13, RF20.
+     * Baixa o conteudo de um arquivo. RF13, RF88.
      *
      * O {@code @PreAuthorize} so garante que ha alguem logado; quem pode baixar O QUE
      * depende do arquivo, entao a checagem de verdade vem depois, em

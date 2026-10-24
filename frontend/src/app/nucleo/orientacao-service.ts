@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './api';
 import { Arquivo, FaseParaProfessor, Orientacao } from './modelos';
 
-/** Orientacao de uma fase: texto e anexos. RF10, RF13. */
+/** Orientacao de uma fase: texto e anexos. RF13. */
 @Injectable({ providedIn: 'root' })
 export class OrientacaoService {
   constructor(private readonly http: HttpClient) {}

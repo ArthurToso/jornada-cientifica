@@ -89,7 +89,7 @@ public class SubmissaoController {
     }
 
     /**
-     * Sobe UM arquivo da producao do aluno e devolve o metadado dele. RF20.
+     * Sobe UM arquivo da producao do aluno e devolve o metadado dele. RF88.
      *
      * Um arquivo por requisicao, de proposito: o teto da RNF06 e 50MB por arquivo, e
      * mandar os tres de uma vez obrigaria o servidor a bufferizar 150MB e faria um erro
@@ -113,7 +113,7 @@ public class SubmissaoController {
 
     /**
      * Submete os arquivos de referencia do aluno para avaliacao do professor, que e
-     * avisado no sino. RF20, RF24, RF80.
+     * avisado no sino. RF24, RF80, RF88.
      *
      * Mesma regra do envio de texto: sempre cria uma nova versao — nunca sobrescreve a
      * anterior — e leva a etapa para EM_ANALISE, inclusive quando ela ja estava APROVADA.

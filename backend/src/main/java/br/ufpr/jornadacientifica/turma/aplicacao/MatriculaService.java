@@ -54,7 +54,7 @@ public class MatriculaService {
     }
 
     /**
-     * Matricula um aluno escolhido na lista de alunos sem turma. RF03, RF75, RF81.
+     * Matricula um aluno escolhido na lista de alunos sem turma. RF87, RF75, RF81.
      *
      * Se o aluno ja esteve nesta turma e saiu, a linha antiga e REATIVADA em vez de
      * uma nova ser criada. Duas linhas do mesmo par (turma, aluno) tornariam o
@@ -116,7 +116,7 @@ public class MatriculaService {
     }
 
     /**
-     * Desmatricula: a linha continua, o estado vira INATIVA. RF03.
+     * Desmatricula: a linha continua, o estado vira INATIVA. RF87.
      *
      * O que o aluno ja produziu e os pareceres que ele ja recebeu nao sao tocados —
      * sao historico permanente (regra 2). O que ele perde e o acesso: sem matricula

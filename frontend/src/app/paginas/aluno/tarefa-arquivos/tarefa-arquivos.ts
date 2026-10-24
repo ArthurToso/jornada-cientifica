@@ -35,7 +35,7 @@ export interface ArquivoNaTela {
 }
 
 /**
- * Entrega dos artigos de referencia da Fase 2. RF20, RF22, RF24.
+ * Entrega dos artigos de referencia da Fase 2. RF88, RF22, RF24.
  *
  * A tela tem duas etapas, e essa separacao e o ponto principal dela: subir um PDF
  * NAO entrega nada. Cada arquivo sobe numa requisicao propria (o servidor aceita um

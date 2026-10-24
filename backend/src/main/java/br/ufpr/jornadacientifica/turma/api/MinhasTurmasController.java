@@ -27,7 +27,7 @@ public class MinhasTurmasController {
     }
 
     /**
-     * As turmas em que o aluno esta matriculado hoje. RF03.
+     * As turmas em que o aluno esta matriculado hoje. RF87.
      *
      * Lista vazia quer dizer "sem turma", e esse aluno ainda nao tem jornada: os
      * endpoints de /api/jornada respondem 409 ate um professor matricula-lo.

@@ -18,7 +18,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
 
 /**
- * Publicacao da orientacao de uma fase: texto e anexos. RF10, RF13.
+ * Publicacao da orientacao de uma fase: texto e anexos. RF13.
  *
  * Texto e anexos sao salvos separadamente, em chamadas distintas, porque o servidor
  * tambem os trata separadamente desde a migration V8. Isso e o que permite acrescentar

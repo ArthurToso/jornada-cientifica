@@ -114,7 +114,7 @@ public class SubmissaoService {
 
     /**
      * Registra uma nova tentativa cuja producao sao ARQUIVOS (os PDFs de artigos de
-     * referencia da Fase 2). RF20.
+     * referencia da Fase 2). RF88.
      *
      * Os arquivos ja foram gravados antes, um por requisicao, e chegam aqui so como
      * ids. A submissao e as linhas de ArquivoDaSubmissao sao salvas na mesma transacao
@@ -395,7 +395,7 @@ public class SubmissaoService {
      *
      * ATENCAO ao significado de tamanhoMinimo/tamanhoMaximo aqui: numa etapa do tipo
      * ARQUIVOS eles contam ARQUIVOS, nao caracteres. E o mesmo par de colunas de
-     * jrn_etapa reaproveitado — a Fase 2 pede de 3 a 5 PDFs (RF20, JC0079), cadastrados
+     * jrn_etapa reaproveitado — a Fase 2 pede de 3 a 5 PDFs (RF88, JC0079), cadastrados
      * como tamanhoMinimo = 3 e tamanhoMaximo = 5 no SeedCatalogoLocal.
      */
     private List<ArquivoDTO> validarArquivos(EtapaDTO etapa, List<UUID> arquivoIds, UUID alunoId) {

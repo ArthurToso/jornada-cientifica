@@ -84,7 +84,7 @@ public class TurmaService {
         return resposta;
     }
 
-    /** Detalhe com a lista de alunos ativos. So o professor dono enxerga. RF03. */
+    /** Detalhe com a lista de alunos ativos. So o professor dono enxerga. RF87. */
     @Transactional(readOnly = true)
     public DetalheTurmaDTO obterDetalhe(UUID turmaId, UUID professorId) {
         Turma turma = carregarTurmaDoProfessor(turmaId, professorId);

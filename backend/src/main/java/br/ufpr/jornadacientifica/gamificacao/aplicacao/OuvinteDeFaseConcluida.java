@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Converte a conclusao de uma fase em XP, emblema e beneficios. RF33, RF34, RF77.
+ * Converte a conclusao de uma fase em XP, emblema e beneficios. RF14, RF33, RF34, RF77.
  *
  * Mesma mecanica de @TransactionalEventListener + REQUIRES_NEW explicada em
  * {@link OuvinteDeSubmissaoAprovada}.

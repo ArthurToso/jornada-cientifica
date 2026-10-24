@@ -13,7 +13,7 @@ import { AuthService } from '../../nucleo/auth/auth-service';
 import { BibliotecaService } from '../../nucleo/biblioteca-service';
 import { EstatisticasBiblioteca, MaterialBiblioteca, OpcoesBiblioteca } from '../../nucleo/modelos';
 
-/** Catálogo do aluno e gestão dos materiais publicados pelo professor. RF37, RF38. */
+/** Catálogo do aluno e gestão dos materiais publicados pelo professor. RF37–RF41, RF50–RF56. */
 @Component({
   selector: 'jc-biblioteca',
   imports: [Aviso, Botao, CabecalhoTela, Cartao, DatePipe, Icone, Modal],
