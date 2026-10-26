@@ -4,7 +4,15 @@ Retrato do banco **como ele está**, extraído do PostgreSQL com todas as migrat
 aplicadas (até a `V49`). São 27 tabelas em 10 módulos. A seção 5 diz como regenerar
 este documento quando o schema mudar.
 
-Como ler os diagramas:
+Para o texto do TCC, os mesmos dados estão desenhados no draw.io, prontos para exportar como
+figura:
+
+- `diagramas/modelo-conceitual.drawio`: modelo conceitual (notação de Chen/Heuser, como no
+  brModelo), em quatro visões por assunto.
+- `diagramas/modelo-logico.drawio`: modelo lógico, com uma visão geral dos módulos e uma página
+  por grupo de módulos.
+
+Como ler os diagramas deste arquivo:
 
 - Cada módulo prefixa as suas tabelas (`sub_`, `jrn_`, `gam_`…), e cada módulo tem o
   seu diagrama na seção 3.
@@ -18,7 +26,7 @@ Como ler os diagramas:
 
 ## 1. A regra que o modelo prova: nenhuma FK cruza módulo
 
-O banco tem 16 foreign keys. Todas ficam dentro de um módulo:
+O banco tem 12 foreign keys. Todas ficam dentro de um módulo:
 
 | Módulo | Foreign keys |
 |---|---|
@@ -110,9 +118,13 @@ flowchart LR
     art_figura -.-> arq_arquivo
     art_referencia -.-> arq_arquivo
     bib_material -.-> jrn_fase
+    gam_emblema -. ordem .-> jrn_fase
     bib_material -.-> arq_arquivo
     com_postagem -.-> jrn_fase
 ```
+
+A seta `ordem` é a única que não guarda UUID: `gam_emblema.criterio_fase_ordem` aponta para a
+fase pelo número da ordem (`jrn_fase.ordem`).
 
 Duas referências não cabem em uma seta só:
 
