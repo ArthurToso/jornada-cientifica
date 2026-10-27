@@ -20,6 +20,9 @@ Os documentos não têm todos a mesma função. Para evitar confundir uma ideia 
 | `historias-de-usuario.md` | Quem usa o sistema, o que quer fazer e como saber que está pronto? | 44 histórias por tema, com critérios, RF, issue e situação; escritas a partir das issues |
 | `endpoints-da-api.md` | Quais rotas a API tem, quem pode chamar cada uma e que RF atendem? | Referência de entrega do TCC; atualizar a tabela do módulo ao criar ou mudar rota |
 | `relatorio-de-testes.md` | Quantos testes existem, quanto cobrem e quais regras provam? | Relatório de entrega do TCC; números de 27/10/2026, refazer pela seção 8 quando o código mudar |
+| `processo-de-desenvolvimento.md` | Como o sistema foi construído: issues, quadro, branches, PRs, ADRs e orientação? | Base da metodologia do artigo; números de 27/10/2026, refazer pela seção 8 |
+| `declaracao-de-uso-de-ia.md` | Onde a IA entrou no trabalho e como o uso foi controlado? | Rascunho; trechos [A PREENCHER] dependem do autor |
+| `como-funciona-o-xp.pdf` | Como o XP é calculado e concedido? | Material de apoio sobre a gamificação |
 | `estado-da-implementacao.md` | O que existia no ponto em que o retrato foi produzido? | Snapshot técnico; verificar data/commit antes de assumir atualidade |
 | `backlog-retroativo.md` | Como o trabalho realizado e pendente foi reconstruído em issues? | Sequência canônica `JCxxxx` e planejamento |
 | `status-semanal.md` | O que foi comunicado à orientação nesta semana, e o que ficou em aberto? | Mensagem viva de status; atualizada a cada reunião |
