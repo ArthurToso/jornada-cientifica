@@ -17,6 +17,7 @@ Os documentos não têm todos a mesma função. Para evitar confundir uma ideia 
 | `documento-de-requisitos.md` | O que o sistema faz, para quem, e com quais regras? (versão de entrega do TCC) | Texto para a banca; a situação de cada requisito acompanha a matriz de `requisitos.md` |
 | `manual-de-implantacao.md` | Como subir o sistema numa máquina nova, fazer backup e o que falta para um servidor? | Manual de entrega do TCC; seção 7 depende de onde o sistema vai rodar |
 | `manual/manual-do-usuario.md` | Como aluno e professor usam a plataforma, tela a tela? | Manual de entrega do TCC; telas em `manual/telas/`, capturadas com dados de demonstração |
+| `historias-de-usuario.md` | Quem usa o sistema, o que quer fazer e como saber que está pronto? | 44 histórias por tema, com critérios, RF, issue e situação; escritas a partir das issues |
 | `endpoints-da-api.md` | Quais rotas a API tem, quem pode chamar cada uma e que RF atendem? | Referência de entrega do TCC; atualizar a tabela do módulo ao criar ou mudar rota |
 | `relatorio-de-testes.md` | Quantos testes existem, quanto cobrem e quais regras provam? | Relatório de entrega do TCC; números de 27/10/2026, refazer pela seção 8 quando o código mudar |
 | `estado-da-implementacao.md` | O que existia no ponto em que o retrato foi produzido? | Snapshot técnico; verificar data/commit antes de assumir atualidade |
