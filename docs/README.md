@@ -16,6 +16,7 @@ Os documentos não têm todos a mesma função. Para evitar confundir uma ideia 
 | `modelo-de-dados.md` | Quais tabelas existem hoje, como se ligam e que regras o banco garante? | DER atual por módulo; regenerar pelas consultas da seção 5 quando o schema mudar |
 | `documento-de-requisitos.md` | O que o sistema faz, para quem, e com quais regras? (versão de entrega do TCC) | Texto para a banca; a situação de cada requisito acompanha a matriz de `requisitos.md` |
 | `manual-de-implantacao.md` | Como subir o sistema numa máquina nova, fazer backup e o que falta para um servidor? | Manual de entrega do TCC; seção 7 depende de onde o sistema vai rodar |
+| `manual/manual-do-usuario.md` | Como aluno e professor usam a plataforma, tela a tela? | Manual de entrega do TCC; telas em `manual/telas/`, capturadas com dados de demonstração |
 | `estado-da-implementacao.md` | O que existia no ponto em que o retrato foi produzido? | Snapshot técnico; verificar data/commit antes de assumir atualidade |
 | `backlog-retroativo.md` | Como o trabalho realizado e pendente foi reconstruído em issues? | Sequência canônica `JCxxxx` e planejamento |
 | `status-semanal.md` | O que foi comunicado à orientação nesta semana, e o que ficou em aberto? | Mensagem viva de status; atualizada a cada reunião |
