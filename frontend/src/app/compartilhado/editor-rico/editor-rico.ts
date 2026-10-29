@@ -29,6 +29,7 @@ interface MudancaDoQuill {
 }
 
 interface InstanciaQuill {
+  getText(): string;
   getLength(): number;
   getSelection(focus?: boolean): { index: number } | null;
   insertText(indice: number, texto: string, formatos: Record<string, string>, origem?: string): void;
@@ -180,16 +181,33 @@ export class EditorRico {
   readonly foraDoLimite = computed(() => this.abaixoDoMinimo() || this.acimaDoMaximo());
 
   aoMudarConteudo(mudanca: MudancaDoQuill): void {
-    // getText() sempre termina com o "\n" que o Quill mantem internamente e que o
-    // aluno nao digitou; sem o trim, um campo vazio contaria 1 caractere.
-    const texto = mudanca.editor.getText();
-    this.quantidadeDeCaracteres.set(texto.trim().length);
-    this.quantidadeDePalavras.set(contarPalavras(texto));
+    this.atualizarContagem(mudanca.editor.getText());
     this.valor.set(JSON.stringify(mudanca.content));
   }
 
+  /**
+   * Conta tambem o texto que ja chegou carregado (versao anterior, secao da edicao
+   * final). RF21, RF86.
+   *
+   * <p>Quando a tela desenha o editor com `conteudoInicial` ja preenchido, o ngx-quill
+   * poe esse conteudo com a origem 'silent'. Com 'silent' o Quill nao dispara
+   * text-change, entao `aoMudarConteudo` nao roda e o contador ficaria em 0 ate o aluno
+   * digitar (JC0125). O ngx-quill so emite onEditorCreated depois de por o conteudo,
+   * por isso aqui `getText()` ja devolve o texto carregado.
+   *
+   * <p>`valor` fica de fora de proposito: a tela ja guarda o conteudo carregado no
+   * proprio sinal, e reemitir aqui so trocaria a string pelo mesmo Delta.
+   */
   aoCriarEditor(editor: InstanciaQuill): void {
     this.editor = editor;
+    this.atualizarContagem(editor.getText());
+  }
+
+  private atualizarContagem(texto: string): void {
+    // getText() sempre termina com o "\n" que o Quill mantem internamente e que o
+    // aluno nao digitou; sem o trim, um campo vazio contaria 1 caractere.
+    this.quantidadeDeCaracteres.set(texto.trim().length);
+    this.quantidadeDePalavras.set(contarPalavras(texto));
   }
 
   inserirFigura(figuraId: string): void {
