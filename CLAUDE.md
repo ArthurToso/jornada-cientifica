@@ -242,22 +242,24 @@ Backend em `http://localhost:8080`, frontend em `http://localhost:4200`.
 ## 10. Estados de uma etapa
 
 ```
-NAO_INICIADA
-   ↓ (aluno começa)
-EM_ANDAMENTO
-   ↓ (aluno submete)
-EM_ANALISE ──────────────┐
+NAO_INICIADA            (não é gravado: é a ausência de linha em jrn_progresso_etapa)
+   ↓ (aluno envia a 1ª versão)
+EM_ANALISE ◄─────────────┐  (reenviar em EM_ANALISE continua em EM_ANALISE)
    ↓ (professor avalia)   │
    ├─ APROVADA            │
-   │     ↓ (aluno submete nova versão)
-   │     └────────────────┘
-   └─ REVISAO_NECESSARIA
-         ↓ (aluno submete nova versão)
+   │     ↓ (aluno envia nova versão)
+   │     └────────────────┤
+   └─ REVISAO_NECESSARIA  │
+         ↓ (aluno envia nova versão)
          └────────────────┘
 ```
 
 A transição `APROVADA → EM_ANALISE` é a regra que a professora pediu explicitamente e é
 a que mais gente esquece. Ela precisa ter teste.
+
+`EM_ANDAMENTO` existe no enum `EstadoProgressoEtapa` e no `CHECK` da V3, mas nenhum
+método o atribui: o primeiro envio leva direto de `NAO_INICIADA` a `EM_ANALISE`
+(`ProgressoEtapa.registrarEnvio`). Diagrama UML em `docs/diagramas/diagrama-de-estados.drawio`.
 
 ## 11. Modo didático
 

@@ -13,6 +13,16 @@ Os documentos não têm todos a mesma função. Para evitar confundir uma ideia 
 | `modelagem-inicial.md` | Como domínio, dados, classes e sequências foram concebidos no início? | Histórico de modelagem e justificativa de evolução |
 | `prototipos/INVENTARIO.md` | Quais telas e fluxos foram prototipados? | Referência de UX/intenção, nunca prova de implementação |
 | `decisoes/ADR-*.md` | Por que uma decisão técnica foi tomada? | Arquitetura vigente e trade-offs |
+| `modelo-de-dados.md` | Quais tabelas existem hoje, como se ligam e que regras o banco garante? | DER atual por módulo; regenerar pelas consultas da seção 5 quando o schema mudar |
+| `documento-de-requisitos.md` | O que o sistema faz, para quem, e com quais regras? (versão de entrega do TCC) | Texto para a banca; a situação de cada requisito acompanha a matriz de `requisitos.md` |
+| `manual-de-implantacao.md` | Como subir o sistema numa máquina nova, fazer backup e o que falta para um servidor? | Manual de entrega do TCC; seção 7 depende de onde o sistema vai rodar |
+| `manual/manual-do-usuario.md` | Como aluno e professor usam a plataforma, tela a tela? | Manual de entrega do TCC; telas em `manual/telas/`, capturadas com dados de demonstração |
+| `historias-de-usuario.md` | Quem usa o sistema, o que quer fazer e como saber que está pronto? | 44 histórias por tema, com critérios, RF, issue e situação; escritas a partir das issues |
+| `endpoints-da-api.md` | Quais rotas a API tem, quem pode chamar cada uma e que RF atendem? | Referência de entrega do TCC; atualizar a tabela do módulo ao criar ou mudar rota |
+| `relatorio-de-testes.md` | Quantos testes existem, quanto cobrem e quais regras provam? | Relatório de entrega do TCC; números de 27/10/2026, refazer pela seção 8 quando o código mudar |
+| `processo-de-desenvolvimento.md` | Como o sistema foi construído: issues, quadro, branches, PRs, ADRs e orientação? | Base da metodologia do artigo; números de 27/10/2026, refazer pela seção 8 |
+| `declaracao-de-uso-de-ia.md` | Onde a IA entrou no trabalho e como o uso foi controlado? | Rascunho; trechos [A PREENCHER] dependem do autor |
+| `como-funciona-o-xp.pdf` | Como o XP é calculado e concedido? | Material de apoio sobre a gamificação |
 | `estado-da-implementacao.md` | O que existia no ponto em que o retrato foi produzido? | Snapshot técnico; verificar data/commit antes de assumir atualidade |
 | `backlog-retroativo.md` | Como o trabalho realizado e pendente foi reconstruído em issues? | Sequência canônica `JCxxxx` e planejamento |
 | `status-semanal.md` | O que foi comunicado à orientação nesta semana, e o que ficou em aberto? | Mensagem viva de status; atualizada a cada reunião |

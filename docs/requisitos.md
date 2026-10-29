@@ -138,7 +138,7 @@ O texto completo de cada um está na Parte 4.
 | RF83 | WhatsApp do professor | ✅ | `GET`/`PUT`/`DELETE /api/usuarios/eu/whatsapp` | `TelefoneWhatsappTest`, `whatsapp-do-professor.spec` |
 | RF84 | Resgate de benefício pelo WhatsApp | ✅ | `/api/professor/beneficios/{id}/resgate-por-whatsapp`; `linkWhatsapp` em Conquistas | `LinkWhatsappTest`, `BeneficioServiceTest` |
 | RF85 | Resumo e Conclusão na Fase 5 | ✅ | etapas no catálogo (`SeedCatalogoLocal`) | `SeedCatalogoLocalTest` |
-| RF86 | Edição final do artigo por seção | ✅ | `GET /api/artigo/edicao-final` · `/aluno/fases/:faseId/etapas/:etapaId/edicao-final`; preview e exportação LaTeX | `EdicaoFinalServiceTest`, `MontagemArtigoServiceTest`, `ConteudoArtigoFinalTest`, `edicao-final.spec` |
+| RF86 | Edição final do artigo por seção | 🟡 | `GET /api/artigo/edicao-final` · `/aluno/fases/:faseId/etapas/:etapaId/edicao-final`; preview em `/aluno/artigo/preview`. A exportação LaTeX existe em `GET /api/artigo/exportacao`, mas nenhuma tela a chama (conferido em 27/10/2026) | `EdicaoFinalServiceTest`, `MontagemArtigoServiceTest`, `ConteudoArtigoFinalTest`, `edicao-final.spec` |
 | RF87 | Turmas, matrícula e vínculo professor-aluno | ✅ | `/api/professor/turmas`, `GET /api/aluno/turmas` · `/professor/turmas`, `/aluno/turma` | `MatriculaServiceTest`, `TurmaControllerTest`, `TurmaSemDependenciasTest`, `turmas.spec` |
 | RF88 | Envio de 3 a 5 PDFs de artigos de referência (Fase 2) | ✅ | `POST /api/jornada/etapas/{etapaId}/arquivos`, `POST .../submissoes/arquivos` · `/aluno/fases/:faseId/etapas/:etapaId/arquivos` | `SubmissaoServiceTest`, `ArquivoServiceTest`, `tarefa-arquivos.spec` |
 
@@ -168,10 +168,11 @@ O texto completo de cada um está na Parte 4.
 | Grupo | Total | ✅ | 🟡 | ⏳ |
 |---|---|---|---|---|
 | RF01–RF65 (especificação) | 65 | 60 | 2 | 3 |
-| RF75–RF88 (professores) | 14 | 14 | 0 | 0 |
+| RF75–RF88 (professores) | 14 | 13 | 1 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 |
 
-Os ⏳ de RF são a recuperação de senha (RF03) e o jogo (RF16, RF18). Os ⏳ de RNF
+Os ⏳ de RF são a recuperação de senha (RF03) e o jogo (RF16, RF18). O 🟡 dos
+professores é o botão de exportação LaTeX do RF86. Os ⏳ de RNF
 dependem do jogo ou de um ambiente implantado para medir.
 
 ---
