@@ -107,7 +107,7 @@ depois do commit de quem publicou, numa transação própria.
 
 ## 3. Banco de dados
 
-PostgreSQL 16, Flyway com `ddl-auto: validate`. **48 migrations** (V1 a V48). As últimas:
+PostgreSQL 16, Flyway com `ddl-auto: validate`. **49 migrations** (V1 a V49). As últimas:
 
 | Migration | O que faz |
 |---|---|
@@ -120,6 +120,7 @@ PostgreSQL 16, Flyway com `ddl-auto: validate`. **48 migrations** (V1 a V48). As
 | V46 | Arquivo guarda caminho relativo (backup e restauração) |
 | V47 | Formato `ARTIGO_FINAL` e edição final por seção (ADR-014) |
 | V48 | Remove a coluna `universidade` do usuário (afiliação fixa na UFPR) |
+| V49 | Critério de XP de etapas, fases e níveis (ADR-015) |
 
 Cada módulo prefixa as próprias tabelas: `idt_`, `trm_`, `jrn_`, `sub_`, `arq_`, `gam_`,
 `ntf_`, `art_`, `bib_`, `com_`.
@@ -146,7 +147,7 @@ ALUNO e `/professor/**` exige PROFESSOR.
 
 | Lado | Testes | Como |
 |---|---|---|
-| Backend | 621 | JUnit 5 + AssertJ. Domínio testado puro, sem Spring; controllers com `@WebMvcTest` e service mockado |
+| Backend | 623 | JUnit 5 + AssertJ. Domínio testado puro, sem Spring; controllers com `@WebMvcTest` e service mockado |
 | Frontend | 307 | Jasmine + Karma (`ng test`) |
 
 Não há teste automatizado contra um Postgres real: as migrations são conferidas subindo
@@ -172,6 +173,7 @@ o backend no perfil `local`.
 | 012 | Citações numéricas do artigo | aceito |
 | 013 | Foto de perfil no módulo `arquivo` | aceito |
 | 014 | Artigo final como documento próprio | aceito |
+| 015 | Critério de cálculo do XP | aceito |
 
 ---
 

@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
  * O catalogo semeado das Fases 3 a 5 (JC0037, JC0038, JC0039): Metodologia, Resultados,
  * Resumo e Conclusao nascem com o formato e os limites decididos na orientacao, e rodar o
  * seed de novo nao as duplica — o seed roda a cada subida do backend no perfil local.
+ * O XP de todo o catalogo segue o criterio da JC0090.
  */
 class SeedCatalogoLocalTest {
 
@@ -116,6 +117,80 @@ class SeedCatalogoLocalTest {
         seed.run(new DefaultApplicationArguments());
 
         assertThat(etapasSalvasNaFase(fase5.getId())).isEmpty();
+    }
+
+    /**
+     * Criterio do XP (JC0090, ADR-015): cada etapa vale 20 + o esforco minimo exigido, e
+     * cada fase da um bonus de 50 x o numero dela. Se alguem mudar um tamanho minimo no
+     * seed sem recalcular o XP, este teste quebra.
+     */
+    @Test
+    void oXpDoCatalogoDeveSeguirOCriterio() {
+        prepararCatalogoVazio();
+
+        seed.run(new DefaultApplicationArguments());
+
+        List<Fase> fases = fasesSalvas();
+        assertThat(fases).hasSize(5);
+        for (Fase fase : fases) {
+            assertThat(fase.getXpConclusao())
+                    .as("bonus da fase %d", fase.getOrdem())
+                    .isEqualTo(50 * fase.getOrdem());
+            for (Etapa etapa : etapasSalvasNaFase(fase.getId())) {
+                assertThat(etapa.getXpConclusao())
+                        .as("XP da etapa %s", etapa.getNome())
+                        .isEqualTo(xpPeloCriterio(etapa));
+            }
+        }
+    }
+
+    /**
+     * Os limiares de gam_nivel (V49) sao o XP acumulado ao fim das fases 1, 2, 4 e 5. O
+     * catalogo de niveis mora em outro modulo (gamificacao), entao aqui so se confere a
+     * soma do catalogo contra os numeros gravados na migration.
+     */
+    @Test
+    void oXpAcumuladoAoFimDasFasesDeveBaterComOsLimiaresDosNiveis() {
+        prepararCatalogoVazio();
+
+        seed.run(new DefaultApplicationArguments());
+
+        List<Integer> acumuladoAoFimDaFase = new ArrayList<>();
+        int acumulado = 0;
+        for (Fase fase : fasesSalvas()) {
+            for (Etapa etapa : etapasSalvasNaFase(fase.getId())) {
+                acumulado = acumulado + etapa.getXpConclusao();
+            }
+            acumulado = acumulado + fase.getXpConclusao();
+            acumuladoAoFimDaFase.add(acumulado);
+        }
+        assertThat(acumuladoAoFimDaFase).containsExactly(70, 330, 530, 780, 1220);
+    }
+
+    private int xpPeloCriterio(Etapa etapa) {
+        if (etapa.getTipoProducao() == TipoProducao.ARQUIVOS) {
+            return 20 + 10 * etapa.getTamanhoMinimo();
+        }
+        if (etapa.getTipoProducao() == TipoProducao.ARTIGO_FINAL) {
+            int secoesDoArtigo = 8;
+            return 20 + 10 * secoesDoArtigo;
+        }
+        // Divisao inteira: o titulo (10 caracteres) e as palavras-chave ficam so com a base.
+        return 20 + etapa.getTamanhoMinimo() / 50;
+    }
+
+    /** Banco vazio: nenhuma fase e nenhuma etapa, o seed cria tudo. */
+    private void prepararCatalogoVazio() {
+        when(faseRepository.findByOrdem(anyInt())).thenReturn(Optional.empty());
+        when(faseRepository.save(any(Fase.class))).thenAnswer(chamada -> chamada.getArgument(0));
+        when(etapaRepository.findByFaseIdOrderByOrdem(any(UUID.class))).thenReturn(List.of());
+        when(etapaRepository.save(any(Etapa.class))).thenAnswer(chamada -> chamada.getArgument(0));
+    }
+
+    private List<Fase> fasesSalvas() {
+        ArgumentCaptor<Fase> captor = ArgumentCaptor.forClass(Fase.class);
+        verify(faseRepository, atLeastOnce()).save(captor.capture());
+        return captor.getAllValues();
     }
 
     /** Toda fase "ja existe" (a do teste e as outras) e nenhuma tem etapa ainda. */

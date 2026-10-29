@@ -15,6 +15,12 @@ import java.util.List;
  * Cria o catalogo de fases no perfil local, se ainda nao existir. As 5 fases sao
  * semeadas porque a trilha (GET /api/jornada) mostra todas — toda fase ja tem etapa
  * cadastrada.
+ *
+ * O XP segue o criterio da JC0090 (ADR-015):
+ * - etapa = 20 + esforco minimo (texto: +1 a cada 50 caracteres do minimo; PDFs: +10 por
+ *   PDF minimo; edicao final: +10 por secao do artigo, que sao 8);
+ * - bonus da fase = 50 x numero da fase.
+ * Banco semeado com os valores antigos e corrigido pela V49, porque este seed so insere.
  */
 @Component
 @Profile("local")
@@ -38,7 +44,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 "Primeira fase da jornada: o aluno aprende a formular um título claro "
                         + "e específico para o artigo científico.",
                 30,
-                50);
+                50);    // 50 x 1
         criarEtapaTituloSeNaoExistir(fase1);
 
         Fase fase2 = criarFaseSeNaoExistir(
@@ -47,7 +53,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 "Levantamento de artigos relacionados, escrita da Introdução e da "
                         + "Fundamentação Teórica.",
                 180,
-                120);
+                100);   // 50 x 2
         criarEtapaArtigosDeReferenciaSeNaoExistir(fase2);
         criarEtapaDeTextoRicoSeNaoExistir(
                 fase2,
@@ -59,7 +65,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                         + "parágrafo deve dizer, com todas as letras, qual é o objetivo.",
                 1500,
                 6000,
-                60);
+                50);    // 20 + 1500/50
         criarEtapaDeTextoRicoSeNaoExistir(
                 fase2,
                 3,
@@ -70,20 +76,20 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                         + "você leu ao que você vai fazer.",
                 2000,
                 12000,
-                60);
+                60);    // 20 + 2000/50
         Fase fase3 = criarFaseSeNaoExistir(
                 3,
                 "Arquiteto de Metodologia",
                 "Descrição do método de pesquisa adotado no trabalho.",
                 120,
-                100);
+                150);   // 50 x 3
         criarEtapaMetodologiaSeNaoExistir(fase3);
         Fase fase4 = criarFaseSeNaoExistir(
                 4,
                 "Mestre de Resultados",
                 "Escrita da seção de Resultados do artigo.",
                 150,
-                150);
+                200);   // 50 x 4
         criarEtapaResultadosSeNaoExistir(fase4);
         // A descricao mudou em 21/09/2026; banco ja semeado com a antiga e corrigido pela
         // V19, porque este seed so insere.
@@ -92,7 +98,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 "Boss Fight: O Criador de Artigos",
                 "Escrita do Resumo e da Conclusão, e edição final do artigo completo, exportado em LaTeX.",
                 300,
-                200);
+                250);   // 50 x 5
         criarEtapasResumoEConclusaoSeNaoExistirem(fase5);
     }
 
@@ -127,7 +133,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 TipoProducao.ARQUIVOS,
                 3,
                 5,
-                40);
+                50);    // 20 + 10 x 3 PDFs
         etapaRepository.save(etapa);
     }
 
@@ -167,11 +173,8 @@ public class SeedCatalogoLocal implements ApplicationRunner {
      * Etapa unica da Fase 3, definida na reuniao de orientacao de 21/09/2026: a secao de
      * Metodologia, no mesmo editor rico da Fase 2, de 1.500 a 10.000 caracteres. JC0037.
      *
-     * ATENCAO, dois valores provisorios:
-     * - dicas ficam nulas de proposito ("a definir"): com dicas nulas a tela nao mostra
-     *   o bloco, em vez de mostrar um texto que ninguem aprovou;
-     * - o XP (60) copia o das etapas de texto rico da Fase 2 ate existir um criterio de
-     *   calculo (JC0090, #127).
+     * ATENCAO: as dicas ficam nulas de proposito ("a definir"): com dicas nulas a tela
+     * nao mostra o bloco, em vez de mostrar um texto que ninguem aprovou.
      */
     private void criarEtapaMetodologiaSeNaoExistir(Fase fase) {
         criarEtapaDeTextoRicoSeNaoExistir(
@@ -185,15 +188,14 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 null,
                 1500,
                 10000,
-                60);
+                50);    // 20 + 1500/50
     }
 
     /**
      * Etapa unica da Fase 4, definida na reuniao de orientacao de 21/09/2026: a secao de
      * Resultados, no mesmo editor rico da Fase 2, de 1.500 a 10.000 caracteres. JC0038.
      *
-     * Mesmos dois valores provisorios da Metodologia: dicas nulas ("a definir") e XP 60
-     * ate o criterio de calculo da JC0090 (#127).
+     * Dicas nulas ("a definir"), como na Metodologia.
      */
     private void criarEtapaResultadosSeNaoExistir(Fase fase) {
         criarEtapaDeTextoRicoSeNaoExistir(
@@ -206,7 +208,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 null,
                 1500,
                 10000,
-                60);
+                50);    // 20 + 1500/50
     }
 
     /**
@@ -219,8 +221,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
      * e sem limite de tamanho na etapa, porque o limite vale por secao, com o da etapa
      * de origem (JC0066, ADR-014).
      *
-     * Mesmos provisorios das fases 3 e 4: dicas nulas ("a definir") e XP 60 ate o criterio
-     * de calculo da JC0090 (#127).
+     * Dicas nulas ("a definir"), como nas fases 3 e 4.
      */
     private void criarEtapasResumoEConclusaoSeNaoExistirem(Fase fase) {
         criarEtapaDeTextoRicoSeNaoExistir(
@@ -233,7 +234,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 null,
                 500,
                 1500,
-                60);
+                30);    // 20 + 500/50
         criarEtapaDeTextoRicoSeNaoExistir(
                 fase,
                 2,
@@ -244,7 +245,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 null,
                 1000,
                 6000,
-                60);
+                40);    // 20 + 1000/50
         criarEtapaDeTextoCurtoSeNaoExistir(
                 fase,
                 3,
@@ -253,7 +254,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 "Separe os termos por vírgula e prefira expressões específicas do seu problema.",
                 10,
                 300,
-                20);
+                20);    // 20 + 10/50 (arredonda para baixo)
         criarEtapaEdicaoFinalSeNaoExistir(fase);
     }
 
@@ -270,7 +271,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 TipoProducao.ARTIGO_FINAL,
                 null,
                 null,
-                80));
+                100));  // 20 + 10 x 8 secoes
     }
 
     private void criarEtapaDeTextoCurtoSeNaoExistir(
@@ -327,7 +328,7 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 TipoProducao.TEXTO_RICO,
                 10,
                 200,
-                20);
+                20);    // 20 + 10/50 (arredonda para baixo)
         etapaRepository.save(etapa);
     }
 }
