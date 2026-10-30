@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { EdicaoFinal, SecaoEmEdicao, criarSecaoEmEdicao, montarConteudoDoArtigoFinal } from './edicao-final';
-import { SecaoEdicaoFinal } from '../../../nucleo/modelos';
+import { DetalheFase, EdicaoFinal as EdicaoFinalDTO, EtapaNaFase, SecaoEdicaoFinal } from '../../../nucleo/modelos';
 
 function dados(parcial: Partial<SecaoEdicaoFinal>): SecaoEdicaoFinal {
   return {
@@ -108,5 +108,87 @@ describe('montarConteudoDoArtigoFinal', () => {
       conteudo: 'com espacos',
     });
     expect(lido.secoes[1].conteudo).toBe(delta);
+  });
+});
+
+// JC0125: com as secoes vindas do servidor dentro do limite, o envio libera sem o aluno
+// digitar. Desenha os editores de verdade, porque o defeito estava no ngx-quill nao
+// avisar o texto carregado — com o contador simulado, o teste passaria mesmo com o erro.
+describe('EdicaoFinal com o artigo carregado', () => {
+  const etapa: EtapaNaFase = {
+    id: 'etapa-final',
+    ordem: 3,
+    nome: 'Edição final',
+    enunciado: 'Revise o artigo inteiro.',
+    dicas: null,
+    tipoProducao: 'ARTIGO_FINAL',
+    tamanhoMinimo: null,
+    tamanhoMaximo: null,
+    xpConclusao: 100,
+    estado: 'NAO_INICIADA',
+    desbloqueada: true,
+  };
+
+  const fase: DetalheFase = {
+    id: 'fase-5',
+    ordem: 5,
+    nome: 'Boss Fight: O Criador de Artigos',
+    descricao: '',
+    tempoEstimadoMinutos: 60,
+    xpConclusao: 200,
+    desbloqueada: true,
+    orientacaoTexto: null,
+    anexos: [],
+    etapas: [etapa],
+    totalEtapas: 1,
+    etapasAprovadas: 0,
+    etapaAtualId: etapa.id,
+  };
+
+  const rascunho: EdicaoFinalDTO = {
+    etapaId: etapa.id,
+    ultimaVersao: null,
+    secoes: [
+      dados({ chave: 'titulo', titulo: 'Título', conteudo: 'Um título com tamanho certo' }),
+      dados({
+        chave: 'introducao',
+        titulo: 'Introdução',
+        formato: 'TEXTO_RICO',
+        conteudo: '{"ops":[{"insert":"Introdução já escrita na Fase 2\\n"}]}',
+        formatoDeOrigem: 'TEXTO_RICO',
+      }),
+    ],
+  };
+
+  it('libera o envio logo depois de carregar, sem o aluno digitar', async () => {
+    await TestBed.configureTestingModule({
+      imports: [EdicaoFinal],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ faseId: fase.id, etapaId: etapa.id }) } },
+        },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(EdicaoFinal);
+    const http = TestBed.inject(HttpTestingController);
+
+    fixture.detectChanges();
+    http.expectOne((pedido) => pedido.url.endsWith(`/jornada/fases/${fase.id}`)).flush(fase);
+    http.expectOne((pedido) => pedido.url.endsWith('/artigo/edicao-final')).flush(rascunho);
+    http.expectOne((pedido) => pedido.url.endsWith(`/etapas/${etapa.id}/submissoes`)).flush([]);
+    fixture.detectChanges();
+
+    // O ngx-quill cria o editor de forma assincrona; espera quadro a quadro.
+    const tela = fixture.componentInstance;
+    for (let quadro = 0; quadro < 100 && !tela.podeEnviar(); quadro++) {
+      await new Promise((pronto) => requestAnimationFrame(pronto));
+    }
+
+    expect(tela.secoes()[1].caracteresDoEditor()).toBe('Introdução já escrita na Fase 2'.length);
+    expect(tela.podeEnviar()).toBeTrue();
   });
 });

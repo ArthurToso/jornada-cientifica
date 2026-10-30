@@ -3,6 +3,20 @@ import Quill from 'quill';
 import { EditorRico } from './editor-rico';
 import { FORMATOS_DO_TITULO, MODULOS_DO_TITULO } from './toolbar-academica';
 
+/**
+ * O ngx-quill carrega o Quill de forma assincrona e so emite onEditorCreated num
+ * requestAnimationFrame seguinte. Espera, quadro a quadro, ate o editor existir.
+ */
+async function esperarEditorCriado(editor: EditorRico): Promise<void> {
+  const espiao = spyOn(editor, 'aoCriarEditor').and.callThrough();
+  for (let quadro = 0; quadro < 100 && espiao.calls.count() === 0; quadro++) {
+    await new Promise((pronto) => requestAnimationFrame(pronto));
+  }
+  if (espiao.calls.count() === 0) {
+    fail('o ngx-quill nao criou o editor');
+  }
+}
+
 describe('EditorRico', () => {
   it('insere a mesma fonte em posições distintas como identificador preservado no Delta', async () => {
     await TestBed.configureTestingModule({ imports: [EditorRico] }).compileComponents();
@@ -27,6 +41,44 @@ describe('EditorRico', () => {
     } finally {
       host.remove();
     }
+  });
+
+  // JC0125: o texto carregado chega ao Quill com origem 'silent', sem text-change.
+  // Estes testes desenham o editor de verdade (ngx-quill + Quill) para pegar isso.
+  describe('contador com texto carregado', () => {
+    async function desenharCom(conteudoInicial: string | null) {
+      await TestBed.configureTestingModule({ imports: [EditorRico] }).compileComponents();
+      const fixture = TestBed.createComponent(EditorRico);
+      fixture.componentRef.setInput('conteudoInicial', conteudoInicial);
+      fixture.detectChanges();
+      await esperarEditorCriado(fixture.componentInstance);
+      return fixture;
+    }
+
+    it('mostra caracteres e palavras do texto carregado sem o aluno digitar', async () => {
+      const editor = (await desenharCom('{"ops":[{"insert":"Texto ja enviado antes\\n"}]}')).componentInstance;
+
+      expect(editor.quantidadeDeCaracteres()).toBe('Texto ja enviado antes'.length);
+      expect(editor.quantidadeDePalavras()).toBe(4);
+    });
+
+    it('editor vazio continua em zero', async () => {
+      const editor = (await desenharCom(null)).componentInstance;
+
+      expect(editor.quantidadeDeCaracteres()).toBe(0);
+      expect(editor.quantidadeDePalavras()).toBe(0);
+    });
+
+    it('depois de carregado, digitar continua atualizando o contador', async () => {
+      const fixture = await desenharCom('{"ops":[{"insert":"Texto carregado\\n"}]}');
+      const container = fixture.nativeElement.querySelector('.ql-container') as HTMLElement;
+      const quill = Quill.find(container) as Quill;
+
+      quill.insertText(0, 'Mais ', 'user');
+
+      expect(fixture.componentInstance.quantidadeDeCaracteres()).toBe('Mais Texto carregado'.length);
+      expect(fixture.componentInstance.quantidadeDePalavras()).toBe(3);
+    });
   });
 
   describe('modo titulo', () => {
