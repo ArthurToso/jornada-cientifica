@@ -27,12 +27,12 @@ implementação. O texto completo de cada issue continua no GitHub.
 | 2. Turmas | 3 | 3 | 0 | 0 |
 | 3. Jornada | 7 | 6 | 0 | 1 |
 | 4. Produção e avaliação | 6 | 6 | 0 | 0 |
-| 5. Artigo final | 4 | 3 | 1 | 0 |
+| 5. Artigo final | 4 | 4 | 0 | 0 |
 | 6. Gamificação | 6 | 6 | 0 | 0 |
 | 7. Notificações | 3 | 3 | 0 | 0 |
 | 8. Biblioteca | 5 | 5 | 0 | 0 |
 | 9. Comunidade | 4 | 4 | 0 | 0 |
-| **Total** | **44** | **41** | **1** | **2** |
+| **Total** | **44** | **42** | **0** | **2** |
 
 ---
 
@@ -315,9 +315,9 @@ concluir formalmente a jornada.
 - O professor avalia a edição final no mesmo fluxo das outras etapas, vendo o artigo por seção.
 - Revisão gera nova versão, sem apagar a anterior.
 - A aprovação conclui a Fase 5 e a jornada, com recompensa concedida uma vez só.
+- A tela de resultado anuncia a jornada concluída e leva ao artigo para exportar.
 
-RF86 · JC0069 (#80) · 🟡 A exportação fica no preview da Fase 5 (HU25); a tela de conclusão
-não tem um atalho para ela
+RF86 · JC0069 (#80), JC0127 (#226) · ✅
 
 ---
 
