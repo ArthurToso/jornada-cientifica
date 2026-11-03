@@ -58,8 +58,8 @@ leva o pacote LaTeX ao Overleaf) e uso por estudantes de outras instituições.
 
 ### 1.4 Situação dos requisitos
 
-Cada requisito traz a situação conferida contra o código: **Implementado**, **Parcial**
-ou **Pendente**.
+Cada requisito traz a situação conferida contra o código: **Implementado**, **Parcial**,
+**Pendente** ou **Fora do escopo** (decisão registrada, com justificativa).
 
 ---
 
@@ -106,7 +106,7 @@ foram pedidos pelos professores nas reuniões de orientação.
 |---|---|---|
 | RF01 | O sistema deve permitir o cadastro de novos usuários mediante e-mail institucional e senha. O cadastro público cria sempre um aluno. | Implementado |
 | RF02 | O sistema deve autenticar usuários por meio de e-mail e senha. | Implementado |
-| RF03 | O sistema deve permitir a recuperação de senha por e-mail, enviando link de redefinição. | Pendente |
+| RF03 | O sistema deve permitir a recuperação de senha por e-mail, enviando link de redefinição. | Fora do escopo |
 | RF04 | O sistema deve encerrar a sessão do usuário ao acionar a opção "Sair". | Implementado |
 | RF05 | O sistema deve exibir o nome, nível atual e pontuação XP acumulada do usuário. | Implementado |
 | RF48 | O sistema deve disponibilizar tela de Configurações para que o usuário gerencie as preferências da sua conta. | Implementado |
@@ -298,12 +298,17 @@ nos ADRs ou nas reuniões de orientação.
 
 ## 7. Resumo
 
-| Grupo | Total | Implementado | Parcial | Pendente |
-|---|---|---|---|---|
-| RF01–RF65 (especificação original) | 65 | 60 | 2 | 3 |
-| RF75–RF88 (orientação) | 14 | 14 | 0 | 0 |
-| RNF01–RNF16 | 16 | 9 | 1 | 6 |
+| Grupo | Total | Implementado | Parcial | Pendente | Fora do escopo |
+|---|---|---|---|---|---|
+| RF01–RF65 (especificação original) | 65 | 60 | 2 | 2 | 1 |
+| RF75–RF88 (orientação) | 14 | 14 | 0 | 0 | 0 |
+| RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
-Os pendentes funcionais são a recuperação de senha (RF03) e o jogo (RF16 e RF18). Os
+Os pendentes funcionais são o jogo (RF16 e RF18). A recuperação de senha por e-mail
+(RF03) ficou fora do escopo da entrega: exige servidor de e-mail e um ambiente
+implantado, que ainda não está definido. Enquanto isso, a senha esquecida é redefinida
+por quem administra o sistema, direto no banco (manual de implantação, seção 8.1). Uma
+alternativa sem e-mail, com link de redefinição gerado pelo professor, ficou registrada
+como trabalho futuro (`requisitos.md`, seção 1.5). Os
 requisitos da orientação estão todos implementados. Os pendentes não funcionais dependem do jogo ou de um ambiente implantado onde se possa
 medir.

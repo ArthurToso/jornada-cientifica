@@ -226,3 +226,38 @@ Depois de resolvidas as pendências:
 | Trilha sem nenhuma fase | backend subiu sem o perfil `local` | subir com `local,demo` (ou ver a seção 7.1) |
 | Frontend abre, mas nada carrega | backend fora do ar ou em outra porta | conferir `http://localhost:8080` e o log do backend |
 | PDF não abre depois de restaurar | banco e pasta de arquivos de backups diferentes | rodar `.\verificar-arquivos.ps1` e restaurar o par completo |
+| Usuário esqueceu a senha | esta versão não tem recuperação por e-mail (RF03 fora do escopo) | redefinir pelo banco (seção 8.1) |
+
+### 8.1 Redefinir a senha de um usuário
+
+A recuperação de senha por e-mail ficou fora do escopo desta versão (`requisitos.md`,
+seção 1.5). Quando alguém esquece a senha, quem administra o sistema define uma senha
+provisória direto no banco, e a pessoa a troca em **Configurações** depois de entrar.
+
+A senha não é guardada em texto: a coluna `senha_hash` de `idt_usuario` tem o hash
+BCrypt, o mesmo formato que o backend gera. O hash sai da extensão `pgcrypto`, que já
+vem no Postgres do container. Ela é criada e apagada dentro da mesma transação, então o
+banco termina sem nada a mais além da senha nova.
+
+```powershell
+docker exec -it jornada-postgres psql -U jornada -d jornada_cientifica
+```
+
+```sql
+BEGIN;
+CREATE EXTENSION pgcrypto;
+UPDATE idt_usuario
+   SET senha_hash = crypt('SenhaProvisoria123', gen_salt('bf', 10))
+ WHERE email_institucional = 'aluno@ufpr.br';
+-- tem de responder UPDATE 1; se vier UPDATE 0, o e-mail está errado: rode ROLLBACK;
+DROP EXTENSION pgcrypto;
+COMMIT;
+```
+
+- Troque o e-mail e a senha provisória antes de rodar.
+- Passe a senha provisória à pessoa por um canal privado e peça que ela a troque em
+  **Configurações → Alterar senha** logo no primeiro acesso.
+- Isso não fere as regras de domínio: a proibição de alterar dados vale para submissões e
+  feedbacks, não para a senha de um usuário.
+- Se `CREATE EXTENSION` responder que a extensão já existe, alguém a instalou antes: tire
+  as linhas `CREATE EXTENSION` e `DROP EXTENSION` e rode o resto.
