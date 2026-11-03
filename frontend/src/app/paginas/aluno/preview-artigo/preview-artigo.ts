@@ -1,12 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, signal, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Aviso } from '../../../compartilhado/aviso/aviso';
+import { Botao } from '../../../compartilhado/botao/botao';
 import { ArtigoService } from '../../../nucleo/artigo-service';
+import { detalheDoErroEmBlob } from '../../../nucleo/download';
 import { ArtigoPreview, SecaoPreview } from '../../../nucleo/modelos';
 
 @Component({
   selector: 'jc-preview-artigo',
-  imports: [CommonModule],
+  imports: [CommonModule, Aviso, Botao],
   templateUrl: './preview-artigo.html',
   styleUrl: './preview-artigo.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +32,8 @@ export class PreviewArtigo implements OnDestroy {
   readonly modoLeitura = signal<'rolagem' | 'pagina'>('rolagem');
   readonly paginaAtual = signal(0);
   readonly zoom = signal(100);
+  readonly exportando = signal(false);
+  readonly erroDaExportacao = signal<string | null>(null);
   private readonly urlsTemporarias = new Set<string>();
   private destruido = false;
 
@@ -38,6 +43,27 @@ export class PreviewArtigo implements OnDestroy {
       this.fase.set(Number.isInteger(fase) && fase >= 1 && fase <= 5 ? fase : 5);
       this.voltarPara.set(parametros.get('voltar'));
       this.carregar();
+    });
+  }
+
+  /**
+   * Baixa o pacote LaTeX para o Overleaf. RF86, JC0126.
+   *
+   * So o preview do artigo inteiro (Fase 5) oferece o botao: a exportacao sempre monta
+   * ate a Fase 5, e num preview de fase anterior o aluno baixaria um artigo diferente
+   * do que esta vendo (ou levaria 409 por secao faltando).
+   */
+  exportar(): void {
+    this.exportando.set(true);
+    this.erroDaExportacao.set(null);
+    this.artigoService.exportarParaOverleaf().subscribe({
+      next: () => this.exportando.set(false),
+      error: async (erro: unknown) => {
+        const mensagem = await detalheDoErroEmBlob(erro, 'Não foi possível exportar o artigo.');
+        if (this.destruido) return;
+        this.erroDaExportacao.set(mensagem);
+        this.exportando.set(false);
+      },
     });
   }
 

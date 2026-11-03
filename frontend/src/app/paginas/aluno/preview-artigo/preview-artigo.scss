@@ -1,10 +1,18 @@
 .jc-preview-acoes {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: var(--jc-esp-3);
   justify-content: space-between;
   max-width: 900px;
   margin: 0 auto var(--jc-esp-4);
   color: var(--jc-texto-secundario);
+}
+
+.jc-preview-aviso {
+  display: block;
+  max-width: 900px;
+  margin: 0 auto var(--jc-esp-4);
 }
 
 .jc-preview-voltar {

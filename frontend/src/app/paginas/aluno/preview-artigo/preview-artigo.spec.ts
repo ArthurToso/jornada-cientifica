@@ -1,8 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
+import { ArtigoService } from '../../../nucleo/artigo-service';
 import { ArtigoPreview } from '../../../nucleo/modelos';
 import { PreviewArtigo } from './preview-artigo';
 
@@ -102,5 +105,72 @@ describe('PreviewArtigo', () => {
     expect(folhas[0].getBoundingClientRect().left).toBeCloseTo(contorno.getBoundingClientRect().left, 0);
     expect(folhas[0].getBoundingClientRect().width).toBeCloseTo(contorno.getBoundingClientRect().width, 0);
     expect(getComputedStyle(folhas[0]).fontSize).toBe('12px');
+  });
+});
+
+// JC0126: o botao de exportar so existe no preview do artigo inteiro.
+describe('PreviewArtigo, exportacao para o Overleaf', () => {
+  function previewAte(fase: number): ArtigoPreview {
+    return {
+      jornadaId: 'jornada', faseLimite: fase, autor: 'Aluno', email: '', curso: null, universidade: null,
+      referencias: [],
+      secoes: [{ chave: 'titulo', titulo: 'Título', etapaId: 'titulo', formato: 'TEXTO_CURTO', conteudo: 'Artigo', figuras: [] }],
+    };
+  }
+
+  async function desenharAte(fase: number) {
+    await TestBed.configureTestingModule({
+      imports: [PreviewArtigo],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ fase: String(fase) })) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(PreviewArtigo);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`http://localhost:8080/api/artigo/preview?fase=${fase}`)
+      .flush(previewAte(fase));
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function botaoDeExportar(elemento: HTMLElement): HTMLButtonElement | undefined {
+    return [...elemento.querySelectorAll('button')].find((botao) => botao.textContent?.includes('Overleaf'));
+  }
+
+  it('aparece no preview da Fase 5 e chama a exportacao', async () => {
+    const fixture = await desenharAte(5);
+    const exportar = spyOn(TestBed.inject(ArtigoService), 'exportarParaOverleaf').and.returnValue(of(undefined));
+
+    botaoDeExportar(fixture.nativeElement)!.click();
+
+    expect(exportar).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.exportando()).toBeFalse();
+  });
+
+  it('nao aparece no preview de uma fase anterior', async () => {
+    const fixture = await desenharAte(4);
+
+    expect(botaoDeExportar(fixture.nativeElement)).toBeUndefined();
+  });
+
+  it('em erro, mostra o detail do ProblemDetail que veio como Blob', async () => {
+    const fixture = await desenharAte(5);
+    const corpo = new Blob([JSON.stringify({ status: 409, detail: 'Envie a Conclusão antes de exportar.' })]);
+    spyOn(TestBed.inject(ArtigoService), 'exportarParaOverleaf')
+      .and.returnValue(throwError(() => new HttpErrorResponse({ status: 409, error: corpo })));
+
+    fixture.componentInstance.exportar();
+    // O texto do Blob e lido de forma assincrona.
+    for (let tentativa = 0; tentativa < 20 && fixture.componentInstance.erroDaExportacao() === null; tentativa++) {
+      await new Promise((pronto) => setTimeout(pronto, 10));
+    }
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Envie a Conclusão antes de exportar.');
+    expect(fixture.componentInstance.exportando()).toBeFalse();
   });
 });

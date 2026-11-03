@@ -6,7 +6,14 @@
   <div class="jc-preview-acoes">
     <button type="button" class="jc-preview-voltar" (click)="voltar()">Voltar</button>
     <span>Preview até a Fase {{ artigo.faseLimite }}</span>
+    @if (artigo.faseLimite === 5) {
+      <jc-botao [carregando]="exportando()" (acionado)="exportar()">Exportar para o Overleaf (.zip)</jc-botao>
+    }
   </div>
+
+  @if (erroDaExportacao(); as mensagem) {
+    <jc-aviso class="jc-preview-aviso" tipo="erro">{{ mensagem }}</jc-aviso>
+  }
 
   <div class="jc-preview-modos" aria-label="Modo de leitura">
     <button type="button" [class.jc-preview-modo--ativo]="modoLeitura() === 'rolagem'" (click)="alternarModo('rolagem')">Páginas empilhadas</button>
