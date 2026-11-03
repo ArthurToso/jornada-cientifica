@@ -28,6 +28,7 @@ import {
   rotuloDaProducao,
   telaDeProducao,
 } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
@@ -88,7 +89,9 @@ export class ResultadoEtapa implements OnInit {
   readonly confirmacaoAberta = signal(false);
 
   readonly estado = computed(() => this.etapa()?.estado ?? 'NAO_INICIADA');
-  readonly passos = computed(() => passosDaEtapa(rotuloDaProducao(this.etapa()), this.estado()));
+  readonly passos = computed(() =>
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.estado(), MISSAO_HABILITADA),
+  );
 
   /**
    * A etapa para onde o aluno segue depois desta, ou null quando nao ha para onde ir

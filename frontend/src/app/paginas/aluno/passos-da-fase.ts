@@ -2,20 +2,37 @@ import { PassoStepper } from '../../compartilhado/stepper/stepper';
 import { DetalheFase, EstadoEtapa, EtapaNaFase } from '../../nucleo/modelos';
 
 /**
- * Os tres passos de uma etapa, derivados do estado que veio do backend. Toda fase
- * tem a mesma forma — jogar a missao, produzir, receber o parecer — e o que muda
- * de uma para outra e so o nome do passo do meio.
+ * Os passos de uma etapa, derivados do estado que veio do backend. Toda fase tem a
+ * mesma forma — jogar a missao, produzir, receber o parecer — e o que muda de uma
+ * para outra e so o nome do passo de producao.
  *
- * Fica fora dos componentes porque as tres telas da fase (introducao, producao e
+ * Com a missao desligada (MISSAO_HABILITADA, JC0128) o passo "Jogar Missao" sai e a
+ * producao vira o primeiro passo: e ela que fica ATUAL enquanto o aluno nao comecou.
+ *
+ * Fica fora dos componentes porque as telas da fase (introducao, producao e
  * resultado) desenham o mesmo stepper — se cada uma calculasse do seu jeito, elas
  * discordariam entre si na hora da demonstracao.
  */
-export function passosDaEtapa(rotuloDaProducao: string, estado: EstadoEtapa): PassoStepper[] {
-  return [
-    { rotulo: 'Jogar Missão', estado: estado === 'NAO_INICIADA' ? 'ATUAL' : 'CONCLUIDO' },
-    { rotulo: rotuloDaProducao, estado: passoDeEscrita(estado) },
-    { rotulo: 'Receber Feedback', estado: passoDeFeedback(estado) },
-  ];
+export function passosDaEtapa(
+  rotuloDaProducao: string,
+  estado: EstadoEtapa,
+  missaoHabilitada: boolean,
+): PassoStepper[] {
+  const producao: PassoStepper = { rotulo: rotuloDaProducao, estado: passoDeEscrita(estado) };
+  const feedback: PassoStepper = { rotulo: 'Receber Feedback', estado: passoDeFeedback(estado) };
+
+  if (!missaoHabilitada) {
+    if (estado === 'NAO_INICIADA') {
+      producao.estado = 'ATUAL';
+    }
+    return [producao, feedback];
+  }
+
+  const missao: PassoStepper = { rotulo: 'Jogar Missão', estado: 'CONCLUIDO' };
+  if (estado === 'NAO_INICIADA') {
+    missao.estado = 'ATUAL';
+  }
+  return [missao, producao, feedback];
 }
 
 /**
@@ -85,10 +102,15 @@ export function telaDeProducao(etapa: EtapaNaFase): TelaDeProducao {
  * tem de ser a tela do passo que o stepper marca como ATUAL. Quando essa decisao
  * estava solta dentro do componente, o stepper apontava "Jogar Missao" e o botao
  * pulava direto para a escrita.
+ *
+ * Sem missao (JC0128), o aluno que nunca comecou vai direto para a producao.
  */
-export function destinoDaEtapa(estado: EstadoEtapa): DestinoDaFase {
+export function destinoDaEtapa(estado: EstadoEtapa, missaoHabilitada: boolean): DestinoDaFase {
   if (estado === 'NAO_INICIADA') {
-    return 'missao';
+    if (missaoHabilitada) {
+      return 'missao';
+    }
+    return 'escrita';
   }
   if (estado === 'EM_ANDAMENTO' || estado === 'REVISAO_NECESSARIA') {
     return 'escrita';

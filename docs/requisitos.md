@@ -54,7 +54,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 | RF12 | Fases desbloqueadas em sequência | ✅ | `GET /api/jornada`, `GET /api/jornada/fases/{faseId}` (409 `FASE_BLOQUEADA`) | `DesbloqueioDeFasesTest`, `JornadaServiceTest` |
 | RF13 | Introdução da fase com descrição, tempo estimado e recompensas | ✅ | `GET /api/jornada/fases/{faseId}`, `GET /api/gamificacao/fases/{faseId}/beneficios` · `/aluno/fases/:faseId`; orientação do professor em `/api/professor/fases/{faseId}/orientacao` | `OrientacaoTest`, `fase-introducao.spec` |
 | RF14 | XP ao concluir a fase | ✅ | `OuvinteDeFaseConcluida` (reage a `FaseConcluidaEvent`) | `OuvinteDeFaseConcluidaTest`, `ConcessaoDeXpServiceTest` |
-| RF15 | Stepper Jogar Missão → Escrever → Receber Feedback | ✅ | `jc-stepper`, `passos-da-fase.ts` | `passos-da-fase.spec` |
+| RF15 | Stepper Jogar Missão → Escrever → Receber Feedback | ✅ | `jc-stepper`, `passos-da-fase.ts`; com a missão desligada (`MISSAO_HABILITADA`, JC0128) o stepper tem só Escrever → Receber Feedback | `passos-da-fase.spec`, `fase-introducao.spec`, `missao.spec` |
 | RF33 | XP ao concluir etapas e fases | ✅ | `OuvinteDeSubmissaoAprovada`, `OuvinteDeFaseConcluida` | `ConcessaoDeXpServiceTest` |
 | RF34 | Emblema ao concluir as etapas obrigatórias da fase | ✅ | `ConcessaoDeEmblemaService` | `ConcessaoDeEmblemaServiceTest` |
 | RF35 | Tela de Conquistas com obtidas e bloqueadas | ✅ | `/aluno/conquistas` | `conquistas.spec` |
@@ -65,7 +65,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 
 | RF | Requisito (resumo) | Situação | Código | Testes |
 |---|---|---|---|---|
-| RF16 | Jogo do RPG Paper Maker embutido | ⏳ | `/aluno/fases/:faseId/missao` é um placeholder sem `<iframe>` | Issue JC0036 (#47); desenho no ADR-002 |
+| RF16 | Jogo do RPG Paper Maker embutido | ⏳ | `/aluno/fases/:faseId/missao` é um placeholder sem `<iframe>`, desligado por `MISSAO_HABILITADA` (JC0128) até o jogo existir | Issue JC0036 (#47); desenho no ADR-002 |
 | RF17 | Carregamento enquanto o jogo inicia | 🟡 | A tela tem estado de carregamento, mas não há jogo para esperar | — |
 | RF18 | Registrar as escolhas feitas na missão | ⏳ | — | Issue JC0072 (#83) |
 | RF19 | Painel lateral de instruções na missão | 🟡 | O painel existe na tela da missão, ao lado do espaço do jogo | — |

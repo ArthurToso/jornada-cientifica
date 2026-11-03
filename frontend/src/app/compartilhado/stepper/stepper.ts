@@ -10,7 +10,8 @@ export interface PassoStepper {
 }
 
 /**
- * Indicador dos tres passos da fase: jogar a missao, escrever, receber feedback.
+ * Indicador dos passos da fase: jogar a missao (quando ligada, JC0128), produzir e
+ * receber feedback.
  * O componente so desenha — quem decide o estado de cada passo e a tela, a
  * partir do estado da etapa que veio do backend.
  */

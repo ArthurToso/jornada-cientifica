@@ -13,6 +13,7 @@ import {
   passosDaEtapa,
   rotuloDaProducao,
 } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { imagemDaMedalha } from '../medalha-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -54,8 +55,15 @@ export class Missao implements OnInit {
 
   readonly imagemDaMedalha = computed(() => imagemDaMedalha(this.fase()?.ordem ?? 1));
 
+  /** Signal pelo mesmo motivo da introducao da fase: os testes ligam e desligam a chave. */
+  readonly missaoHabilitada = signal(MISSAO_HABILITADA);
+
   readonly passos = computed(() =>
-    passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(
+      rotuloDaProducao(this.etapaPrincipal()),
+      this.etapaPrincipal()?.estado ?? 'NAO_INICIADA',
+      this.missaoHabilitada(),
+    ),
   );
 
   /** Fase ja concluida: a missao e so consulta (RF49). */
@@ -79,6 +87,13 @@ export class Missao implements OnInit {
       return;
     }
     this.faseId = faseId;
+    // Missao desligada (JC0128): nenhum botao leva ate aqui, mas o endereco continua
+    // valendo para quem o digitar ou tiver um link antigo. Em vez de mostrar um palco
+    // vazio, devolve o aluno para a introducao da fase.
+    if (!this.missaoHabilitada()) {
+      this.router.navigate(['/aluno/fases', faseId]);
+      return;
+    }
     this.carregar();
   }
 

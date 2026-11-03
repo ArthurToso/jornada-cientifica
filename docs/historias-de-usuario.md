@@ -205,7 +205,7 @@ conteúdo da fase antes de escrever.
 - As escolhas e o resultado da missão ficam registrados.
 - A missão nunca substitui a avaliação humana da produção.
 
-RF15–RF19 · JC0036 (#47), JC0072 (#83) · ⏳ O jogo exportado ainda não foi entregue
+RF15–RF19 · JC0036 (#47), JC0072 (#83), JC0128 (#230) · ⏳ O jogo exportado não foi entregue; a missão fica desligada por uma chave no frontend (`MISSAO_HABILITADA`) e a fase começa direto pela produção
 
 ---
 
