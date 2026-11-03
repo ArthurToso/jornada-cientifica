@@ -1,7 +1,7 @@
 # Relatório de Testes — Jornada Científica
 
-**Data da execução:** 27/10/2026
-**Commit medido:** `e2b5cff` (branch `docs/modelo-de-dados`, código igual ao `main`)
+**Data da execução:** 03/11/2026
+**Commit medido:** `da0c740` (`main`, depois das correções JC0125 e JC0126)
 **Ambiente:** Windows 11, Java 21.0.6, Spring Boot 3.5.16, Angular 20.3, Chrome Headless 156
 
 ---
@@ -10,13 +10,14 @@
 
 | Suíte | Testes | Passaram | Falharam | Ignorados | Tempo | Cobertura de linhas |
 |---|---:|---:|---:|---:|---:|---:|
-| Backend (JUnit 5) | 621 | 621 | 0 | 0 | 27,6 s | 74,0 % |
-| Frontend (Jasmine + Karma) | 307 | 307 | 0 | 0 | 2,5 s | 65,7 % |
-| **Total** | **928** | **928** | **0** | **0** | | |
+| Backend (JUnit 5) | 623 | 623 | 0 | 0 | 24,3 s | 74,0 % |
+| Frontend (Jasmine + Karma) | 316 | 316 | 0 | 0 | 2,7 s | 67,1 % |
+| **Total** | **939** | **939** | **0** | **0** | | |
 
-Todos os testes automatizados passaram. A verificação manual (seção 6) encontrou dois
-defeitos de tela que os testes automatizados não pegaram. Os dois estão registrados como
-issues: **JC0125 (#219)** e **JC0126 (#220)**.
+Todos os testes automatizados passaram. A verificação manual de 27/10/2026 (seção 6)
+encontrou dois defeitos de tela que os testes automatizados não pegaram: **JC0125 (#219)**
+e **JC0126 (#220)**. Os dois foram corrigidos, com testes novos, e conferidos de novo no
+sistema.
 
 ---
 
@@ -48,9 +49,9 @@ roteiros ponta a ponta.
 | Tipo | Classes de teste | Testes |
 |---|---:|---:|
 | Unitário de domínio | 33 | 215 |
-| Serviço (Mockito) | 36 | 285 |
+| Serviço (Mockito) | 36 | 287 |
 | Controller (`@WebMvcTest`) | 16 | 121 |
-| **Total** | **85** | **621** |
+| **Total** | **85** | **623** |
 
 O teste de arquitetura (`TurmaSemDependenciasTest`) aparece na linha de domínio.
 
@@ -68,8 +69,8 @@ O teste de arquitetura (`TurmaSemDependenciasTest`) aparece na linha de domínio
 | `comum` | 1 | 8 | 74,0 % | 100 % |
 | `submissao` | 9 | 90 | 72,9 % | 71,7 % |
 | `turma` | 6 | 41 | 57,7 % | 47,1 % |
-| `jornada` | 15 | 87 | 54,2 % | 53,2 % |
-| **Total** | **85** | **621** | **74,0 %** (2.963 / 4.003) | **69,6 %** |
+| `jornada` | 15 | 89 | 54,3 % | 53,2 % |
+| **Total** | **85** | **623** | **74,0 %** (2.964 / 4.003) | **69,6 %** |
 
 ### 3.3 Por camada
 
@@ -78,7 +79,7 @@ O teste de arquitetura (`TurmaSemDependenciasTest`) aparece na linha de domínio
 | `dominio` | 89,4 % | 85,7 % |
 | `aplicacao` | 72,0 % | 63,4 % |
 | `api` | 70,3 % | 57,1 % |
-| `infra` | 45,9 % | 25,0 % |
+| `infra` | 46,2 % | 25,0 % |
 
 O domínio é a camada mais coberta, e é nela que moram as regras da seção 4. A `infra` tem
 cobertura baixa porque reúne os repositórios Spring Data, que não têm código próprio, e os
@@ -134,21 +135,21 @@ provar que isso falha.
 
 | Pasta | Arquivos `.spec.ts` | Testes |
 |---|---:|---:|
-| `paginas/` | 26 | 203 |
-| `compartilhado/` (componentes reutilizáveis) | 17 | 61 |
-| `nucleo/` (serviços HTTP, autenticação) | 9 | 30 |
+| `paginas/` | 26 | 207 |
+| `compartilhado/` (componentes reutilizáveis) | 17 | 64 |
+| `nucleo/` (serviços HTTP, autenticação) | 9 | 32 |
 | `layout/` | 2 | 12 |
 | raiz (`app.spec.ts`) | 1 | 1 |
-| **Total** | **55** | **307** |
+| **Total** | **55** | **316** |
 
 ### 5.2 Cobertura
 
 | Métrica | Cobertura |
 |---|---:|
-| Instruções | 65,9 % (2.229 / 3.382) |
-| Linhas | 65,7 % (2.089 / 3.182) |
-| Funções | 58,6 % (513 / 876) |
-| Ramos | 50,8 % (453 / 891) |
+| Instruções | 67,3 % (2.295 / 3.411) |
+| Linhas | 67,1 % (2.154 / 3.210) |
+| Funções | 60,3 % (533 / 884) |
+| Ramos | 51,6 % (464 / 900) |
 
 ### 5.3 Arquivos sem spec
 
@@ -176,18 +177,25 @@ Em 27/10/2026, ao capturar as 24 telas do manual do usuário, o fluxo completo f
 percorrido com a aluna de demonstração Marina Souza: as 5 fases, com aprovação da
 professora em cada etapa, até a edição final. Esse passeio encontrou dois defeitos:
 
-| Issue | Defeito | Por que os testes não pegaram |
-|---|---|---|
-| **JC0125 (#219)** | O contador do `jc-editor-rico` fica em 0 quando o texto vem carregado. Na edição final, isso trava o botão **Enviar artigo final** até o aluno digitar algo em cada seção. | `editor-rico.spec` testa citações e a barra de formatação, mas não o contador. As telas que usam o editor também não verificam o contador com texto carregado. |
-| **JC0126 (#220)** | A exportação LaTeX (`GET /api/artigo/exportacao`) existe e tem teste no backend, mas nenhuma tela a chama. | O backend está testado (`ArtigoControllerTest`, `ExportacaoArtigoServiceTest`). Falta um teste que liga requisito → tela. |
+| Issue | Defeito | Por que os testes não pegaram | Correção |
+|---|---|---|---|
+| **JC0125 (#219)** | O contador do `jc-editor-rico` fica em 0 quando o texto vem carregado. Na edição final, isso trava o botão **Enviar artigo final** até o aluno digitar algo em cada seção. | `editor-rico.spec` testa citações e a barra de formatação, mas não o contador. As telas que usam o editor também não verificam o contador com texto carregado. | PR #222. O ngx-quill põe o texto inicial com origem `'silent'`, que não dispara `text-change`; o editor agora conta também ao ser criado. Testes novos em `editor-rico.spec` e `edicao-final.spec`. |
+| **JC0126 (#220)** | A exportação LaTeX (`GET /api/artigo/exportacao`) existe e tem teste no backend, mas nenhuma tela a chama. | O backend está testado (`ArtigoControllerTest`, `ExportacaoArtigoServiceTest`). Falta um teste que liga requisito → tela. | PR #223. Botão **Exportar para o Overleaf (.zip)** no preview da Fase 5. Testes novos em `artigo-service.spec` e `preview-artigo.spec`. |
 
-Por causa da JC0126, o RF86 está como 🟡 Parcial em `requisitos.md`.
+Em 03/11/2026, as telas `06-escrita`, `10-edicao-final` e `11-preview-do-artigo` do manual
+foram capturadas de novo: o contador mostra o tamanho do texto carregado em todas as
+seções, e o botão de exportar baixa o `.zip`. O RF86 voltou para ✅ em `requisitos.md`.
+
+A conferência do `.zip` mostrou um ponto que não é defeito de tela: o `artigo.tex` usa a
+classe `article` comum e o pacote não traz o estilo da SBC, ao contrário do que prevê o
+ADR-001 (ainda *proposto*) e a HU25. Fica registrado como pendência na seção 7.
 
 ---
 
 ## 7. Lacunas e próximos passos
 
-1. **Corrigir JC0125 e JC0126**, com os testes descritos em cada issue.
+1. **Template SBC na exportação:** o `.zip` usa a classe `article` e não traz o estilo
+   da SBC (seção 6). Falta decidir se o pacote passa a usar o template.
 2. **Controllers sem `@WebMvcTest`:** `SubmissaoController` (envio e histórico do aluno)
    e `ProfessorOrientacaoController`. O serviço por trás de cada um está testado, mas a
    rota, o papel exigido e a validação de entrada não estão.
@@ -205,11 +213,11 @@ Por causa da JC0126, o RF86 está como 🟡 Parcial em `requisitos.md`.
 ## 8. Como reproduzir
 
 ```powershell
-# Backend: 621 testes
+# Backend: 623 testes
 cd backend
 .\mvnw.cmd test
 
-# Frontend: 307 testes
+# Frontend: 316 testes
 cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```

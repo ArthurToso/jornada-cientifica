@@ -213,7 +213,7 @@ jogo ainda não foi entregue para ser embutido.
 | RF83 | O professor deve poder cadastrar, alterar e remover um número de WhatsApp no perfil (opcional, só números do Brasil). | Implementado |
 | RF84 | No benefício marcado para resgate pelo WhatsApp, o aluno deve ter um botão que abre o WhatsApp do professor com uma mensagem padrão já escrita. | Implementado |
 | RF85 | A Fase 5 deve ter as etapas Resumo (500 a 1.500 caracteres) e Conclusão (1.000 a 6.000 caracteres), avaliadas como as demais. | Implementado |
-| RF86 | O sistema deve montar o artigo completo a partir do valor do momento de cada seção, permitir ao aluno ajustar cada seção e enviar o resultado final para avaliação, com pré-visualização e exportação em LaTeX. | Parcial: a exportação em LaTeX existe no backend, mas a tela ainda não tem o botão para baixá-la |
+| RF86 | O sistema deve montar o artigo completo a partir do valor do momento de cada seção, permitir ao aluno ajustar cada seção e enviar o resultado final para avaliação, com pré-visualização e exportação em LaTeX. | Implementado |
 | RF87 | O professor deve criar turmas e matricular alunos. Cada aluno tem no máximo uma matrícula ativa. | Implementado |
 | RF88 | Na Fase 2, o aluno deve enviar de 3 a 5 PDFs de artigos relacionados como uma produção avaliada pelo professor. | Implementado |
 
@@ -301,10 +301,9 @@ nos ADRs ou nas reuniões de orientação.
 | Grupo | Total | Implementado | Parcial | Pendente |
 |---|---|---|---|---|
 | RF01–RF65 (especificação original) | 65 | 60 | 2 | 3 |
-| RF75–RF88 (orientação) | 14 | 13 | 1 | 0 |
+| RF75–RF88 (orientação) | 14 | 14 | 0 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 |
 
-Os pendentes funcionais são a recuperação de senha (RF03) e o jogo (RF16 e RF18). O
-parcial da orientação é o botão de exportação do artigo em LaTeX (RF86). Os
-pendentes não funcionais dependem do jogo ou de um ambiente implantado onde se possa
+Os pendentes funcionais são a recuperação de senha (RF03) e o jogo (RF16 e RF18). Os
+requisitos da orientação estão todos implementados. Os pendentes não funcionais dependem do jogo ou de um ambiente implantado onde se possa
 medir.

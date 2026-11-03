@@ -87,7 +87,7 @@ você está.
 
 Na tarefa de escrita, leia o enunciado e abra **Dicas para esta produção** se precisar.
 O editor permite negrito, itálico, listas, citações e links. O contador abaixo do
-editor mostra quantos caracteres a etapa pede.
+editor mostra quantos caracteres o texto tem e quantos a etapa pede.
 
 - **Citar uma fonte:** cadastre a referência (artigo, livro ou site) e use **Inserir
   citação no cursor**. A numeração final aparece na pré-visualização do artigo.
@@ -150,8 +150,10 @@ O botão **Ver preview do artigo**, na introdução da Fase 5, mostra o artigo n
 de páginas, com as citações já numeradas e a lista de referências no fim. Dá para ler
 com as páginas empilhadas ou uma por vez, e ajustar o zoom.
 
-> A exportação do artigo em LaTeX, para abrir no Overleaf, existe no sistema, mas o
-> botão de download ainda não está na tela.
+Na Fase 5, o botão **Exportar para o Overleaf (.zip)** baixa o artigo em LaTeX: o
+arquivo `artigo.tex`, as figuras e as referências (`referencias.bib`), prontos para
+abrir no Overleaf. A exportação usa o artigo final que você enviou; antes desse envio,
+usa a versão vigente de cada seção. Se faltar alguma seção, a tela avisa qual.
 
 ![Pré-visualização do artigo](telas/11-preview-do-artigo.jpg)
 
