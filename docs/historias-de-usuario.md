@@ -27,12 +27,12 @@ implementação. O texto completo de cada issue continua no GitHub.
 | 2. Turmas | 3 | 3 | 0 | 0 |
 | 3. Jornada | 7 | 6 | 0 | 1 |
 | 4. Produção e avaliação | 6 | 6 | 0 | 0 |
-| 5. Artigo final | 4 | 1 | 3 | 0 |
+| 5. Artigo final | 4 | 2 | 2 | 0 |
 | 6. Gamificação | 6 | 6 | 0 | 0 |
 | 7. Notificações | 3 | 3 | 0 | 0 |
 | 8. Biblioteca | 5 | 5 | 0 | 0 |
 | 9. Comunidade | 4 | 4 | 0 | 0 |
-| **Total** | **44** | **39** | **3** | **2** |
+| **Total** | **44** | **40** | **2** | **2** |
 
 ---
 
@@ -287,8 +287,7 @@ RF30, RF31 · JC0012 (#23), JC0013 (#24) · ✅
 - Os limites de tamanho valem por seção.
 - Os ajustes não alteram as etapas de origem.
 
-RF86 · JC0066 (#77) · 🟡 Com texto carregado, o contador mostra zero e o botão de envio fica
-travado até o aluno digitar em cada seção (JC0125, #219)
+RF86 · JC0066 (#77), JC0125 (#219) · ✅
 
 ### HU24 — Ver como o artigo está ficando
 **Como** aluno, **quero** pré-visualizar o artigo em qualquer fase **para** acompanhar o
@@ -302,11 +301,13 @@ RF86 · JC0094 (#157), JC0095–JC0099 · ✅
 ### HU25 — Baixar o artigo para o Overleaf
 **Como** aluno, **quero** baixar o artigo em LaTeX **para** continuar no Overleaf no padrão SBC.
 
+- O botão de exportar fica na pré-visualização do artigo completo (Fase 5).
 - O pacote `.zip` traz o `.tex`, o estilo, as figuras e as referências.
 - O texto do aluno é convertido de forma segura.
 - Uma falha na geração não altera nenhuma produção.
 
-RF86 · JC0068 (#79), JC0126 (#220) · 🟡 O pacote é gerado pelo servidor, mas falta o botão na tela
+RF86 · JC0068 (#79), JC0126 (#220) · 🟡 O botão baixa o `.zip` com o `.tex`, as figuras e as
+referências, mas o `.tex` usa a classe `article` e o pacote não traz o estilo da SBC
 
 ### HU26 — Concluir a jornada
 **Como** aluno, **quero** enviar o artigo final e receber o parecer do professor **para**
@@ -316,7 +317,8 @@ concluir formalmente a jornada.
 - Revisão gera nova versão, sem apagar a anterior.
 - A aprovação conclui a Fase 5 e a jornada, com recompensa concedida uma vez só.
 
-RF86 · JC0069 (#80) · 🟡 A tela de conclusão ainda não dá acesso à exportação (depende da HU25)
+RF86 · JC0069 (#80) · 🟡 A exportação fica no preview da Fase 5 (HU25); a tela de conclusão
+não tem um atalho para ela
 
 ---
 
