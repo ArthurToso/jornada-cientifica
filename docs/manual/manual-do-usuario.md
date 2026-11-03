@@ -155,6 +155,9 @@ arquivo `artigo.tex`, as figuras e as referências (`referencias.bib`), prontos 
 abrir no Overleaf. A exportação usa o artigo final que você enviou; antes desse envio,
 usa a versão vigente de cada seção. Se faltar alguma seção, a tela avisa qual.
 
+Quando o professor aprova o artigo final, a tela de resultado mostra **Jornada
+concluída!** e o botão **Ver o artigo e exportar**, que abre esta pré-visualização.
+
 ![Pré-visualização do artigo](telas/11-preview-do-artigo.jpg)
 
 ### 2.9 Conquistas

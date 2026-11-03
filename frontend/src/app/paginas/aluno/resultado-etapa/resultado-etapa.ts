@@ -219,6 +219,26 @@ export class ResultadoEtapa implements OnInit {
     return seguinte;
   });
 
+  /**
+   * A fase concluida e a ultima da trilha: a jornada acabou (JC0127). "Ultima" vem da
+   * trilha que o backend devolve, e nao de um numero fixo, porque as fases sao
+   * cadastradas no banco (RNF14). Uma fase seguinte ainda bloqueada tambem conta: a
+   * jornada so acaba quando nao existe fase depois desta.
+   */
+  readonly jornadaConcluida = computed(() => {
+    const fase = this.fase();
+    const trilha = this.trilha();
+    if (fase === null || trilha === null || !this.faseConcluida()) {
+      return false;
+    }
+    for (const candidata of trilha.fases) {
+      if (candidata.ordem > fase.ordem) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   /** A versao que representa o conteudo atual da etapa (regra 4, calculada no backend). */
   readonly vigente = computed<SubmissaoNoHistorico | null>(() => {
     const encontrada = this.historico().find((submissao) => submissao.valorDoMomento);
@@ -262,6 +282,19 @@ export class ResultadoEtapa implements OnInit {
 
   reverOrientacao(): void {
     this.router.navigate(['/aluno/fases', this.faseId]);
+  }
+
+  /**
+   * Leva ao preview do artigo inteiro, onde fica o botao de exportar para o Overleaf
+   * (JC0126). A exportacao fica so la, para o download e o tratamento de erro nao se
+   * repetirem em duas telas.
+   */
+  verArtigoParaExportar(): void {
+    const fase = this.fase();
+    if (fase === null) {
+      return;
+    }
+    this.router.navigate(['/aluno/artigo/preview'], { queryParams: { fase: fase.ordem, voltar: fase.id } });
   }
 
   verHistorico(): void {

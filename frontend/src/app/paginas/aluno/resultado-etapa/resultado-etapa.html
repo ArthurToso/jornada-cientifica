@@ -81,7 +81,14 @@
                 [alt]="descricaoDaMedalha()"
               />
             </div>
-            <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
+            @if (jornadaConcluida()) {
+              <h2 class="jc-aprovado__titulo">Jornada concluída!</h2>
+              <p class="jc-aprovado__texto">
+                Seu artigo completo foi aprovado. Ele está pronto para exportar e abrir no Overleaf.
+              </p>
+            } @else {
+              <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
+            }
             @if (emblema(); as emblemaDaFase) {
               <p class="jc-aprovado__texto">
                 Você conquistou o emblema
@@ -140,6 +147,11 @@
               <jc-botao (acionado)="irParaProximaEtapa()">
                   {{ rotuloDaProximaEtapa() }} <jc-icone nome="seta-direita" [tamanho]="18" />
                 </jc-botao>
+            } @else if (jornadaConcluida()) {
+              <jc-botao variante="secundario" (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
+              <jc-botao (acionado)="verArtigoParaExportar()">
+                Ver o artigo e exportar <jc-icone nome="seta-direita" [tamanho]="18" />
+              </jc-botao>
             } @else {
               <jc-botao (acionado)="voltarAoMapa()">Voltar ao mapa</jc-botao>
             }

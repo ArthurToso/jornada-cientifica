@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { ResultadoEtapa } from './resultado-etapa';
 import { DetalheFase, EstadoEtapa, EtapaNaFase, FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
@@ -209,5 +209,96 @@ describe('ResultadoEtapa', () => {
       expect(tela.etapaSeguinteLiberada()).toBeNull();
       expect(tela.etapaSeguinteAguardandoAprovacao()).toBeNull();
     });
+  });
+});
+
+// JC0127: a aprovacao que fecha a ultima fase da trilha encerra a jornada.
+describe('ResultadoEtapa, conclusao da jornada', () => {
+  function faseNaTrilha(ordem: number, desbloqueada: boolean): FaseNaTrilha {
+    return {
+      id: `fase-${ordem}`,
+      ordem,
+      nome: `Fase ${ordem}`,
+      descricao: 'Descrição.',
+      tempoEstimadoMinutos: 60,
+      xpConclusao: 100,
+      desbloqueada,
+      estado: 'EM_ANDAMENTO',
+      totalEtapas: 1,
+      etapasAprovadas: 0,
+      etapas: [],
+    };
+  }
+
+  function trilhaAte(ultimaOrdem: number, ultimaDesbloqueada: boolean): Trilha {
+    const fases: FaseNaTrilha[] = [];
+    for (let ordem = 1; ordem <= ultimaOrdem; ordem++) {
+      fases.push(faseNaTrilha(ordem, ordem < ultimaOrdem || ultimaDesbloqueada));
+    }
+    return { jornadaId: 'j1', faseAtualId: null, fases };
+  }
+
+  function faseConcluidaDeOrdem(ordem: number, etapas: EtapaNaFase[]): DetalheFase {
+    return { ...fase(etapas, null), id: `fase-${ordem}`, ordem, nome: `Fase ${ordem}` };
+  }
+
+  const edicaoFinal = etapa('ef', 3, 'Edição final do artigo', 'APROVADA');
+  let navegar: jasmine.Spy;
+
+  async function desenhar(faseDaTela: DetalheFase, trilha: Trilha) {
+    await TestBed.configureTestingModule({
+      imports: [ResultadoEtapa],
+      providers: [provideHttpClient(), provideRouter([])],
+    }).compileComponents();
+    navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const fixture = TestBed.createComponent(ResultadoEtapa);
+    // Sem parametros na rota, o ngOnInit desiste e manda ao dashboard; os sinais
+    // sao preenchidos aqui, no lugar do carregamento.
+    fixture.detectChanges();
+    navegar.calls.reset();
+    fixture.componentInstance.fase.set(faseDaTela);
+    fixture.componentInstance.etapa.set(edicaoFinal);
+    fixture.componentInstance.trilha.set(trilha);
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function botaoDeExportar(elemento: HTMLElement): HTMLButtonElement | undefined {
+    return [...elemento.querySelectorAll('button')].find((botao) => botao.textContent?.includes('Ver o artigo e exportar'));
+  }
+
+  it('na ultima fase concluida anuncia o fim e leva ao preview para exportar', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(5, [edicaoFinal]), trilhaAte(5, true));
+
+    expect(fixture.componentInstance.jornadaConcluida()).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('Jornada concluída!');
+    botaoDeExportar(fixture.nativeElement)!.click();
+
+    expect(navegar).toHaveBeenCalledWith(['/aluno/artigo/preview'], { queryParams: { fase: 5, voltar: 'fase-5' } });
+  });
+
+  it('ao concluir uma fase intermediaria mantem a tela de fase concluida', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(4, [edicaoFinal]), trilhaAte(5, true));
+
+    expect(fixture.componentInstance.jornadaConcluida()).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('Fase concluída!');
+    expect(fixture.nativeElement.textContent).not.toContain('Jornada concluída!');
+    expect(botaoDeExportar(fixture.nativeElement)).toBeUndefined();
+  });
+
+  // A jornada so acaba quando nao existe fase depois desta, aberta ou nao.
+  it('nao encerra a jornada se ainda existe fase seguinte bloqueada', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(4, [edicaoFinal]), trilhaAte(5, false));
+
+    expect(fixture.componentInstance.jornadaConcluida()).toBeFalse();
+  });
+
+  it('nao encerra a jornada numa aprovacao intermediaria da ultima fase', async () => {
+    const resumo = etapa('r', 1, 'Resumo', 'APROVADA');
+    const faseEmCurso = { ...faseConcluidaDeOrdem(5, [resumo, edicaoFinal]), etapaAtualId: 'ef' };
+    const fixture = await desenhar(faseEmCurso, trilhaAte(5, true));
+
+    expect(fixture.componentInstance.jornadaConcluida()).toBeFalse();
   });
 });
