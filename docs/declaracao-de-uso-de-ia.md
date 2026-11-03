@@ -1,8 +1,7 @@
 # Declaração de uso de inteligência artificial — Jornada Científica
 
-> **RASCUNHO.** Os números vêm do histórico do git. Os trechos marcados **[A PREENCHER]**
-> só o autor sabe responder. Antes da entrega, confira com a orientação e com o
-> regulamento se a UFPR exige modelo próprio para esta declaração.
+> Os números vêm do histórico do git (contagem de 03/11/2026). Antes da entrega, confira com
+> a orientação e com o regulamento se a UFPR exige modelo próprio para esta declaração.
 
 ---
 
@@ -10,7 +9,7 @@
 
 > Durante o desenvolvimento deste trabalho foi utilizado o assistente de programação
 > Claude Code (Anthropic), com os modelos Claude Sonnet 5, Claude Opus 5 e Claude Opus 5.5,
-> entre agosto e outubro de 2026. A ferramenta foi empregada na escrita de código, de
+> entre agosto e novembro de 2026. A ferramenta foi empregada na escrita de código, de
 > testes automatizados e de documentação técnica, sempre a partir de instruções do autor
 > e de regras de projeto registradas no arquivo `CLAUDE.md` do repositório.
 >
@@ -22,7 +21,8 @@
 > O sistema entregue não usa inteligência artificial: a avaliação das produções dos
 > alunos é sempre feita por um professor.
 >
-> **[A PREENCHER: dizer se a IA foi usada na escrita do texto da monografia e como.]**
+> No texto da monografia, a ferramenta foi usada apenas para revisão de gramática, clareza
+> e formatação. O conteúdo, a argumentação e os resultados apresentados são do autor.
 >
 > O autor assume a responsabilidade integral pelo conteúdo do trabalho.
 
@@ -35,13 +35,13 @@ mensagem.
 
 | Item | Valor |
 |---|---|
-| Commits de trabalho (sem merge) | 231 |
-| Com coautoria da IA | 176 (76%) |
-| Por modelo | Sonnet 5: 12 (28/08) · Opus 5: 65 (29/08 a 20/09) · Opus 5.5: 99 (23/09 a 27/10) |
-| Por autor | Arthur Toso: 176 de 177 · João Buss: 0 de 54 |
+| Commits de trabalho (sem merge) | 240 |
+| Com coautoria da IA | 185 (77%) |
+| Por modelo | Sonnet 5: 12 (28/08) · Opus 5: 65 (29/08 a 20/09) · Opus 5.5: 108 (23/09 a 03/11) |
+| Por autor | Arthur Toso: 185 de 186 · João Buss: 0 de 54 |
 
-Os commits de João não têm essa linha. Isso **não prova** que ele não usou IA, só que
-nenhum commit dele a registra. **[A PREENCHER: confirmar com João Buss.]**
+Os commits de João não têm essa linha, mas ele confirmou que também usou ferramentas de IA
+no trabalho dele. A contagem acima mede só o registro nos commits, não o uso.
 
 Para refazer a contagem:
 
@@ -63,8 +63,7 @@ git log --grep='Co-Authored-By: Claude' --oneline | Measure-Object
 | Documentação de entrega | Redigir os documentos de `docs/`, gerar os diagramas (draw.io) e capturar as telas do manual | Revisar o texto e validar com a orientação |
 | Requisitos | Organizar e numerar os pedidos da orientação | Os pedidos vêm dos professores. A IA não cria requisito (CLAUDE.md §8, item 4) |
 
-**[A PREENCHER: outros usos, como estudo de conceitos, preparação da banca ou revisão de
-texto.]**
+Além da revisão do texto da monografia (seção 1), a IA não foi usada em outras atividades.
 
 ---
 
