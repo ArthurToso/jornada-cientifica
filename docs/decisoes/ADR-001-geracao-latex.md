@@ -1,6 +1,8 @@
-# ADR-001 — Geração do artigo final em LaTeX no padrão SBC
+# ADR-001 — Geração do artigo final em LaTeX
 
-- **Status:** proposto — investigação da Fase 5, aguardando aprovação
+- **Status:** aceito em parte (2026-11-03). Valem o conversor manual Delta → LaTeX e o
+  `.zip` para o Overleaf, sem compilar no servidor. O template SBC (seções 4 e 8, item 3)
+  foi descartado: o artigo sai em LaTeX comum, na classe `article`. Ver a seção 11.
 - **Data:** 2026-09-04
 - **Contexto:** Fase 5 (Boss Fight). O aluno termina a jornada e o sistema precisa
   entregar o artigo dele em LaTeX, no formato que a SBC exige. O conteúdo de entrada
@@ -622,6 +624,38 @@ tentativas de injeção (`\input`, `\write18`).
   do aluno para o `\address`.
 - **O artigo entregue é um esqueleto compilável, não um artigo pronto.** Isso deve
   aparecer na tela da Fase 5, não só neste documento.
+
+---
+
+## 11. Decisão (2026-11-03)
+
+A exportação foi implementada com o conversor manual da seção 8, itens 1, 2 e 4, e com a
+leitura de seções do ADR-014. O template SBC (item 3) não entrou: o `artigo.tex` usa
+`\documentclass[12pt,a4paper]{article}` com `inputenc utf8`, `fontenc T1`, `babel brazil`,
+`hyperref` e `graphicx`, e o `.zip` traz `artigo.tex`, `referencias.bib`, as figuras em
+`imagens/` e um `README.txt`.
+
+A conferência da JC0126 mostrou essa diferença em relação ao que este documento propunha.
+Em 03/11/2026 o autor decidiu manter o LaTeX comum: a Fase 5 pede o artigo "exportado em
+LaTeX", e nenhum requisito nem a orientação pediram o padrão SBC. O padrão foi proposta
+deste estudo, nunca confirmada.
+
+**Por que o template saiu:**
+
+- O `.zip` atual já abre e compila no Overleaf. O aluno que for submeter a um evento
+  aplica ali o template exigido, que pode ser o da SBC ou outro.
+- O `sbc-template.sty` não declara licença (seção 9, item 5) e precisaria de três
+  correções (seção 4) para funcionar com o nosso preâmbulo.
+- O formato bibliográfico do `sbc.bst` nunca foi testado de ponta a ponta (seção 9,
+  item 2).
+
+**Consequências:**
+
+- Nenhum arquivo da SBC entra no repositório. A seção 10 deixa de valer nesse ponto.
+- A HU25 deixa de prometer o padrão SBC e o estilo no pacote.
+- Se o padrão SBC for pedido depois, a troca fica no preâmbulo de
+  `ExportacaoArtigoService.montarLatex` e nos recursos do `.zip`. O conversor Delta →
+  LaTeX não muda.
 
 ---
 

@@ -159,7 +159,7 @@ o backend no perfil `local`.
 
 | ADR | Assunto | Status no arquivo |
 |---|---|---|
-| 001 | Geração do artigo em LaTeX (padrão SBC) | proposto (a exportação já está implementada) |
+| 001 | Geração do artigo em LaTeX | aceito em parte: LaTeX comum, sem o template SBC (03/11/2026) |
 | 002 | RPG Paper Maker em `<iframe>` com `postMessage` | aceito, ressalva RNF04 |
 | 003 | Arquivos no disco, caminho no banco | aceito, obrigação de backup |
 | 004 | Delta do Quill como formato do texto rico | aceito |

@@ -310,7 +310,7 @@ alternativa em qualquer um destes assuntos.
 
 | ADR | Assunto | Status | Alternativa descartada |
 |---|---|---|---|
-| [001](docs/decisoes/ADR-001-geracao-latex.md) | Geração do artigo final em LaTeX no padrão SBC (Fase 5) | proposto | Pandoc como processo externo e biblioteca Java de conversão — nenhuma lê Delta; e compilar o PDF no servidor, em vez de entregar o `.zip` para o Overleaf |
+| [001](docs/decisoes/ADR-001-geracao-latex.md) | Geração do artigo final em LaTeX (Fase 5): conversor manual Delta → LaTeX, `.zip` em LaTeX comum para o Overleaf | aceito em parte (template SBC descartado em 03/11/2026) | Pandoc como processo externo e biblioteca Java de conversão — nenhuma lê Delta; e compilar o PDF no servidor, em vez de entregar o `.zip` para o Overleaf |
 | [002](docs/decisoes/ADR-002-integracao-rpg-paper-maker.md) | RPG Paper Maker embutido em `<iframe>`, comunicação por `postMessage` | aceito, com ressalva de desempenho (RNF04) | Trocar o motor de jogo; embutir o jogo na mesma origem sem iframe; `sandbox="allow-scripts"` sem `allow-same-origin` |
 | [003](docs/decisoes/ADR-003-armazenamento-de-arquivos.md) | PDFs e anexos no filesystem local, banco guarda só o caminho | aceito, com obrigação de backup duplo | Guardar os bytes em `bytea` no Postgres |
 | [004](docs/decisoes/ADR-004-delta-como-formato-do-texto-rico.md) | Delta do Quill como formato único do `TEXTO_RICO` | aceito | Guardar HTML (ou Delta e HTML em paralelo, sem regra de qual manda) |
