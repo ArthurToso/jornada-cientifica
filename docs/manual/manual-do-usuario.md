@@ -75,11 +75,11 @@ Ao abrir uma fase, você vê:
   oferece para quem concluir.
 
 As etapas são feitas em ordem: a seguinte abre quando o professor aprova a anterior. O
-passo a passo no topo (Jogar Missão → Escrever → Receber Feedback) mostra em que ponto
-você está.
+passo a passo no topo (Escrever → Receber Feedback) mostra em que ponto você está. O
+botão laranja leva direto para a produção da etapa atual.
 
-> A missão interativa (o jogo) ainda está em integração. Enquanto isso, a tela da missão
-> mostra as instruções e você pode seguir direto para a escrita.
+> A missão interativa (o jogo) não faz parte desta versão. Quando ela for ligada, o passo
+> a passo ganha um primeiro passo, **Jogar Missão**, antes da escrita.
 
 ![Introdução da fase](telas/05-introducao-da-fase.jpg)
 

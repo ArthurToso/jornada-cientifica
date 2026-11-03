@@ -27,6 +27,7 @@ import {
 } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 
 /**
@@ -110,7 +111,7 @@ export class EdicaoFinal implements OnInit {
   readonly secaoParaReimportar = signal<SecaoEmEdicao | null>(null);
 
   readonly passos = computed(() =>
-    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA', MISSAO_HABILITADA),
   );
 
   /** Mesma ordem cronologica da tela de escrita: termina no ultimo parecer. */

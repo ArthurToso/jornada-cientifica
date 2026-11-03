@@ -21,6 +21,7 @@ import {
   telaDeProducao,
   TelaDeProducao,
 } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
@@ -69,8 +70,19 @@ export class FaseIntroducao implements OnInit {
    */
   readonly etapaPrincipal = computed<EtapaNaFase | null>(() => etapaAtualDaFase(this.fase()));
 
+  /**
+   * A chave da missao (JC0128) vira signal aqui, e nao e lida direto da constante, para
+   * o computed abaixo acompanhar quando um teste a liga — com a constante, os testes so
+   * conseguiriam ver o modo em que o build foi feito.
+   */
+  readonly missaoHabilitada = signal(MISSAO_HABILITADA);
+
   readonly passos = computed(() =>
-    passosDaEtapa(rotuloDaProducao(this.etapaPrincipal()), this.etapaPrincipal()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(
+      rotuloDaProducao(this.etapaPrincipal()),
+      this.etapaPrincipal()?.estado ?? 'NAO_INICIADA',
+      this.missaoHabilitada(),
+    ),
   );
 
   /** Fase ja concluida: a tela e a mesma, so com o aviso de revisita no topo (RF49). */
@@ -126,7 +138,8 @@ export class FaseIntroducao implements OnInit {
   /**
    * Encaminha o aluno para o passo em que ele esta na fase:
    *
-   *   nunca comecou      -> missao (passo 1 da fase)
+   *   nunca comecou      -> missao (passo 1 da fase), ou a producao se a missao
+   *                         estiver desligada (JC0128)
    *   comecou / revisao  -> escrita
    *   ja entregou        -> resultado
    *
@@ -136,7 +149,7 @@ export class FaseIntroducao implements OnInit {
    */
   irParaProximoPasso(): void {
     const etapa = this.etapaPrincipal();
-    const destino = destinoDaEtapa(etapa?.estado ?? 'NAO_INICIADA');
+    const destino = destinoDaEtapa(etapa?.estado ?? 'NAO_INICIADA', this.missaoHabilitada());
     if (destino === 'missao') {
       this.irParaMissao();
       return;
@@ -217,8 +230,11 @@ export class FaseIntroducao implements OnInit {
     return telaDeProducao(etapa);
   }
 
-  /** A missao continua acessivel depois que o aluno ja passou por ela. */
+  /** A missao continua acessivel depois que o aluno ja passou por ela — se existir. */
   podeReverMissao(): boolean {
+    if (!this.missaoHabilitada()) {
+      return false;
+    }
     return (this.etapaPrincipal()?.estado ?? 'NAO_INICIADA') !== 'NAO_INICIADA';
   }
 
@@ -239,6 +255,9 @@ export class FaseIntroducao implements OnInit {
       return 'Enviar nova versão';
     }
     if (estado === 'EM_ANDAMENTO') {
+      return rotuloDaProducao(this.etapaPrincipal());
+    }
+    if (!this.missaoHabilitada()) {
       return rotuloDaProducao(this.etapaPrincipal());
     }
     return 'Iniciar Missão';

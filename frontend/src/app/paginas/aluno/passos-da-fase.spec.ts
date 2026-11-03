@@ -47,7 +47,7 @@ function fase(etapas: EtapaNaFase[], etapaAtualId: string | null): DetalheFase {
 
 describe('passosDaEtapa', () => {
   it('marca o primeiro passo como atual quando o aluno ainda nao comecou', () => {
-    const passos = passosDaEtapa('Escrever Título', 'NAO_INICIADA');
+    const passos = passosDaEtapa('Escrever Título', 'NAO_INICIADA', true);
 
     expect(passos[0].estado).toBe('ATUAL');
     expect(passos[1].estado).toBe('PENDENTE');
@@ -55,29 +55,46 @@ describe('passosDaEtapa', () => {
   });
 
   it('coloca o aluno no passo de feedback enquanto a entrega esta em analise', () => {
-    const passos = passosDaEtapa('Escrever Título', 'EM_ANALISE');
+    const passos = passosDaEtapa('Escrever Título', 'EM_ANALISE', true);
 
     expect(passos[1].estado).toBe('CONCLUIDO');
     expect(passos[2].estado).toBe('ATUAL');
   });
 
   it('conclui os tres passos quando a etapa foi aprovada', () => {
-    const passos = passosDaEtapa('Escrever Título', 'APROVADA');
+    const passos = passosDaEtapa('Escrever Título', 'APROVADA', true);
 
     expect(passos.every((passo) => passo.estado === 'CONCLUIDO')).toBeTrue();
   });
 
   it('volta o aluno para a escrita quando o professor pede revisao', () => {
-    const passos = passosDaEtapa('Escrever Título', 'REVISAO_NECESSARIA');
+    const passos = passosDaEtapa('Escrever Título', 'REVISAO_NECESSARIA', true);
 
     expect(passos[1].estado).toBe('ATUAL');
     expect(passos[2].estado).toBe('PENDENTE');
   });
 
   it('usa o rotulo recebido no passo do meio', () => {
-    const passos = passosDaEtapa('Enviar Artigos de Referência', 'EM_ANDAMENTO');
+    const passos = passosDaEtapa('Enviar Artigos de Referência', 'EM_ANDAMENTO', true);
 
     expect(passos[1].rotulo).toBe('Enviar Artigos de Referência');
+  });
+
+  // JC0128: sem o jogo, a fase tem dois passos e comeca pela producao.
+  it('sem missao, tem dois passos e a producao e a atual antes de comecar', () => {
+    const passos = passosDaEtapa('Escrever Título', 'NAO_INICIADA', false);
+
+    expect(passos.length).toBe(2);
+    expect(passos[0].rotulo).toBe('Escrever Título');
+    expect(passos[0].estado).toBe('ATUAL');
+    expect(passos[1].estado).toBe('PENDENTE');
+  });
+
+  it('sem missao, nenhum passo fala em jogar', () => {
+    const passos = passosDaEtapa('Escrever Título', 'EM_ANALISE', false);
+
+    expect(passos.map((passo) => passo.rotulo)).toEqual(['Escrever Título', 'Receber Feedback']);
+    expect(passos[1].estado).toBe('ATUAL');
   });
 });
 
@@ -132,30 +149,49 @@ describe('destinoDaEtapa', () => {
   ];
 
   it('manda o aluno para a missao antes de qualquer coisa', () => {
-    expect(destinoDaEtapa('NAO_INICIADA')).toBe('missao');
+    expect(destinoDaEtapa('NAO_INICIADA', true)).toBe('missao');
   });
 
   it('manda para a escrita quando o professor pede revisao', () => {
-    expect(destinoDaEtapa('REVISAO_NECESSARIA')).toBe('escrita');
+    expect(destinoDaEtapa('REVISAO_NECESSARIA', true)).toBe('escrita');
   });
 
   it('manda para o resultado depois da entrega', () => {
-    expect(destinoDaEtapa('EM_ANALISE')).toBe('resultado');
-    expect(destinoDaEtapa('APROVADA')).toBe('resultado');
+    expect(destinoDaEtapa('EM_ANALISE', true)).toBe('resultado');
+    expect(destinoDaEtapa('APROVADA', true)).toBe('resultado');
   });
 
   // A regressao que este teste existe para impedir: o stepper marcar um passo e o
   // botao levar para outro.
   it('leva sempre para a tela do passo marcado como ATUAL no stepper', () => {
     for (const estado of estados) {
-      const passos = passosDaEtapa('Produzir', estado);
+      const passos = passosDaEtapa('Produzir', estado, true);
       const indiceDoAtual = passos.findIndex((passo) => passo.estado === 'ATUAL');
 
       if (indiceDoAtual === -1) {
         // Etapa aprovada: nenhum passo pendente, o aluno fica no resultado.
-        expect(destinoDaEtapa(estado)).toBe('resultado');
+        expect(destinoDaEtapa(estado, true)).toBe('resultado');
       } else {
-        expect(destinoDaEtapa(estado)).toBe(telaDoPasso[indiceDoAtual]);
+        expect(destinoDaEtapa(estado, true)).toBe(telaDoPasso[indiceDoAtual]);
+      }
+    }
+  });
+
+  // JC0128: sem missao, o aluno que nunca comecou vai direto produzir.
+  it('sem missao, manda o aluno que nao comecou direto para a producao', () => {
+    expect(destinoDaEtapa('NAO_INICIADA', false)).toBe('escrita');
+  });
+
+  it('sem missao, a mesma regra vale: o botao leva ao passo ATUAL do stepper', () => {
+    const telaDoPassoSemMissao: DestinoDaFase[] = ['escrita', 'resultado'];
+    for (const estado of estados) {
+      const passos = passosDaEtapa('Produzir', estado, false);
+      const indiceDoAtual = passos.findIndex((passo) => passo.estado === 'ATUAL');
+
+      if (indiceDoAtual === -1) {
+        expect(destinoDaEtapa(estado, false)).toBe('resultado');
+      } else {
+        expect(destinoDaEtapa(estado, false)).toBe(telaDoPassoSemMissao[indiceDoAtual]);
       }
     }
   });

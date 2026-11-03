@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import { Missao } from './missao';
+import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EstadoEtapa, EtapaNaFase } from '../../../nucleo/modelos';
 
 function etapa(estado: EstadoEtapa): EtapaNaFase {
@@ -76,5 +78,61 @@ describe('Missao', () => {
     expect(tela.rotuloDaEscrita()).toBe('Ver Título do Artigo e feedback');
     expect(navegar.calls.mostRecent().args[0]).toContain('resultado');
     expect(navegar.calls.mostRecent().args[0]).not.toContain('escrita');
+  });
+
+  it('com a missao ligada, o stepper comeca por Jogar Missao', () => {
+    tela.missaoHabilitada.set(true);
+    tela.fase.set(fase([etapa('NAO_INICIADA')], 'e1'));
+
+    expect(tela.passos().length).toBe(3);
+    expect(tela.passos()[0].rotulo).toBe('Jogar Missão');
+  });
+});
+
+// JC0128: com a chave desligada, a rota da missao continua existindo, mas devolve o
+// aluno para a introducao da fase em vez de mostrar o palco vazio.
+describe('Missao, chave da missao', () => {
+  let router: Router;
+  let jornada: JornadaService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Missao],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ faseId: 'fase-1' }) } },
+        },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    jornada = TestBed.inject(JornadaService);
+  });
+
+  it('desligada, volta para a introducao da fase sem carregar a missao', () => {
+    const navegar = spyOn(router, 'navigate').and.resolveTo(true);
+    const carregar = spyOn(jornada, 'obterDetalheDaFase');
+    const fixture = TestBed.createComponent(Missao);
+    fixture.componentInstance.missaoHabilitada.set(false);
+
+    fixture.detectChanges();
+
+    expect(navegar).toHaveBeenCalledWith(['/aluno/fases', 'fase-1']);
+    expect(carregar).not.toHaveBeenCalled();
+  });
+
+  it('ligada, carrega a missao e fica na tela', () => {
+    const navegar = spyOn(router, 'navigate').and.resolveTo(true);
+    spyOn(jornada, 'obterDetalheDaFase').and.returnValue(of(fase([etapa('NAO_INICIADA')], 'e1')));
+    const fixture = TestBed.createComponent(Missao);
+    fixture.componentInstance.missaoHabilitada.set(true);
+
+    fixture.detectChanges();
+
+    expect(navegar).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.fase()?.id).toBe('fase-1');
   });
 });

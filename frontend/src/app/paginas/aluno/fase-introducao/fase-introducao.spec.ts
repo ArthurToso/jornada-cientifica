@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { FaseIntroducao } from './fase-introducao';
 import { DetalheFase, EstadoEtapa, EtapaNaFase } from '../../../nucleo/modelos';
@@ -114,6 +114,50 @@ describe('FaseIntroducao', () => {
     expect(itens.length).toBe(2);
     expect(itens[0].textContent).toContain('Conquistado');
     expect(itens[1].textContent).not.toContain('Conquistado');
+  });
+
+  // JC0128: sem o jogo, a fase comeca direto pela producao.
+  it('sem missao, o botao de uma fase nao iniciada leva direto a producao', () => {
+    const router = TestBed.inject(Router);
+    const navegar = spyOn(router, 'navigate').and.resolveTo(true);
+    tela.missaoHabilitada.set(false);
+    tela.fase.set(fase([etapa('e1', 1, 'NAO_INICIADA')], 'e1'));
+
+    expect(tela.rotuloDaAcao()).toBe('Escrever Etapa 1');
+    expect(tela.passos().length).toBe(2);
+    tela.irParaProximoPasso();
+
+    expect(navegar).toHaveBeenCalledWith(['/aluno/fases', 'fase-2', 'etapas', 'e1', 'escrita']);
+  });
+
+  it('sem missao, nao oferece "Rever missão"', () => {
+    const fixture = TestBed.createComponent(FaseIntroducao);
+    fixture.componentInstance.missaoHabilitada.set(false);
+    fixture.componentInstance.fase.set(fase([etapa('e1', 1, 'EM_ANALISE')], 'e1'));
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Rever missão');
+  });
+
+  it('com missao, a fase nao iniciada comeca pela missao', () => {
+    const router = TestBed.inject(Router);
+    const navegar = spyOn(router, 'navigate').and.resolveTo(true);
+    tela.missaoHabilitada.set(true);
+    tela.fase.set(fase([etapa('e1', 1, 'NAO_INICIADA')], 'e1'));
+
+    expect(tela.rotuloDaAcao()).toBe('Iniciar Missão');
+    expect(tela.podeReverMissao()).toBeFalse();
+    tela.irParaProximoPasso();
+
+    expect(navegar).toHaveBeenCalledWith(['/aluno/fases', 'fase-2', 'missao']);
+  });
+
+  it('com missao, oferece "Rever missão" depois que o aluno passou por ela', () => {
+    tela.missaoHabilitada.set(true);
+    tela.fase.set(fase([etapa('e1', 1, 'EM_ANALISE')], 'e1'));
+
+    expect(tela.podeReverMissao()).toBeTrue();
   });
 
   it('sem beneficios, o cartao de recompensa nao mostra o bloco', () => {

@@ -12,6 +12,7 @@ import { JornadaService } from '../../../nucleo/jornada-service';
 import { DetalheFase, EtapaNaFase, SubmissaoNoHistorico } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { ItemAnexo } from '../../../compartilhado/item-anexo/item-anexo';
@@ -101,7 +102,7 @@ export class TarefaArquivos implements OnInit {
   readonly proximaVersao = computed(() => (this.versaoAtual() ?? 0) + 1);
 
   readonly passos = computed(() =>
-    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA', MISSAO_HABILITADA),
   );
 
   /** Os que terminaram de subir. Sao esses que entram na submissão. */

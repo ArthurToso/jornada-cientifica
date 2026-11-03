@@ -15,6 +15,7 @@ import { DetalheFase, EtapaNaFase, ReferenciaBibliografica, SubmissaoNoHistorico
 import { SubmissaoService } from '../../../nucleo/submissao-service';
 import { FiguraService } from '../../../nucleo/figura-service';
 import { passosDaEtapa, rotuloDaProducao } from '../passos-da-fase';
+import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
@@ -129,7 +130,7 @@ export class TarefaEscrita implements OnInit {
   readonly cadastrandoReferencia = signal(false);
 
   readonly passos = computed(() =>
-    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA'),
+    passosDaEtapa(rotuloDaProducao(this.etapa()), this.etapa()?.estado ?? 'NAO_INICIADA', MISSAO_HABILITADA),
   );
 
   /**
