@@ -27,7 +27,7 @@ cinco fases. Em cada fase o aluno lê a orientação do professor, joga uma miss
 interativa, escreve uma parte do artigo e a envia para avaliação. O professor avalia
 cada envio, aprovando ou pedindo revisão com um comentário. Pontos de experiência (XP),
 níveis, emblemas e benefícios formam a camada de gamificação. Ao final, o aluno edita o
-artigo completo e o exporta em LaTeX no padrão da SBC.
+artigo completo e o exporta em LaTeX, pronto para abrir no Overleaf.
 
 | Fase | Nome | Produção do aluno |
 |---|---|---|

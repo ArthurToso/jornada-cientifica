@@ -187,24 +187,22 @@ foram capturadas de novo: o contador mostra o tamanho do texto carregado em toda
 seções, e o botão de exportar baixa o `.zip`. O RF86 voltou para ✅ em `requisitos.md`.
 
 A conferência do `.zip` mostrou um ponto que não é defeito de tela: o `artigo.tex` usa a
-classe `article` comum e o pacote não traz o estilo da SBC, ao contrário do que prevê o
-ADR-001 (ainda *proposto*) e a HU25. Fica registrado como pendência na seção 7.
+classe `article` comum e o pacote não traz o estilo da SBC, ao contrário do que propunha o
+ADR-001. Em 03/11/2026 ficou decidido manter o LaTeX comum (ADR-001, seção 11).
 
 ---
 
 ## 7. Lacunas e próximos passos
 
-1. **Template SBC na exportação:** o `.zip` usa a classe `article` e não traz o estilo
-   da SBC (seção 6). Falta decidir se o pacote passa a usar o template.
-2. **Controllers sem `@WebMvcTest`:** `SubmissaoController` (envio e histórico do aluno)
+1. **Controllers sem `@WebMvcTest`:** `SubmissaoController` (envio e histórico do aluno)
    e `ProfessorOrientacaoController`. O serviço por trás de cada um está testado, mas a
    rota, o papel exigido e a validação de entrada não estão.
-3. **Serviços sem teste:** `TrilhaService` (mapa da trilha), `ConquistasService`,
+2. **Serviços sem teste:** `TrilhaService` (mapa da trilha), `ConquistasService`,
    `OrientacaoService` e `HistoricoSubmissaoService`, todos com 0 % de linhas cobertas.
    `TurmaService` está com 15 %. São os pontos que mais derrubam a cobertura de `jornada`
    e `turma`.
-4. **Guard e interceptor de autenticação** no frontend não têm spec.
-5. **Testes de integração com Postgres** (Testcontainers) cobririam CHECKs e UNIQUEs que hoje
+3. **Guard e interceptor de autenticação** no frontend não têm spec.
+4. **Testes de integração com Postgres** (Testcontainers) cobririam CHECKs e UNIQUEs que hoje
    só o Flyway e os roteiros manuais exercitam. Isso exigiria uma dependência nova e não foi
    feito.
 

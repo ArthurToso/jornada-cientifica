@@ -27,12 +27,12 @@ implementação. O texto completo de cada issue continua no GitHub.
 | 2. Turmas | 3 | 3 | 0 | 0 |
 | 3. Jornada | 7 | 6 | 0 | 1 |
 | 4. Produção e avaliação | 6 | 6 | 0 | 0 |
-| 5. Artigo final | 4 | 2 | 2 | 0 |
+| 5. Artigo final | 4 | 3 | 1 | 0 |
 | 6. Gamificação | 6 | 6 | 0 | 0 |
 | 7. Notificações | 3 | 3 | 0 | 0 |
 | 8. Biblioteca | 5 | 5 | 0 | 0 |
 | 9. Comunidade | 4 | 4 | 0 | 0 |
-| **Total** | **44** | **40** | **2** | **2** |
+| **Total** | **44** | **41** | **1** | **2** |
 
 ---
 
@@ -299,15 +299,14 @@ resultado no formato acadêmico.
 RF86 · JC0094 (#157), JC0095–JC0099 · ✅
 
 ### HU25 — Baixar o artigo para o Overleaf
-**Como** aluno, **quero** baixar o artigo em LaTeX **para** continuar no Overleaf no padrão SBC.
+**Como** aluno, **quero** baixar o artigo em LaTeX **para** continuar no Overleaf.
 
 - O botão de exportar fica na pré-visualização do artigo completo (Fase 5).
-- O pacote `.zip` traz o `.tex`, o estilo, as figuras e as referências.
+- O pacote `.zip` traz o `.tex` em LaTeX comum, as figuras e as referências.
 - O texto do aluno é convertido de forma segura.
 - Uma falha na geração não altera nenhuma produção.
 
-RF86 · JC0068 (#79), JC0126 (#220) · 🟡 O botão baixa o `.zip` com o `.tex`, as figuras e as
-referências, mas o `.tex` usa a classe `article` e o pacote não traz o estilo da SBC
+RF86 · JC0068 (#79), JC0126 (#220) · ✅ O padrão SBC ficou de fora por decisão (ADR-001, seção 11)
 
 ### HU26 — Concluir a jornada
 **Como** aluno, **quero** enviar o artigo final e receber o parecer do professor **para**

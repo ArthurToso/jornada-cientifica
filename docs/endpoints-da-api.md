@@ -193,7 +193,7 @@ artigo e recompensas. Depois vêm os módulos de apoio.
 |---|---|---|---|---|
 | `GET` | `/api/artigo/edicao-final` | Aluno | Rascunho da edição final: o artigo inteiro, uma seção por etapa de origem, com o texto de onde o aluno parou e o valor atual da origem para reimportar. O envio usa o endpoint de submissão comum. | RF86 |
 | `GET` | `/api/artigo/preview` | Aluno | Pré-visualização do artigo até a fase pedida (`?fase=1..5`), montada pelo valor do momento de cada etapa. ADR-011. | RF86 |
-| `GET` | `/api/artigo/exportacao` | Aluno | Baixa o artigo em LaTeX (`.zip` para abrir no Overleaf), pelo botão do preview da Fase 5 (JC0126). Hoje o `.tex` usa a classe `article`, sem o estilo da SBC previsto no ADR-001. | RF86 |
+| `GET` | `/api/artigo/exportacao` | Aluno | Baixa o artigo em LaTeX (`.zip` para abrir no Overleaf), pelo botão do preview da Fase 5 (JC0126). O `.tex` usa a classe `article`, sem o template SBC (ADR-001, seção 11). | RF86 |
 | `GET` | `/api/artigo/referencias` | Aluno | Referências bibliográficas cadastradas pelo aluno, usadas nas citações numéricas. ADR-012. | RF86 |
 | `POST` | `/api/artigo/referencias` | Aluno | Cadastra uma referência bibliográfica estruturada. ADR-012. | RF86 |
 | `GET` | `/api/artigo/etapas/{etapaId}/figuras` | Aluno | Figuras que o aluno enviou para a etapa, para inserir no texto. | RF86 |
