@@ -302,7 +302,7 @@ O e-mail institucional não pode ser alterado.
 
 | Dúvida | Resposta |
 |---|---|
-| Esqueci a senha. | A recuperação por e-mail ainda não está disponível. Peça ao professor ou à administração. |
+| Esqueci a senha. | Esta versão não tem recuperação de senha por e-mail. Peça ao professor, que encaminha o pedido a quem administra o sistema; a senha é redefinida e você a troca em **Configurações** depois de entrar. |
 | Por que não consigo abrir a próxima etapa? | Ela abre quando o professor aprova a etapa anterior. Veja a situação na introdução da fase. |
 | Enviei por engano. Posso apagar? | Não: nenhum envio é apagado. Envie uma nova versão corrigida; o professor avalia sempre a mais recente. |
 | Quero melhorar algo que já foi aprovado. | Pode: envie uma nova versão. A etapa volta para análise e o XP já ganho continua com você. |

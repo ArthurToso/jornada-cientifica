@@ -28,7 +28,7 @@ que o requisito funciona na tela mas não tem teste automatizado específico.
 |---|---|---|---|---|
 | RF01 | Cadastro com e-mail institucional e senha | ✅ | `POST /api/auth/cadastro` · tela `/cadastro` (as fases vêm de `GET /api/fases/apresentacao`) | `AuthControllerTest`, `CadastroServiceTest`, `cadastro.spec` |
 | RF02 | Autenticação por e-mail e senha | ✅ | `POST /api/auth/login` · tela `/login` | `AuthControllerTest`, `JwtServiceTest` |
-| RF03 | Recuperação de senha por e-mail | ⏳ | — | Issue JC0062 (#73). Depende de decidir o envio de e-mail (dependência nova e servidor SMTP) |
+| RF03 | Recuperação de senha por e-mail | ⛔ | — | Fora do escopo da entrega (03/11/2026, issue JC0062 #73 fechada): exige servidor SMTP, dependência nova e ambiente de implantação, que não está definido. Enquanto isso, a senha é redefinida pelo banco (`manual-de-implantacao.md`, seção 8.1). Alternativa sem e-mail registrada como trabalho futuro (seção 1.5) |
 | RF04 | Encerrar a sessão em "Sair" | ✅ | Botão Sair do menu (`shell.ts`) | — |
 | RF05 | Nome, nível e XP do usuário sempre visíveis | ✅ | `GET /api/usuarios/eu`, `GET /api/gamificacao/conquistas` · menu lateral | `UsuarioControllerTest`, `shell.spec` |
 | RF48 | Tela de Configurações | ✅ | `/aluno/configuracoes`, `/professor/configuracoes` | `configuracoes.spec` |
@@ -165,15 +165,38 @@ O texto completo de cada um está na Parte 4.
 
 ### 1.4 Resumo
 
-| Grupo | Total | ✅ | 🟡 | ⏳ |
-|---|---|---|---|---|
-| RF01–RF65 (especificação) | 65 | 60 | 2 | 3 |
-| RF75–RF88 (professores) | 14 | 14 | 0 | 0 |
-| RNF01–RNF16 | 16 | 9 | 1 | 6 |
+| Grupo | Total | ✅ | 🟡 | ⏳ | ⛔ |
+|---|---|---|---|---|---|
+| RF01–RF65 (especificação) | 65 | 60 | 2 | 2 | 1 |
+| RF75–RF88 (professores) | 14 | 14 | 0 | 0 | 0 |
+| RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
-Os ⏳ de RF são a recuperação de senha (RF03) e o jogo (RF16, RF18). Os pedidos dos
+Os ⏳ de RF são o jogo (RF16, RF18). O ⛔ é a recuperação de senha por e-mail (RF03),
+que ficou fora do escopo da entrega (seção 1.5). Os pedidos dos
 professores estão todos entregues. Os ⏳ de RNF
 dependem do jogo ou de um ambiente implantado para medir.
+
+### 1.5 Fora do escopo da entrega
+
+**RF03 — Recuperação de senha por e-mail.** Decidido em 03/11/2026 (issues JC0062 #73 e
+JC0042 #53 fechadas).
+
+- **Por que ficou de fora:** enviar e-mail exige um servidor SMTP, uma dependência nova
+  (`spring-boot-starter-mail`) e um ambiente implantado de onde o e-mail saia. O ambiente
+  de implantação ainda não está definido (`manual-de-implantacao.md`, seção 7).
+- **O que existe hoje:**
+  - o usuário autenticado troca a própria senha confirmando a atual (RF59);
+  - quem esqueceu a senha recorre a quem administra o sistema, que a redefine direto no
+    banco (`manual-de-implantacao.md`, seção 8.1).
+- **Trabalho futuro, sem depender de e-mail:** o professor gera, na tela de Turmas, um
+  link de redefinição para um aluno da turma dele.
+  - O link vale uma vez só e por tempo limitado.
+  - O professor entrega o link pelo canal que a turma já usa, como o WhatsApp.
+  - O aluno escolhe a senha nova numa tela pública; o professor não vê a senha.
+  - Mantém os critérios do link da JC0062: validade, uso único e senha nova guardada
+    com BCrypt. Muda o canal de entrega, e quem pede é o professor, não o aluno.
+  - Não cria dependência nova entre módulos, porque `turma` já chama a `IdentidadeFacade`.
+  - Precisa de uma tabela de tokens no módulo `identidade`.
 
 ---
 ## Parte 2 — Capacidades implementadas sem número na especificação

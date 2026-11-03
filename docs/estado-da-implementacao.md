@@ -40,7 +40,8 @@ sistema está montado**.
 | 5 | Resumo, Conclusão, Palavras-chave, Edição final do artigo |
 
 **O que ainda não existe:** o jogo da missão (o passo da missão é um placeholder, sem
-`<iframe>`) e a recuperação de senha por e-mail. Detalhes em `requisitos.md`, tabela 1.4.
+`<iframe>`). A recuperação de senha por e-mail ficou fora do escopo da entrega (`requisitos.md`,
+seção 1.5). Detalhes em `requisitos.md`, tabela 1.4.
 
 ---
 

@@ -20,19 +20,20 @@ implementação. O texto completo de cada issue continua no GitHub.
 - ✅ Entregue: atende a todos os critérios.
 - 🟡 Parcial: falta parte de um critério, indicada na história.
 - ⏳ Pendente: ainda não implementada.
+- ⛔ Fora do escopo: deixada de fora da entrega por decisão, com justificativa na história.
 
-| Tema | Histórias | ✅ | 🟡 | ⏳ |
-|---|---:|---:|---:|---:|
-| 1. Conta e acesso | 6 | 5 | 0 | 1 |
-| 2. Turmas | 3 | 3 | 0 | 0 |
-| 3. Jornada | 7 | 6 | 0 | 1 |
-| 4. Produção e avaliação | 6 | 6 | 0 | 0 |
-| 5. Artigo final | 4 | 4 | 0 | 0 |
-| 6. Gamificação | 6 | 6 | 0 | 0 |
-| 7. Notificações | 3 | 3 | 0 | 0 |
-| 8. Biblioteca | 5 | 5 | 0 | 0 |
-| 9. Comunidade | 4 | 4 | 0 | 0 |
-| **Total** | **44** | **42** | **0** | **2** |
+| Tema | Histórias | ✅ | 🟡 | ⏳ | ⛔ |
+|---|---:|---:|---:|---:|---:|
+| 1. Conta e acesso | 6 | 5 | 0 | 0 | 1 |
+| 2. Turmas | 3 | 3 | 0 | 0 | 0 |
+| 3. Jornada | 7 | 6 | 0 | 1 | 0 |
+| 4. Produção e avaliação | 6 | 6 | 0 | 0 | 0 |
+| 5. Artigo final | 4 | 4 | 0 | 0 | 0 |
+| 6. Gamificação | 6 | 6 | 0 | 0 | 0 |
+| 7. Notificações | 3 | 3 | 0 | 0 | 0 |
+| 8. Biblioteca | 5 | 5 | 0 | 0 | 0 |
+| 9. Comunidade | 4 | 4 | 0 | 0 | 0 |
+| **Total** | **44** | **42** | **0** | **1** | **1** |
 
 ---
 
@@ -93,7 +94,7 @@ RF58 · JC0064 (#75) · ✅
 - A resposta é a mesma exista ou não a conta, para não revelar quem está cadastrado.
 - O link vale por tempo limitado e só uma vez.
 
-RF03 · JC0062 (#73) · ⏳ Depende de um serviço de e-mail, que é uma dependência nova a decidir
+RF03 · JC0062 (#73) · ⛔ Fora do escopo da entrega (03/11/2026): exige servidor de e-mail e ambiente implantado. Enquanto isso, quem administra redefine a senha pelo banco; a alternativa sem e-mail (link gerado pelo professor) está em `requisitos.md`, seção 1.5
 
 ---
 

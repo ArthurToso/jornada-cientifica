@@ -79,7 +79,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0039 | #50 | PENDENTE | Fase 5 — Resumo e Conclusão |
 | JC0040 | #51 | PENDENTE | Biblioteca de materiais de apoio |
 | JC0041 | #52 | PENDENTE | Comunidade e fórum de discussões |
-| JC0042 | #53 | PENDENTE | Recuperação de senha e configurações da conta |
+| JC0042 | #53 | CONCLUIDO | Recuperação de senha e configurações da conta (a recuperação por e-mail ficou fora do escopo) |
 | JC0043 | #54 | PENDENTE | Notificação ao aluno após avaliação da submissão |
 | JC0044 | #55 | PARCIAL | Revisita de fases concluídas sem perda de progresso |
 | JC0045 | #56 | PENDENTE | Compatibilidade com navegadores modernos |
@@ -99,7 +99,7 @@ Uma divergência entre fontes é parte da evolução do projeto e deve ser regis
 | JC0059 | #70 | PENDENTE | Comentários nas postagens da Comunidade |
 | JC0060 | #71 | PENDENTE | Exclusão e moderação de conteúdo da Comunidade |
 | JC0061 | #72 | PENDENTE | Editor, limite de conteúdo e postagens fixadas na Comunidade |
-| JC0062 | #73 | PENDENTE | Recuperação de senha por e-mail |
+| JC0062 | #73 | FORA DO ESCOPO | Recuperação de senha por e-mail (decidido em 03/11/2026) |
 | JC0063 | #74 | PENDENTE | Edição dos dados de perfil do usuário |
 | JC0064 | #75 | PENDENTE | Foto de perfil do usuário |
 | JC0065 | #76 | PENDENTE | Alteração de senha pelo usuário autenticado |
