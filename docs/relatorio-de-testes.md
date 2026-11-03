@@ -1,7 +1,7 @@
 # Relatório de Testes — Jornada Científica
 
 **Data da execução:** 03/11/2026
-**Commit medido:** `da0c740` (`main`, depois das correções JC0125 e JC0126)
+**Commit medido:** backend em `da0c740` (depois das correções JC0125 e JC0126); frontend em `ed674e1` (depois da JC0127). O backend não mudou entre os dois commits.
 **Ambiente:** Windows 11, Java 21.0.6, Spring Boot 3.5.16, Angular 20.3, Chrome Headless 156
 
 ---
@@ -11,8 +11,8 @@
 | Suíte | Testes | Passaram | Falharam | Ignorados | Tempo | Cobertura de linhas |
 |---|---:|---:|---:|---:|---:|---:|
 | Backend (JUnit 5) | 623 | 623 | 0 | 0 | 24,3 s | 74,0 % |
-| Frontend (Jasmine + Karma) | 316 | 316 | 0 | 0 | 2,7 s | 67,1 % |
-| **Total** | **939** | **939** | **0** | **0** | | |
+| Frontend (Jasmine + Karma) | 320 | 320 | 0 | 0 | 2,9 s | 67,6 % |
+| **Total** | **943** | **943** | **0** | **0** | | |
 
 Todos os testes automatizados passaram. A verificação manual de 27/10/2026 (seção 6)
 encontrou dois defeitos de tela que os testes automatizados não pegaram: **JC0125 (#219)**
@@ -135,21 +135,21 @@ provar que isso falha.
 
 | Pasta | Arquivos `.spec.ts` | Testes |
 |---|---:|---:|
-| `paginas/` | 26 | 207 |
+| `paginas/` | 26 | 211 |
 | `compartilhado/` (componentes reutilizáveis) | 17 | 64 |
 | `nucleo/` (serviços HTTP, autenticação) | 9 | 32 |
 | `layout/` | 2 | 12 |
 | raiz (`app.spec.ts`) | 1 | 1 |
-| **Total** | **55** | **316** |
+| **Total** | **55** | **320** |
 
 ### 5.2 Cobertura
 
 | Métrica | Cobertura |
 |---|---:|
-| Instruções | 67,3 % (2.295 / 3.411) |
-| Linhas | 67,1 % (2.154 / 3.210) |
-| Funções | 60,3 % (533 / 884) |
-| Ramos | 51,6 % (464 / 900) |
+| Instruções | 67,9 % (2.324 / 3.424) |
+| Linhas | 67,6 % (2.180 / 3.223) |
+| Funções | 61,3 % (543 / 886) |
+| Ramos | 52,5 % (476 / 906) |
 
 ### 5.3 Arquivos sem spec
 
@@ -215,7 +215,7 @@ ADR-001. Em 03/11/2026 ficou decidido manter o LaTeX comum (ADR-001, seção 11)
 cd backend
 .\mvnw.cmd test
 
-# Frontend: 316 testes
+# Frontend: 320 testes
 cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
