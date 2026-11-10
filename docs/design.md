@@ -422,6 +422,24 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
   ele usava).
 - **Fase concluída (resultado):** medalha grande com brilho amarelo, "Fase concluída!",
   emblema conquistado e fase liberada.
+- **Frase da jornada (`jc-frase-da-jornada`, JC0129, RF89):** faixa entre o mapa e os
+  cards do dashboard (canvas, página *Frase da jornada*, opção A). Card `--jc-painel`, raio
+  20, padding `20px 24px`; rótulo "Frase da jornada" com o ícone `aspas` e o contador
+  "N de M palavras" à direita. Um espaço por fase (caixa de 54 px, raio 14, trecho em
+  `--jc-fonte-leitura` 22 px, legenda 12 px 800 embaixo): **conquistado** com borda 1,5 px
+  `--jc-atual`, fundo `--jc-info-fundo` e `--jc-atual-brilho` (legenda `--jc-sucesso-texto`);
+  **concluída sem palavra** em `--jc-chip` tracejado, com "sem palavra"; **atual** com
+  "? ? ?" e borda 2 px tracejada `--jc-atual`; **bloqueado** com cadeado, `--jc-painel-fraco`
+  e borda tracejada; a **última fase** bloqueada com o tracejado `--jc-especial`, como no
+  mapa. Não é `aria-hidden`: cada espaço diz o estado por escrito. A tela de fase concluída
+  **não** mostra a palavra (decisão de 10/11/2026).
+- **Frase na conclusão da jornada:** só quando a última fase fecha (JC0127), um bloco
+  `--jc-especial-profundo` com borda `--jc-especial-borda` e `--jc-especial-brilho`,
+  rótulo "A mensagem do seu professor" (`--jc-especial-texto-suave`) e a frase inteira
+  em `--jc-fonte-leitura` 34 px, `--jc-texto-sobre-cor`. Fase sem trecho é pulada.
+- **Frase no cartão de Orientações (professor):** campo "Palavra da Fase N" (`jc-campo-linha`,
+  até 40 caracteres) e a prévia das fases em caixas de 38 px: a fase aberta em turquesa
+  ("editando"), a que não tem palavra em alerta (âmbar, tracejado), as outras em `--jc-chip`.
 - **Medalhas de nível (JC0113):** uma por nível de `gam_nivel`, em
   `frontend/public/medalha-nivel{numero}.svg` (convenção pelo número, como as de fase
   pela ordem). Aro metálico com a cor subindo a cada nível (prata fosca, bronze,

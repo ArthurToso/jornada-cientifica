@@ -303,3 +303,41 @@
 .jc-historico__vazio {
   color: var(--jc-texto-suave);
 }
+
+/* Frase da jornada na conclusao (RF89, canvas FraseConcluida): roxo nos dois temas. */
+.jc-frase-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--jc-esp-4);
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 28px 24px;
+  border: 1px solid var(--jc-especial-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-especial-profundo);
+  box-shadow: var(--jc-especial-brilho);
+}
+
+.jc-frase-final__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  color: var(--jc-especial-texto-suave);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+}
+
+.jc-frase-final__texto {
+  margin: 0;
+  color: var(--jc-texto-sobre-cor);
+  font-family: var(--jc-fonte-leitura);
+  font-size: 34px;
+  font-weight: var(--jc-peso-semi);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

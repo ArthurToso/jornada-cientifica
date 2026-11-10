@@ -301,4 +301,30 @@ describe('ResultadoEtapa, conclusao da jornada', () => {
 
     expect(fixture.componentInstance.jornadaConcluida()).toBeFalse();
   });
+
+  // RF89: a frase da jornada aparece inteira so no fim (opcao E do canvas).
+  it('na conclusao da jornada mostra a frase inteira', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(5, [edicaoFinal]), trilhaAte(5, true));
+    fixture.componentInstance.fraseCompleta.set('Grandes ideias merecem ser escritas.');
+    fixture.detectChanges();
+
+    const frase = fixture.nativeElement.querySelector('.jc-frase-final');
+    expect(frase?.textContent).toContain('A mensagem do seu professor');
+    expect(frase?.textContent).toContain('Grandes ideias merecem ser escritas.');
+  });
+
+  it('ao concluir uma fase intermediaria nao mostra a frase', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(4, [edicaoFinal]), trilhaAte(5, true));
+    fixture.componentInstance.fraseCompleta.set('Grandes ideias merecem ser');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.jc-frase-final')).toBeNull();
+  });
+
+  it('sem nenhum trecho cadastrado a conclusao fica como antes', async () => {
+    const fixture = await desenhar(faseConcluidaDeOrdem(5, [edicaoFinal]), trilhaAte(5, true));
+
+    expect(fixture.nativeElement.querySelector('.jc-frase-final')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Jornada concluída!');
+  });
 });

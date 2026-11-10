@@ -121,7 +121,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 | RF64 | Comentário com até 500 caracteres e contador | ✅ | `Comentario` · contador na tela | `ComentarioTest` |
 | RF65 | Tempo relativo de publicação ("Há 1 hora") | ✅ | `tempo-decorrido.ts` | `tempo-decorrido.spec` |
 
-### 1.2 Requisitos pedidos pelos professores (RF75–RF88)
+### 1.2 Requisitos pedidos pelos professores (RF75–RF89)
 
 O texto completo de cada um está na Parte 4.
 
@@ -141,6 +141,7 @@ O texto completo de cada um está na Parte 4.
 | RF86 | Edição final do artigo por seção | ✅ | `GET /api/artigo/edicao-final` · `/aluno/fases/:faseId/etapas/:etapaId/edicao-final`; preview em `/aluno/artigo/preview`, com o botão **Exportar para o Overleaf (.zip)** na Fase 5 (`GET /api/artigo/exportacao`, JC0126) | `EdicaoFinalServiceTest`, `MontagemArtigoServiceTest`, `ConteudoArtigoFinalTest`, `ExportacaoArtigoServiceTest`, `edicao-final.spec`, `preview-artigo.spec` |
 | RF87 | Turmas, matrícula e vínculo professor-aluno | ✅ | `/api/professor/turmas`, `GET /api/aluno/turmas` · `/professor/turmas`, `/aluno/turma` | `MatriculaServiceTest`, `TurmaControllerTest`, `TurmaSemDependenciasTest`, `turmas.spec` |
 | RF88 | Envio de 3 a 5 PDFs de artigos de referência (Fase 2) | ✅ | `POST /api/jornada/etapas/{etapaId}/arquivos`, `POST .../submissoes/arquivos` · `/aluno/fases/:faseId/etapas/:etapaId/arquivos` | `SubmissaoServiceTest`, `ArquivoServiceTest`, `tarefa-arquivos.spec` |
+| RF89 | Frase da jornada: um trecho por fase, cadastrado pelo professor | ✅ | `/api/professor/frase`, `GET /api/gamificacao/frase` · faixa no dashboard, cartão em `/professor/orientacoes`, frase na conclusão da jornada | `TrechoDaFraseTest`, `FraseDaJornadaServiceTest`, `FraseDaJornadaControllerTest` |
 
 ### 1.3 Requisitos não funcionais (RNF01–RNF16)
 
@@ -168,7 +169,7 @@ O texto completo de cada um está na Parte 4.
 | Grupo | Total | ✅ | 🟡 | ⏳ | ⛔ |
 |---|---|---|---|---|---|
 | RF01–RF65 (especificação) | 65 | 60 | 2 | 2 | 1 |
-| RF75–RF88 (professores) | 14 | 14 | 0 | 0 | 0 |
+| RF75–RF89 (professores) | 15 | 15 | 0 | 0 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
 Os ⏳ de RF são o jogo (RF16, RF18). O ⛔ é a recuperação de senha por e-mail (RF03),
@@ -464,6 +465,21 @@ em banco.
 - Rotas: `POST /api/jornada/etapas/{etapaId}/arquivos` (um arquivo por requisição) e
   `POST /api/jornada/etapas/{etapaId}/submissoes/arquivos` · Tela
   `/aluno/fases/:faseId/etapas/:etapaId/arquivos`
+
+### RF89 — Frase da jornada
+**Origem:** orientação de 09/11/2026 · **Numerado em:** 10/11/2026 · **Issue:** JC0129
+
+O professor cadastra um trecho curto (até 40 caracteres) em cada fase. Juntos, na ordem
+das fases, os trechos formam uma frase motivacional. O aluno ganha o trecho de uma fase
+ao concluí-la e vê, no dashboard, os trechos ganhos e os espaços que faltam; ao concluir a
+jornada, vê a frase inteira. A frase é igual para todos os alunos, qualquer professor pode
+alterá-la, e o aluno sempre vê o texto atual. Reabrir uma etapa aprovada não tira o
+trecho já ganho (regra 3 do `CLAUDE.md`).
+
+- Módulo: `gamificacao` (ADR-016)
+- Rotas: `GET /api/professor/frase`, `PUT`/`DELETE /api/professor/frase/fases/{faseId}`
+  e `GET /api/gamificacao/frase` · Telas `/aluno/dashboard`, `/professor/orientacoes` e
+  a conclusão da jornada em `/aluno/fases/:faseId/etapas/:etapaId/resultado`
 
 ---
 

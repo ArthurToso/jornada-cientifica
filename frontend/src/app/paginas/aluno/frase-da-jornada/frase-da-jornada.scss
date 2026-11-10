@@ -1,0 +1,146 @@
+/* Faixa "Frase da jornada" (design.md secao 8, Gamificacao; canvas FraseFaixa). */
+:host {
+  display: block;
+}
+
+.jc-frase {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: var(--jc-esp-6);
+  padding: 20px 24px;
+  border: 1px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-lg);
+  background-color: var(--jc-painel);
+  box-shadow: var(--jc-painel-sombra);
+}
+
+.jc-frase__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-4);
+}
+
+.jc-frase__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  margin: 0;
+  color: var(--jc-destaque);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+}
+
+.jc-frase__contagem {
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-frase__espacos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jc-esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-frase__ajuda {
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: var(--jc-texto-md);
+}
+
+/* Um espaco por fase: a caixa com o trecho e a legenda embaixo. */
+.jc-espaco {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.jc-espaco__caixa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: var(--jc-raio-md);
+  font-family: var(--jc-fonte-leitura);
+  font-size: 22px;
+  font-weight: var(--jc-peso-semi);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.jc-espaco__legenda {
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  text-align: center;
+}
+
+/* Conquistado: o trecho na fonte de leitura, com a borda turquesa de "conquista". */
+.jc-espaco--ganho .jc-espaco__caixa {
+  border: 1.5px solid var(--jc-atual);
+  background-color: var(--jc-info-fundo);
+  box-shadow: var(--jc-atual-brilho);
+  color: var(--jc-texto);
+}
+
+.jc-espaco--ganho .jc-espaco__legenda,
+.jc-espaco--sem-palavra .jc-espaco__legenda {
+  color: var(--jc-sucesso-texto);
+}
+
+/* Concluida sem trecho cadastrado (decisao de 10/11/2026). */
+.jc-espaco--sem-palavra .jc-espaco__caixa {
+  border: 1.5px dashed var(--jc-painel-borda);
+  background-color: var(--jc-chip);
+  color: var(--jc-texto-suave);
+}
+
+.jc-espaco__sem-palavra {
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-espaco--atual .jc-espaco__caixa {
+  border: 2px dashed var(--jc-atual);
+  background-color: transparent;
+  color: var(--jc-destaque);
+}
+
+.jc-espaco--atual .jc-espaco__legenda {
+  color: var(--jc-destaque);
+}
+
+.jc-espaco--bloqueado .jc-espaco__caixa {
+  border: 1.5px dashed var(--jc-painel-fraco-borda);
+  background-color: var(--jc-painel-fraco);
+  color: var(--jc-texto-suave);
+}
+
+.jc-espaco--bloqueado .jc-espaco__legenda {
+  color: var(--jc-texto-suave);
+}
+
+/* A ultima fase ainda nao concluida: cadeado roxo, como no mapa e no card do Boss Fight. */
+.jc-espaco--especial .jc-espaco__caixa {
+  border: 1.5px dashed var(--jc-especial);
+  background-color: var(--jc-painel-fraco);
+  color: var(--jc-especial-rotulo);
+}
+
+.jc-espaco--especial .jc-espaco__legenda {
+  color: var(--jc-especial-rotulo);
+}

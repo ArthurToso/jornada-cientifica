@@ -90,6 +90,75 @@
           </div>
         </jc-cartao>
 
+        <!-- Frase da jornada (RF89): um trecho por fase, igual para todos os alunos -->
+        <jc-cartao rotulo="Frase da jornada" titulo="Palavra desta fase">
+          <p class="jc-descricao">
+            O aluno ganha esta palavra ao concluir a fase. Juntas, na ordem das fases, as
+            palavras formam a frase que ele vê completa no fim da jornada.
+          </p>
+
+          <jc-campo-linha
+            idCampo="trecho-da-fase"
+            [rotulo]="'Palavra da Fase ' + fase.ordem"
+            [(valor)]="trecho"
+            placeholder="Ex.: Grandes"
+            ajuda="Uma palavra ou um trecho curto. A mesma frase vale para todos os alunos."
+            [tamanhoMaximo]="tamanhoMaximoDoTrecho"
+            [desabilitado]="salvandoTrecho()"
+          />
+
+          <div class="jc-previa-frase">
+            <span class="jc-previa-frase__titulo">Como a frase está ficando</span>
+            <ol class="jc-previa-frase__lista">
+              @for (item of trechos(); track item.faseId) {
+                <li
+                  class="jc-previa-frase__item"
+                  [class.jc-previa-frase__item--editando]="item.faseId === fase.id"
+                  [class.jc-previa-frase__item--falta]="item.texto === null"
+                >
+                  <span class="jc-previa-frase__caixa">
+                    @if (item.texto !== null) {
+                      {{ item.texto }}
+                    } @else {
+                      sem palavra
+                    }
+                  </span>
+                  <span class="jc-previa-frase__legenda">
+                    Fase {{ item.faseOrdem }}
+                    @if (item.faseId === fase.id) {
+                      · editando
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
+          </div>
+
+          <div class="jc-rodape">
+            <span class="jc-rodape__aviso">
+              Qualquer professor pode alterar a frase. Quem já ganhou a palavra passa a ver a nova.
+            </span>
+            <div class="jc-rodape__botoes">
+              @if (faseTemTrecho()) {
+                <jc-botao
+                  variante="secundario"
+                  [desabilitado]="salvandoTrecho()"
+                  (acionado)="limparTrecho()"
+                >
+                  Limpar
+                </jc-botao>
+              }
+              <jc-botao
+                [desabilitado]="!podeSalvarTrecho()"
+                [carregando]="salvandoTrecho()"
+                (acionado)="salvarTrecho()"
+              >
+                Salvar palavra
+              </jc-botao>
+            </div>
+          </div>
+        </jc-cartao>
+
         <!-- Anexos -->
         <jc-cartao rotulo="Anexos" titulo="Material de apoio">
           @if (anexos().length === 0) {

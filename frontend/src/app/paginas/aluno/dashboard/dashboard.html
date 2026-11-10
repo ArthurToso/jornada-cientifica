@@ -15,6 +15,12 @@
 } @else if (trilha(); as trilhaCarregada) {
   <jc-mapa-trilha [fases]="trilhaCarregada.fases" [faseAtualId]="trilhaCarregada.faseAtualId" />
 
+  @if (frase(); as posicoes) {
+    @if (posicoes.length > 0) {
+      <jc-frase-da-jornada [posicoes]="posicoes" [faseAtualId]="trilhaCarregada.faseAtualId" />
+    }
+  }
+
   <!-- Cards da trilha (design.md secao 8). E aqui que o leitor de tela percorre a
        jornada: o mapa acima e so o resumo visual. -->
   <ol class="jc-trilha">
