@@ -52,6 +52,15 @@ public class Fase {
         this.criadoEm = Instant.now();
     }
 
+    /**
+     * Troca o nome da fase (RF90). Quem ja esta no meio da jornada passa a ver o nome
+     * novo, porque as telas leem o nome daqui a cada abertura. Os avisos do sino ja
+     * enviados nao mudam: o texto deles foi gravado na criacao (ADR-010).
+     */
+    public void renomear(String novoNome) {
+        this.nome = NomeDoCatalogo.exigir(novoNome);
+    }
+
     public UUID getId() {
         return id;
     }

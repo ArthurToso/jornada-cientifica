@@ -20,6 +20,9 @@ import java.util.UUID;
 @Table(name = "gam_emblema")
 public class Emblema {
 
+    /** O tamanho de gam_emblema.nome na migration V11. */
+    public static final int TAMANHO_MAXIMO_DO_NOME = 150;
+
     @Id
     private UUID id;
 
@@ -58,6 +61,21 @@ public class Emblema {
         this.criterioFaseOrdem = criterioFaseOrdem;
         this.ordemExibicao = ordemExibicao;
         this.criadoEm = Instant.now();
+    }
+
+    /**
+     * Troca o nome do emblema (RF90). O nome do emblema e independente do nome da fase:
+     * mudar um nao muda o outro. A imagem da medalha nao e daqui, e arte do frontend.
+     */
+    public void renomear(String novoNome) {
+        if (novoNome == null || novoNome.isBlank()) {
+            throw new IllegalArgumentException("nome e obrigatorio");
+        }
+        String limpo = novoNome.trim();
+        if (limpo.length() > TAMANHO_MAXIMO_DO_NOME) {
+            throw new IllegalArgumentException("nome passa de " + TAMANHO_MAXIMO_DO_NOME + " caracteres");
+        }
+        this.nome = limpo;
     }
 
     public UUID getId() {

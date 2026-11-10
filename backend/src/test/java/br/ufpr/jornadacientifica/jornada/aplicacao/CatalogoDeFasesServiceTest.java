@@ -1,6 +1,11 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
+import br.ufpr.jornadacientifica.jornada.api.EtapaDoCatalogoDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
+import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
+import br.ufpr.jornadacientifica.jornada.api.NomeDaEtapaRequest;
 import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.TipoProducao;
@@ -10,8 +15,11 @@ import br.ufpr.jornadacientifica.jornada.infra.OrientacaoRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -54,6 +62,48 @@ class CatalogoDeFasesServiceTest {
         List<FaseApresentadaDTO> fases = catalogoDeFasesService.listarParaApresentacao();
 
         assertThat(fases.get(0).etapas()).isEmpty();
+    }
+
+    // --- RF90: o professor renomeia a fase e as etapas ------------------------
+
+    @Test
+    void renomearTrocaONomeDaFaseEDasEtapasQueVieram() {
+        Fase fase = new Fase(2, "Especialista em Introdução", "Descrição.", 180, 120);
+        Etapa artigos = etapa(fase, 1, "Artigos de Referência");
+        Etapa introducao = etapa(fase, 2, "Introdução");
+        when(faseRepository.findById(fase.getId())).thenReturn(Optional.of(fase));
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId())).thenReturn(List.of(artigos, introducao));
+
+        FaseParaProfessorDTO salvo = catalogoDeFasesService.renomear(
+                fase.getId(), " Leitura e Introdução ", List.of(new NomeDaEtapaRequest(introducao.getId(), "Abertura")));
+
+        assertThat(salvo.nome()).isEqualTo("Leitura e Introdução");
+        assertThat(salvo.etapas()).extracting(EtapaDoCatalogoDTO::nome)
+                .containsExactly("Artigos de Referência", "Abertura");
+        assertThat(salvo.totalEtapas()).isEqualTo(2);
+    }
+
+    @Test
+    void faseInexistenteDa404() {
+        UUID faseId = UUID.randomUUID();
+        when(faseRepository.findById(faseId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> catalogoDeFasesService.renomear(faseId, "Nome", List.of()))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void etapaDeOutraFaseERecusada() {
+        Fase fase = new Fase(1, "Aprendiz de Título", "Descrição.", 30, 50);
+        Fase outra = new Fase(2, "Especialista em Introdução", "Descrição.", 180, 120);
+        when(faseRepository.findById(fase.getId())).thenReturn(Optional.of(fase));
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId())).thenReturn(List.of(etapa(fase, 1, "Título")));
+        Etapa intrusa = etapa(outra, 1, "Artigos de Referência");
+
+        assertThatThrownBy(() -> catalogoDeFasesService.renomear(
+                fase.getId(), "Nome", List.of(new NomeDaEtapaRequest(intrusa.getId(), "Outro"))))
+                .isInstanceOf(RequisicaoInvalidaException.class);
+        assertThat(intrusa.getNome()).isEqualTo("Artigos de Referência");
     }
 
     private Etapa etapa(Fase fase, int ordem, String nome) {

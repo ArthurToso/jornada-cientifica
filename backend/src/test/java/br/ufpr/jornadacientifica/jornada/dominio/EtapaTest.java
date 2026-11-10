@@ -56,4 +56,24 @@ class EtapaTest {
                 null, 10, 200, 20))
                 .isInstanceOf(NullPointerException.class);
     }
+
+    // --- RF90: o professor troca o nome da etapa -----------------------------
+
+    @Test
+    void renomearTrocaONomeDaEtapa() {
+        Etapa etapa = new Etapa(faseId, 1, "Titulo do Artigo", "Escreva.", null, TipoProducao.TEXTO_CURTO, 10, 200, 20);
+
+        etapa.renomear(" Título ");
+
+        assertThat(etapa.getNome()).isEqualTo("Título");
+    }
+
+    @Test
+    void renomearRecusaNomeEmBrancoOuLongoDemais() {
+        Etapa etapa = new Etapa(faseId, 1, "Titulo do Artigo", "Escreva.", null, TipoProducao.TEXTO_CURTO, 10, 200, 20);
+
+        assertThatThrownBy(() -> etapa.renomear("")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> etapa.renomear("a".repeat(151))).isInstanceOf(IllegalArgumentException.class);
+        assertThat(etapa.getNome()).isEqualTo("Titulo do Artigo");
+    }
 }

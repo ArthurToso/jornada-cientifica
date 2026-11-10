@@ -121,7 +121,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 | RF64 | Comentário com até 500 caracteres e contador | ✅ | `Comentario` · contador na tela | `ComentarioTest` |
 | RF65 | Tempo relativo de publicação ("Há 1 hora") | ✅ | `tempo-decorrido.ts` | `tempo-decorrido.spec` |
 
-### 1.2 Requisitos pedidos pelos professores (RF75–RF89)
+### 1.2 Requisitos pedidos pelos professores (RF75–RF90)
 
 O texto completo de cada um está na Parte 4.
 
@@ -142,6 +142,7 @@ O texto completo de cada um está na Parte 4.
 | RF87 | Turmas, matrícula e vínculo professor-aluno | ✅ | `/api/professor/turmas`, `GET /api/aluno/turmas` · `/professor/turmas`, `/aluno/turma` | `MatriculaServiceTest`, `TurmaControllerTest`, `TurmaSemDependenciasTest`, `turmas.spec` |
 | RF88 | Envio de 3 a 5 PDFs de artigos de referência (Fase 2) | ✅ | `POST /api/jornada/etapas/{etapaId}/arquivos`, `POST .../submissoes/arquivos` · `/aluno/fases/:faseId/etapas/:etapaId/arquivos` | `SubmissaoServiceTest`, `ArquivoServiceTest`, `tarefa-arquivos.spec` |
 | RF89 | Frase da jornada: um trecho por fase, cadastrado pelo professor | ✅ | `/api/professor/frase`, `GET /api/gamificacao/frase` · faixa no dashboard, cartão em `/professor/orientacoes`, frase na conclusão da jornada | `TrechoDaFraseTest`, `FraseDaJornadaServiceTest`, `FraseDaJornadaControllerTest` |
+| RF90 | Nomes editáveis: fase, etapas e medalha | ✅ | `PUT /api/professor/fases/{faseId}/nomes`, `GET`/`PUT /api/professor/emblemas` · cartão "Nomes desta fase" em `/professor/orientacoes` | `FaseTest`, `EtapaTest`, `EmblemaTest`, `CatalogoDeFasesServiceTest`, `CatalogoDeEmblemasServiceTest`, `ProfessorNomesDaFaseControllerTest`, `ProfessorEmblemaControllerTest` |
 
 ### 1.3 Requisitos não funcionais (RNF01–RNF16)
 
@@ -169,7 +170,7 @@ O texto completo de cada um está na Parte 4.
 | Grupo | Total | ✅ | 🟡 | ⏳ | ⛔ |
 |---|---|---|---|---|---|
 | RF01–RF65 (especificação) | 65 | 60 | 2 | 2 | 1 |
-| RF75–RF89 (professores) | 15 | 15 | 0 | 0 | 0 |
+| RF75–RF90 (professores) | 16 | 16 | 0 | 0 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
 Os ⏳ de RF são o jogo (RF16, RF18). O ⛔ é a recuperação de senha por e-mail (RF03),
@@ -480,6 +481,20 @@ trecho já ganho (regra 3 do `CLAUDE.md`).
 - Rotas: `GET /api/professor/frase`, `PUT`/`DELETE /api/professor/frase/fases/{faseId}`
   e `GET /api/gamificacao/frase` · Telas `/aluno/dashboard`, `/professor/orientacoes` e
   a conclusão da jornada em `/aluno/fases/:faseId/etapas/:etapaId/resultado`
+
+### RF90 — Nomes editáveis: fase, etapas e medalha
+**Origem:** pedido do professor orientador (reaproveitar o sistema de um ano para o outro) · **Numerado em:** 10/11/2026 · **Issue:** JC0130
+
+O professor muda o nome de cada fase, das etapas dela e da medalha da fase, sem
+programador. A trilha é uma só: qualquer professor edita e todos os alunos veem o nome
+novo na hora, inclusive quem está no meio da jornada. Os avisos já enviados no sino
+continuam com o nome antigo (ADR-010). A imagem da medalha, a descrição, os enunciados e
+a quantidade de fases e etapas não mudam por aqui.
+
+- Módulos: `jornada` (fase e etapas) e `gamificacao` (medalha, ADR-005); rotas separadas,
+  porque nenhum módulo importa a gamificação
+- Rotas: `PUT /api/professor/fases/{faseId}/nomes`, `GET /api/professor/emblemas` e
+  `PUT /api/professor/emblemas/fase/{faseOrdem}` · Tela `/professor/orientacoes`
 
 ---
 
