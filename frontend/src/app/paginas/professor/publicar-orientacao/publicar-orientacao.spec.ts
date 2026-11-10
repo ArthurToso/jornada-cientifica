@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { API_BASE } from '../../../nucleo/api';
-import { FaseParaProfessor, TrechoDaFrase } from '../../../nucleo/modelos';
+import { EmblemaDoCatalogo, FaseParaProfessor, TrechoDaFrase } from '../../../nucleo/modelos';
 import { PublicarOrientacao } from './publicar-orientacao';
 
 function faseDoProfessor(ordem: number): FaseParaProfessor {
@@ -14,10 +14,14 @@ function faseDoProfessor(ordem: number): FaseParaProfessor {
     descricao: 'Descrição.',
     tempoEstimadoMinutos: 60,
     xpConclusao: 50,
-    totalEtapas: 1,
+    totalEtapas: 2,
     orientacaoTexto: null,
     anexos: [],
     orientacaoAtualizadaEm: null,
+    etapas: [
+      { id: `etapa-${ordem}-1`, ordem: 1, nome: `Etapa ${ordem}.1` },
+      { id: `etapa-${ordem}-2`, ordem: 2, nome: `Etapa ${ordem}.2` },
+    ],
   };
 }
 
@@ -25,25 +29,30 @@ function trecho(ordem: number, texto: string | null): TrechoDaFrase {
   return { faseId: `fase-${ordem}`, faseOrdem: ordem, faseNome: `Fase ${ordem}`, texto };
 }
 
+function medalha(ordem: number): EmblemaDoCatalogo {
+  return { faseOrdem: ordem, nome: `Medalha ${ordem}` };
+}
+
+let http: HttpTestingController;
+
+async function abrir(trechos: TrechoDaFrase[] = [trecho(1, null), trecho(2, null), trecho(3, null)]) {
+  await TestBed.configureTestingModule({
+    imports: [PublicarOrientacao],
+    providers: [provideHttpClient(), provideHttpClientTesting()],
+  }).compileComponents();
+  http = TestBed.inject(HttpTestingController);
+
+  const fixture = TestBed.createComponent(PublicarOrientacao);
+  fixture.detectChanges();
+  http.expectOne(`${API_BASE}/professor/fases`).flush([faseDoProfessor(1), faseDoProfessor(2), faseDoProfessor(3)]);
+  http.expectOne(`${API_BASE}/professor/frase`).flush(trechos);
+  http.expectOne(`${API_BASE}/professor/emblemas`).flush([medalha(1), medalha(2), medalha(3)]);
+  fixture.detectChanges();
+  return fixture;
+}
+
 // RF89: o cartao "Frase da jornada" na tela de Orientacoes.
 describe('PublicarOrientacao, frase da jornada', () => {
-  let http: HttpTestingController;
-
-  async function abrir(trechos: TrechoDaFrase[]) {
-    await TestBed.configureTestingModule({
-      imports: [PublicarOrientacao],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-    http = TestBed.inject(HttpTestingController);
-
-    const fixture = TestBed.createComponent(PublicarOrientacao);
-    fixture.detectChanges();
-    http.expectOne(`${API_BASE}/professor/fases`).flush([faseDoProfessor(1), faseDoProfessor(2), faseDoProfessor(3)]);
-    http.expectOne(`${API_BASE}/professor/frase`).flush(trechos);
-    fixture.detectChanges();
-    return fixture;
-  }
-
   afterEach(() => http.verify());
 
   it('abre com o trecho da fase selecionada no campo e a previa da frase', async () => {
@@ -69,7 +78,7 @@ describe('PublicarOrientacao, frase da jornada', () => {
   });
 
   it('salvar manda o texto sem os espacos das pontas e atualiza a previa', async () => {
-    const fixture = await abrir([trecho(1, null), trecho(2, null), trecho(3, null)]);
+    const fixture = await abrir();
     const tela = fixture.componentInstance;
 
     tela.trecho.set('  Grandes  ');
@@ -85,7 +94,7 @@ describe('PublicarOrientacao, frase da jornada', () => {
   });
 
   it('nao deixa salvar em branco nem com mais de 40 caracteres', async () => {
-    const fixture = await abrir([trecho(1, null), trecho(2, null), trecho(3, null)]);
+    const fixture = await abrir();
     const tela = fixture.componentInstance;
 
     tela.trecho.set('   ');
@@ -108,5 +117,110 @@ describe('PublicarOrientacao, frase da jornada', () => {
     expect(tela.trechos()[0].texto).toBeNull();
     expect(tela.trecho()).toBe('');
     expect(tela.sucesso()).toContain('ficou sem palavra');
+  });
+});
+
+// RF90: o cartao "Nomes desta fase" (opcao G do canvas).
+describe('PublicarOrientacao, nomes desta fase', () => {
+  afterEach(() => http.verify());
+
+  it('abre com os nomes atuais da fase, da medalha e das etapas', async () => {
+    const fixture = await abrir();
+    const tela = fixture.nativeElement as HTMLElement;
+    const componente = fixture.componentInstance;
+
+    expect(componente.nomeDaFase()).toBe('Fase 1');
+    expect(componente.nomeDaMedalha()).toBe('Medalha 1');
+    expect(componente.nomesDasEtapas().map((etapa) => etapa.nome)).toEqual(['Etapa 1.1', 'Etapa 1.2']);
+    expect((tela.querySelector('#nome-da-etapa-2') as HTMLInputElement).value).toBe('Etapa 1.2');
+    expect(tela.querySelector('.jc-nomes__imagem')?.getAttribute('src')).toBe('medalha-fase1.png');
+  });
+
+  it('sem mudanca nao deixa salvar; nome em branco tambem nao', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    expect(componente.podeSalvarNomes()).toBeFalse();
+
+    componente.nomeDaFase.set('   ');
+    expect(componente.podeSalvarNomes()).toBeFalse();
+
+    componente.nomeDaFase.set('a'.repeat(151));
+    expect(componente.podeSalvarNomes()).toBeFalse();
+
+    componente.nomeDaFase.set('Primeiros passos');
+    expect(componente.podeSalvarNomes()).toBeTrue();
+  });
+
+  it('trocar de fase poe nos campos os nomes da outra fase', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.nomeDaFase.set('Rascunho que nao foi salvo');
+    componente.selecionarFase('fase-2');
+
+    expect(componente.nomeDaFase()).toBe('Fase 2');
+    expect(componente.nomeDaMedalha()).toBe('Medalha 2');
+    expect(componente.nomesDasEtapas()[0].nome).toBe('Etapa 2.1');
+  });
+
+  it('salva fase e so a etapa que mudou, depois a medalha', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.nomeDaFase.set(' Primeiros passos ');
+    componente.trocarNomeDaEtapa('etapa-1-2', 'Título');
+    componente.nomeDaMedalha.set('Primeiro título');
+    componente.salvarNomes();
+
+    const pedidoDaFase = http.expectOne(`${API_BASE}/professor/fases/fase-1/nomes`);
+    expect(pedidoDaFase.request.method).toBe('PUT');
+    expect(pedidoDaFase.request.body).toEqual({
+      nome: 'Primeiros passos',
+      etapas: [{ etapaId: 'etapa-1-2', nome: 'Título' }],
+    });
+    const faseSalva = faseDoProfessor(1);
+    faseSalva.nome = 'Primeiros passos';
+    faseSalva.etapas[1].nome = 'Título';
+    pedidoDaFase.flush(faseSalva);
+
+    const pedidoDaMedalha = http.expectOne(`${API_BASE}/professor/emblemas/fase/1`);
+    expect(pedidoDaMedalha.request.method).toBe('PUT');
+    expect(pedidoDaMedalha.request.body).toEqual({ nome: 'Primeiro título' });
+    pedidoDaMedalha.flush({ faseOrdem: 1, nome: 'Primeiro título' });
+
+    expect(componente.faseSelecionada()?.nome).toBe('Primeiros passos');
+    expect(componente.medalhaSalva()).toBe('Primeiro título');
+    expect(componente.podeSalvarNomes()).toBeFalse();
+    expect(componente.sucesso()).toContain('Nomes da Fase 1 salvos');
+  });
+
+  it('so a medalha mudou: nao chama a rota da fase', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.nomeDaMedalha.set('Primeiro título');
+    componente.salvarNomes();
+
+    http.expectNone(`${API_BASE}/professor/fases/fase-1/nomes`);
+    http.expectOne(`${API_BASE}/professor/emblemas/fase/1`).flush({ faseOrdem: 1, nome: 'Primeiro título' });
+    expect(componente.sucesso()).toContain('Nomes da Fase 1 salvos');
+  });
+
+  it('se a medalha falhar depois da fase, a mensagem diz o que ficou salvo', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.nomeDaFase.set('Primeiros passos');
+    componente.nomeDaMedalha.set('Primeiro título');
+    componente.salvarNomes();
+
+    const faseSalva = faseDoProfessor(1);
+    faseSalva.nome = 'Primeiros passos';
+    http.expectOne(`${API_BASE}/professor/fases/fase-1/nomes`).flush(faseSalva);
+    http.expectOne(`${API_BASE}/professor/emblemas/fase/1`).flush(null, { status: 500, statusText: 'Erro' });
+
+    expect(componente.erro()).toContain('foram salvos, mas o da medalha não');
+    expect(componente.faseSelecionada()?.nome).toBe('Primeiros passos');
   });
 });

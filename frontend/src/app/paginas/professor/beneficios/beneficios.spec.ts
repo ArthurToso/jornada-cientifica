@@ -20,6 +20,7 @@ function fase(id: string, ordem: number): FaseParaProfessor {
     orientacaoTexto: null,
     anexos: [],
     orientacaoAtualizadaEm: null,
+    etapas: [],
   };
 }
 

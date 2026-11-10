@@ -376,6 +376,24 @@ export interface FaseParaProfessor {
   orientacaoTexto: string | null;
   anexos: Arquivo[];
   orientacaoAtualizadaEm: string | null;
+  /** As etapas da fase, na ordem, para o cartao "Nomes desta fase" (RF90). */
+  etapas: EtapaDoCatalogo[];
+}
+
+/** jornada/api/EtapaDoCatalogoDTO — uma etapa na visao do professor. RF90. */
+export interface EtapaDoCatalogo {
+  id: string;
+  ordem: number;
+  nome: string;
+}
+
+/**
+ * gamificacao/api/EmblemaDoCatalogoDTO — a medalha de uma fase, pela ORDEM da fase
+ * (a gamificacao nao guarda o id da fase, ADR-005). RF90.
+ */
+export interface EmblemaDoCatalogo {
+  faseOrdem: number;
+  nome: string;
 }
 
 /**

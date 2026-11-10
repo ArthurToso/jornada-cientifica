@@ -3,7 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { API_BASE } from './api';
-import { BeneficioDaFase, Conquistas, PosicaoDaFrase, TrechoDaFrase } from './modelos';
+import {
+  BeneficioDaFase,
+  Conquistas,
+  EmblemaDoCatalogo,
+  PosicaoDaFrase,
+  TrechoDaFrase,
+} from './modelos';
 
 /**
  * XP, nivel e emblemas do aluno. RF06, RF07, RF35, RF36.
@@ -89,5 +95,15 @@ export class GamificacaoService {
   /** Deixa a fase sem trecho. RF89. */
   removerTrecho(faseId: string): Observable<void> {
     return this.http.delete<void>(`${API_BASE}/professor/frase/fases/${faseId}`);
+  }
+
+  /** As medalhas das fases com o nome atual, para o professor. RF90. */
+  buscarEmblemasDoProfessor(): Observable<EmblemaDoCatalogo[]> {
+    return this.http.get<EmblemaDoCatalogo[]>(`${API_BASE}/professor/emblemas`);
+  }
+
+  /** Troca o nome da medalha da fase de tal ordem. RF90. */
+  renomearEmblema(faseOrdem: number, nome: string): Observable<EmblemaDoCatalogo> {
+    return this.http.put<EmblemaDoCatalogo>(`${API_BASE}/professor/emblemas/fase/${faseOrdem}`, { nome });
   }
 }

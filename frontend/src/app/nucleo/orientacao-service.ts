@@ -5,6 +5,12 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './api';
 import { Arquivo, FaseParaProfessor, Orientacao } from './modelos';
 
+/** Um item de PUT /professor/fases/{id}/nomes. */
+export interface NomeDaEtapa {
+  etapaId: string;
+  nome: string;
+}
+
 /** Orientacao de uma fase: texto e anexos. RF13. */
 @Injectable({ providedIn: 'root' })
 export class OrientacaoService {
@@ -12,6 +18,17 @@ export class OrientacaoService {
 
   listarFases(): Observable<FaseParaProfessor[]> {
     return this.http.get<FaseParaProfessor[]>(`${API_BASE}/professor/fases`);
+  }
+
+  /**
+   * Troca o nome da fase e o das etapas listadas (RF90). Devolve a fase ja com os nomes
+   * novos. O nome da medalha nao vai aqui: ele e da gamificacao, com rota propria.
+   */
+  renomearFase(faseId: string, nome: string, etapas: NomeDaEtapa[]): Observable<FaseParaProfessor> {
+    return this.http.put<FaseParaProfessor>(`${API_BASE}/professor/fases/${faseId}/nomes`, {
+      nome,
+      etapas,
+    });
   }
 
   /** Publica ou revisa o texto. Nao mexe nos anexos — eles tem rotas proprias. */
