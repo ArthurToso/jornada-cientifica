@@ -20,6 +20,7 @@ import {
   Trilha,
 } from '../../../nucleo/modelos';
 import { SubmissaoService } from '../../../nucleo/submissao-service';
+import { juntarFrase } from '../frase-da-jornada/espacos-da-frase';
 import { descricaoDaMedalha, emblemaDaFase, imagemDaMedalha } from '../medalha-da-fase';
 import {
   etapaAtualDaFase,
@@ -83,6 +84,12 @@ export class ResultadoEtapa implements OnInit {
   readonly xpTotal = signal<number | null>(null);
   readonly conquistas = signal<Conquistas | null>(null);
   readonly trilha = signal<Trilha | null>(null);
+
+  /**
+   * A frase da jornada (RF89), mostrada inteira so na conclusao da jornada (opcao E do
+   * canvas). Vazia enquanto carrega, se a chamada falhar ou se nenhuma fase tem trecho.
+   */
+  readonly fraseCompleta = signal('');
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
@@ -402,6 +409,19 @@ export class ResultadoEtapa implements OnInit {
         this.erro.set('Não foi possível carregar o resultado desta etapa.');
         this.carregando.set(false);
       },
+    });
+
+    this.carregarFrase();
+  }
+
+  /**
+   * Fora do forkJoin de proposito: a frase e um extra da conclusao. Se esta chamada
+   * falhar, o resultado da etapa aparece do mesmo jeito, so sem a frase.
+   */
+  private carregarFrase(): void {
+    this.gamificacao.buscarFrase().subscribe({
+      next: (posicoes) => this.fraseCompleta.set(juntarFrase(posicoes)),
+      error: () => this.fraseCompleta.set(''),
     });
   }
 }

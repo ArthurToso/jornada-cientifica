@@ -86,6 +86,16 @@
               <p class="jc-aprovado__texto">
                 Seu artigo completo foi aprovado. Ele está pronto para exportar e abrir no Overleaf.
               </p>
+              @if (fraseCompleta() !== '') {
+                <!-- Frase da jornada (RF89): a recompensa do fim, em roxo como o Boss Fight. -->
+                <figure class="jc-frase-final">
+                  <figcaption class="jc-frase-final__rotulo">
+                    <jc-icone nome="aspas" [tamanho]="18" />
+                    A mensagem do seu professor
+                  </figcaption>
+                  <blockquote class="jc-frase-final__texto">{{ fraseCompleta() }}</blockquote>
+                </figure>
+              }
             } @else {
               <h2 class="jc-aprovado__titulo">Fase concluída!</h2>
             }

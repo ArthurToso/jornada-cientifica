@@ -538,6 +538,26 @@ export interface BeneficioDaFase {
   conquistado: boolean;
 }
 
+/**
+ * gamificacao/api/PosicaoDaFraseDTO — RF89. Uma posicao da frase da jornada, como o
+ * aluno a ve. `texto` so vem preenchido em fase conquistada que tem trecho cadastrado:
+ * o backend nao entrega o que ainda falta.
+ */
+export interface PosicaoDaFrase {
+  faseId: string;
+  faseOrdem: number;
+  conquistada: boolean;
+  texto: string | null;
+}
+
+/** gamificacao/api/TrechoDaFraseDTO — RF89. Uma fase na tela do professor. */
+export interface TrechoDaFrase {
+  faseId: string;
+  faseOrdem: number;
+  faseNome: string;
+  texto: string | null;
+}
+
 /** gamificacao/api/ConquistasDTO — RF07 */
 export interface Conquistas {
   jornadaId: string;

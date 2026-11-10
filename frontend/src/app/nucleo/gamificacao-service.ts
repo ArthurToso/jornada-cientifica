@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { API_BASE } from './api';
-import { BeneficioDaFase, Conquistas } from './modelos';
+import { BeneficioDaFase, Conquistas, PosicaoDaFrase, TrechoDaFrase } from './modelos';
 
 /**
  * XP, nivel e emblemas do aluno. RF06, RF07, RF35, RF36.
@@ -66,5 +66,28 @@ export class GamificacaoService {
    */
   listarBeneficiosDaFase(faseId: string): Observable<BeneficioDaFase[]> {
     return this.http.get<BeneficioDaFase[]>(`${API_BASE}/gamificacao/fases/${faseId}/beneficios`);
+  }
+
+  /**
+   * A frase da jornada do aluno: uma posicao por fase, com o texto so nas conquistadas.
+   * RF89. Sem cache: o dashboard e a conclusao da jornada buscam na hora.
+   */
+  buscarFrase(): Observable<PosicaoDaFrase[]> {
+    return this.http.get<PosicaoDaFrase[]>(`${API_BASE}/gamificacao/frase`);
+  }
+
+  /** As fases com o trecho de cada uma, para a tela de Orientacoes do professor. RF89. */
+  buscarFraseDoProfessor(): Observable<TrechoDaFrase[]> {
+    return this.http.get<TrechoDaFrase[]>(`${API_BASE}/professor/frase`);
+  }
+
+  /** Cria ou troca o trecho da fase. RF89. */
+  salvarTrecho(faseId: string, texto: string): Observable<TrechoDaFrase> {
+    return this.http.put<TrechoDaFrase>(`${API_BASE}/professor/frase/fases/${faseId}`, { texto });
+  }
+
+  /** Deixa a fase sem trecho. RF89. */
+  removerTrecho(faseId: string): Observable<void> {
+    return this.http.delete<void>(`${API_BASE}/professor/frase/fases/${faseId}`);
   }
 }

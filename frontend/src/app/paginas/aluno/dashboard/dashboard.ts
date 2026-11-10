@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { Botao, VarianteBotao } from '../../../compartilhado/botao/botao';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { JornadaService } from '../../../nucleo/jornada-service';
-import { EtapaNaTrilha, FaseNaTrilha, Trilha } from '../../../nucleo/modelos';
+import { EtapaNaTrilha, FaseNaTrilha, PosicaoDaFrase, Trilha } from '../../../nucleo/modelos';
 import { Icone, NomeIcone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
+import { FraseDaJornada } from '../frase-da-jornada/frase-da-jornada';
 import { MapaTrilha } from '../mapa-trilha/mapa-trilha';
 import { SituacaoNoMapa, situacaoDaFase } from '../mapa-trilha/posicoes-do-mapa';
 import { emblemaDaFase } from '../medalha-da-fase';
@@ -18,7 +19,8 @@ import { emblemaDaFase } from '../medalha-da-fase';
  *
  * Duas chamadas, dois modulos: as fases vem de GET /api/jornada e o XP de
  * GET /api/gamificacao/conquistas (ADR-005). O XP e opcional na tela — se a chamada
- * de gamificacao falhar, a trilha ainda desenha.
+ * de gamificacao falhar, a trilha ainda desenha. A frase da jornada (RF89) segue a mesma
+ * regra: e uma terceira chamada, e sem ela a faixa simplesmente nao aparece.
  *
  * Fase bloqueada nao e clicavel: quem decide o desbloqueio e o backend
  * (campo `desbloqueada`), a tela so obedece. Vale o mesmo para a fase atual, que vem
@@ -26,7 +28,7 @@ import { emblemaDaFase } from '../medalha-da-fase';
  */
 @Component({
   selector: 'jc-dashboard',
-  imports: [Botao, Icone, Aviso, CabecalhoTela, MapaTrilha],
+  imports: [Botao, Icone, Aviso, CabecalhoTela, MapaTrilha, FraseDaJornada],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,9 @@ export class Dashboard implements OnInit {
   readonly trilha = signal<Trilha | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
+
+  /** Null enquanto carrega ou se a chamada falhar: a faixa so aparece com resposta. */
+  readonly frase = signal<PosicaoDaFrase[] | null>(null);
 
   /**
    * "Fase 2 de 5 em andamento", como no canvas. O total sai da trilha que veio do banco
@@ -64,6 +69,7 @@ export class Dashboard implements OnInit {
   ngOnInit(): void {
     this.carregar();
     this.gamificacao.recarregar();
+    this.carregarFrase();
   }
 
   abrirFase(fase: FaseNaTrilha): void {
@@ -212,6 +218,14 @@ export class Dashboard implements OnInit {
         this.erro.set('Não foi possível carregar sua trilha.');
         this.carregando.set(false);
       },
+    });
+  }
+
+  /** Erro aqui nao vira aviso: a frase e um extra da trilha, como o XP. */
+  private carregarFrase(): void {
+    this.gamificacao.buscarFrase().subscribe({
+      next: (posicoes) => this.frase.set(posicoes),
+      error: () => this.frase.set(null),
     });
   }
 }

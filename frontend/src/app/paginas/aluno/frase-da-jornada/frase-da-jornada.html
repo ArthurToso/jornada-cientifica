@@ -1,0 +1,39 @@
+<section class="jc-frase" aria-labelledby="jc-frase-titulo">
+  <div class="jc-frase__topo">
+    <h2 id="jc-frase-titulo" class="jc-frase__rotulo">
+      <jc-icone nome="aspas" [tamanho]="18" />
+      Frase da jornada
+    </h2>
+    <span class="jc-frase__contagem">{{ conquistadas() }} de {{ total() }} palavras</span>
+  </div>
+
+  <ol class="jc-frase__espacos">
+    @for (espaco of espacos(); track espaco.faseId) {
+      <li class="jc-espaco" [class]="'jc-espaco--' + espaco.situacao">
+        <span class="jc-espaco__caixa">
+          @switch (espaco.situacao) {
+            @case ('ganho') {
+              {{ espaco.texto }}
+            }
+            @case ('sem-palavra') {
+              <span class="jc-espaco__sem-palavra">sem palavra</span>
+            }
+            @case ('atual') {
+              <span aria-hidden="true">? ? ?</span>
+              <span class="jc-oculto">ainda não revelada</span>
+            }
+            @default {
+              <jc-icone nome="cadeado" [tamanho]="16" />
+              <span class="jc-oculto">bloqueada</span>
+            }
+          }
+        </span>
+        <span class="jc-espaco__legenda">{{ espaco.legenda }}</span>
+      </li>
+    }
+  </ol>
+
+  <p class="jc-frase__ajuda">
+    Cada fase concluída revela uma palavra da mensagem que o seu professor deixou para você.
+  </p>
+</section>

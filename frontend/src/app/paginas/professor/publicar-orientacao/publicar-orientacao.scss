@@ -166,3 +166,91 @@
 .jc-mensagem {
   margin-bottom: var(--jc-esp-4);
 }
+
+/* --- frase da jornada (RF89, canvas FraseProfessor) --- */
+.jc-previa-frase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--jc-esp-4);
+  padding-top: var(--jc-esp-4);
+  border-top: 1px solid var(--jc-linha);
+}
+
+.jc-previa-frase__titulo {
+  color: var(--jc-texto);
+  font-size: var(--jc-texto-md);
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-previa-frase__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jc-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jc-previa-frase__item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+}
+
+.jc-previa-frase__caixa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--jc-painel-borda);
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-chip);
+  color: var(--jc-texto);
+  font-family: var(--jc-fonte-leitura);
+  font-size: 17px;
+  font-weight: var(--jc-peso-semi);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.jc-previa-frase__legenda {
+  color: var(--jc-texto-suave);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+}
+
+/* Fase sem palavra: alerta, sempre com borda tracejada (design.md secao 4). */
+.jc-previa-frase__item--falta .jc-previa-frase__caixa {
+  border: 1.5px dashed var(--jc-alerta-borda);
+  background-color: var(--jc-alerta-fundo);
+  color: var(--jc-alerta-texto);
+  font-family: var(--jc-fonte);
+  font-size: var(--jc-texto-md);
+}
+
+.jc-previa-frase__item--falta .jc-previa-frase__legenda {
+  color: var(--jc-alerta-texto);
+}
+
+/* A fase aberta no campo: turquesa, a cor de "onde voce esta". */
+.jc-previa-frase__item--editando .jc-previa-frase__caixa {
+  border: 2px solid var(--jc-atual);
+  background-color: var(--jc-info-fundo);
+}
+
+.jc-previa-frase__item--editando .jc-previa-frase__legenda {
+  color: var(--jc-destaque);
+}
+
+.jc-rodape__botoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--jc-esp-3);
+}

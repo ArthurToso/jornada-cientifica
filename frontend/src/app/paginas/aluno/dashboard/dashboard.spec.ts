@@ -161,4 +161,34 @@ describe('Dashboard', () => {
       expect(ultima.textContent).toContain('Liberada após a Fase 2');
     });
   });
+
+  // RF89: a faixa "Frase da jornada" entre o mapa e os cards.
+  it('mostra a faixa da frase quando a gamificacao responde', () => {
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+    const atual = fase(2, 'EM_ANDAMENTO', true);
+    fixture.componentInstance.trilha.set(trilha(atual.id, [fase(1, 'CONCLUIDA', true), atual]));
+    fixture.componentInstance.carregando.set(false);
+    fixture.componentInstance.frase.set([
+      { faseId: 'fase-1', faseOrdem: 1, conquistada: true, texto: 'Grandes' },
+      { faseId: 'fase-2', faseOrdem: 2, conquistada: false, texto: null },
+    ]);
+    fixture.detectChanges();
+
+    const faixa = (fixture.nativeElement as HTMLElement).querySelector('jc-frase-da-jornada');
+    expect(faixa?.textContent).toContain('Grandes');
+    expect(faixa?.textContent).toContain('1 de 2 palavras');
+  });
+
+  it('sem resposta da frase, a trilha aparece sem a faixa', () => {
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+    const atual = fase(1, 'EM_ANDAMENTO', true);
+    fixture.componentInstance.trilha.set(trilha(atual.id, [atual]));
+    fixture.componentInstance.carregando.set(false);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('jc-frase-da-jornada')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.jc-trilha')).not.toBeNull();
+  });
 });

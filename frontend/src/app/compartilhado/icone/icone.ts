@@ -9,6 +9,7 @@ export type NomeIcone =
   | 'alerta'
   | 'anexo'
   | 'arquivo'
+  | 'aspas'
   | 'avaliacoes'
   | 'baixar'
   | 'cadeado'
