@@ -54,6 +54,17 @@ public class ProfessorOrientacaoController {
     }
 
     /**
+     * Troca o nome da fase e o das etapas dela (RF90). Qualquer professor pode: a trilha
+     * e uma so para todas as turmas. O nome da medalha tem rota propria, na gamificacao.
+     */
+    @PutMapping("/fases/{faseId}/nomes")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public FaseParaProfessorDTO renomear(
+            @PathVariable UUID faseId, @Valid @RequestBody NomesDaFaseRequest requisicao) {
+        return catalogoDeFasesService.renomear(faseId, requisicao.nome(), requisicao.etapas());
+    }
+
+    /**
      * Publica ou revisa o TEXTO da orientacao de uma fase. RF13.
      *
      * Recebe JSON, e nao multipart: desde a V8 os anexos tem endpoints proprios, entao

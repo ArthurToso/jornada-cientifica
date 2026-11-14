@@ -25,5 +25,6 @@ public record FaseParaProfessorDTO(
         int totalEtapas,
         String orientacaoTexto,
         List<ArquivoDTO> anexos,
-        Instant orientacaoAtualizadaEm) {
+        Instant orientacaoAtualizadaEm,
+        List<EtapaDoCatalogoDTO> etapas) {
 }

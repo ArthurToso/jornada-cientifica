@@ -50,6 +50,69 @@
           <jc-aviso tipo="sucesso" class="jc-mensagem">{{ sucesso() }}</jc-aviso>
         }
 
+        <!-- Nomes desta fase (RF90): fase e etapas da jornada, medalha da gamificacao -->
+        <jc-cartao rotulo="Nomes" titulo="Nomes desta fase">
+          <p class="jc-descricao">
+            Mude os nomes quando reaproveitar a trilha numa nova turma. A quantidade de fases e
+            de etapas não muda.
+          </p>
+
+          <jc-campo-linha
+            idCampo="nome-da-fase"
+            rotulo="Nome da fase"
+            [(valor)]="nomeDaFase"
+            [tamanhoMaximo]="tamanhoMaximoDoNome"
+            [desabilitado]="salvandoNomes()"
+          />
+
+          @if (medalhaSalva() !== null) {
+            <div class="jc-nomes__medalha">
+              <img
+                class="jc-nomes__imagem"
+                [src]="imagemDaMedalha(fase.ordem)"
+                [alt]="'Medalha da Fase ' + fase.ordem"
+              />
+              <jc-campo-linha
+                class="jc-nomes__campo-medalha"
+                idCampo="nome-da-medalha"
+                rotulo="Nome da medalha"
+                [(valor)]="nomeDaMedalha"
+                [tamanhoMaximo]="tamanhoMaximoDoNome"
+                [desabilitado]="salvandoNomes()"
+              />
+            </div>
+          }
+
+          @if (nomesDasEtapas().length > 0) {
+            <div class="jc-nomes__etapas">
+              <span class="jc-nomes__titulo">Nomes das etapas</span>
+              @for (etapa of nomesDasEtapas(); track etapa.etapaId) {
+                <jc-campo-linha
+                  [idCampo]="'nome-da-etapa-' + etapa.ordem"
+                  [rotulo]="'Etapa ' + etapa.ordem"
+                  [valor]="etapa.nome"
+                  (valorChange)="trocarNomeDaEtapa(etapa.etapaId, $event)"
+                  [tamanhoMaximo]="tamanhoMaximoDoNome"
+                  [desabilitado]="salvandoNomes()"
+                />
+              }
+            </div>
+          }
+
+          <div class="jc-rodape">
+            <span class="jc-rodape__aviso">
+              Os alunos veem o nome novo na hora. Avisos já enviados no sino continuam com o nome antigo.
+            </span>
+            <jc-botao
+              [desabilitado]="!podeSalvarNomes()"
+              [carregando]="salvandoNomes()"
+              (acionado)="salvarNomes()"
+            >
+              Salvar nomes
+            </jc-botao>
+          </div>
+        </jc-cartao>
+
         <!-- Texto -->
         <jc-cartao [rotulo]="'Fase ' + fase.ordem" [titulo]="fase.nome" [destacado]="true">
           <p class="jc-descricao">{{ fase.descricao }}</p>

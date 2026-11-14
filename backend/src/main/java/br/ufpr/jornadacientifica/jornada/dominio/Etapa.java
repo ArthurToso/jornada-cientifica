@@ -95,6 +95,11 @@ public class Etapa {
         this.criadoEm = Instant.now();
     }
 
+    /** Troca o nome da etapa (RF90). Mesma regra e mesmo efeito de Fase.renomear. */
+    public void renomear(String novoNome) {
+        this.nome = NomeDoCatalogo.exigir(novoNome);
+    }
+
     public UUID getId() {
         return id;
     }

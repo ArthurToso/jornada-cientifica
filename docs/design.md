@@ -440,6 +440,12 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
 - **Frase no cartão de Orientações (professor):** campo "Palavra da Fase N" (`jc-campo-linha`,
   até 40 caracteres) e a prévia das fases em caixas de 38 px: a fase aberta em turquesa
   ("editando"), a que não tem palavra em alerta (âmbar, tracejado), as outras em `--jc-chip`.
+- **Nomes desta fase (professor, JC0130, RF90):** cartão acima da orientação na tela de
+  Orientações (canvas, página *Nomes editáveis*, opção G). Campos `jc-campo-linha` de até
+  150 caracteres: nome da fase, nome da medalha (com a medalha da fase em 56 px à
+  esquerda) e, abaixo de uma linha `--jc-linha`, um campo por etapa ("Etapa N"). Rodapé
+  com o aviso de que os avisos já enviados ficam com o nome antigo e "Salvar nomes",
+  desabilitado enquanto nada mudou.
 - **Medalhas de nível (JC0113):** uma por nível de `gam_nivel`, em
   `frontend/public/medalha-nivel{numero}.svg` (convenção pelo número, como as de fase
   pela ordem). Aro metálico com a cor subindo a cada nível (prata fosca, bronze,

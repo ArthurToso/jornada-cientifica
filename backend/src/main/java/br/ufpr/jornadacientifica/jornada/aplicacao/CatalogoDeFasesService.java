@@ -1,8 +1,12 @@
 package br.ufpr.jornadacientifica.jornada.aplicacao;
 
+import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
+import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
+import br.ufpr.jornadacientifica.jornada.api.EtapaDoCatalogoDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseResumoDTO;
+import br.ufpr.jornadacientifica.jornada.api.NomeDaEtapaRequest;
 import br.ufpr.jornadacientifica.jornada.dominio.Etapa;
 import br.ufpr.jornadacientifica.jornada.dominio.Fase;
 import br.ufpr.jornadacientifica.jornada.dominio.Orientacao;
@@ -79,6 +83,38 @@ public class CatalogoDeFasesService {
         return resultado;
     }
 
+    /**
+     * Troca o nome da fase e, se vierem, o de etapas dela (RF90). Etapa que nao veio na
+     * lista fica como esta.
+     *
+     * Nao ha save(): a fase e as etapas foram lidas nesta transacao, e o JPA grava a
+     * mudanca sozinho no commit (dirty checking). Se uma etapa nao for desta fase, a
+     * excecao desfaz tudo, inclusive o nome da fase ja trocado acima: ou muda tudo,
+     * ou nada.
+     */
+    @Transactional
+    public FaseParaProfessorDTO renomear(UUID faseId, String nomeDaFase, List<NomeDaEtapaRequest> nomesDasEtapas) {
+        Fase fase = faseRepository.findById(faseId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Fase nao encontrada."));
+        fase.renomear(nomeDaFase);
+
+        List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(faseId);
+        for (NomeDaEtapaRequest pedido : nomesDasEtapas) {
+            Etapa etapa = etapaDaFase(etapasDaFase, pedido.etapaId());
+            etapa.renomear(pedido.nome());
+        }
+        return montar(fase);
+    }
+
+    private Etapa etapaDaFase(List<Etapa> etapasDaFase, UUID etapaId) {
+        for (Etapa etapa : etapasDaFase) {
+            if (etapa.getId().equals(etapaId)) {
+                return etapa;
+            }
+        }
+        throw new RequisicaoInvalidaException("A etapa " + etapaId + " nao pertence a esta fase.");
+    }
+
     /** As fases na ordem, so com nome e nomes das etapas, para quem ainda nao tem conta. */
     @Transactional(readOnly = true)
     public List<FaseApresentadaDTO> listarParaApresentacao() {
@@ -101,7 +137,11 @@ public class CatalogoDeFasesService {
 
     private FaseParaProfessorDTO montar(Fase fase) {
         Optional<Orientacao> orientacao = orientacaoRepository.findByFaseId(fase.getId());
-        int totalEtapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId()).size();
+        List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
+        List<EtapaDoCatalogoDTO> etapasDTO = new ArrayList<>();
+        for (Etapa etapa : etapas) {
+            etapasDTO.add(new EtapaDoCatalogoDTO(etapa.getId(), etapa.getOrdem(), etapa.getNome()));
+        }
 
         return new FaseParaProfessorDTO(
                 fase.getId(),
@@ -110,10 +150,11 @@ public class CatalogoDeFasesService {
                 fase.getDescricao(),
                 fase.getTempoEstimadoMinutos(),
                 fase.getXpConclusao(),
-                totalEtapas,
+                etapas.size(),
                 orientacao.map(Orientacao::getTexto).orElse(null),
                 orientacaoService.listarAnexos(fase.getId()),
-                orientacao.map(Orientacao::getAtualizadaEm).orElse(null));
+                orientacao.map(Orientacao::getAtualizadaEm).orElse(null),
+                etapasDTO);
     }
 
 }

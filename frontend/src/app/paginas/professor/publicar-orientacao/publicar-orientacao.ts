@@ -8,8 +8,9 @@ import { CampoTexto } from '../../../compartilhado/campo-texto/campo-texto';
 import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
-import { Arquivo, FaseParaProfessor, TrechoDaFrase } from '../../../nucleo/modelos';
-import { OrientacaoService } from '../../../nucleo/orientacao-service';
+import { Arquivo, EmblemaDoCatalogo, FaseParaProfessor, TrechoDaFrase } from '../../../nucleo/modelos';
+import { NomeDaEtapa, OrientacaoService } from '../../../nucleo/orientacao-service';
+import { imagemDaMedalha } from '../../aluno/medalha-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { Modal } from '../../../compartilhado/modal/modal';
@@ -21,6 +22,9 @@ const TAMANHO_MAXIMO_BYTES = 15 * 1024 * 1024;
 
 /** O mesmo limite de TrechoDaFrase.TAMANHO_MAXIMO_DO_TEXTO no backend (RF89). */
 export const TAMANHO_MAXIMO_DO_TRECHO = 40;
+
+/** O tamanho das colunas de nome no banco (jrn_fase, jrn_etapa, gam_emblema). RF90. */
+export const TAMANHO_MAXIMO_DO_NOME = 150;
 
 /**
  * Publicacao da orientacao de uma fase: texto e anexos. RF13.
@@ -36,6 +40,10 @@ export const TAMANHO_MAXIMO_DO_TRECHO = 40;
  * O cartao "Frase da jornada" (RF89) mora nesta tela porque o professor pensa a frase
  * fase por fase, junto com a orientacao. Mas o dado e de outro modulo do backend
  * (gamificacao, ADR-016): sao chamadas separadas, pelo GamificacaoService.
+ *
+ * O cartao "Nomes desta fase" (RF90) segue a mesma ideia: o nome da fase e das etapas
+ * e do modulo jornada, e o da medalha e da gamificacao. Salvar faz ate duas chamadas,
+ * uma de cada vez, e a mensagem de erro diz qual parte nao foi salva.
  */
 @Component({
   selector: 'jc-publicar-orientacao',
@@ -70,6 +78,18 @@ export class PublicarOrientacao implements OnInit {
   readonly salvandoTrecho = signal(false);
   readonly tamanhoMaximoDoTrecho = TAMANHO_MAXIMO_DO_TRECHO;
 
+  /**
+   * Nomes desta fase (RF90): o que esta nos campos agora. As etapas guardam o id para o
+   * PUT e a ordem para o rotulo "Etapa N".
+   */
+  readonly emblemas = signal<EmblemaDoCatalogo[]>([]);
+  readonly nomeDaFase = signal('');
+  readonly nomeDaMedalha = signal('');
+  readonly nomesDasEtapas = signal<{ etapaId: string; ordem: number; nome: string }[]>([]);
+  readonly salvandoNomes = signal(false);
+  readonly tamanhoMaximoDoNome = TAMANHO_MAXIMO_DO_NOME;
+  readonly imagemDaMedalha = imagemDaMedalha;
+
   /** Anexo que o professor pediu para excluir e ainda nao confirmou. */
   readonly anexoParaExcluir = signal<Arquivo | null>(null);
 
@@ -102,9 +122,54 @@ export class PublicarOrientacao implements OnInit {
     return limpo.length > 0 && limpo.length <= TAMANHO_MAXIMO_DO_TRECHO;
   });
 
+  /** O nome da medalha salvo hoje para a fase aberta; null enquanto nao carregou. */
+  readonly medalhaSalva = computed<string | null>(() => {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return null;
+    }
+    return this.nomeDaMedalhaDaOrdem(fase.ordem);
+  });
+
+  /** Mudou o nome da fase ou o de alguma etapa? Decide se a chamada da jornada sai. */
+  readonly faseOuEtapasMudaram = computed(() => {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return false;
+    }
+    if (this.nomeDaFase().trim() !== fase.nome) {
+      return true;
+    }
+    return this.etapasQueMudaram().length > 0;
+  });
+
+  readonly medalhaMudou = computed(() => {
+    const salva = this.medalhaSalva();
+    return salva !== null && this.nomeDaMedalha().trim() !== salva;
+  });
+
+  readonly podeSalvarNomes = computed(() => {
+    if (!this.faseOuEtapasMudaram() && !this.medalhaMudou()) {
+      return false;
+    }
+    if (!nomeValido(this.nomeDaFase())) {
+      return false;
+    }
+    if (this.medalhaSalva() !== null && !nomeValido(this.nomeDaMedalha())) {
+      return false;
+    }
+    for (const etapa of this.nomesDasEtapas()) {
+      if (!nomeValido(etapa.nome)) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   ngOnInit(): void {
     this.carregar();
     this.carregarFrase();
+    this.carregarEmblemas();
   }
 
   selecionarFase(faseId: string): void {
@@ -114,6 +179,7 @@ export class PublicarOrientacao implements OnInit {
     this.sucesso.set(null);
     this.texto.set(this.faseSelecionada()?.orientacaoTexto ?? '');
     this.trecho.set(this.textoDoTrecho(faseId) ?? '');
+    this.preencherNomes();
   }
 
   // --- texto -------------------------------------------------------------
@@ -137,6 +203,148 @@ export class PublicarOrientacao implements OnInit {
       error: (erro: unknown) => {
         this.salvandoTexto.set(false);
         this.erro.set(mensagemDeErro(erro, 'Não foi possível salvar o texto.'));
+      },
+    });
+  }
+
+  // --- nomes desta fase (RF90) ----------------------------------------------
+
+  trocarNomeDaEtapa(etapaId: string, nome: string): void {
+    this.nomesDasEtapas.set(
+      this.nomesDasEtapas().map((etapa) => {
+        if (etapa.etapaId !== etapaId) {
+          return etapa;
+        }
+        return { ...etapa, nome };
+      }),
+    );
+  }
+
+  /**
+   * Primeiro a fase e as etapas (jornada), depois a medalha (gamificacao), cada uma so
+   * se mudou. Uma de cada vez, e nao em paralelo, para a mensagem de erro poder dizer
+   * com certeza o que ja ficou salvo.
+   */
+  salvarNomes(): void {
+    const fase = this.faseSelecionada();
+    if (fase === null || !this.podeSalvarNomes()) {
+      return;
+    }
+
+    this.salvandoNomes.set(true);
+    this.erro.set(null);
+    this.sucesso.set(null);
+
+    if (!this.faseOuEtapasMudaram()) {
+      this.salvarNomeDaMedalha(fase.ordem, false);
+      return;
+    }
+
+    this.orientacoes.renomearFase(fase.id, this.nomeDaFase().trim(), this.etapasQueMudaram()).subscribe({
+      next: (faseSalva) => {
+        this.trocarFase(faseSalva);
+        if (this.medalhaMudou()) {
+          this.salvarNomeDaMedalha(fase.ordem, true);
+          return;
+        }
+        this.terminarNomes(fase.ordem);
+      },
+      error: (erro: unknown) => {
+        this.salvandoNomes.set(false);
+        this.erro.set(mensagemDeErro(erro, 'Não foi possível salvar os nomes da fase e das etapas.'));
+      },
+    });
+  }
+
+  private salvarNomeDaMedalha(faseOrdem: number, faseJaSalva: boolean): void {
+    this.gamificacao.renomearEmblema(faseOrdem, this.nomeDaMedalha().trim()).subscribe({
+      next: (salvo) => {
+        this.emblemas.set(
+          this.emblemas().map((emblema) => {
+            if (emblema.faseOrdem !== salvo.faseOrdem) {
+              return emblema;
+            }
+            return salvo;
+          }),
+        );
+        this.terminarNomes(faseOrdem);
+      },
+      error: (erro: unknown) => {
+        this.salvandoNomes.set(false);
+        let padrao = 'Não foi possível salvar o nome da medalha.';
+        if (faseJaSalva) {
+          padrao = 'Os nomes da fase e das etapas foram salvos, mas o da medalha não. Tente salvar de novo.';
+        }
+        this.erro.set(mensagemDeErro(erro, padrao));
+      },
+    });
+  }
+
+  private terminarNomes(faseOrdem: number): void {
+    this.salvandoNomes.set(false);
+    this.preencherNomes();
+    this.sucesso.set(`Nomes da Fase ${faseOrdem} salvos. Os alunos já veem os nomes novos.`);
+  }
+
+  /** So as etapas cujo nome mudou: o PUT nao precisa reenviar as outras. */
+  private etapasQueMudaram(): NomeDaEtapa[] {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return [];
+    }
+    const mudaram: NomeDaEtapa[] = [];
+    for (const campo of this.nomesDasEtapas()) {
+      const salva = fase.etapas.find((etapa) => etapa.id === campo.etapaId);
+      if (salva !== undefined && campo.nome.trim() !== salva.nome) {
+        mudaram.push({ etapaId: campo.etapaId, nome: campo.nome.trim() });
+      }
+    }
+    return mudaram;
+  }
+
+  /** Poe nos campos os nomes salvos da fase aberta. */
+  private preencherNomes(): void {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return;
+    }
+    this.nomeDaFase.set(fase.nome);
+    this.nomeDaMedalha.set(this.nomeDaMedalhaDaOrdem(fase.ordem) ?? '');
+    this.nomesDasEtapas.set(
+      fase.etapas.map((etapa) => ({ etapaId: etapa.id, ordem: etapa.ordem, nome: etapa.nome })),
+    );
+  }
+
+  private nomeDaMedalhaDaOrdem(faseOrdem: number): string | null {
+    for (const emblema of this.emblemas()) {
+      if (emblema.faseOrdem === faseOrdem) {
+        return emblema.nome;
+      }
+    }
+    return null;
+  }
+
+  /** Troca a fase na lista sem refazer GET /professor/fases, como os anexos. */
+  private trocarFase(faseSalva: FaseParaProfessor): void {
+    this.fases.set(
+      this.fases().map((fase) => {
+        if (fase.id !== faseSalva.id) {
+          return fase;
+        }
+        return faseSalva;
+      }),
+    );
+  }
+
+  /** Mesma ideia de carregarFrase: quem chega por ultimo preenche os campos. */
+  private carregarEmblemas(): void {
+    this.gamificacao.buscarEmblemasDoProfessor().subscribe({
+      next: (emblemas) => {
+        this.emblemas.set(emblemas);
+        this.nomeDaMedalha.set(this.medalhaSalva() ?? '');
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar os nomes das medalhas.');
       },
     });
   }
@@ -366,6 +574,7 @@ export class PublicarOrientacao implements OnInit {
           this.faseSelecionadaId.set(fases[0].id);
           this.texto.set(fases[0].orientacaoTexto ?? '');
           this.trecho.set(this.textoDoTrecho(fases[0].id) ?? '');
+          this.preencherNomes();
         }
 
         this.carregando.set(false);
@@ -376,6 +585,11 @@ export class PublicarOrientacao implements OnInit {
       },
     });
   }
+}
+
+function nomeValido(nome: string): boolean {
+  const limpo = nome.trim();
+  return limpo.length > 0 && limpo.length <= TAMANHO_MAXIMO_DO_NOME;
 }
 
 function mensagemDeErro(erro: unknown, padrao: string): string {
