@@ -364,7 +364,7 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
 
 | Componente | Regra |
 |---|---|
-| **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45 |
+| **Botão principal** (`jc-botao`) | Laranja, texto marinho 900, raio 14, `padding: 14px 26px`, sombra `0 4px 0 --jc-acao-sombra`. Ícone à direita (seta, enviar). Desabilitado: opacidade 0.45. O rótulo nunca quebra linha (`white-space: nowrap`, vale para todas as variantes): num rodapé com texto ao lado, quem quebra é o texto; se nem assim couber, o contêiner usa `flex-wrap` (JC0046) |
 | **Botão secundário** | Borda 2 px `--jc-botao-sec-borda`, texto `--jc-botao-sec-texto` 800 |
 | **Botão texto** | Sem fundo, `--jc-texto-secundario`, ícone à esquerda (voltar) |
 | **Botão destrutivo** | Em lista: `jc-botao variante="destrutivo-texto"`, texto `--jc-erro-texto`, fundo `--jc-erro-fundo` no hover. No modal de confirmação: `variante="destrutivo"`, fundo `--jc-erro`, texto `--jc-texto-sobre-cor` |
