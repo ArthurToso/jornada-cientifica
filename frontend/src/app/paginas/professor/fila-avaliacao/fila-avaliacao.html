@@ -142,11 +142,12 @@
                   <td class="jc-tabela__parecer" [title]="avaliada.comentario">
                     {{ avaliada.comentario || '—' }}
                   </td>
+                  <!-- Data e hora em duas linhas para a tabela caber em 1280 px (JC0046). -->
                   <td class="jc-tabela__data">
-                    {{ avaliada.avaliadoEm | date: 'dd/MM/yyyy HH:mm' }}
+                    {{ avaliada.avaliadoEm | date: 'dd/MM/yyyy' }}<br />{{ avaliada.avaliadoEm | date: 'HH:mm' }}
                   </td>
                   <td class="jc-tabela__acao">
-                    <jc-botao variante="secundario" (acionado)="rever(avaliada)">Rever</jc-botao>
+                    <jc-botao variante="secundario" [pequeno]="true" (acionado)="rever(avaliada)">Rever</jc-botao>
                   </td>
                 </tr>
               }
