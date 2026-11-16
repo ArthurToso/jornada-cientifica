@@ -241,14 +241,14 @@ funcional, não funcional ou regra de negócio.
 | RNF02 | Usabilidade | O sistema deve exibir indicadores de progresso (steppers, barras e percentuais) no fluxo de aprendizado. | Implementado |
 | RNF03 | Usabilidade | As mensagens devem ser claras, construtivas e orientadas à ação do aluno. | Implementado |
 | RNF04 | Desempenho | O player da missão interativa deve inicializar em no máximo 5 segundos em banda larga padrão. | Pendente (depende do jogo) |
-| RNF05 | Desempenho | As transições entre telas devem ocorrer em no máximo 2 segundos. | Pendente (sem medição formal) |
+| RNF05 | Desempenho | As transições entre telas devem ocorrer em no máximo 2 segundos. | Implementado (medido: pior caso 1,1 s) |
 | RNF06 | Desempenho | O upload deve suportar arquivos de até 50 MB por envio. | Implementado |
 | RNF07 | Segurança | As senhas devem ser armazenadas com algoritmo de hash seguro (BCrypt). | Implementado |
 | RNF08 | Segurança | O acesso deve ser restrito a usuários autenticados, com sessão por token JWT. | Implementado |
 | RNF09 | Segurança | A comunicação entre cliente e servidor deve usar exclusivamente HTTPS. | Pendente (depende do ambiente implantado) |
 | RNF10 | Segurança | A área do professor deve ser restrita por perfil de acesso. | Implementado |
 | RNF11 | Compatibilidade | O sistema deve funcionar nas versões correntes de Chrome, Firefox, Edge e Safari. | Pendente (sem rodada de homologação) |
-| RNF12 | Compatibilidade | A interface deve se adaptar a telas desktop a partir de 1280 px de largura. | Parcial |
+| RNF12 | Compatibilidade | A interface deve se adaptar a telas desktop a partir de 1280 px de largura. | Implementado (homologado em 1280 a 1920 px) |
 | RNF13 | Manutenibilidade | O código deve seguir organização em camadas, facilitando manutenção e evolução. Atendido como monólito modular (ADR-007). | Implementado |
 | RNF14 | Manutenibilidade | O conteúdo das fases (textos, enunciados, dicas, limites e XP) deve ser configurável sem alterar o código. | Implementado |
 | RNF15 | Disponibilidade | O sistema deve ter disponibilidade mínima de 95% durante o período letivo. | Pendente (depende do ambiente implantado) |

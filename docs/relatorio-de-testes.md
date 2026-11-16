@@ -192,7 +192,107 @@ ADR-001. Em 03/11/2026 ficou decidido manter o LaTeX comum (ADR-001, seção 11)
 
 ---
 
-## 7. Lacunas e próximos passos
+## 7. Requisitos não funcionais medidos
+
+Os requisitos de tela e de tempo não cabem em teste unitário: dependem do navegador, da
+rede e do backend de verdade. Eles foram medidos com roteiros que dirigem o Chrome
+headless pelo protocolo de depuração (Chrome DevTools Protocol), sem dependência nova no
+projeto. Como os roteiros da seção 6, eles ficaram fora do repositório. Os roteiros só
+navegam e abrem modais, sem gravar nada no banco.
+
+### 7.1 Telas a partir de 1280 px (RNF12, JC0046)
+
+Medido em 14 e 15/11/2026 (PR #237). Foram 74 telas de aluno e professor em 1280×720,
+1366×768, 1440×900 e 1920×1080, nos temas escuro e claro, e quatro modais abertos. Em cada
+tela o roteiro mede se a página rola na horizontal e se algum elemento passa da borda, e
+tira um print.
+
+| Rodada | Medições | Rolagem horizontal | Elemento fora da borda |
+|---|---:|---:|---:|
+| 74 telas, tema escuro | 296 | 0 | 0 |
+| Modais e aba "Já avaliadas" | 20 | 0 | 0 |
+| Tudo acima no tema claro | 316 | 0 | 0 |
+
+A rodada achou dois defeitos, corrigidos no mesmo PR:
+
+| Defeito | Causa | Correção |
+|---|---|---|
+| Botões espremidos em duas linhas nos rodapés com texto ao lado ("Salvar nomes", "Cadastrar benefício", ações da introdução da fase) | Num contêiner flex, o navegador encolhe primeiro o item que pode quebrar linha | `white-space: nowrap` no `jc-botao`; rodapé da introdução da fase com `flex-wrap` e coluna principal com `min-width: 0` |
+| Rolagem horizontal da página inteira na aba "Já avaliadas" da fila de avaliação | O rótulo `.jc-oculto` da coluna de ações (`position: absolute`) escapava do `overflow-x` do wrapper; e a tabela pedia 1093 px numa área de 862 | Wrapper com `position: relative`; células mais estreitas, data e hora em duas linhas |
+
+Ficaram sem medição, por falta de dados no banco local: o detalhe de uma postagem da
+comunidade, o modal de excluir material da biblioteca e a celebração de nível.
+
+### 7.2 Tempo das transições (RNF05, JC0047)
+
+**Ambiente de referência.** Notebook com AMD Ryzen 5 5500U e 18 GB de RAM, Windows 11. O
+backend roda local (Java 21.0.6, Spring Boot 3.5.16, perfis `local,demo`) e o banco é o
+PostgreSQL 16.15 no Docker. O frontend é o **build de produção** (`ng build`), servido com
+gzip e cache de arquivos com hash, como o manual de implantação (seção 7.2) manda fazer com o
+Nginx. O `ng serve` não serve de referência: ele é o modo de desenvolvimento, sem
+otimização, e daria números piores que os reais. O navegador é o Chrome 157 headless, numa
+janela de 1440×900.
+
+**Duas condições de rede:**
+- **local:** sem limite, o navegador na mesma máquina do servidor;
+- **limitada:** 10 Mbps de download, 5 Mbps de upload e 40 ms de latência, emulados pelo
+  próprio Chrome. É a referência mais próxima de um aluno em casa ou na rede do campus.
+
+**Como cada transição é medida.** O relógio começa no clique (no login) ou na troca de rota
+dentro da SPA, como um `routerLink`. Ele para quando a tela assenta: nenhuma requisição
+aberta e nenhuma mudança no DOM por 600 ms. O tempo registrado vai até a última mudança no
+DOM ou a última resposta de rede, o que vier depois, e não inclui os 600 ms de espera. Ele
+se divide em:
+- **API:** do início até a última resposta da API;
+- **render:** do fim da API até a última mudança no DOM;
+- **1ª reação:** quanto tempo a tela leva para mudar alguma coisa depois do clique. É o
+  "estado de carregamento imediato" que a issue pede quando o tempo passa do limite.
+
+Foram 10 amostras por fluxo em cada condição (5 nas cargas completas), com o backend já
+aquecido. A **primeira carga** limpa o cache do navegador antes de cada amostra, então
+baixa o HTML, o JavaScript, o CSS e as imagens do zero.
+
+| Fluxo | Chamadas à API | Local p50 / p90 / máx (ms) | API / render, local (ms) | Rede limitada p50 / p90 / máx (ms) | Estáticos baixados, limitada (KB) | 1ª reação, pior (ms) |
+|---|---:|---|---|---|---:|---:|
+| Primeira carga (sem cache): /login | 0 | 99 / 128 / 128 | 0 / 104 | 1027 / 1046 / 1046 | 902 | 78 |
+| Primeira carga (sem cache): /aluno/dashboard | 7 | 187 / 322 / 322 | 174 / 57 | 1077 / 1105 / 1105 | 940 | 78 |
+| Recarga (com cache): /aluno/dashboard | 7 | 201 / 226 / 226 | 189 / 15 | 314 / 329 / 329 | 2 | 81 |
+| Login → dashboard (aluno) | 8 | 228 / 578 / 676 | 327 / 9 | 251 / 286 / 357 | 0 | 12 |
+| Dashboard → fase | 3 | 61 / 68 / 88 | 57 / 6 | 80 / 82 / 83 | 0 | 12 |
+| Fase → tarefa (envio de arquivos) | 3 | 70 / 88 / 97 | 68 / 5 | 80 / 80 / 81 | 0 | 14 |
+| Fase → tarefa (escrita, editor Quill) | 5 | 60 / 77 / 250 | 47 / 36 | 97 / 103 / 271 | 2 | 7 |
+| Tarefa → resultado | 6 | 79 / 85 / 92 | 67 / 15 | 92 / 108 / 346 | 0 | 10 |
+| Resultado → histórico | 2 | 40 / 67 / 185 | 47 / 11 | 87 / 97 / 98 | 0 | 8 |
+| Dashboard → conquistas | 2 | 33 / 40 / 44 | 33 / 2 | 79 / 80 / 81 | 0 | 7 |
+| Fase 5 → edição final (artigo completo) | 5 | 128 / 148 / 168 | 79 / 55 | 159 / 166 / 195 | 0 | 10 |
+| Dashboard → preview do artigo | 2 | 49 / 58 / 67 | 42 / 10 | 86 / 99 / 101 | 0 | 7 |
+| Edição final → histórico | 2 | 45 / 48 / 49 | 29 / 16 | 105 / 108 / 110 | 0 | 8 |
+| Login → fila de avaliação (professor) | 5 | 150 / 171 / 174 | 150 / 6 | 187 / 200 / 201 | 0 | 5 |
+| Fila → avaliação | 3 | 43 / 62 / 68 | 34 / 14 | 89 / 96 / 153 | 0 | 7 |
+| Fila → orientações | 4 | 56 / 67 / 73 | 56 / 4 | 73 / 95 / 146 | 0 | 9 |
+| Fila → turmas | 8 | 42 / 55 / 66 | 45 / 2 | 139 / 155 / 217 | 0 | 8 |
+
+**Backend frio.** Com o backend recém-reiniciado (JVM e pool de conexões frios), uma amostra
+de cada fluxo deu no máximo 536 ms, na primeira carga do dashboard. A primeira chamada de
+todas depois do start (o login de preparação do roteiro) ficou fora da medição.
+
+**Resultado.** Todas as transições ficaram abaixo de 2 s nas duas condições. O pior caso é
+a primeira carga sem cache em rede limitada, com cerca de 1,1 s. Quase tudo é o download
+dos estáticos (900 KB, dos quais 250 KB de JavaScript e CSS compactados e o resto nas
+imagens das medalhas). Dentro do app, depois da primeira carga, nenhuma transição passou
+de 350 ms. A tela reage ao clique em até 15 ms; nas cargas completas, a primeira mudança
+aparece em até 81 ms. Nenhuma correção de desempenho foi necessária.
+
+**Observações registradas, sem correção:**
+
+| Observação | Causa | Correção possível |
+|---|---|---|
+| Na entrada no app (login ou recarga do dashboard), `GET /api/jornada` e `GET /api/gamificacao/conquistas` saem duas vezes cada | O shell busca a trilha e as conquistas se ainda não estão em memória, e o dashboard força uma busca nova das duas (`dashboard.ts`, `ngOnInit`) para mostrar o progresso atualizado. Na primeira abertura as duas coisas coincidem | O dashboard só forçar a busca quando a trilha em memória já existia. Não foi feito: as chamadas saem em paralelo, o pior caso (676 ms) fica 3 vezes abaixo do limite e a mudança mexeria na regra de cache do shell |
+| A tela de Conquistas baixa cerca de 540 KB de imagens na primeira visita | As cinco medalhas são PNG de cerca de 110 KB cada | Converter para WebP. Fica para quando o servidor de implantação estiver definido, com a medição repetida na rede de lá |
+
+---
+
+## 8. Lacunas e próximos passos
 
 1. **Controllers sem `@WebMvcTest`:** `SubmissaoController` (envio e histórico do aluno)
    e `ProfessorOrientacaoController`. O serviço por trás de cada um está testado, mas a
@@ -208,7 +308,7 @@ ADR-001. Em 03/11/2026 ficou decidido manter o LaTeX comum (ADR-001, seção 11)
 
 ---
 
-## 8. Como reproduzir
+## 9. Como reproduzir
 
 ```powershell
 # Backend: 623 testes

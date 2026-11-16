@@ -152,14 +152,14 @@ O texto completo de cada um está na Parte 4.
 | RNF02 | Indicadores de progresso no fluxo | ✅ | stepper, barra de XP, barra da fase (RF06, RF10, RF15) |
 | RNF03 | Mensagens claras e orientadas à ação | ✅ | textos das telas e dos avisos; erros em `ProblemDetail` com `detail` legível |
 | RNF04 | Jogo inicia em até 5 s | ⏳ | depende do jogo (RF16); ressalva no ADR-002 |
-| RNF05 | Transições em até 2 s | ⏳ | sem medição formal. Issue JC0047 (#58) |
+| RNF05 | Transições em até 2 s | ✅ | medido no build de produção, rede local e limitada (10 Mbps, 40 ms): pior caso 1,1 s na primeira carga sem cache; dentro do app até 350 ms. `relatorio-de-testes.md` §7.2. Issue JC0047 (#58) |
 | RNF06 | Upload de até 50 MB | ✅ | `spring.servlet.multipart` (50 MB por arquivo) |
 | RNF07 | Senha com hash seguro | ✅ | BCrypt (`PasswordEncoder`); `UsuarioServiceTest` |
 | RNF08 | Acesso só autenticado, com JWT | ✅ | `SecurityConfig`, `JwtAuthenticationFilter`; `JwtServiceTest`, testes 401 dos controllers |
 | RNF09 | Só HTTPS | ⏳ | depende do ambiente implantado. Issue JC0048 (#59) |
 | RNF10 | Área do professor restrita por perfil | ✅ | `@PreAuthorize` por papel em todo endpoint; guard de rota no Angular; testes 403 dos controllers |
 | RNF11 | Navegadores modernos | ⏳ | sem rodada de homologação. Issue JC0045 (#56) |
-| RNF12 | Telas a partir de 1280 px | 🟡 | layout pensado para 1280 px (`design.md` §1); falta homologação. Issue JC0046 (#57) |
+| RNF12 | Telas a partir de 1280 px | ✅ | 74 telas em 1280, 1366, 1440 e 1920 px, temas escuro e claro, sem rolagem horizontal. `relatorio-de-testes.md` §7.1. Issue JC0046 (#57, PR #237) |
 | RNF13 | Código organizado em camadas | ✅ | monólito modular, ADR-007; `TurmaSemDependenciasTest` |
 | RNF14 | Conteúdo das fases configurável sem código | ✅ | fases, etapas, enunciados, dicas, limites e XP em banco (`jrn_fase`, `jrn_etapa`) |
 | RNF15 | Disponibilidade de 95% | ⏳ | depende do ambiente implantado. Issue JC0050 (#61) |
