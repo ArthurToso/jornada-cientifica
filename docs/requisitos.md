@@ -158,7 +158,7 @@ O texto completo de cada um está na Parte 4.
 | RNF08 | Acesso só autenticado, com JWT | ✅ | `SecurityConfig`, `JwtAuthenticationFilter`; `JwtServiceTest`, testes 401 dos controllers |
 | RNF09 | Só HTTPS | ⏳ | depende do ambiente implantado. Issue JC0048 (#59) |
 | RNF10 | Área do professor restrita por perfil | ✅ | `@PreAuthorize` por papel em todo endpoint; guard de rota no Angular; testes 403 dos controllers |
-| RNF11 | Navegadores modernos | ⏳ | sem rodada de homologação. Issue JC0045 (#56) |
+| RNF11 | Navegadores modernos | ✅ | 9 fluxos (cadastro, login, navegação, tema, editor, upload, download, exportação e avaliação) em Chrome 157, Edge 157, Firefox 159 e WebKit 27.2 (motor do Safari), todos aprovados; falta conferir no Safari de um Mac. `relatorio-de-testes.md` §7.3. Issue JC0045 (#56) |
 | RNF12 | Telas a partir de 1280 px | ✅ | 74 telas em 1280, 1366, 1440 e 1920 px, temas escuro e claro, sem rolagem horizontal. `relatorio-de-testes.md` §7.1. Issue JC0046 (#57, PR #237) |
 | RNF13 | Código organizado em camadas | ✅ | monólito modular, ADR-007; `TurmaSemDependenciasTest` |
 | RNF14 | Conteúdo das fases configurável sem código | ✅ | fases, etapas, enunciados, dicas, limites e XP em banco (`jrn_fase`, `jrn_etapa`) |

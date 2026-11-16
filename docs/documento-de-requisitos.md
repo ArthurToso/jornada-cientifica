@@ -247,7 +247,7 @@ funcional, não funcional ou regra de negócio.
 | RNF08 | Segurança | O acesso deve ser restrito a usuários autenticados, com sessão por token JWT. | Implementado |
 | RNF09 | Segurança | A comunicação entre cliente e servidor deve usar exclusivamente HTTPS. | Pendente (depende do ambiente implantado) |
 | RNF10 | Segurança | A área do professor deve ser restrita por perfil de acesso. | Implementado |
-| RNF11 | Compatibilidade | O sistema deve funcionar nas versões correntes de Chrome, Firefox, Edge e Safari. | Pendente (sem rodada de homologação) |
+| RNF11 | Compatibilidade | O sistema deve funcionar nas versões correntes de Chrome, Firefox, Edge e Safari. | Implementado (homologado em Chrome, Edge, Firefox e no motor WebKit; falta o Safari num Mac) |
 | RNF12 | Compatibilidade | A interface deve se adaptar a telas desktop a partir de 1280 px de largura. | Implementado (homologado em 1280 a 1920 px) |
 | RNF13 | Manutenibilidade | O código deve seguir organização em camadas, facilitando manutenção e evolução. Atendido como monólito modular (ADR-007). | Implementado |
 | RNF14 | Manutenibilidade | O conteúdo das fases (textos, enunciados, dicas, limites e XP) deve ser configurável sem alterar o código. | Implementado |
