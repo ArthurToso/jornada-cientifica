@@ -290,6 +290,65 @@ aparece em até 81 ms. Nenhuma correção de desempenho foi necessária.
 | Na entrada no app (login ou recarga do dashboard), `GET /api/jornada` e `GET /api/gamificacao/conquistas` saem duas vezes cada | O shell busca a trilha e as conquistas se ainda não estão em memória, e o dashboard força uma busca nova das duas (`dashboard.ts`, `ngOnInit`) para mostrar o progresso atualizado. Na primeira abertura as duas coisas coincidem | O dashboard só forçar a busca quando a trilha em memória já existia. Não foi feito: as chamadas saem em paralelo, o pior caso (676 ms) fica 3 vezes abaixo do limite e a mudança mexeria na regra de cache do shell |
 | A tela de Conquistas baixa cerca de 540 KB de imagens na primeira visita | As cinco medalhas são PNG de cerca de 110 KB cada | Converter para WebP. Fica para quando o servidor de implantação estiver definido, com a medição repetida na rede de lá |
 
+### 7.3 Navegadores (RNF11, JC0045)
+
+Rodada de 16/11/2026, no mesmo ambiente da seção 7.2 (build de produção, Windows 11,
+janela de 1440×900). O mesmo roteiro, escrito com Playwright, rodou em cada navegador:
+
+| Navegador | Versão | Motor | Como rodou |
+|---|---|---|---|
+| Google Chrome | 157.0.8103.78 | Blink | o instalado na máquina |
+| Microsoft Edge | 157.0.4341.60 | Blink | o instalado na máquina |
+| Mozilla Firefox | 159.0 | Gecko | build do Playwright |
+| Safari (motor) | WebKit 27.2 | WebKit | build do Playwright para Windows |
+
+O Safari só existe no macOS. O que rodou foi o **WebKit**, o motor do Safari, numa build
+para Windows. Ele cobre o motor de layout, o JavaScript e as APIs do navegador, mas não o
+Safari em si. Ver a pendência no fim desta seção.
+
+| Fluxo | O que o roteiro faz e confere | Chrome | Edge | Firefox | WebKit |
+|---|---|:-:|:-:|:-:|:-:|
+| Cadastro | Abre `/cadastro` e preenche os quatro campos (não envia) | ✅ | ✅ | ✅ | ✅ |
+| Login e dashboard | Entra como aluno pelo formulário; o dashboard abre com o mapa da trilha | ✅ | ✅ | ✅ | ✅ |
+| Navegação | Percorre os seis itens do menu lateral e confere a rota de cada um | ✅ | ✅ | ✅ | ✅ |
+| Tema | Troca para o modo claro e volta ao escuro | ✅ | ✅ | ✅ | ✅ |
+| Editor Quill | Digita no editor do título, aplica negrito pela barra e confere o contador de caracteres (não envia) | ✅ | ✅ | ✅ | ✅ |
+| Download de anexo | Baixa o anexo da orientação da Fase 1; o arquivo chega inteiro | ✅ | ✅ | ✅ | ✅ |
+| Upload de PDF | Escolhe um PDF na tarefa "Artigos de Referência"; o navegador manda `multipart/form-data` com o arquivo inteiro e a tela mostra "Enviado" | ✅ | ✅ | ✅ | ✅ |
+| Exportar `.zip` | Como a aluna que concluiu a jornada, abre o preview e exporta o artigo; o arquivo é um `.zip` válido | ✅ | ✅ | ✅ | ✅ |
+| Avaliação do professor | Entra como professor, troca de aba na fila, abre uma produção e escreve o parecer; o botão Aprovar fica habilitado (não envia) | ✅ | ✅ | ✅ | ✅ |
+
+**Nada foi gravado no banco.** O upload é interceptado no navegador: o roteiro confere o
+que o navegador mandou e responde no lugar do servidor. No WebKit, a interceptação do
+Playwright não mostra o conteúdo de arquivos dentro do `multipart`. Por isso o roteiro
+manda o mesmo arquivo por `XMLHttpRequest` (o mecanismo que o `HttpClient` do Angular
+usa) a um servidor de eco local, que confere se o PDF chegou inteiro. Nos quatro
+navegadores chegou.
+
+**Os prints das telas** (dashboard, editor, upload, preview e avaliação) saem iguais nos
+quatro navegadores: mesmo layout, mesmas fontes, mesmos ícones.
+
+**Análise do código.** O frontend não usa API de navegador nem CSS sem suporte nas versões
+correntes dos quatro. Os recursos mais novos são `accent-color`, `aspect-ratio` e
+`backdrop-filter`; o build acrescenta o prefixo `-webkit-backdrop-filter` para Safari mais
+antigo. O build segue a lista de navegadores padrão do Angular 20 (as duas últimas versões
+de Chrome, Edge, Firefox e Safari).
+
+**Mensagens no console, nenhuma de defeito:**
+
+| Mensagem | Navegadores | Por que não é defeito |
+|---|---|---|
+| `404` ao carregar recurso | Chrome, Edge, WebKit (o Firefox não registra) | É a foto de perfil de quem não tem foto: a rota responde 404 de propósito e a tela mostra as iniciais (`foto-de-perfil-service.ts`) |
+| `/api/notificacoes/nao-lidas due to access control checks` | WebKit | Requisição cancelada no meio, porque a página trocou (logout ou navegação completa). O WebKit registra esse cancelamento como falha de CORS. O erro é tratado em `notificacao-service.ts` e, fora desse instante, o contador do sino carrega normalmente no WebKit |
+
+**Hipótese descartada.** A função `dispararDownload` revoga a URL do Blob logo depois do
+clique, e isso costuma cancelar downloads em alguns navegadores. Firefox e WebKit
+baixaram o anexo e o `.zip` normalmente, então não houve mudança.
+
+**Pendência conhecida:** a rodada não passou pelo Safari de verdade, porque não há Mac
+disponível. Antes da entrega, vale abrir o sistema num Mac e repetir à mão o login, o
+editor, um upload e o download do `.zip` (roteiro de ponta a ponta, item p13).
+
 ---
 
 ## 8. Lacunas e próximos passos
