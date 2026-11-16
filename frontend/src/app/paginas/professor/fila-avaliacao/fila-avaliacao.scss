@@ -76,7 +76,12 @@ jc-cartao {
   max-width: 1100px;
 }
 
+/* position: relative e obrigatorio aqui. O rotulo "Acoes" e um .jc-oculto
+   (position: absolute); sem um ancestral posicionado dentro deste wrapper, ele se
+   posiciona em relacao a pagina, escapa do overflow-x e estica a pagina inteira,
+   criando rolagem horizontal em 1280 px (JC0046). */
 .jc-tabela-rolagem {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -86,8 +91,10 @@ jc-cartao {
 }
 
 /* Tabela (design.md secao 8): sem bordas verticais, cabecalho em caixa alta suave. */
+/* Espaco lateral de 8 px (e nao 12) nas celulas: com 7 colunas, sao 56 px que
+   fazem a tabela de ja avaliadas caber em 1280 px sem rolar (JC0046). */
 .jc-tabela th {
-  padding: 10px var(--jc-esp-3);
+  padding: 10px var(--jc-esp-2);
   text-align: left;
   font-size: var(--jc-texto-xs);
   font-weight: var(--jc-peso-forte);
@@ -98,7 +105,7 @@ jc-cartao {
 }
 
 .jc-tabela td {
-  padding: 14px var(--jc-esp-3);
+  padding: 14px var(--jc-esp-2);
   border-top: 1px solid var(--jc-linha);
   vertical-align: middle;
   color: var(--jc-texto-secundario);
@@ -120,10 +127,11 @@ jc-cartao {
   box-shadow: inset 3px 0 0 var(--jc-alerta-borda);
 }
 
+/* Nome pode quebrar: em 1280 px a tabela de ja avaliadas nao cabe com todas as
+   colunas em uma linha so (JC0046). */
 .jc-tabela__aluno {
   font-weight: var(--jc-peso-semi);
   color: var(--jc-texto);
-  white-space: nowrap;
 }
 
 .jc-tabela__data {
@@ -135,7 +143,7 @@ jc-cartao {
 /* Parecer longo nao pode esticar a tabela: corta em uma linha, o texto
    completo fica no title (tooltip) e na tela de detalhe. */
 .jc-tabela__parecer {
-  max-width: 280px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

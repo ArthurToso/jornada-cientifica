@@ -4,8 +4,12 @@
   gap: var(--jc-esp-5);
 }
 
+/* min-width: 0 porque item flex, por padrao, nao encolhe abaixo do conteudo: sem
+   isto os botoes sem quebra do rodape empurravam a coluna lateral para fora da
+   area util em 1280 px (JC0046). As outras telas de duas colunas ja fazem assim. */
 .jc-coluna-principal {
   flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--jc-esp-5);
@@ -41,8 +45,12 @@
 }
 
 /* Rodape do card de orientacao: tempo estimado a esquerda, acoes a direita. */
+/* Em 1280 px o card tem ~520 px uteis e nao cabem o tempo e dois botoes lado a lado:
+   o flex-wrap desce as acoes para a linha de baixo, e o margin-left: auto mantem
+   as acoes encostadas a direita mesmo sozinhas na linha (JC0046). */
 .jc-cartao-rodape {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--jc-esp-4);
@@ -53,7 +61,14 @@
 
 .jc-cartao-rodape__acoes {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--jc-esp-3);
+  margin-left: auto;
+}
+
+.jc-cartao-rodape > .jc-meta {
+  white-space: nowrap;
 }
 
 .jc-meta {

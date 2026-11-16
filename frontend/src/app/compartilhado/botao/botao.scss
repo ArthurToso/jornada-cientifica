@@ -10,6 +10,11 @@
   font-size: var(--jc-texto-base);
   font-weight: var(--jc-peso-forte);
   line-height: 1.2;
+  /* Rotulo sempre numa linha (RNF12, JC0046). Num rodape flex com texto ao lado, o
+     navegador encolhe primeiro o item que pode quebrar; sem isto era o botao que
+     virava duas linhas em 1280 px ("Salvar nomes", "Cadastrar beneficio"). Com o
+     nowrap, quem quebra e o texto vizinho. */
+  white-space: nowrap;
   cursor: pointer;
   transition:
     transform 0.1s ease,
