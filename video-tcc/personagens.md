@@ -20,6 +20,16 @@ Tomadas no levantamento (21/11/2026), aprovadas pelo autor:
 
 ## 1. Regras globais
 
+- **Estilo: pixel art 16 bits** (escolhido em 21/11/2026, "para ficar com cara de jogo").
+  Os sprites ficam em `assets/` e são a referência visual; esta ficha descreve o que eles
+  mostram. Regras da grade:
+  - tudo é desenhado numa grade nativa (Estudante 36x62, Artigon 56x100, Piloto 36x36,
+    cenários 320x180) e só ampliado em **escala inteira, sem suavização**;
+  - nas cenas, 1 pixel nativo = 6x6 pixels do quadro 1920x1080, para personagens e cenário;
+    nunca misturar tamanhos de pixel no mesmo quadro;
+  - sem antisserrilhado, sem degradê liso: degradê só com pontilhado (padrão de Bayer);
+  - só as cores das tabelas desta ficha. Fora delas, as cores dos cenários estão no
+    código-fonte (`fonte/cenarios.py`).
 - **Escala relativa** (vale em toda cena com mais de um personagem):
 
   | Elemento | Altura / tamanho |
@@ -55,9 +65,10 @@ a esquerda do personagem. Reconhecível só pela sombra: cabeça redonda + topet
 em T da camiseta.
 
 ### Proporções
-- Altura total: **3 cabeças** (estilo "chibi crescido", mais alto que o sprite do jogo,
-  que tem 2, para caber expressão no rosto).
-- Cabeça: 1/3 da altura; largura do cabelo = 1,15 × a largura dos ombros.
+- Altura total: **cerca de 2,7 cabeças** (sprite de 60 px, cabeça com cabelo de 22 px;
+  o topete leva a 3). É um "chibi crescido", mais alto que o sprite do jogo (2 cabeças),
+  para caber expressão no rosto.
+- Cabeça: pouco mais de 1/3 da altura; largura do cabelo = 1,15 × a largura dos ombros.
 - Olhos: grandes, na metade inferior do rosto; distância entre eles = 1 olho.
 - Mãos com 4 dedos (estilo cartoon), simples, sem unhas.
 - Pernas: 1 cabeça de comprimento; pés grandes nos tênis.
@@ -105,8 +116,8 @@ laranja. **Nenhum acessório** nas fases. Só na cena final segura **o Artigo** 
 - Não ganha óculos, mochila, chapéu, barba nem marcas de gênero (maquiagem, brincos).
 
 ### Descrição fixa para o Kling (EN)
-> A young gender-neutral student, stylized cartoon character, 3 heads tall, large round
-> head, voluminous dark plum-black messy hair (#2A2433) with a straight fringe covering the
+> A young gender-neutral student, 16-bit pixel art character sprite, chibi proportions
+> (about 2.7 heads tall), large round head, voluminous dark plum-black messy hair (#2A2433) with a straight fringe covering the
 > forehead to the eyebrows and a single spiky cowlick pointing up-left, warm light skin
 > (#F1C6A4), big dark-brown eyes, plain crimson short-sleeve crew-neck t-shirt (#C8323C)
 > with no logo, straight dark-navy jeans (#24325E), white sneakers with an orange side
@@ -128,8 +139,8 @@ cabeça (o do meio é o mais alto, os outros diminuem para os lados), pescoço f
 de **3 dedos** compridos.
 
 ### Proporções
-- Altura total: 1,6 × o estudante; **4 cabeças** de altura (cabeça incluindo os espinhos =
-  1/4 da altura).
+- Altura total: 1,6 × o estudante; **cerca de 3,3 cabeças** de altura (sprite de 95 px,
+  cabeça com os espinhos de 29 px).
 - Espinhos: o central tem 0,5 × a altura da cabeça; os laterais vão de 0,4 a 0,2.
 - Olhos: amendoados, grandes, **semicerrados** (pálpebra cobre a metade de cima).
 - Braços chegam à altura dos joelhos; dedos = 1/2 da altura da cabeça.
@@ -189,7 +200,7 @@ de **3 dedos** compridos.
   luz, da expressão e das páginas de crítica.
 
 ### Descrição fixa para o Kling (EN)
-> Artigon the Archivist, a tall slender green alien scholar, stylized cartoon character,
+> Artigon the Archivist, a tall slender green alien scholar, 16-bit pixel art character sprite,
 > 1.6 times taller than the student, large pear-shaped head wider at the top, a crown of
 > seven ochre-brown spikes with pale tips (#B07A3A, #E8C07A) with the center one tallest,
 > smooth green skin (#5BAE5F), five small red spots (two on each cheek, one on the
@@ -253,7 +264,7 @@ fica escondido no disco.
 - Tamanho de 0,5 × a altura do estudante; não cresce nem vira a nave grande.
 
 ### Descrição fixa para o Kling (EN)
-> The Pilot, a tiny cute turquoise alien (#5EEAD4) riding a small flying saucer, only its
+> The Pilot, 16-bit pixel art sprite of a tiny cute turquoise alien (#5EEAD4) riding a small flying saucer, only its
 > oval head visible inside a clear glass dome, two short antennae with round tips, two big
 > dark oval eyes, pale silver-blue saucer hull (#C7D3F2) with exactly three yellow rim
 > lights (#FACC15), saucer diameter half the student's height, hovering at shoulder
@@ -278,7 +289,7 @@ Aparece na abdução (por fora) e no retorno. As salas internas são os cenário
 - **Nunca muda:** formato de disco com cúpula; lilás + prata; anel de luzes amarelas.
 
 ### Descrição fixa para o Kling (EN)
-> A giant classic flying saucer with a glowing purple-lit glass dome, silver-blue hull
+> 16-bit pixel art sprite of a giant classic flying saucer with a glowing purple-lit glass dome, silver-blue hull
 > (#C7D3F2) with lilac panels (#9B7FD4), a ring of warm yellow lights along the rim,
 > emitting a pale blue tractor beam (#93C5FD) with turquoise sparkles.
 
@@ -289,6 +300,6 @@ Aparece na abdução (por fora) e no retorno. As salas internas são os cenário
 | Objeto | Como é | Nunca muda |
 |---|---|---|
 | **O Artigo** | Maço de folhas claras `#E9EEF8` (a "folha" da plataforma), com linhas de texto estilizadas cinza-azulado `#475569` sem letras legíveis. Cada seção aprovada ganha uma borda luminosa verde `#16A34A` | Folhas claras; nunca pergaminho nem papel amarelado |
-| **Os 5 selos** | Medalhas no estilo patch da NASA, como em `frontend/public/medalha-fase{1..5}.png`: pena (F1), livro com galáxia (F2), frasco com DNA (F3), prancheta com tubos de ensaio e checklist (F4), coroa sobre rolo, dourado e hexagonal (F5). Aparecem como **hologramas** girando com brilho amarelo `#FACC15` | Ordem e ícone de cada fase. Sem texto (as PNGs atuais trazem os nomes antigos das fases 3 e 4; o nome certo entra como legenda no CapCut) |
+| **Os 5 selos** | Patches espaciais redesenhados em pixel art (`assets/objetos/selo-faseN`), com o aro da cor da medalha da plataforma: pena com aro prata (F1), livro aberto com aro azul (F2), frasco com aro turquesa (F3), gráfico de barras com aro laranja (F4, combina com "Mestre de Resultados"), coroa sobre rolo em hexágono dourado (F5). Aparecem como **hologramas** girando com brilho amarelo `#FACC15` | Ordem, ícone e cor do aro de cada fase. Sem texto: o nome oficial entra como legenda no CapCut (as medalhas da plataforma ainda trazem os nomes antigos das Fases 3 e 4) |
 | **Páginas de crítica** | Folhas claras com rabiscos e "X" em vermelho `#DC2626`, rasgadas nas bordas, voando em redemoinho | Só aparecem no boss; vermelho só nelas |
 | **Fichas do Artigon** | Três cartões turquesa `#5EEAD4` translúcidos, brilhantes | Sempre três, sempre turquesa (fora do boss) |
