@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comparação de estilos</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #050A1C; overflow: hidden;
+    font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: #FFFFFF; }
+  .grade { display: grid; grid-template-columns: repeat(3, 640px); height: 1080px; }
+  .painel { position: relative; border-right: 1px solid #22346A; }
+  .painel:last-child { border-right: 0; }
+  .rotulo { position: absolute; left: 0; right: 0; bottom: 48px; text-align: center; }
+  .rotulo b { display: block; font-size: 40px; color: #5EEAD4; }
+  .rotulo span { font-size: 22px; color: #C7D3F2; }
+  svg, canvas { display: block; position: absolute; top: 60px; left: 20px; }
+</style>
+</head>
+<body>
+<div class="grade">
+  <div class="painel">
+    <svg id="pixel" width="600" height="760" viewBox="0 0 600 760"></svg>
+    <div class="rotulo"><b>A · Pixel art HD</b><span>fiel ao jogo do RPG Paper Maker</span></div>
+  </div>
+  <div class="painel">
+    <svg id="flat" width="600" height="760" viewBox="-300 -420 600 760">
+      <!-- Estudante: 3 cabeças de altura (cabeça ~ 170 px, total ~ 510 px) -->
+      <g stroke="#0B1533" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" transform="translate(-50 0)">
+        <!-- pernas -->
+        <path d="M-46 150 L-50 250 L-12 250 L-6 150 Z" fill="#24325E"/>
+        <path d="M6 150 L12 250 L50 250 L46 150 Z" fill="#24325E"/>
+        <!-- tênis -->
+        <path d="M-62 250 h56 q8 0 8 14 v10 h-72 q-8 -24 8 -24 Z" fill="#F1F5F9"/>
+        <path d="M6 250 h56 q16 0 8 24 h-72 v-10 q0 -14 8 -14 Z" fill="#F1F5F9"/>
+        <path d="M-64 264 h50" stroke="#FB923C" stroke-width="6"/>
+        <path d="M14 264 h50" stroke="#FB923C" stroke-width="6"/>
+        <!-- braços -->
+        <path d="M-62 20 L-92 120 Q-96 140 -78 140 L-58 60" fill="#F1C6A4"/>
+        <path d="M62 20 L92 120 Q96 140 78 140 L58 60" fill="#F1C6A4"/>
+        <!-- camiseta -->
+        <path d="M-58 4 Q0 -10 58 4 L84 64 L60 74 L54 54 L52 158 L-52 158 L-54 54 L-60 74 L-84 64 Z" fill="#C8323C"/>
+        <path d="M-20 4 Q0 22 20 4" fill="none"/>
+        <!-- cabeça -->
+        <circle cx="0" cy="-88" r="86" fill="#F1C6A4"/>
+        <!-- cabelo -->
+        <path d="M-98 -84 Q-112 -196 0 -196 Q112 -196 98 -84 L84 -110 Q70 -128 40 -122 L-40 -122 Q-70 -128 -84 -110 Z" fill="#2A2433"/>
+        <path d="M-84 -112 Q-60 -88 -30 -98 Q0 -86 30 -98 Q60 -88 84 -112" fill="#2A2433"/>
+        <!-- topete (aponta para a esquerda do personagem = direita de quem olha) -->
+        <path d="M20 -190 Q40 -250 96 -246 Q60 -226 54 -186 Z" fill="#2A2433"/>
+        <path d="M-50 -170 Q-10 -186 30 -176" fill="none" stroke="#4A4160" stroke-width="8"/>
+        <!-- rosto -->
+        <ellipse cx="-32" cy="-62" rx="13" ry="18" fill="#3B2418" stroke="none"/>
+        <ellipse cx="32" cy="-62" rx="13" ry="18" fill="#3B2418" stroke="none"/>
+        <circle cx="-27" cy="-68" r="5" fill="#FFFFFF" stroke="none"/>
+        <circle cx="37" cy="-68" r="5" fill="#FFFFFF" stroke="none"/>
+        <ellipse cx="-56" cy="-34" rx="14" ry="8" fill="#E89A8C" stroke="none"/>
+        <ellipse cx="56" cy="-34" rx="14" ry="8" fill="#E89A8C" stroke="none"/>
+        <path d="M-14 -28 Q0 -16 14 -28" fill="none" stroke-width="6"/>
+      </g>
+      <!-- Piloto: diâmetro do disco = 0,5 x altura do estudante -->
+      <g stroke="#0B1533" stroke-width="6" transform="translate(170 -130)">
+        <ellipse cx="0" cy="40" rx="60" ry="22" fill="#5EEAD4" opacity="0.35" stroke="none"/>
+        <path d="M-58 0 A58 62 0 0 1 58 0 Z" fill="#DBEAFE" fill-opacity="0.55"/>
+        <path d="M-10 -34 L-18 -52 M10 -34 L18 -52"/>
+        <circle cx="-18" cy="-54" r="6" fill="#5EEAD4"/>
+        <circle cx="18" cy="-54" r="6" fill="#5EEAD4"/>
+        <ellipse cx="0" cy="-14" rx="36" ry="28" fill="#5EEAD4"/>
+        <ellipse cx="-13" cy="-14" rx="8" ry="12" fill="#0B1533" stroke="none"/>
+        <ellipse cx="13" cy="-14" rx="8" ry="12" fill="#0B1533" stroke="none"/>
+        <circle cx="-10" cy="-19" r="3" fill="#FFFFFF" stroke="none"/>
+        <circle cx="16" cy="-19" r="3" fill="#FFFFFF" stroke="none"/>
+        <ellipse cx="0" cy="6" rx="128" ry="30" fill="#C7D3F2"/>
+        <circle cx="-80" cy="10" r="9" fill="#FACC15"/>
+        <circle cx="0" cy="22" r="9" fill="#FACC15"/>
+        <circle cx="80" cy="10" r="9" fill="#FACC15"/>
+      </g>
+    </svg>
+    <div class="rotulo"><b>B · Cartoon flat</b><span>vetor com contorno, igual à plataforma</span></div>
+  </div>
+  <div class="painel">
+    <canvas id="lowpoly" width="600" height="760"></canvas>
+    <div class="rotulo"><b>C · 3D low-poly</b><span>volumes facetados, cena em Three.js</span></div>
+  </div>
+</div>
+
+<script>
+// A · Pixel art: o mesmo personagem num grid de 16 x 24 (3 cabeças de 8 px).
+var cores = { o:'#0B1533', h:'#2A2433', H:'#4A4160', s:'#F1C6A4', S:'#D9A07E', e:'#3B2418',
+  w:'#FFFFFF', b:'#E89A8C', r:'#C8323C', R:'#962430', j:'#24325E', t:'#F1F5F9', f:'#FB923C',
+  c:'#5EEAD4', C:'#14B8A6', g:'#DBEAFE', p:'#C7D3F2', P:'#8391B5', y:'#FACC15' };
+var estudante = [
+  '...........oo...',
+  '.....oooooohho..',
+  '....ohhhhhhhhho.',
+  '...ohhHHhhhhhhho',
+  '...ohhhhhhhhhhho',
+  '..ohhhhhhhhhhhho',
+  '..ohhhhhhhhhhhho',
+  '..ohhshhshhshhho',
+  '..ohssssssssssho',
+  '..ossewsssswesso',
+  '..ossessssssesso',
+  '..osbssssssssbso',
+  '...osssoooosssso',
+  '....oossssssoo..',
+  '...oorrrrrrrroo.',
+  '..osrrrrrrrrrrso',
+  '..osrRrrrrrrRrso',
+  '..ossRrrrrrrRsso',
+  '...oorrrrrrrroo.',
+  '....ojjjojjjo...',
+  '....ojjjojjjo...',
+  '....ojjjojjjo...',
+  '...otttfotttfo..',
+  '...oooooooooooo.'
+];
+var piloto = [
+  '....o....o....',
+  '....c....c....',
+  '.....o..o.....',
+  '....oggggo....',
+  '...occcccco...',
+  '..occoccocco..',
+  '..occoccocco..',
+  '..occcccccco..',
+  '.oooooooooooo.',
+  'opppppppppppppo',
+  'opypppppyppppyo',
+  '.oPPPPPPPPPPPo.',
+  '..ooooooooooo..'
+];
+function desenhaPixels(svg, mapa, x0, y0, tam) {
+  for (var y = 0; y < mapa.length; y++) {
+    for (var x = 0; x < mapa[y].length; x++) {
+      var k = mapa[y][x];
+      if (!cores[k]) { continue; }
+      var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', x0 + x * tam); r.setAttribute('y', y0 + y * tam);
+      r.setAttribute('width', tam); r.setAttribute('height', tam);
+      r.setAttribute('fill', cores[k]);
+      svg.appendChild(r);
+    }
+  }
+}
+var svgPixel = document.getElementById('pixel');
+desenhaPixels(svgPixel, estudante, 60, 120, 22);
+desenhaPixels(svgPixel, piloto, 400, 140, 12);
+</script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+var canvas = document.getElementById('lowpoly');
+var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(600, 760, false);
+var cena = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(30, 600 / 760, 0.1, 100);
+camera.position.set(1.6, 1.9, 9.5);
+camera.lookAt(0.4, 1.5, 0);
+cena.add(new THREE.HemisphereLight(0x93C5FD, 0x050A1C, 1.2));
+var sol = new THREE.DirectionalLight(0xFFFFFF, 2.2); sol.position.set(2, 4, 9); cena.add(sol);
+var recorte = new THREE.DirectionalLight(0x5EEAD4, 1.6); recorte.position.set(-4, 3, -4); cena.add(recorte);
+
+function mat(cor, extra) { return new THREE.MeshStandardMaterial(Object.assign({ color: cor, flatShading: true, roughness: 0.8 }, extra || {})); }
+function malha(geo, cor, x, y, z, extra) { var m = new THREE.Mesh(geo, mat(cor, extra)); m.position.set(x, y, z); cena.add(m); return m; }
+
+// Estudante: altura 3 (3 cabeças de 1)
+malha(new THREE.IcosahedronGeometry(0.62, 1), 0xF1C6A4, 0, 2.45, 0);
+var cabelo = malha(new THREE.SphereGeometry(0.7, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.4), 0x2A2433, 0, 2.5, -0.06);
+malha(new THREE.BoxGeometry(1.05, 0.18, 0.3), 0x2A2433, 0, 2.78, 0.42);
+var topete = malha(new THREE.ConeGeometry(0.16, 0.55, 5), 0x2A2433, 0.25, 3.3, 0); topete.rotation.z = -0.6;
+malha(new THREE.BoxGeometry(0.11, 0.17, 0.05), 0x3B2418, -0.22, 2.4, 0.58);
+malha(new THREE.BoxGeometry(0.11, 0.17, 0.05), 0x3B2418, 0.22, 2.4, 0.58);
+malha(new THREE.CylinderGeometry(0.42, 0.48, 0.95, 6), 0xC8323C, 0, 1.42, 0);
+var bE = malha(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 5), 0xF1C6A4, -0.58, 1.35, 0); bE.rotation.z = -0.25;
+var bD = malha(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 5), 0xF1C6A4, 0.58, 1.35, 0); bD.rotation.z = 0.25;
+malha(new THREE.BoxGeometry(0.3, 0.75, 0.32), 0x24325E, -0.19, 0.55, 0);
+malha(new THREE.BoxGeometry(0.3, 0.75, 0.32), 0x24325E, 0.19, 0.55, 0);
+malha(new THREE.BoxGeometry(0.34, 0.18, 0.5), 0xF1F5F9, -0.19, 0.09, 0.08);
+malha(new THREE.BoxGeometry(0.34, 0.18, 0.5), 0xF1F5F9, 0.19, 0.09, 0.08);
+malha(new THREE.BoxGeometry(0.35, 0.05, 0.51), 0xFB923C, -0.19, 0.1, 0.08);
+malha(new THREE.BoxGeometry(0.35, 0.05, 0.51), 0xFB923C, 0.19, 0.1, 0.08);
+
+// Piloto: disco com 1,5 de diâmetro, na altura do ombro
+var px = 1.75, py = 2.1;
+malha(new THREE.CylinderGeometry(0.75, 0.55, 0.22, 10), 0xC7D3F2, px, py, 0);
+malha(new THREE.IcosahedronGeometry(0.26, 1), 0x5EEAD4, px, py + 0.3, 0);
+malha(new THREE.SphereGeometry(0.42, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xDBEAFE, px, py + 0.1, 0, { transparent: true, opacity: 0.45 });
+malha(new THREE.SphereGeometry(0.05, 6, 4), 0x0B1533, px - 0.09, py + 0.32, 0.24);
+malha(new THREE.SphereGeometry(0.05, 6, 4), 0x0B1533, px + 0.09, py + 0.32, 0.24);
+for (var i = 0; i < 3; i++) {
+  var ang = -0.9 + i * 0.9;
+  malha(new THREE.IcosahedronGeometry(0.07, 0), 0xFACC15, px + Math.sin(ang) * 0.72, py, Math.cos(ang) * 0.72, { emissive: 0xFACC15, emissiveIntensity: 0.8 });
+}
+renderer.render(cena, camera);
+document.body.setAttribute('data-pronto', '1');
+</script>
+</body>
+</html>
