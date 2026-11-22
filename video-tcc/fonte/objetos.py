@@ -1,6 +1,9 @@
 """Objetos de cena recorrentes (personagens.md, seções 5 e 6)."""
+import os
 import random
 
+import pixel
+import personagens
 from pixel import Tela
 
 
@@ -152,7 +155,29 @@ def _coroa_sobre_rolo(t):
 ICONES = {1: _pena, 2: _livro, 3: _frasco, 4: _grafico, 5: _coroa_sobre_rolo}
 
 
+def caixa_de_dialogo(com_artigon):
+    """Sobreposição 320x180 no estilo da caixa de fala do jogo (o texto entra no CapCut)."""
+    t = Tela(320, 180)
+    def painel(d):
+        d.rectangle([6, 126, 313, 175], fill=(11, 21, 51, 225))
+        d.rectangle([14, 114, 124, 126], fill=(11, 21, 51, 235))
+    t.translucido(painel)
+    for x0, y0, x1, y1 in [(6, 126, 313, 175), (14, 114, 124, 126)]:
+        t.d.rectangle([x0, y0, x1, y1], outline=pixel.rgba('#E8C07A'))
+        t.d.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], outline=pixel.rgba('#22346A'))
+    # setinha de "continuar", como no jogo
+    t.poligono([(156, 168), (164, 168), (160, 172)], '#C7D3F2')
+    if com_artigon:
+        rosto = personagens.artigon('frente', 'sereno').crop((12, 0, 46, 32))
+        t.img.alpha_composite(rosto, (14, 134))
+    return t.img
+
+
 def gerar(destino, exportar_sprite):
+    for com_artigon, nome in [(False, 'caixa-de-dialogo'), (True, 'caixa-de-dialogo-artigon')]:
+        caixa = caixa_de_dialogo(com_artigon)
+        caixa.save(os.path.join(destino, 'nativo', nome + '.png'))
+        pixel.ampliar(caixa, 6).save(os.path.join(destino, nome + '.png'))
     exportar_sprite(nave(), destino, 'nave')
     exportar_sprite(feixe(), destino, 'feixe-de-abducao')
     exportar_sprite(artigo(), destino, 'artigo')
