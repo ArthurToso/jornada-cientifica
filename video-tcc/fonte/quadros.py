@@ -1,4 +1,4 @@
-"""Imagens de base das cenas do roteiro (primeiro quadro de cada clipe do Kling).
+"""Imagens de base das cenas do roteiro (primeiro quadro de cada clipe de IA).
 
 Compõe cenário + personagens + objetos na grade nativa 320x180 e amplia x6.
 Uso (a partir da raiz do repositório): python video-tcc/fonte/quadros.py
@@ -75,7 +75,8 @@ def cena03():
     q = cenario('01-terra-noite')
     em(q, objeto('nave'), 190, 14)
     de_pe(q, objeto('feixe-de-abducao'), 190, 176)
-    de_pe(q, personagem('artigon', 'frente'), 190, 166)
+    # 18 px nativos acima do chão (166): o clipe anima a descida até ele pousar
+    de_pe(q, personagem('artigon', 'frente'), 190, 148)
     de_pe(q, personagem('estudante', 'surpresa'), 112, 160)
     return q
 

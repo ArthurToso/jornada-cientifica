@@ -1,6 +1,6 @@
 # Bíblia de personagens — vídeo narrativo da Jornada Científica
 
-Referência fixa para a arte (Fase 3), o roteiro (Fase 4) e os prompts do Kling (Fase 5).
+Referência fixa para a arte (Fase 3), o roteiro (Fase 4) e os prompts de vídeo do Google Flow (Fase 5).
 Se uma cena contradiz esta ficha, a cena está errada.
 
 ## 0. Decisões que esta bíblia segue
@@ -20,12 +20,15 @@ Tomadas no levantamento (21/11/2026), aprovadas pelo autor:
 
 ## 1. Regras globais
 
+- **Descrições fixas (EN):** trazem só o que é igual em todas as cenas. Expressão, pose,
+  posição e cor de brilho vêm da imagem de base e do movimento de cada cena. Os lados são
+  sempre os de quem olha para a imagem.
 - **Estilo: pixel art 16 bits** (escolhido em 21/11/2026, "para ficar com cara de jogo").
   Os sprites ficam em `assets/` e são a referência visual; esta ficha descreve o que eles
   mostram. Regras da grade:
   - tudo é desenhado numa grade nativa (Estudante 36x62, Artigon 56x100, Piloto 36x36,
     cenários 320x180) e só ampliado em **escala inteira, sem suavização**;
-  - nas cenas, 1 pixel nativo = 6x6 pixels do quadro 1920x1080, para personagens e cenário;
+  - nas cenas, 1 pixel nativo = 6x6 pixels do quadro 1920x1080 (8x8 no plano médio);
     nunca misturar tamanhos de pixel no mesmo quadro;
   - sem antisserrilhado, sem degradê liso: degradê só com pontilhado (padrão de Bayer);
   - só as cores das tabelas desta ficha. Fora delas, as cores dos cenários estão no
@@ -49,7 +52,7 @@ Tomadas no levantamento (21/11/2026), aprovadas pelo autor:
 - **Luz:** fonte principal fria (azul `#93C5FD`) vinda do alto; luz de recorte turquesa
   `#5EEAD4` por trás. Na Terra, luz da lua à noite e luz dourada `#FDE68A` no amanhecer.
 - **Texto na imagem:** nenhum personagem usa letra, logotipo ou número na roupa. Texto
-  legível fica para o CapCut (o Kling deforma letras).
+  legível fica para o CapCut (a IA de vídeo deforma letras).
 
 ---
 
@@ -61,7 +64,7 @@ em cena; os pensamentos dele vêm pela narração.
 ### Silhueta
 Corpo pequeno e compacto, cabeça grande e redonda com uma massa de cabelo volumosa que
 alarga o topo da silhueta, e **um topete** (mecha espetada) saindo do alto da cabeça para
-a esquerda do personagem. Reconhecível só pela sombra: cabeça redonda + topete + tronco
+a esquerda do personagem (**direita de quem olha**). Reconhecível só pela sombra: cabeça redonda + topete + tronco
 em T da camiseta.
 
 ### Proporções
@@ -90,7 +93,7 @@ em T da camiseta.
 | Contorno | `#0B1533` |
 
 ### Traços marcantes
-1. Topete espetado no alto da cabeça, inclinado para a esquerda do personagem.
+1. Topete espetado no alto da cabeça, inclinado para a esquerda do personagem (direita de quem olha).
 2. Franja reta que cobre a testa até as sobrancelhas.
 3. Camiseta carmim lisa, gola redonda, manga curta.
 4. Faixa laranja nos tênis brancos.
@@ -115,13 +118,11 @@ laranja. **Nenhum acessório** nas fases. Só na cena final segura **o Artigo** 
 - Proporção de 3 cabeças e a altura relativa ao Artigon.
 - Não ganha óculos, mochila, chapéu, barba nem marcas de gênero (maquiagem, brincos).
 
-### Descrição fixa para o Kling (EN)
-> A young gender-neutral student, 16-bit pixel art character sprite, chibi proportions
-> (about 2.7 heads tall), large round head, voluminous dark plum-black messy hair (#2A2433) with a straight fringe covering the
-> forehead to the eyebrows and a single spiky cowlick pointing up-left, warm light skin
-> (#F1C6A4), big dark-brown eyes, plain crimson short-sleeve crew-neck t-shirt (#C8323C)
-> with no logo, straight dark-navy jeans (#24325E), white sneakers with an orange side
-> stripe (#FB923C), dark navy outline (#0B1533).
+### Descrição fixa para os prompts de vídeo (EN)
+> The Student: a young gender-neutral chibi pixel art character with a large round head,
+> messy plum-black hair, a straight fringe, a single spiky cowlick pointing up toward the
+> right side of the image, warm light skin, a plain crimson short-sleeve t-shirt, dark-navy
+> jeans and white sneakers with an orange stripe.
 
 ---
 
@@ -199,15 +200,11 @@ de **3 dedos** compridos.
 - Não vira monstro, não ganha armas, armadura, chifres nem asas no boss: a ameaça vem da
   luz, da expressão e das páginas de crítica.
 
-### Descrição fixa para o Kling (EN)
-> Artigon the Archivist, a tall slender green alien scholar, 16-bit pixel art character sprite,
-> 1.6 times taller than the student, large pear-shaped head wider at the top, a crown of
-> seven ochre-brown spikes with pale tips (#B07A3A, #E8C07A) with the center one tallest,
-> smooth green skin (#5BAE5F), five small red spots (two on each cheek, one on the
-> forehead), half-closed almond eyes with yellow irises, small gold half-moon reading
-> glasses, three-fingered hands, a floor-length deep-purple robe (#2E1065) with a high
-> V collar, violet trim (#7C3AED) and a hem embroidered with gold lines, feet never
-> visible, dark navy outline (#0B1533).
+### Descrição fixa para os prompts de vídeo (EN)
+> Artigon: a tall slender green alien scholar in pixel art, much taller than the student,
+> with a pear-shaped head, a crown of seven pointed spikes, five small red spots, gold
+> half-moon glasses, three-fingered hands and a deep-purple robe with a high violet collar
+> and a gold-embroidered hem that always covers the feet.
 
 ---
 
@@ -263,12 +260,10 @@ fica escondido no disco.
 - Nunca sai do disco; o corpo nunca aparece.
 - Tamanho de 0,5 × a altura do estudante; não cresce nem vira a nave grande.
 
-### Descrição fixa para o Kling (EN)
-> The Pilot, 16-bit pixel art sprite of a tiny cute turquoise alien (#5EEAD4) riding a small flying saucer, only its
-> oval head visible inside a clear glass dome, two short antennae with round tips, two big
-> dark oval eyes, pale silver-blue saucer hull (#C7D3F2) with exactly three yellow rim
-> lights (#FACC15), saucer diameter half the student's height, hovering at shoulder
-> height, dark navy outline (#0B1533).
+### Descrição fixa para os prompts de vídeo (EN)
+> The Pilot: a tiny turquoise pixel art alien sealed inside a small silver-blue flying
+> saucer, only its oval head visible under a clear glass dome, with two short round-tipped
+> antennae and exactly three small lights on the saucer rim.
 
 ---
 
@@ -288,10 +283,9 @@ Aparece na abdução (por fora) e no retorno. As salas internas são os cenário
   `#050A1C` com nebulosas. Herdado da ponte, da biblioteca e do laboratório do jogo.
 - **Nunca muda:** formato de disco com cúpula; lilás + prata; anel de luzes amarelas.
 
-### Descrição fixa para o Kling (EN)
-> 16-bit pixel art sprite of a giant classic flying saucer with a glowing purple-lit glass dome, silver-blue hull
-> (#C7D3F2) with lilac panels (#9B7FD4), a ring of warm yellow lights along the rim,
-> emitting a pale blue tractor beam (#93C5FD) with turquoise sparkles.
+### Descrição fixa para os prompts de vídeo (EN)
+> The Mothership: a giant silver-blue pixel art flying saucer with lilac panels, a ring of
+> many small yellow lights and a pale-blue tractor beam with turquoise sparkles.
 
 ---
 
