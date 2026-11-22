@@ -2,19 +2,20 @@
 
 **Duração total:** 1min50s (110 s) em 14 cenas.
 **Formato:** 1920x1080, 16:9, pixel art 16 bits.
-**Personagens e regras visuais:** `personagens.md`. Prompts de cada cena: `prompts-kling.md` (Fase 5).
+**Personagens e regras visuais:** `personagens.md`. Prompts de cada cena: `prompts-flow.md` (Google Flow).
 
 ## Como ler este roteiro
 
-- **Imagem de base** é o primeiro quadro do clipe no Kling (image-to-video). Todas estão em
+- **Imagem de base** é o primeiro quadro do clipe no Google Flow (Frames). Todas estão em
   `assets/quadros/`, já compostas com cenário, personagens e objetos. Gere de novo com
   `python video-tcc/fonte/quadros.py` se mexer em algum asset.
 - **Plano aberto** mostra a cena inteira (pixel de 6x6). **Plano médio** é um zoom na
   mesma cena (pixel de 8x8), usado nas cenas com diálogo, para o rosto ter detalhe.
-- **Duração** é a do clipe do Kling (5 ou 10 s). A narração cabe nela com folga, numa
+- **Duração** é a da cena montada (5 ou 10 s). O Flow gera 6 ou 8 s: o clipe de 6 s é cortado
+  em 5 s, e o de 8 s ganha 2 s de último quadro congelado. A narração cabe na cena, numa
   leitura calma: cerca de 2,3 palavras por segundo.
 - **Na tela (CapCut)** é tudo o que entra na edição, por cima do clipe: legendas, caixa de
-  diálogo, selos. Texto nunca vai para o Kling, que deforma letras.
+  diálogo, selos. Texto nunca vai para a IA de vídeo, que deforma letras.
 
 ## Arco da história (Jornada do Herói)
 
@@ -54,9 +55,9 @@
 ### Cena 1 — A caminho de casa
 - **Duração:** 5 s (0:00–0:05) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena01-a-caminho-de-casa.png`
-- **Na tela:** noite estrelada no jardim. O Estudante, em 3/4, caminha devagar pelo caminho
-  de terra em direção à casa com a janela acesa. As copas balançam de leve; estrelas piscam.
-  Câmera parada, ou um avanço lento (*push-in*).
+- **Na tela:** noite estrelada no jardim. O Estudante, em 3/4, dá alguns passos lentos
+  para a direita, para o lado da casa com a janela acesa. As copas balançam de leve; estrelas
+  piscam. Câmera parada.
 - **Narração:** "Mais uma noite voltando para casa, com um artigo inteiro por escrever."
 - **Na tela (CapCut):** nenhum texto. Entrada em *fade* do preto.
 - **Som:** grilos, vento leve; música chiptune calma começa baixa.
@@ -66,7 +67,7 @@
 - **Imagem de base:** `assets/quadros/cena02-o-ceu-se-abre.png`
 - **Na tela:** a nave do Artigon paira sobre o jardim, com as luzes da borda girando. O
   feixe azul-claro pulsa sobre o Estudante (expressão de surpresa), que começa a flutuar
-  alguns centímetros. Faíscas turquesa sobem pelo feixe. Leve tremor de câmera.
+  alguns centímetros. Faíscas turquesa sobem pelo feixe. Câmera parada.
 - **Narração:** "Até que o céu se abriu."
 - **Na tela (CapCut):** nenhum texto.
 - **Som:** zumbido grave da nave subindo; a música para de repente.
@@ -99,8 +100,8 @@
 - **Duração:** 10 s (0:25–0:35) · **Plano:** médio
 - **Imagem de base:** `assets/quadros/cena05-fase1-titulo.png`
 - **Na tela:** o Estudante, determinado, segura a folha do artigo diante dos monitores.
-  Linhas de texto acendem uma a uma nos monitores atrás dele. O Piloto acompanha,
-  curioso. Nos 2 segundos finais, a primeira linha da folha brilha.
+  As barras azuis dos monitores atrás dele acendem uma a uma, sem letras. O Piloto acompanha,
+  curioso. Perto do fim, a primeira linha da folha brilha.
 - **Narração:** "Fase um, Aprendiz de Título. Antes de tudo, dizer em poucas palavras do
   que trata a pesquisa."
 - **Na tela (CapCut):** legenda no topo: **FASE 1 · Aprendiz de Título**. No fim, o selo
@@ -111,9 +112,9 @@
 ### Cena 6 — Fase 2: Especialista em Introdução e Fundamentação Teórica
 - **Duração:** 10 s (0:35–0:45) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena06-fase2-biblioteca.png`
-- **Na tela:** biblioteca da nave. O Piloto aponta as estantes com o feixe turquesa; três a
-  cinco livros saem flutuando das prateleiras até o Estudante. O livro holográfico da mesa
-  gira. Artigon observa ao fundo, avaliador.
+- **Na tela:** biblioteca da nave. O Piloto se inclina na direção das estantes; três
+  livros saem das prateleiras e flutuam acima do Estudante. O livro holográfico da mesa
+  cintila. Artigon observa ao fundo, avaliador.
 - **Narração:** "Fase dois, na biblioteca: ler quem veio antes. De três a cinco artigos
   sustentam a Introdução e a Fundamentação Teórica."
 - **Na tela (CapCut):** **FASE 2 · Especialista em Introdução e Fundamentação Teórica**; no fim,
@@ -146,7 +147,7 @@
 - **Duração:** 10 s (1:00–1:10) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena09-fase4-resultados.png`
 - **Na tela:** observatório de dados. As barras do gráfico holográfico crescem e a linha
-  sobe. O Estudante comemora; o Piloto gira em volta de si, com as luzes piscando.
+  sobe. O Estudante comemora; o Piloto quica no ar, com as luzes piscando.
 - **Narração:** "Fase quatro, Mestre de Resultados: transformar dados em evidências,
   gráfico por gráfico."
 - **Na tela (CapCut):** **FASE 4 · Mestre de Resultados**; no fim, `selo-fase4.png`.
@@ -156,7 +157,7 @@
 - **Duração:** 5 s (1:10–1:15) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena10-boss-aparece.png`
 - **Na tela:** núcleo da nave. O reator pulsa em roxo. Artigon, ameaçador, abre os braços;
-  os espinhos acendem e os olhos amarelos brilham. O Piloto recua para trás do Estudante,
+  o brilho dos espinhos e dos olhos amarelos pulsa. O Piloto recua para trás do Estudante,
   que se firma.
 - **Narração:** "Então veio a Fase cinco: a Boss Fight."
 - **Na tela (CapCut):** **FASE 5 · Boss Fight: O Criador de Artigos**, em roxo
@@ -167,8 +168,8 @@
 - **Duração:** 10 s (1:15–1:25) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena11-boss-batalha.png`
 - **Na tela:** páginas de crítica giram em redemoinho em volta do Estudante. Ele levanta o
-  artigo, e cada página que toca o artigo se transforma: a marca vermelha some e a folha
-  se junta ao maço com borda verde. O artigo cresce e brilha cada vez mais.
+  artigo, e as marcas vermelhas das páginas somem uma a uma, enquanto a borda verde do
+  artigo brilha cada vez mais.
 - **Narração:** "Críticas de todos os lados. Resumo, Conclusão, edição final: cada crítica
   respondida virou uma seção mais forte."
 - **Na tela (CapCut):** rótulos rápidos aparecendo no artigo, um a cada 2 s: **Resumo**,
@@ -178,8 +179,8 @@
 ### Cena 12 — O mentor
 - **Duração:** 10 s (1:25–1:35) · **Plano:** médio
 - **Imagem de base:** `assets/quadros/cena12-o-mentor.png`
-- **Na tela:** o reator se acalma e passa de roxo a lilás. Artigon apaga o brilho dos
-  espinhos, fecha os olhos num sorriso e faz uma reverência lenta ao Estudante, que sorri
+- **Na tela:** o reator se acalma e passa de roxo a lilás. Artigon, já sem brilho nos
+  espinhos, sorri de olhos fechados e faz uma reverência lenta ao Estudante, que sorri
   segurando o artigo aprovado.
 - **Narração:** "E o Arquivista sorriu. Nunca foi uma batalha contra ele: era o teste de
   um mentor."
@@ -190,7 +191,7 @@
 - **Duração:** 10 s (1:35–1:45) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena13-retorno.png`
 - **Na tela:** o mesmo jardim da cena 1, agora ao amanhecer. O Estudante, feliz, segura o
-  artigo aprovado; os cinco selos giram em arco acima dele e brilham. O sol sobe atrás da
+  artigo aprovado; os cinco selos flutuam em arco acima dele e brilham. O sol clareia atrás da
   casa e as nuvens se movem devagar.
 - **Narração:** "De volta à Terra, ao amanhecer: o artigo pronto nas mãos e cinco
   conquistas que ninguém tira."
@@ -200,7 +201,7 @@
 ### Cena 14 — Encerramento
 - **Duração:** 5 s (1:45–1:50) · **Plano:** aberto
 - **Imagem de base:** `assets/quadros/cena14-encerramento.png`
-- **Na tela:** o Piloto acena (antenas balançando, luzes piscando), dá um giro e sobe para o
+- **Na tela:** o Piloto acena (antenas balançando, luzes piscando) e sobe para o
   céu, deixando um rastro turquesa.
 - **Narração:** "Jornada Científica: escrever ciência é uma aventura, e ninguém escreve
   sozinho."
@@ -212,12 +213,12 @@
 
 ## Notas de produção
 
-1. **Grave a narração primeiro.** Ela define o corte; os clipes do Kling se ajustam a ela
+1. **Grave a narração primeiro.** Ela define o corte; os clipes do Flow se ajustam a ela
    (corte o excesso, nunca acelere o clipe: acelerar borra os pixels).
-2. **Ordem de geração no Kling:** comece pela cena 4, que tem os três personagens, para
-   calibrar o prompt negativo. Se ela sair consistente, o resto segue o mesmo molde.
+2. **Ordem de geração no Flow:** comece pela cena 4, que tem os três personagens. Se ela
+   sair consistente, siga os três dias de geração de `prompts-flow.md`.
 3. **Selos e caixa de diálogo** são PNGs transparentes (`assets/objetos/`): entram no
-   CapCut como sobreposição, nunca no Kling.
+   CapCut como sobreposição, nunca no Flow.
 4. **Legendas das fases:** fonte Nunito (a da plataforma), em caixa alta com o número em
    turquesa `#5EEAD4`. Na Fase 5, roxo `#7C3AED`.
 5. **Música e efeitos:** use a biblioteca livre de direitos do CapCut (busque "chiptune",
