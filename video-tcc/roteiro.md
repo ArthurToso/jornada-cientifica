@@ -12,8 +12,9 @@
 - **Plano aberto** mostra a cena inteira (pixel de 6x6). **Plano médio** é um zoom na
   mesma cena (pixel de 8x8), usado nas cenas com diálogo, para o rosto ter detalhe.
 - **Duração** é a da cena montada (5 ou 10 s). O Flow gera 6 ou 8 s: o clipe de 6 s é cortado
-  em 5 s, e o de 8 s ganha 2 s de último quadro congelado. A narração cabe na cena, numa
-  leitura calma: cerca de 2,3 palavras por segundo.
+  em 5 s, e o de 8 s ganha 2 s de último quadro congelado. Cada narração foi medida lida em
+  voz alta (voz sintética pt-BR) e cabe na cena. Se mudar um texto, meça de novo: contar
+  palavras não basta, porque números, siglas e pausas alongam a fala.
 - **Na tela (CapCut)** é tudo o que entra na edição, por cima do clipe: legendas, caixa de
   diálogo, selos. Texto nunca vai para a IA de vídeo, que deforma letras.
 
@@ -58,7 +59,7 @@
 - **Na tela:** noite estrelada no jardim. O Estudante, em 3/4, dá alguns passos lentos
   para a direita, para o lado da casa com a janela acesa. As copas balançam de leve; estrelas
   piscam. Câmera parada.
-- **Narração:** "Mais uma noite voltando para casa, com um artigo inteiro por escrever."
+- **Narração:** "Mais uma noite, e um artigo inteiro por escrever."
 - **Na tela (CapCut):** nenhum texto. Entrada em *fade* do preto.
 - **Som:** grilos, vento leve; música chiptune calma começa baixa.
 
@@ -90,8 +91,8 @@
 - **Na tela:** ponte de comando. O Piloto aparece flutuando ao lado do Estudante,
   balançando as antenas. Artigon, à direita, faz um gesto de boas-vindas; as três fichas
   turquesa giram em volta da mão dele. Pelas janelas, o espaço passa devagar.
-- **Narração (a partir de 0:17):** "Artigon, o Arquivista, guarda todos os artigos já
-  escritos. A regra: só volta para casa quem escrever o seu."
+- **Narração (a partir de 0:17):** "Artigon, o Arquivista, tem uma regra: só volta para casa
+  quem escrever um artigo."
 - **Na tela (CapCut):** nos 2 primeiros segundos, caixa de diálogo com *"Seja bem-vindo à
   espaçonave!"* (fala original do jogo). Depois a caixa sai e entra a narração.
 - **Som:** ambiente de nave (zumbido suave, bipes dos consoles); música de aventura entra.
@@ -115,8 +116,8 @@
 - **Na tela:** biblioteca da nave. O Piloto se inclina na direção das estantes; três
   livros saem das prateleiras e flutuam acima do Estudante. O livro holográfico da mesa
   cintila. Artigon observa ao fundo, avaliador.
-- **Narração:** "Fase dois, na biblioteca: ler quem veio antes. De três a cinco artigos
-  sustentam a Introdução e a Fundamentação Teórica."
+- **Narração:** "Fase dois: ler de três a cinco artigos para escrever a Introdução e a
+  Fundamentação Teórica."
 - **Na tela (CapCut):** **FASE 2 · Especialista em Introdução e Fundamentação Teórica**; no fim,
   `selo-fase2.png`.
 - **Som:** páginas virando; "plim".
@@ -137,7 +138,7 @@
 - **Imagem de base:** `assets/quadros/cena08-revisao.png`
 - **Na tela:** a folha volta flutuando, com marcas vermelhas. O Estudante se surpreende e,
   em seguida, assente. Artigon ergue a sobrancelha, à espera da nova versão.
-- **Narração:** "Cada versão volta comentada. Cada revisão deixa o texto mais forte."
+- **Narração:** "A cada revisão, o texto fica mais forte."
 - **Na tela (CapCut):** no fim, corte rápido para a folha com borda verde
   (`objetos/artigo-aprovado.png`) e o `selo-fase3.png`. É o retrato do fluxo da
   plataforma: enviar, receber a avaliação, revisar, ser aprovado.
@@ -170,8 +171,8 @@
 - **Na tela:** páginas de crítica giram em redemoinho em volta do Estudante. Ele levanta o
   artigo, e as marcas vermelhas das páginas somem uma a uma, enquanto a borda verde do
   artigo brilha cada vez mais.
-- **Narração:** "Críticas de todos os lados. Resumo, Conclusão, edição final: cada crítica
-  respondida virou uma seção mais forte."
+- **Narração:** "Críticas de todos os lados. Resumo, Conclusão, edição final: cada resposta
+  fortalece o artigo."
 - **Na tela (CapCut):** rótulos rápidos aparecendo no artigo, um a cada 2 s: **Resumo**,
   **Conclusão**, **Edição final**, **LaTeX**.
 - **Som:** "golpes" de papel; cada seção encaixada com um acorde.
@@ -203,8 +204,7 @@
 - **Imagem de base:** `assets/quadros/cena14-encerramento.png`
 - **Na tela:** o Piloto acena (antenas balançando, luzes piscando) e sobe para o
   céu, deixando um rastro turquesa.
-- **Narração:** "Jornada Científica: escrever ciência é uma aventura, e ninguém escreve
-  sozinho."
+- **Narração:** "Jornada Científica: ninguém escreve ciência sozinho."
 - **Na tela (CapCut):** título **Jornada Científica** centralizado (Nunito Black, branco
   com contorno `#0B1533`); embaixo, "TCC · TADS/UFPR". *Fade* para o preto.
 - **Som:** acorde final da música.
