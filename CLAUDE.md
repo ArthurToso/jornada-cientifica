@@ -11,7 +11,7 @@ graduação. TCC do curso TADS/UFPR.
 
 O aluno percorre 5 fases. Cada fase combina:
 1. Uma **orientação do professor** (texto + anexo opcional)
-2. Uma **missão interativa** em RPG Paper Maker embutida via `<iframe>`
+2. Uma **missão**: o trecho da fase no vídeo narrativo da jornada (opcional, ADR-017)
 3. Uma ou mais **tarefas de escrita** submetidas para avaliação humana
 4. **Feedback do professor**, com aprovação ou pedido de revisão
 5. **Recompensas** (XP, emblemas, nível)
@@ -74,7 +74,8 @@ exigir violar uma delas, **pare e pergunte**.
 <!-- ═══ FIM DO BLOCO ═══ -->
 
 ### Outros
-- RPG Paper Maker exportado para web, embutido em `<iframe>`, comunicação por `postMessage`
+- Vídeo narrativo em pixel art (`video-tcc/`), um trecho por fase em
+  `frontend/public/videos/` (ADR-017)
 - Docker Compose para o Postgres local
 
 ---
@@ -234,7 +235,7 @@ Backend em `http://localhost:8080`, frontend em `http://localhost:4200`.
 | **Orientação** | Texto + anexo que o professor publica no início de uma fase. |
 | **Submissão** | Registro imutável e versionado de uma produção escrita do aluno para uma etapa. |
 | **Feedback** | Avaliação do professor sobre uma submissão específica. |
-| **Missão** | Trecho jogável em RPG Paper Maker dentro de uma fase. |
+| **Missão** | Trecho do vídeo narrativo que abre a fase (`missao-fase-{ordem}.mp4`). Opcional. |
 | **Recompensa** | XP, emblema ou nível concedido ao concluir etapa/fase. |
 
 ---
@@ -311,7 +312,7 @@ alternativa em qualquer um destes assuntos.
 | ADR | Assunto | Status | Alternativa descartada |
 |---|---|---|---|
 | [001](docs/decisoes/ADR-001-geracao-latex.md) | Geração do artigo final em LaTeX (Fase 5): conversor manual Delta → LaTeX, `.zip` em LaTeX comum para o Overleaf | aceito em parte (template SBC descartado em 03/11/2026) | Pandoc como processo externo e biblioteca Java de conversão — nenhuma lê Delta; e compilar o PDF no servidor, em vez de entregar o `.zip` para o Overleaf |
-| [002](docs/decisoes/ADR-002-integracao-rpg-paper-maker.md) | RPG Paper Maker embutido em `<iframe>`, comunicação por `postMessage` | aceito, com ressalva de desempenho (RNF04) | Trocar o motor de jogo; embutir o jogo na mesma origem sem iframe; `sandbox="allow-scripts"` sem `allow-same-origin` |
+| [002](docs/decisoes/ADR-002-integracao-rpg-paper-maker.md) | RPG Paper Maker embutido em `<iframe>`, comunicação por `postMessage` | substituído pelo ADR-017 (23/11/2026) | Trocar o motor de jogo; embutir o jogo na mesma origem sem iframe; `sandbox="allow-scripts"` sem `allow-same-origin` |
 | [003](docs/decisoes/ADR-003-armazenamento-de-arquivos.md) | PDFs e anexos no filesystem local, banco guarda só o caminho | aceito, com obrigação de backup duplo | Guardar os bytes em `bytea` no Postgres |
 | [004](docs/decisoes/ADR-004-delta-como-formato-do-texto-rico.md) | Delta do Quill como formato único do `TEXTO_RICO` | aceito | Guardar HTML (ou Delta e HTML em paralelo, sem regra de qual manda) |
 | [005](docs/decisoes/ADR-005-gamificacao-como-dona-do-xp.md) | `gamificacao` é dona do XP e reage a eventos; nenhum módulo a importa | aceito | Manter `jrn_jornada.xp_total` em paralelo; e confiar na idempotência de quem publica o evento, em vez de guardar o livro-razão do lado de quem concede |
@@ -324,3 +325,4 @@ alternativa em qualquer um destes assuntos.
 | [014](docs/decisoes/ADR-014-artigo-final-como-documento-proprio.md) | Artigo final como documento próprio: formato `ARTIGO_FINAL` com uma seção por etapa de origem, limite da origem, exportação lê o valor do momento da edição final | aceito | Ajuste voltar para a etapa de origem; tabela de seções própria; um Delta único para o artigo inteiro |
 | [015](docs/decisoes/ADR-015-criterio-de-xp.md) | Critério do XP: etapa = 20 + esforço mínimo, bônus da fase = 50 × número, limiar do nível = XP acumulado ao fim da fase | aceito | XP igual para todas as etapas; XP só pelo tipo de produção; sexto nível; calcular o XP em código |
 | [016](docs/decisoes/ADR-016-frase-da-jornada-na-gamificacao.md) | Frase da jornada: um trecho por fase em `gam_trecho_da_frase`; "ganhou o trecho" = já tem o crédito de XP da fase; aluno vê sempre o texto atual | aceito | Tabela de concessão por aluno com cópia do texto; trecho na `jrn_fase`; trecho por professor |
+| [017](docs/decisoes/ADR-017-video-narrativo-substitui-o-jogo.md) | Vídeo narrativo no lugar do jogo: um trecho por fase, estático (`frontend/public/videos/missao-fase-{ordem}`), opcional, com legenda; exceção registrada ao RNF14 | aceito (substitui o ADR-002) | Vídeo inteiro numa tela só; vídeo por fase no banco; epílogo em tela própria; exigir assistir |

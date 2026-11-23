@@ -154,6 +154,7 @@ assuntos, o ADR é lido e citado (CLAUDE.md §8, item 9).
 | 012 | 29/09 | Citações numéricas do artigo |
 | 013 | 14/10 | Foto de perfil no módulo `arquivo` |
 | 014 | 24/10 | Artigo final como documento próprio |
+| 017 | 23/11 | Vídeo narrativo no lugar do jogo (substitui o 002) |
 
 ### 5.2 CLAUDE.md como contrato
 
@@ -188,7 +189,7 @@ Ainda dependem da orientação:
 - RF69 a RF74, marcados "a confirmar";
 - o critério de XP (JC0090, PR #218 aberto);
 - as dúvidas sobre o artigo final (JC0093);
-- a missão do RPG na entrega.
+- a missão do RPG na entrega (resolvida em 23/11/2026: virou o vídeo narrativo, ADR-017).
 
 ---
 

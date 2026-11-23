@@ -198,15 +198,15 @@ da tarefa.
 
 RF20–RF23 · JC0073 (#84) · ✅
 
-### HU16 — Jogar a missão da fase
-**Como** aluno, **quero** jogar a missão interativa dentro da plataforma **para** aprender o
-conteúdo da fase antes de escrever.
+### HU16 — Assistir à missão da fase
+**Como** aluno, **quero** assistir ao trecho da história da jornada no começo da fase
+**para** entrar na fase pela narrativa antes de escrever.
 
-- O jogo do RPG Paper Maker abre dentro da página, com aviso de carregamento.
-- As escolhas e o resultado da missão ficam registrados.
+- O vídeo toca dentro da página, com controles e legenda em português.
+- Não começa sozinho, e posso pular para a produção a qualquer momento.
 - A missão nunca substitui a avaliação humana da produção.
 
-RF15–RF19 · JC0036 (#47), JC0072 (#83), JC0128 (#230) · ⏳ O jogo exportado não foi entregue; a missão fica desligada por uma chave no frontend (`MISSAO_HABILITADA`) e a fase começa direto pela produção
+RF15, RF17, RF19, RF91 · JC0131 (#243), JC0132 · 🟡 A tela toca o vídeo (ADR-017); fica desligada pela chave `MISSAO_HABILITADA` até os arquivos de vídeo entrarem (JC0132). O jogo (RF16, RF18) foi substituído
 
 ---
 

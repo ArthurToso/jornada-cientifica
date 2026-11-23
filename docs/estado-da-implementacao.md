@@ -39,8 +39,8 @@ sistema está montado**.
 | 4 | Resultados |
 | 5 | Resumo, Conclusão, Palavras-chave, Edição final do artigo |
 
-**O que ainda não existe:** o jogo da missão (o passo da missão é um placeholder, sem
-`<iframe>`). A recuperação de senha por e-mail ficou fora do escopo da entrega (`requisitos.md`,
+**O que ainda não existe:** os arquivos do vídeo narrativo (JC0132). A tela da missão já
+toca o vídeo da fase (ADR-017), mas fica desligada até eles entrarem. A recuperação de senha por e-mail ficou fora do escopo da entrega (`requisitos.md`,
 seção 1.5). Detalhes em `requisitos.md`, tabela 1.4.
 
 ---
@@ -133,7 +133,7 @@ Cada módulo prefixa as próprias tabelas: `idt_`, `trm_`, `jrn_`, `sub_`, `arq_
 Angular standalone com signals, 37 rotas. Guard por papel na rota-mãe: `/aluno/**` exige
 ALUNO e `/professor/**` exige PROFESSOR.
 
-- **Aluno:** dashboard (mapa da trilha), introdução da fase, missão (placeholder),
+- **Aluno:** dashboard (mapa da trilha), introdução da fase, missão (vídeo da fase),
   escrita, envio de PDFs, edição final do artigo, resultado, histórico, preview do
   artigo, conquistas, minha turma, biblioteca, comunidade, notificações, configurações.
 - **Professor:** fila de avaliação, avaliar submissão, orientações, turmas, benefícios,
@@ -161,7 +161,7 @@ o backend no perfil `local`.
 | ADR | Assunto | Status no arquivo |
 |---|---|---|
 | 001 | Geração do artigo em LaTeX | aceito em parte: LaTeX comum, sem o template SBC (03/11/2026) |
-| 002 | RPG Paper Maker em `<iframe>` com `postMessage` | aceito, ressalva RNF04 |
+| 002 | RPG Paper Maker em `<iframe>` com `postMessage` | substituído pelo ADR-017 |
 | 003 | Arquivos no disco, caminho no banco | aceito, obrigação de backup |
 | 004 | Delta do Quill como formato do texto rico | aceito |
 | 005 | `gamificacao` é dona do XP | aceito |
@@ -175,6 +175,8 @@ o backend no perfil `local`.
 | 013 | Foto de perfil no módulo `arquivo` | aceito |
 | 014 | Artigo final como documento próprio | aceito |
 | 015 | Critério de cálculo do XP | aceito |
+| 016 | Frase da jornada na `gamificacao` | aceito |
+| 017 | Vídeo narrativo no lugar do jogo | aceito |
 
 ---
 

@@ -23,8 +23,8 @@ para a avaliação do trabalho e para a manutenção futura.
 ### 1.2 Escopo
 
 A plataforma conduz o estudante de graduação pela escrita de um artigo científico em
-cinco fases. Em cada fase o aluno lê a orientação do professor, joga uma missão
-interativa, escreve uma parte do artigo e a envia para avaliação. O professor avalia
+cinco fases. Em cada fase o aluno lê a orientação do professor, pode assistir ao
+trecho do vídeo narrativo da fase, escreve uma parte do artigo e a envia para avaliação. O professor avalia
 cada envio, aprovando ou pedindo revisão com um comentário. Pontos de experiência (XP),
 níveis, emblemas e benefícios formam a camada de gamificação. Ao final, o aluno edita o
 artigo completo e o exporta em LaTeX, pronto para abrir no Overleaf.
@@ -51,7 +51,7 @@ leva o pacote LaTeX ao Overleaf) e uso por estudantes de outras instituições.
 | Orientação | Texto e anexos que o professor publica para uma fase. |
 | Submissão | Registro imutável e numerado de uma produção do aluno para uma etapa. Cada novo envio é uma nova versão. |
 | Feedback | Avaliação do professor sobre uma submissão: Aprovada ou Revisão Necessária, com comentário. |
-| Missão | Trecho jogável, feito no RPG Paper Maker, embutido na fase. |
+| Missão | Trecho do vídeo narrativo da jornada que abre a fase. Opcional. |
 | Valor do momento | O conteúdo que vale hoje para uma etapa: o da submissão aprovada mais recente ou, se nenhuma foi aprovada, o da mais recente enviada. |
 | XP | Pontos de experiência ganhos ao ter etapas aprovadas e fases concluídas. Definem o nível. |
 | Benefício | Recompensa concreta que o professor oferece por fase (por exemplo, uma conversa de orientação), concedida ao concluir a fase. |
@@ -84,13 +84,14 @@ professor publica) e comunidade. Os casos de uso de cada perfil estão em
   módulos que só se comunicam por Facades e eventos.
 - Arquivos (PDFs, anexos e fotos) guardados no sistema de arquivos do servidor; o banco
   guarda só o caminho (ADR-003).
-- O jogo é um projeto exportado do RPG Paper Maker, embutido por `<iframe>` (ADR-002).
+- A missão de cada fase é um trecho do vídeo narrativo, guardado como arquivo estático do
+  frontend (ADR-017). O jogo em RPG Paper Maker (ADR-002) foi substituído.
 
 ### 2.3 Premissas e dependências
 
 - Todo aluno precisa estar matriculado numa turma ativa para ter um professor avaliador.
 - O conteúdo das fases e etapas (textos, dicas, limites e XP) é cadastrado no banco.
-- A missão interativa depende do jogo, desenvolvido em paralelo por outro integrante.
+- O vídeo narrativo é produzido fora do sistema, na pasta `video-tcc/`.
 
 ---
 
@@ -128,24 +129,25 @@ foram pedidos pelos professores nas reuniões de orientação.
 | RF12 | O sistema deve organizar o conteúdo em fases progressivas e desbloqueá-las sequencialmente conforme a conclusão da fase anterior. | Implementado |
 | RF13 | O sistema deve exibir tela de introdução ao início de cada fase, contendo descrição do conteúdo, tempo estimado, recompensas disponíveis e a orientação do professor. | Implementado |
 | RF14 | O sistema deve conceder os pontos XP correspondentes ao usuário ao concluir cada fase. | Implementado |
-| RF15 | O sistema deve apresentar um stepper de progresso indicando as etapas da fase (Jogar Missão, Escrever, Receber Feedback). | Implementado |
+| RF15 | O sistema deve apresentar um stepper de progresso indicando as etapas da fase (Assistir à missão, Escrever, Receber Feedback). | Implementado |
 | RF33 | O sistema deve conceder pontos XP ao usuário ao concluir etapas e fases. | Implementado |
 | RF34 | O sistema deve desbloquear emblemas exclusivos ao concluir todas as etapas obrigatórias de uma fase. | Implementado |
 | RF35 | O sistema deve disponibilizar tela de Conquistas listando todas as medalhas obtidas e as ainda bloqueadas. | Implementado |
 | RF36 | O sistema deve notificar o usuário ao subir de nível. | Implementado |
 | RF49 | O sistema deve permitir que o usuário revisite fases já concluídas, sem perda de progresso. | Implementado |
 
-### 3.3 Missão interativa
+### 3.3 Missão
 
 | Código | Requisito | Situação |
 |---|---|---|
-| RF16 | O sistema deve incorporar o jogo desenvolvido no RPG Paper Maker em um player embutido na interface da plataforma. | Pendente |
-| RF17 | O sistema deve exibir estado de carregamento enquanto o jogo interativo é inicializado. | Parcial |
-| RF18 | O sistema deve registrar o resultado das escolhas realizadas pelo usuário dentro da missão. | Pendente |
-| RF19 | O sistema deve exibir painel de instruções lateral durante a missão interativa. | Parcial |
+| RF16 | O sistema deve incorporar o jogo desenvolvido no RPG Paper Maker em um player embutido na interface da plataforma. | Substituído pelo RF91 |
+| RF17 | O sistema deve exibir estado de carregamento enquanto a missão é inicializada. | Parcial |
+| RF18 | O sistema deve registrar o resultado das escolhas realizadas pelo usuário dentro da missão. | Substituído pelo RF91 |
+| RF19 | O sistema deve exibir painel de instruções lateral durante a missão. | Parcial |
 
-A tela da missão existe, com o painel de instruções e o estado de carregamento, mas o
-jogo ainda não foi entregue para ser embutido.
+O jogo não vai existir. A missão passou a ser um trecho do vídeo narrativo da jornada
+(RF91, ADR-017): a tela já toca o vídeo, com o painel de instruções, e fica completa
+quando os arquivos de vídeo entrarem.
 
 ### 3.4 Produção escrita e avaliação
 
@@ -216,6 +218,7 @@ jogo ainda não foi entregue para ser embutido.
 | RF86 | O sistema deve montar o artigo completo a partir do valor do momento de cada seção, permitir ao aluno ajustar cada seção e enviar o resultado final para avaliação, com pré-visualização e exportação em LaTeX. | Implementado |
 | RF87 | O professor deve criar turmas e matricular alunos. Cada aluno tem no máximo uma matrícula ativa. | Implementado |
 | RF88 | Na Fase 2, o aluno deve enviar de 3 a 5 PDFs de artigos relacionados como uma produção avaliada pelo professor. | Implementado |
+| RF91 | Antes de produzir, o aluno deve poder assistir ao trecho do vídeo narrativo da fase, com legenda, podendo pular a qualquer momento. Substitui o RF16 e o RF18. | Parcial |
 
 ### 3.8 Capacidades implementadas a confirmar com a orientação
 
@@ -240,7 +243,7 @@ funcional, não funcional ou regra de negócio.
 | RNF01 | Usabilidade | A interface deve manter padrão visual consistente em todas as telas: mesmos componentes, paleta e tipografia. | Implementado |
 | RNF02 | Usabilidade | O sistema deve exibir indicadores de progresso (steppers, barras e percentuais) no fluxo de aprendizado. | Implementado |
 | RNF03 | Usabilidade | As mensagens devem ser claras, construtivas e orientadas à ação do aluno. | Implementado |
-| RNF04 | Desempenho | O player da missão interativa deve inicializar em no máximo 5 segundos em banda larga padrão. | Pendente (depende do jogo) |
+| RNF04 | Desempenho | O vídeo da missão deve começar a tocar em no máximo 5 segundos em banda larga padrão. | Pendente (medido quando os vídeos entrarem) |
 | RNF05 | Desempenho | As transições entre telas devem ocorrer em no máximo 2 segundos. | Implementado (medido: pior caso 1,1 s) |
 | RNF06 | Desempenho | O upload deve suportar arquivos de até 50 MB por envio. | Implementado |
 | RNF07 | Segurança | As senhas devem ser armazenadas com algoritmo de hash seguro (BCrypt). | Implementado |
@@ -293,22 +296,23 @@ nos ADRs ou nas reuniões de orientação.
 | Casos de uso por perfil, com os RFs de cada um | `docs/diagramas/casos-de-uso.drawio` e PNGs em `docs/diagramas/png/` |
 | Regras RN03, RN09 e RN10 em forma de máquina de estados | `docs/diagramas/diagrama-de-estados.drawio` |
 | Fluxos de envio, avaliação e XP | `docs/diagramas/diagramas-de-sequencia.drawio` |
-| Decisões de arquitetura citadas | `docs/decisoes/` (ADR-001 a ADR-014) |
+| Decisões de arquitetura citadas | `docs/decisoes/` (ADR-001 a ADR-017) |
 | Código | o Javadoc de cada endpoint cita o RF que ele atende |
 
 ## 7. Resumo
 
 | Grupo | Total | Implementado | Parcial | Pendente | Fora do escopo |
 |---|---|---|---|---|---|
-| RF01–RF65 (especificação original) | 65 | 60 | 2 | 2 | 1 |
+| RF01–RF65 (especificação original) | 65 | 60 | 2 | 0 | 3 |
 | RF75–RF88 (orientação) | 14 | 14 | 0 | 0 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
-Os pendentes funcionais são o jogo (RF16 e RF18). A recuperação de senha por e-mail
+O jogo (RF16 e RF18) foi substituído pelo vídeo narrativo (RF91, ADR-017) e conta como
+fora do escopo. A recuperação de senha por e-mail
 (RF03) ficou fora do escopo da entrega: exige servidor de e-mail e um ambiente
 implantado, que ainda não está definido. Enquanto isso, a senha esquecida é redefinida
 por quem administra o sistema, direto no banco (manual de implantação, seção 8.1). Uma
 alternativa sem e-mail, com link de redefinição gerado pelo professor, ficou registrada
 como trabalho futuro (`requisitos.md`, seção 1.5). Os
-requisitos da orientação estão todos implementados. Os pendentes não funcionais dependem do jogo ou de um ambiente implantado onde se possa
+requisitos da orientação estão todos implementados. Os pendentes não funcionais dependem da medição do vídeo ou de um ambiente implantado onde se possa
 medir.

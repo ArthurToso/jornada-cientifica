@@ -46,12 +46,13 @@ Os Architecture Decision Records registram decisões duradouras, alternativas av
 | ADR | Tema |
 |---|---|
 | ADR-001 | Geração/exportação LaTeX do artigo |
-| ADR-002 | Integração com RPG Paper Maker |
+| ADR-002 | Integração com RPG Paper Maker (substituído pelo ADR-017) |
 | ADR-003 | Armazenamento de arquivos |
 | ADR-004 | Delta como formato do texto rico |
 | ADR-005 | Gamificação como dona do XP |
 | ADR-006 | Turma como dona do vínculo professor-aluno |
 | ADR-007 | Monólito modular — registro retroativo em PR documental |
+| ADR-017 | Vídeo narrativo no lugar do jogo |
 
 Um ADR retroativo não significa que a decisão foi tomada na data do documento. Significa que uma decisão já refletida no sistema foi formalizada posteriormente para preservar sua justificativa.
 

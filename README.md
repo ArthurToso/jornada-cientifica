@@ -2,7 +2,7 @@
 
 Plataforma web gamificada para apoiar estudantes de graduação na escrita de artigos científicos, desenvolvida como TCC em TADS/UFPR.
 
-A experiência é organizada como uma jornada em fases. O aluno recebe orientação, passa por uma missão interativa, produz conteúdo acadêmico e recebe avaliação humana do professor. A gamificação acompanha a evolução com XP, níveis e emblemas, mas **não substitui a avaliação do professor**.
+A experiência é organizada como uma jornada em fases. O aluno recebe orientação, pode assistir ao trecho da fase no vídeo narrativo da jornada, produz conteúdo acadêmico e recebe avaliação humana do professor. A gamificação acompanha a evolução com XP, níveis e emblemas, mas **não substitui a avaliação do professor**.
 
 ## Stack
 
@@ -220,13 +220,13 @@ As issues usam identificadores funcionais sequenciais independentes do número i
 ```text
 JC0001 — Visão do produto, atores e objetivos da Jornada Científica
 JC0012 — Submissões versionadas e histórico de produções
-JC0036 — Missões interativas com RPG Paper Maker
+JC0036 — Missões interativas com RPG Paper Maker (substituída pela JC0131, vídeo narrativo)
 ```
 
 O identificador `JCxxxx` é estável. Títulos descrevem funcionalidades, capacidades, decisões ou entregas — não nomes de commit.
 
 ## Status geral
 
-Já existem fluxos implementados para identidade/autenticação, turmas, jornada, submissões, arquivos, gamificação e as duas primeiras fases. Entre as capacidades ainda em backlog estão a integração real do RPG Paper Maker, Fases 3–5, artigo final, Biblioteca, Comunidade, configurações de conta e validações não funcionais.
+Já existem fluxos implementados para identidade/autenticação, turmas, jornada, submissões, arquivos, gamificação e as duas primeiras fases. Entre as capacidades ainda em backlog estão a missão da fase (hoje um vídeo narrativo, ADR-017), Fases 3–5, artigo final, Biblioteca, Comunidade, configurações de conta e validações não funcionais.
 
 Para o retrato detalhado, consulte `docs/estado-da-implementacao.md` e as issues `JCxxxx`.
