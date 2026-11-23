@@ -1,4 +1,4 @@
-/* Missao (canvas Missao): palco do jogo + instrucoes ao lado, barra de estado embaixo. */
+/* Missao: video da fase + instrucoes ao lado, botoes embaixo (ADR-017). */
 .jc-missao {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -7,74 +7,35 @@
 }
 
 /*
- * O palco e sempre uma tela escura de jogo, nos dois temas: e onde o iframe do RPG
- * Paper Maker vai entrar. Por isso os textos daqui usam tokens fixos (--jc-jogo-*),
- * e nao os que mudam com o tema.
+ * O palco e sempre escuro, nos dois temas: e o fundo do video, como uma tela de
+ * cinema. Por isso usa tokens fixos (--jc-palco-*), e nao os que mudam com o tema.
+ * A proporcao 16:9 e a do video; assim a area nao pula de tamanho quando ele carrega.
  */
 .jc-palco {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  height: 460px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   box-sizing: border-box;
-  padding: var(--jc-esp-6);
-  overflow: hidden;
   border: 3px solid var(--jc-atual);
   border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-jogo-fundo);
-  box-shadow: var(--jc-jogo-brilho);
-  text-align: center;
-}
-
-.jc-palco__janela {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  display: flex;
-  gap: 6px;
-}
-
-.jc-palco__botao {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--jc-raio-pilula);
-}
-
-.jc-palco__botao--fechar {
-  background-color: var(--jc-janela-fechar);
-}
-
-.jc-palco__botao--minimizar {
-  background-color: var(--jc-janela-minimizar);
-}
-
-.jc-palco__botao--ampliar {
-  background-color: var(--jc-janela-ampliar);
-}
-
-.jc-palco__medalha {
-  width: 120px;
-  height: 120px;
+  background-color: var(--jc-palco-fundo);
+  box-shadow: var(--jc-palco-brilho);
+  /* object-fit nao estica o video: sobra faixa escura, nunca pixel deformado. */
   object-fit: contain;
-  filter: drop-shadow(0 0 24px var(--jc-atual-sombra));
 }
 
-.jc-palco__rotulo {
-  margin: 0;
-  color: var(--jc-jogo-rotulo);
-  font-size: var(--jc-texto-sm);
-  font-weight: var(--jc-peso-forte);
-  letter-spacing: var(--jc-espacamento-rotulo);
-  text-transform: uppercase;
+.jc-palco--aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--jc-esp-6);
+  text-align: center;
 }
 
 .jc-palco__texto {
   max-width: 520px;
   margin: 0;
-  color: var(--jc-jogo-texto);
+  color: var(--jc-palco-texto);
   font-size: 15px;
   line-height: var(--jc-altura-corpo);
 }
@@ -113,7 +74,7 @@
 .jc-barra {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--jc-esp-4);
   margin-top: var(--jc-esp-5);
   padding: 14px 20px;
@@ -121,25 +82,6 @@
   border-radius: 18px;
   background-color: var(--jc-painel);
   box-shadow: var(--jc-painel-sombra);
-}
-
-.jc-barra__estado {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--jc-texto-secundario);
-  font-size: 15px;
-  font-weight: var(--jc-peso-semi);
-}
-
-/* Ponto de estado: um circulo em CSS, e nao um caractere, para ter o mesmo tamanho
-   em qualquer fonte. Amarelo com brilho enquanto a missao espera, como no canvas. */
-.jc-barra__ponto {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--jc-raio-pilula);
-  background-color: var(--jc-recompensa);
-  box-shadow: var(--jc-recompensa-ponto);
 }
 
 .jc-barra__acoes {

@@ -14,23 +14,19 @@ import {
   rotuloDaProducao,
 } from '../passos-da-fase';
 import { MISSAO_HABILITADA } from '../../../nucleo/configuracao';
-import { imagemDaMedalha } from '../medalha-da-fase';
+import { videoDaMissao } from '../video-da-missao';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
 import { destinoVoltarParaFase, rotuloVoltarParaFase } from '../voltar-para-fase';
 import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-tela';
 
 /**
- * Missao interativa da fase: o passo 1 dos tres. RF15, RF49.
+ * Missao da fase: o trecho do video narrativo que abre a fase, passo 1 dos tres.
+ * RF15, RF17, RF19, RF49, RF91. ADR-017.
  *
- * A area central e onde o RPG Paper Maker exportado vai ser embutido. Hoje ela e
- * um placeholder estatico, sem <iframe>: a integracao (carregar o jogo e receber
- * a conclusao de volta por postMessage) ainda esta em validacao.
- *
- * Quando a integracao entrar, o unico ponto que muda e o miolo desta tela — a
- * navegacao (introducao -> missao -> escrita) ja fica pronta agora. Enquanto
- * isso, avancar para a escrita nao depende de concluir a missao, senao o aluno
- * ficaria travado.
+ * O video e opcional: nao comeca sozinho (o navegador bloqueia som automatico, e o
+ * aluno escolhe quando assistir) e o botao para a producao fica sempre livre. Nada e
+ * gravado sobre ter assistido; por isso nao existe "missao concluida".
  */
 @Component({
   selector: 'jc-missao',
@@ -53,7 +49,11 @@ export class Missao implements OnInit {
   /** A etapa que o aluno vai produzir depois da missao — a atual da fase, nao a primeira. */
   readonly etapaPrincipal = computed<EtapaNaFase | null>(() => etapaAtualDaFase(this.fase()));
 
-  readonly imagemDaMedalha = computed(() => imagemDaMedalha(this.fase()?.ordem ?? 1));
+  /** Video, legenda e capa do trecho desta fase, pela ordem dela. */
+  readonly video = computed(() => videoDaMissao(this.fase()?.ordem ?? 1));
+
+  /** O arquivo do video nao carregou: a tela troca o player por um aviso. */
+  readonly videoComErro = signal(false);
 
   /** Signal pelo mesmo motivo da introducao da fase: os testes ligam e desligam a chave. */
   readonly missaoHabilitada = signal(MISSAO_HABILITADA);
@@ -104,6 +104,15 @@ export class Missao implements OnInit {
 
   rotuloDoVoltar(fase: DetalheFase): string {
     return rotuloVoltarParaFase(fase);
+  }
+
+  /**
+   * Chamado pelo evento error do <source>, e nao do <video>: quando o arquivo falta
+   * (404) ou o formato nao e aceito, e o <source> que dispara o erro; o <video> so
+   * dispara quando o arquivo vem e nao decodifica. Por isso o template escuta os dois.
+   */
+  aoFalharOVideo(): void {
+    this.videoComErro.set(true);
   }
 
   voltarParaOrientacao(): void {

@@ -116,7 +116,7 @@ describe('FaseIntroducao', () => {
     expect(itens[1].textContent).not.toContain('Conquistado');
   });
 
-  // JC0128: sem o jogo, a fase comeca direto pela producao.
+  // JC0128: com a missao desligada, a fase comeca direto pela producao.
   it('sem missao, o botao de uma fase nao iniciada leva direto a producao', () => {
     const router = TestBed.inject(Router);
     const navegar = spyOn(router, 'navigate').and.resolveTo(true);
@@ -146,7 +146,7 @@ describe('FaseIntroducao', () => {
     tela.missaoHabilitada.set(true);
     tela.fase.set(fase([etapa('e1', 1, 'NAO_INICIADA')], 'e1'));
 
-    expect(tela.rotuloDaAcao()).toBe('Iniciar Missão');
+    expect(tela.rotuloDaAcao()).toBe('Assistir à missão');
     expect(tela.podeReverMissao()).toBeFalse();
     tela.irParaProximoPasso();
 

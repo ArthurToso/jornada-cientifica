@@ -1,6 +1,8 @@
 # ADR-002 — Integração do RPG Paper Maker via iframe
 
-- **Status:** aceito, com uma ressalva aberta (RNF04)
+- **Status:** substituído pelo [ADR-017](ADR-017-video-narrativo-substitui-o-jogo.md) em
+  23/11/2026: o jogo não vai existir, e a missão virou um trecho do vídeo narrativo.
+  O texto abaixo fica como registro do spike.
 - **Data:** 2026-09-02
 - **Contexto do risco:** P10 — spike bloqueante. Se o motor não pudesse ser embutido
   e não pudesse conversar com a plataforma, a escolha do motor cairia.

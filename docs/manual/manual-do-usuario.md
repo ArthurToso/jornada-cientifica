@@ -78,8 +78,8 @@ As etapas são feitas em ordem: a seguinte abre quando o professor aprova a ante
 passo a passo no topo (Escrever → Receber Feedback) mostra em que ponto você está. O
 botão laranja leva direto para a produção da etapa atual.
 
-> A missão interativa (o jogo) não faz parte desta versão. Quando ela for ligada, o passo
-> a passo ganha um primeiro passo, **Jogar Missão**, antes da escrita.
+> A missão (o trecho da fase no vídeo narrativo) entra quando os vídeos estiverem prontos.
+> Aí o passo a passo ganha um primeiro passo, **Assistir à missão**, antes da escrita.
 
 ![Introdução da fase](telas/05-introducao-da-fase.jpg)
 

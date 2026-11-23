@@ -23,10 +23,10 @@ function etapa(estado: EstadoEtapa): EtapaNaFase {
   };
 }
 
-function fase(etapas: EtapaNaFase[], etapaAtualId: string | null): DetalheFase {
+function fase(etapas: EtapaNaFase[], etapaAtualId: string | null, ordem = 1): DetalheFase {
   return {
     id: 'fase-1',
-    ordem: 1,
+    ordem,
     nome: 'Aprendiz de Título',
     descricao: 'Descrição.',
     tempoEstimadoMinutos: 30,
@@ -80,12 +80,12 @@ describe('Missao', () => {
     expect(navegar.calls.mostRecent().args[0]).not.toContain('escrita');
   });
 
-  it('com a missao ligada, o stepper comeca por Jogar Missao', () => {
+  it('com a missao ligada, o stepper comeca por Assistir a missao', () => {
     tela.missaoHabilitada.set(true);
     tela.fase.set(fase([etapa('NAO_INICIADA')], 'e1'));
 
     expect(tela.passos().length).toBe(3);
-    expect(tela.passos()[0].rotulo).toBe('Jogar Missão');
+    expect(tela.passos()[0].rotulo).toBe('Assistir à missão');
   });
 });
 
@@ -134,5 +134,88 @@ describe('Missao, chave da missao', () => {
 
     expect(navegar).not.toHaveBeenCalled();
     expect(fixture.componentInstance.fase()?.id).toBe('fase-1');
+  });
+});
+
+// JC0131 (ADR-017): a missao e o trecho do video narrativo da fase, opcional.
+describe('Missao, video da fase', () => {
+  let jornada: JornadaService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Missao],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ faseId: 'fase-1' }) } },
+        },
+      ],
+    }).compileComponents();
+
+    jornada = TestBed.inject(JornadaService);
+  });
+
+  function abrirFase(ordem: number): HTMLElement {
+    spyOn(jornada, 'obterDetalheDaFase').and.returnValue(
+      of(fase([etapa('NAO_INICIADA')], 'e1', ordem)),
+    );
+    const fixture = TestBed.createComponent(Missao);
+    fixture.componentInstance.missaoHabilitada.set(true);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('toca o trecho da propria fase, com capa e legenda em portugues ligada', () => {
+    const tela = abrirFase(3);
+
+    const video = tela.querySelector('video') as HTMLVideoElement;
+    const fonte = tela.querySelector('video source') as HTMLSourceElement;
+    const legenda = tela.querySelector('video track') as HTMLTrackElement;
+    expect(fonte.getAttribute('src')).toBe('videos/missao-fase-3.mp4');
+    expect(fonte.getAttribute('type')).toBe('video/mp4');
+    expect(video.getAttribute('poster')).toBe('videos/missao-fase-3.png');
+    expect(legenda.getAttribute('src')).toBe('videos/missao-fase-3.vtt');
+    expect(legenda.getAttribute('kind')).toBe('captions');
+    expect(legenda.getAttribute('srclang')).toBe('pt-BR');
+    expect(legenda.hasAttribute('default')).toBeTrue();
+  });
+
+  it('nao comeca sozinho e mostra os controles', () => {
+    const video = abrirFase(1).querySelector('video') as HTMLVideoElement;
+
+    expect(video.hasAttribute('autoplay')).toBeFalse();
+    expect(video.hasAttribute('controls')).toBeTrue();
+  });
+
+  it('o botao para a producao fica livre sem assistir ao video', () => {
+    const tela = abrirFase(1);
+
+    expect(tela.textContent).toContain('Escrever Título do Artigo');
+    expect(tela.textContent).not.toContain('Aguardando conclusão da missão');
+  });
+
+  it('sem o arquivo do video, troca o player por um aviso e deixa seguir', () => {
+    spyOn(jornada, 'obterDetalheDaFase').and.returnValue(of(fase([etapa('NAO_INICIADA')], 'e1', 2)));
+    const fixture = TestBed.createComponent(Missao);
+    fixture.componentInstance.missaoHabilitada.set(true);
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+
+    (tela.querySelector('video source') as HTMLSourceElement).dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(tela.querySelector('video')).toBeNull();
+    expect(tela.textContent).toContain('Não foi possível carregar o vídeo desta fase');
+    expect(tela.textContent).toContain('Escrever Título do Artigo');
+  });
+
+  it('nao sobrou nada do jogo na tela', () => {
+    const tela = abrirFase(1);
+
+    expect(tela.querySelector('iframe')).toBeNull();
+    expect(tela.textContent).not.toContain('RPG Paper Maker');
+    expect(tela.textContent).not.toContain('integração em validação');
   });
 });

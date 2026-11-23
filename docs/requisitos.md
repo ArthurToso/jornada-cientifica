@@ -6,7 +6,7 @@ o cobre.
 
 - **Especificação:** [requisitos-originais-v1.1.md](requisitos-originais-v1.1.md) (RF01–RF65,
   RNF01–RNF16), mais os requisitos pedidos pelos professores nas reuniões de orientação
-  (RF75–RF88, Parte 4).
+  (RF75–RF91, Parte 4).
 - **Conferido contra o código em:** 24/10/2026, `main` depois dos PRs #214 e #215.
 - **Retrato técnico do mesmo dia:** [estado-da-implementacao.md](estado-da-implementacao.md).
 - **Testes nesse ponto:** 621 no backend (`mvnw test`), 307 no frontend (`ng test`).
@@ -54,21 +54,21 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 | RF12 | Fases desbloqueadas em sequência | ✅ | `GET /api/jornada`, `GET /api/jornada/fases/{faseId}` (409 `FASE_BLOQUEADA`) | `DesbloqueioDeFasesTest`, `JornadaServiceTest` |
 | RF13 | Introdução da fase com descrição, tempo estimado e recompensas | ✅ | `GET /api/jornada/fases/{faseId}`, `GET /api/gamificacao/fases/{faseId}/beneficios` · `/aluno/fases/:faseId`; orientação do professor em `/api/professor/fases/{faseId}/orientacao` | `OrientacaoTest`, `fase-introducao.spec` |
 | RF14 | XP ao concluir a fase | ✅ | `OuvinteDeFaseConcluida` (reage a `FaseConcluidaEvent`) | `OuvinteDeFaseConcluidaTest`, `ConcessaoDeXpServiceTest` |
-| RF15 | Stepper Jogar Missão → Escrever → Receber Feedback | ✅ | `jc-stepper`, `passos-da-fase.ts`; com a missão desligada (`MISSAO_HABILITADA`, JC0128) o stepper tem só Escrever → Receber Feedback | `passos-da-fase.spec`, `fase-introducao.spec`, `missao.spec` |
+| RF15 | Stepper Assistir à missão → Escrever → Receber Feedback | ✅ | `jc-stepper`, `passos-da-fase.ts`; com a missão desligada (`MISSAO_HABILITADA`, JC0128) o stepper tem só Escrever → Receber Feedback | `passos-da-fase.spec`, `fase-introducao.spec`, `missao.spec` |
 | RF33 | XP ao concluir etapas e fases | ✅ | `OuvinteDeSubmissaoAprovada`, `OuvinteDeFaseConcluida` | `ConcessaoDeXpServiceTest` |
 | RF34 | Emblema ao concluir as etapas obrigatórias da fase | ✅ | `ConcessaoDeEmblemaService` | `ConcessaoDeEmblemaServiceTest` |
 | RF35 | Tela de Conquistas com obtidas e bloqueadas | ✅ | `/aluno/conquistas` | `conquistas.spec` |
 | RF36 | Aviso ao subir de nível | ✅ | sino (`NIVEL_ALCANCADO`) e pop-up `jc-celebracao-de-nivel` | `OuvinteDeSubidaDeNivelTest`, `celebracao-de-nivel.spec`, `shell.spec` |
 | RF49 | Revisitar fase concluída sem perder progresso | ✅ | `/aluno/fases/:faseId` com aviso de revisita | `passos-da-fase.spec`, `fase-introducao.spec` |
 
-#### Missão interativa (RPG Paper Maker)
+#### Missão (vídeo narrativo, ADR-017)
 
 | RF | Requisito (resumo) | Situação | Código | Testes |
 |---|---|---|---|---|
-| RF16 | Jogo do RPG Paper Maker embutido | ⏳ | `/aluno/fases/:faseId/missao` é um placeholder sem `<iframe>`, desligado por `MISSAO_HABILITADA` (JC0128) até o jogo existir | Issue JC0036 (#47); desenho no ADR-002 |
-| RF17 | Carregamento enquanto o jogo inicia | 🟡 | A tela tem estado de carregamento, mas não há jogo para esperar | — |
-| RF18 | Registrar as escolhas feitas na missão | ⏳ | — | Issue JC0072 (#83) |
-| RF19 | Painel lateral de instruções na missão | 🟡 | O painel existe na tela da missão, ao lado do espaço do jogo | — |
+| RF16 | Jogo do RPG Paper Maker embutido | ⛔ | Substituído pelo RF91: o jogo virou o vídeo narrativo (ADR-017, JC0131) | Issue JC0036 (#47), substituída pela JC0131 |
+| RF17 | Carregamento enquanto a missão inicia | 🟡 | Aplicado ao vídeo: a tela mostra o carregamento da fase, e o player, o do vídeo. Completo quando os vídeos entrarem (JC0132) | `missao.spec` |
+| RF18 | Registrar as escolhas feitas na missão | ⛔ | Substituído pelo RF91: um vídeo não tem escolhas para registrar (ADR-017) | Issue JC0072 (#83), substituída pela JC0131 |
+| RF19 | Painel lateral de instruções na missão | 🟡 | Painel ao lado do vídeo, dizendo que dá para pular. Completo quando os vídeos entrarem (JC0132) | `missao.spec` |
 
 #### Produção escrita e avaliação
 
@@ -121,7 +121,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 | RF64 | Comentário com até 500 caracteres e contador | ✅ | `Comentario` · contador na tela | `ComentarioTest` |
 | RF65 | Tempo relativo de publicação ("Há 1 hora") | ✅ | `tempo-decorrido.ts` | `tempo-decorrido.spec` |
 
-### 1.2 Requisitos pedidos pelos professores (RF75–RF90)
+### 1.2 Requisitos pedidos pelos professores (RF75–RF91)
 
 O texto completo de cada um está na Parte 4.
 
@@ -143,6 +143,7 @@ O texto completo de cada um está na Parte 4.
 | RF88 | Envio de 3 a 5 PDFs de artigos de referência (Fase 2) | ✅ | `POST /api/jornada/etapas/{etapaId}/arquivos`, `POST .../submissoes/arquivos` · `/aluno/fases/:faseId/etapas/:etapaId/arquivos` | `SubmissaoServiceTest`, `ArquivoServiceTest`, `tarefa-arquivos.spec` |
 | RF89 | Frase da jornada: um trecho por fase, cadastrado pelo professor | ✅ | `/api/professor/frase`, `GET /api/gamificacao/frase` · faixa no dashboard, cartão em `/professor/orientacoes`, frase na conclusão da jornada | `TrechoDaFraseTest`, `FraseDaJornadaServiceTest`, `FraseDaJornadaControllerTest` |
 | RF90 | Nomes editáveis: fase, etapas e medalha | ✅ | `PUT /api/professor/fases/{faseId}/nomes`, `GET`/`PUT /api/professor/emblemas` · cartão "Nomes desta fase" em `/professor/orientacoes` | `FaseTest`, `EtapaTest`, `EmblemaTest`, `CatalogoDeFasesServiceTest`, `CatalogoDeEmblemasServiceTest`, `ProfessorNomesDaFaseControllerTest`, `ProfessorEmblemaControllerTest` |
+| RF91 | Trecho do vídeo narrativo no começo de cada fase | 🟡 | `/aluno/fases/:faseId/missao` com `<video>` e legenda, arquivo pela ordem da fase (ADR-017); desligado por `MISSAO_HABILITADA` até os vídeos entrarem (JC0132) | `missao.spec`, `passos-da-fase.spec`, `fase-introducao.spec` |
 
 ### 1.3 Requisitos não funcionais (RNF01–RNF16)
 
@@ -151,7 +152,7 @@ O texto completo de cada um está na Parte 4.
 | RNF01 | Padrão visual consistente | ✅ | `design.md`, ADR-008, componentes em `compartilhado/` e tokens em `_tokens.scss` |
 | RNF02 | Indicadores de progresso no fluxo | ✅ | stepper, barra de XP, barra da fase (RF06, RF10, RF15) |
 | RNF03 | Mensagens claras e orientadas à ação | ✅ | textos das telas e dos avisos; erros em `ProblemDetail` com `detail` legível |
-| RNF04 | Jogo inicia em até 5 s | ⏳ | depende do jogo (RF16); ressalva no ADR-002 |
+| RNF04 | Missão começa em até 5 s | ⏳ | vale para o vídeo da fase (ADR-017); medido quando os vídeos entrarem (JC0132) |
 | RNF05 | Transições em até 2 s | ✅ | medido no build de produção, rede local e limitada (10 Mbps, 40 ms): pior caso 1,1 s na primeira carga sem cache; dentro do app até 350 ms. `relatorio-de-testes.md` §7.2. Issue JC0047 (#58) |
 | RNF06 | Upload de até 50 MB | ✅ | `spring.servlet.multipart` (50 MB por arquivo) |
 | RNF07 | Senha com hash seguro | ✅ | BCrypt (`PasswordEncoder`); `UsuarioServiceTest` |
@@ -169,14 +170,14 @@ O texto completo de cada um está na Parte 4.
 
 | Grupo | Total | ✅ | 🟡 | ⏳ | ⛔ |
 |---|---|---|---|---|---|
-| RF01–RF65 (especificação) | 65 | 60 | 2 | 2 | 1 |
-| RF75–RF90 (professores) | 16 | 16 | 0 | 0 | 0 |
+| RF01–RF65 (especificação) | 65 | 60 | 2 | 0 | 3 |
+| RF75–RF91 (professores) | 17 | 16 | 1 | 0 | 0 |
 | RNF01–RNF16 | 16 | 9 | 1 | 6 | 0 |
 
-Os ⏳ de RF são o jogo (RF16, RF18). O ⛔ é a recuperação de senha por e-mail (RF03),
-que ficou fora do escopo da entrega (seção 1.5). Os pedidos dos
-professores estão todos entregues. Os ⏳ de RNF
-dependem do jogo ou de um ambiente implantado para medir.
+Não há ⏳ de RF. Os ⛔ são a recuperação de senha por e-mail (RF03), fora do escopo da
+entrega (seção 1.5), e o jogo (RF16, RF18), substituído pelo vídeo narrativo (RF91,
+ADR-017). O 🟡 dos professores é o RF91, completo quando os vídeos entrarem (JC0132).
+Os ⏳ de RNF dependem da medição do vídeo ou de um ambiente implantado.
 
 ### 1.5 Fora do escopo da entrega
 
@@ -302,7 +303,7 @@ citações foram corrigidas no Javadoc e nos comentários; nenhum comportamento 
 ## Parte 4 — Requisitos novos vindos da orientação
 
 Pedidos feitos pelos professores nas reuniões de orientação. Diferente da Parte 2, estes
-**não precisam de confirmação**. Todos estão implementados (ver a tabela 1.2); cada um
+**não precisam de confirmação**. A situação de cada um está na tabela 1.2; cada um
 aponta para a issue que o implementou.
 
 ### RF75 — Matrícula de alunos sem turma a partir de uma lista
@@ -495,6 +496,22 @@ a quantidade de fases e etapas não mudam por aqui.
   porque nenhum módulo importa a gamificação
 - Rotas: `PUT /api/professor/fases/{faseId}/nomes`, `GET /api/professor/emblemas` e
   `PUT /api/professor/emblemas/fase/{faseOrdem}` · Tela `/professor/orientacoes`
+
+### RF91 — Trecho do vídeo narrativo no começo de cada fase
+**Origem:** sugestão dos professores para substituir o jogo, aprovada em 23/11/2026 ·
+**Numerado em:** 23/11/2026 · **Issues:** JC0131 (tela) e JC0132 (vídeos)
+
+Antes de produzir, o aluno pode assistir ao trecho da história da jornada que
+corresponde à fase: a abdução e a chegada à nave na Fase 1, a biblioteca na Fase 2, o
+laboratório e a revisão na Fase 3, o observatório na Fase 4, e a batalha contra Artigon
+com a volta à Terra na Fase 5. O vídeo tem narração, legenda em português e controles;
+não começa sozinho, e o aluno pode pular para a produção a qualquer momento. Nada é
+registrado sobre ter assistido. Substitui o RF16 (jogo embutido) e o RF18 (registrar as
+escolhas da missão).
+
+- Sem backend: os trechos são arquivos estáticos do frontend, escolhidos pela ordem da
+  fase (ADR-017, exceção registrada ao RNF14)
+- Tela `/aluno/fases/:faseId/missao` · vídeos em `frontend/public/videos/`
 
 ---
 

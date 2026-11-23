@@ -7,8 +7,8 @@
   <jc-aviso tipo="erro">{{ erro() }}</jc-aviso>
 } @else if (fase(); as faseCarregada) {
   <jc-cabecalho-tela
-    [titulo]="'Missão Interativa — ' + faseCarregada.nome"
-    subtitulo="Complete a simulação para avançar na sua jornada."
+    [titulo]="'Missão — ' + faseCarregada.nome"
+    subtitulo="O trecho da história da jornada que abre esta fase."
     [voltarPara]="destinoDoVoltar()"
     [voltarRotulo]="rotuloDoVoltar(faseCarregada)"
   />
@@ -20,22 +20,30 @@
   <jc-stepper [passos]="passos()" />
 
   <div class="jc-missao">
-    <section class="jc-missao__palco">
-      <!-- Aqui entra o <iframe> do RPG Paper Maker quando a integração for validada.
-           Até lá é um bloco estático: nada é carregado de fora. -->
-      <div class="jc-palco">
-        <span class="jc-palco__janela" aria-hidden="true">
-          <span class="jc-palco__botao jc-palco__botao--fechar"></span>
-          <span class="jc-palco__botao jc-palco__botao--minimizar"></span>
-          <span class="jc-palco__botao jc-palco__botao--ampliar"></span>
-        </span>
-        <img class="jc-palco__medalha" [src]="imagemDaMedalha()" alt="" />
-        <p class="jc-palco__rotulo">Missão interativa — integração em validação</p>
-        <p class="jc-palco__texto">
-          A missão jogável em RPG Paper Maker será exibida nesta área. O carregamento do
-          jogo e o retorno da conclusão para a plataforma ainda estão em validação.
-        </p>
-      </div>
+    <section class="jc-missao__palco" aria-label="Vídeo da missão">
+      @if (videoComErro()) {
+        <div class="jc-palco jc-palco--aviso" role="status">
+          <p class="jc-palco__texto">
+            Não foi possível carregar o vídeo desta fase. Você pode seguir para a produção.
+          </p>
+        </div>
+      } @else {
+        <!-- Sem autoplay: o navegador bloqueia som automatico e o video e opcional.
+             preload="metadata" baixa so a duracao e o primeiro quadro, nao o video
+             inteiro, ate o aluno apertar o play. -->
+        <video
+          class="jc-palco"
+          controls
+          playsinline
+          preload="metadata"
+          [poster]="video().capa"
+          (error)="aoFalharOVideo()"
+        >
+          <source [src]="video().video" type="video/mp4" (error)="aoFalharOVideo()" />
+          <track kind="captions" srclang="pt-BR" label="Português" [src]="video().legenda" default />
+          Seu navegador não reproduz vídeo. Você pode seguir para a produção.
+        </video>
+      }
     </section>
 
     <aside class="jc-instrucoes">
@@ -44,22 +52,15 @@
         Instruções
       </h2>
       <p class="jc-instrucoes__texto">
-        Interaja com os elementos no painel central. Suas escolhas afetarão a pontuação
-        final desta etapa.
+        Aperte o play para assistir ao trecho da história desta fase. A legenda vem ligada.
+      </p>
+      <p class="jc-instrucoes__texto">
+        O vídeo é opcional: siga para a produção quando quiser.
       </p>
     </aside>
   </div>
 
   <div class="jc-barra">
-    <span class="jc-barra__estado">
-      <span class="jc-barra__ponto" aria-hidden="true"></span>
-      @if (revisitando()) {
-        Missão já concluída
-      } @else {
-        Aguardando conclusão da missão…
-      }
-    </span>
-
     <div class="jc-barra__acoes">
       <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
         <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação
