@@ -155,7 +155,7 @@
 
   --jc-xp-texto: var(--jc-escala-amarelo-300);
   --jc-veu: rgba(3, 6, 18, 0.72);
-  --jc-jogo-fundo: #02050f; /* palco da missao: sempre uma tela escura de jogo */
+  --jc-palco-fundo: #02050f; /* atras do video da missao: sempre escuro, como uma tela de cinema */
 }
 
 /* --- 2b) Modo claro --- */
@@ -230,7 +230,7 @@
 
   --jc-xp-texto: var(--jc-escala-amarelo-800);
   --jc-veu: rgba(11, 21, 51, 0.45);
-  --jc-jogo-fundo: var(--jc-escala-marinho-900);
+  --jc-palco-fundo: var(--jc-escala-marinho-900);
 }
 
 /* --- 3) Fixos e tokens que nao sao cor --- */
@@ -256,15 +256,9 @@
   --jc-atual-forte: var(--jc-escala-turquesa-700);
   --jc-atual-brilho: 0 0 24px rgba(20, 184, 166, 0.25); /* card destacado */
   --jc-atual-sombra: rgba(94, 234, 212, 0.45); /* drop-shadow da medalha da fase atual */
-  --jc-jogo-brilho: 0 0 0 6px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.3);
-  /* Texto sobre o palco escuro do jogo, igual nos dois temas. */
-  --jc-jogo-rotulo: var(--jc-escala-turquesa-300);
-  --jc-jogo-texto: var(--jc-escala-lavanda-200);
-  /* Os tres botoes de janela do palco da missao (decoracao, como no canvas). */
-  --jc-janela-fechar: #f87171;
-  --jc-janela-minimizar: var(--jc-escala-amarelo-400);
-  --jc-janela-ampliar: #4ade80;
-  --jc-recompensa-ponto: 0 0 10px rgba(250, 204, 21, 0.8); /* ponto de "aguardando" */
+  --jc-palco-brilho: 0 0 0 6px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.3);
+  /* Texto sobre o palco escuro do video (aviso de erro), igual nos dois temas. */
+  --jc-palco-texto: var(--jc-escala-lavanda-200);
   /* Anel + brilho do passo atual (stepper) e da fase atual no mapa. */
   --jc-atual-anel: 0 0 0 4px rgba(94, 234, 212, 0.35), 0 0 18px rgba(94, 234, 212, 0.45);
   --jc-medalha-atual-brilho: 0 0 0 6px rgba(94, 234, 212, 0.35), 0 0 40px 8px rgba(94, 234, 212, 0.4);

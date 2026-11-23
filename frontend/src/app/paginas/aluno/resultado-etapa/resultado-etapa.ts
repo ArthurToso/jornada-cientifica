@@ -336,7 +336,7 @@ export class ResultadoEtapa implements OnInit {
 
   /**
    * Segue para a proxima producao da fase (RF25). Vai direto para a tela de producao,
-   * e nao para a introducao da fase: a missao interativa e da fase inteira e o aluno
+   * e nao para a introducao da fase: a missao e da fase inteira e o aluno
    * ja passou por ela para chegar ate aqui.
    */
   irParaProximaEtapa(): void {

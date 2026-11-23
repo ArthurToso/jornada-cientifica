@@ -116,7 +116,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-borda-no` | Aro do selinho da medalha no mapa | `#050A1C` | `#FFFFFF` |
 | `--jc-especial-rotulo` | Rótulo da última fase no mapa | `#DDD6FE` | `#5B21B6` |
 | `--jc-veu` | Fundo atrás de modal | `rgba(3,6,18,0.72)` | `rgba(11,21,51,0.45)` |
-| `--jc-jogo-fundo` | Palco da missão (sempre uma tela escura de jogo) | `#02050F` | `#0B1533` |
+| `--jc-palco-fundo` | Fundo atrás do vídeo da missão (sempre escuro, como uma tela de cinema) | `#02050F` | `#0B1533` |
 
 ### 3.2 Tokens fixos (iguais nos dois temas)
 
@@ -143,10 +143,8 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-circulo-feito-anel` / `--jc-circulo-atual-anel` | `0 0 0 5px` verde 25% / turquesa 30% | Aros dos círculos dos cards da trilha |
 | `--jc-especial-brilho` | `0 0 36px 6px rgba(124,58,237,0.4)` | Última fase: medalha no mapa e card |
 | `--jc-recompensa-aura` | `radial-gradient` amarelo 45% → 0 | Aura atrás da medalha da fase concluída |
-| `--jc-atual-sombra` | `rgba(94,234,212,0.45)` | `drop-shadow` da medalha na introdução e na missão |
-| `--jc-jogo-brilho` / `--jc-jogo-rotulo` / `--jc-jogo-texto` | anel turquesa / `#5EEAD4` / `#C7D3F2` | Borda e textos do palco da missão, iguais nos dois temas |
-| `--jc-janela-fechar` / `-minimizar` / `-ampliar` | `#F87171` / `#FACC15` / `#4ADE80` | Os três pontinhos de janela do palco (decoração) |
-| `--jc-recompensa-ponto` | `0 0 10px rgba(250,204,21,0.8)` | Ponto de "aguardando" da missão |
+| `--jc-atual-sombra` | `rgba(94,234,212,0.45)` | `drop-shadow` da medalha na introdução da fase |
+| `--jc-palco-brilho` / `--jc-palco-texto` | anel turquesa / `#C7D3F2` | Brilho em volta do vídeo da missão e texto do aviso de erro sobre o palco escuro, iguais nos dois temas (ADR-017) |
 | `--jc-recompensa-brilho` | `0 0 12px rgba(250,204,21,0.5)` | Brilho da barra de nível |
 | `--jc-especial-sombra` | `rgba(124,58,237,0.5)` | `drop-shadow` da medalha conquistada |
 | `--jc-especial-anel` / `--jc-especial-texto-suave` | `#4C1D95` / `#DDD6FE` | Aro e texto de apoio no card roxo profundo |
@@ -235,7 +233,7 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
   Avaliar submissão, Orientações. Dashboard, Missão, Conquistas, Resultado, Login e
   Cadastro usam o fundo cheio.
 - **Implementação:** o fundo vira **uma imagem por tema** no `background` do `body`,
-  não centenas de elementos no DOM, porque o jogo em iframe já pesa (RNF04). O menu
+  não centenas de elementos no DOM, para a troca de tela ficar leve (RNF05). O menu
   lateral usa `backdrop-filter: blur(6px)`.
   - As imagens são `frontend/public/fundo-escuro.svg` e `fundo-claro.svg`, ~17 KB cada.
     Elas são **geradas** por `frontend/scripts/gerar-fundo-espacial.mjs`, que copia do
@@ -475,6 +473,7 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
 - **Componente `jc-icone`** (`compartilhado/icone/`): `<jc-icone nome="cadeado" />`,
   com `tamanho` opcional (padrão 20). O `nome` tem um tipo fechado (`NomeIcone`), e um
   nome errado quebra o build. Ícone novo = um nome no tipo + um `@case` no template.
+  O `play` (círculo com triângulo) marca a missão, que é um vídeo (ADR-017).
   Não há biblioteca de ícones (decisão da JC0071).
 - O ícone é sempre `aria-hidden`: quem dá nome é o texto ao lado ou o `aria-label`
   do botão. A estrela do XP é o único ícone preenchido.

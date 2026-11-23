@@ -80,7 +80,14 @@ describe('passosDaEtapa', () => {
     expect(passos[1].rotulo).toBe('Enviar Artigos de Referência');
   });
 
-  // JC0128: sem o jogo, a fase tem dois passos e comeca pela producao.
+  it('com missao, o primeiro passo e assistir a missao', () => {
+    const passos = passosDaEtapa('Escrever Título', 'NAO_INICIADA', true);
+
+    expect(passos[0].rotulo).toBe('Assistir à missão');
+    expect(passos[0].estado).toBe('ATUAL');
+  });
+
+  // JC0128: com a missao desligada, a fase tem dois passos e comeca pela producao.
   it('sem missao, tem dois passos e a producao e a atual antes de comecar', () => {
     const passos = passosDaEtapa('Escrever Título', 'NAO_INICIADA', false);
 
@@ -90,7 +97,7 @@ describe('passosDaEtapa', () => {
     expect(passos[1].estado).toBe('PENDENTE');
   });
 
-  it('sem missao, nenhum passo fala em jogar', () => {
+  it('sem missao, nenhum passo fala da missao', () => {
     const passos = passosDaEtapa('Escrever Título', 'EM_ANALISE', false);
 
     expect(passos.map((passo) => passo.rotulo)).toEqual(['Escrever Título', 'Receber Feedback']);

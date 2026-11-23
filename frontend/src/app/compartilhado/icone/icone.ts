@@ -39,6 +39,7 @@ export type NomeIcone =
   | 'olho-fechado'
   | 'orientacoes'
   | 'painel'
+  | 'play'
   | 'relogio'
   | 'revisitar'
   | 'sair'

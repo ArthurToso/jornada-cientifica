@@ -3,10 +3,11 @@ import { DetalheFase, EstadoEtapa, EtapaNaFase } from '../../nucleo/modelos';
 
 /**
  * Os passos de uma etapa, derivados do estado que veio do backend. Toda fase tem a
- * mesma forma — jogar a missao, produzir, receber o parecer — e o que muda de uma
+ * mesma forma — assistir a missao (o trecho do video da fase, ADR-017), produzir,
+ * receber o parecer — e o que muda de uma
  * para outra e so o nome do passo de producao.
  *
- * Com a missao desligada (MISSAO_HABILITADA, JC0128) o passo "Jogar Missao" sai e a
+ * Com a missao desligada (MISSAO_HABILITADA, JC0128) o passo "Assistir à missão" sai e a
  * producao vira o primeiro passo: e ela que fica ATUAL enquanto o aluno nao comecou.
  *
  * Fica fora dos componentes porque as telas da fase (introducao, producao e
@@ -28,7 +29,7 @@ export function passosDaEtapa(
     return [producao, feedback];
   }
 
-  const missao: PassoStepper = { rotulo: 'Jogar Missão', estado: 'CONCLUIDO' };
+  const missao: PassoStepper = { rotulo: 'Assistir à missão', estado: 'CONCLUIDO' };
   if (estado === 'NAO_INICIADA') {
     missao.estado = 'ATUAL';
   }
@@ -100,7 +101,7 @@ export function telaDeProducao(etapa: EtapaNaFase): TelaDeProducao {
  *
  * Mora ao lado de passosDaEtapa porque as duas funcoes precisam concordar: o destino
  * tem de ser a tela do passo que o stepper marca como ATUAL. Quando essa decisao
- * estava solta dentro do componente, o stepper apontava "Jogar Missao" e o botao
+ * estava solta dentro do componente, o stepper apontava a missao e o botao
  * pulava direto para a escrita.
  *
  * Sem missao (JC0128), o aluno que nunca comecou vai direto para a producao.

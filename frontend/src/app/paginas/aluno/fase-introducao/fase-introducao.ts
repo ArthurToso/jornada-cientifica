@@ -29,7 +29,7 @@ import { CabecalhoTela } from '../../../compartilhado/cabecalho-tela/cabecalho-t
 
 /**
  * Abertura da fase: orientacao publicada pelo professor (com anexo), descricao,
- * tempo estimado, recompensa e o ponto onde a missao interativa vai entrar.
+ * tempo estimado, recompensa e o acesso a missao (o trecho do video da fase).
  * RF10, RF13, RF15, RF49.
  */
 @Component({
@@ -260,7 +260,7 @@ export class FaseIntroducao implements OnInit {
     if (!this.missaoHabilitada()) {
       return rotuloDaProducao(this.etapaPrincipal());
     }
-    return 'Iniciar Missão';
+    return 'Assistir à missão';
   }
 
   private irParaEtapa(destino: TelaDeProducao | 'resultado'): void {

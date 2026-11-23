@@ -169,7 +169,7 @@
 
 .jc-conteudo {
   flex: 1 1 auto;
-  /* min-width: 0 impede que um filho largo (tabela, iframe da missao) estufe
+  /* min-width: 0 impede que um filho largo (tabela, video da missao) estufe
      este item flex alem da sobra e volte a empurrar o conteudo contra o menu. */
   min-width: 0;
   /* design.md secao 3.4: padding da area de conteudo. */
