@@ -132,7 +132,7 @@ describe('EdicaoFinal com o artigo carregado', () => {
   const fase: DetalheFase = {
     id: 'fase-5',
     ordem: 5,
-    nome: 'Boss Fight: O Criador de Artigos',
+    nome: 'O Criador de Artigos',
     descricao: '',
     tempoEstimadoMinutos: 60,
     xpConclusao: 200,

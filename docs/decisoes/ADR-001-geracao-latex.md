@@ -4,7 +4,7 @@
   `.zip` para o Overleaf, sem compilar no servidor. O template SBC (seções 4 e 8, item 3)
   foi descartado: o artigo sai em LaTeX comum, na classe `article`. Ver a seção 11.
 - **Data:** 2026-09-04
-- **Contexto:** Fase 5 (Boss Fight). O aluno termina a jornada e o sistema precisa
+- **Contexto:** Fase 5 (O Criador de Artigos). O aluno termina a jornada e o sistema precisa
   entregar o artigo dele em LaTeX, no formato que a SBC exige. O conteúdo de entrada
   já está definido: título em `TEXTO_CURTO` (Fase 1), Introdução, Fundamentação e
   Metodologia em `TEXTO_RICO` — Delta do Quill, fixado no ADR-004 — e os PDFs de
@@ -417,8 +417,8 @@ esqueleto. O aluno arrasta no Overleaf (*New Project → Upload Project*) e comp
 
 O custo real, e ele existe:
 
-1. **O aluno não vê o resultado sem sair da plataforma.** Contra a gamificação: o
-   "boss fight" termina com um download, não com um PDF na tela.
+1. **O aluno não vê o resultado sem sair da plataforma.** Contra a gamificação: a
+   última fase termina com um download, não com um PDF na tela.
 2. **Erro de compilação vira problema do aluno,** num ambiente que não controlamos.
 3. **Exige conta no Overleaf**, ou LaTeX instalado.
 

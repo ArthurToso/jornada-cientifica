@@ -85,7 +85,7 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * A ultima fase da trilha e o Boss Fight, que ganha a cor do que e especial
+   * A ultima fase da trilha (O Criador de Artigos) ganha a cor do que e especial
    * (design.md secao 4). "Ultima" sai da maior ordem vinda do banco, e nao de um
    * numero 5 fixo no codigo: a quantidade de fases e configuravel (RNF14).
    */

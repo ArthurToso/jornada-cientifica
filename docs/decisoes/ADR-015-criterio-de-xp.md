@@ -14,7 +14,7 @@ texto valia 60, do Resumo (mínimo de 500 caracteres) à Fundamentação Teóric
 
 Os limiares dos níveis (`gam_nivel`) foram calculados na V11, quando só as fases 1 e 2
 tinham etapas. Com o catálogo completo (1.140 XP), o aluno virava **Cientista**, o
-último nível, com 600 XP, no meio da Fase 4. A Fase 5 (Boss Fight) valia 37% do XP total
+último nível, com 600 XP, no meio da Fase 4. A Fase 5 valia 37% do XP total
 e não fazia o aluno subir de nível.
 
 ## Decisão
@@ -31,7 +31,7 @@ Três regras, aplicadas na V49 e no `SeedCatalogoLocal`:
    professor mudar um mínimo.
 
 2. **Bônus da fase = 50 × número da fase** (50, 100, 150, 200 e 250). A recompensa
-   cresce perto do Boss, como na progressão de um jogo.
+   cresce até a última fase.
 
 3. **Limiar do nível = XP acumulado ao concluir a fase que o nível representa.**
 
@@ -44,7 +44,7 @@ Três regras, aplicadas na V49 e no `SeedCatalogoLocal`:
 | 5 | Resumo 30, Conclusão 40, Palavras-chave 20, Edição final 100 | 250 | 1.220 | Cientista (1.220) |
 
 A subida de nível coincide com a conclusão da fase. Por isso o pop-up de nível aparece
-junto com o emblema da fase, e Cientista é a recompensa do Boss Fight. A Fase 3 não sobe
+junto com o emblema da fase, e Cientista é a recompensa da última fase. A Fase 3 não sobe
 de nível: há 5 níveis para 5 fases, e o primeiro (Iniciante) é o ponto de partida.
 
 O XP continua dependendo só da aprovação do professor. Nenhuma regra mede a qualidade

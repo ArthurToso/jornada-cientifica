@@ -92,10 +92,11 @@ public class SeedCatalogoLocal implements ApplicationRunner {
                 200);   // 50 x 4
         criarEtapaResultadosSeNaoExistir(fase4);
         // A descricao mudou em 21/09/2026; banco ja semeado com a antiga e corrigido pela
-        // V19, porque este seed so insere.
+        // V19, porque este seed so insere. O nome mudou em 28/11/2026, sem o jogo
+        // (ADR-017); banco ja semeado corrigido pela V51.
         Fase fase5 = criarFaseSeNaoExistir(
                 5,
-                "Boss Fight: O Criador de Artigos",
+                "O Criador de Artigos",
                 "Escrita do Resumo e da Conclusão, e edição final do artigo completo, exportado em LaTeX.",
                 300,
                 250);   // 50 x 5

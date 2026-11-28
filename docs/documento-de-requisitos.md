@@ -35,7 +35,7 @@ artigo completo e o exporta em LaTeX, pronto para abrir no Overleaf.
 | 2 | Especialista em Introdução e Fundamentação Teórica | 3 a 5 PDFs de artigos relacionados, Introdução e Fundamentação |
 | 3 | Arquiteto de Metodologia | Metodologia |
 | 4 | Mestre de Resultados | Resultados |
-| 5 | Boss Fight: O Criador de Artigos | Resumo, Conclusão e edição final do artigo completo |
+| 5 | O Criador de Artigos | Resumo, Conclusão e edição final do artigo completo |
 
 **Fora do escopo:** correção automática do conteúdo científico (toda avaliação é feita
 por uma pessoa), envio de e-mails, compilação do PDF do artigo no servidor (o aluno
