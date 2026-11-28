@@ -128,7 +128,7 @@ só como a escala de onde os de função tiram o valor. **Nenhuma cor hexadecima
 | `--jc-recompensa` | `#FACC15` | Pílula de XP, barra de nível, sol ativo. Texto `#422006` |
 | `--jc-recompensa-texto` | `#422006` | |
 | `--jc-especial` | `#7C3AED` | Emblemas, Fase 5, recompensas raras |
-| `--jc-especial-profundo` | `#2E1065` | Card do Boss Fight (texto `#FFFFFF` / `#DDD6FE`) |
+| `--jc-especial-profundo` | `#2E1065` | Card da Fase 5 (texto `#FFFFFF` / `#DDD6FE`) |
 | `--jc-especial-borda` | `#6D28D9` | |
 | `--jc-primaria` | `#1D4ED8` | Item de menu ativo, número da fase atual, aba ativa, botão ativo da barra do editor |
 | `--jc-atual` | `#14B8A6` | Borda do card da fase atual, "você está aqui", área de upload |
@@ -203,7 +203,7 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 | **Sucesso / aprovado** | Verde | Selo "Aprovado", fase concluída, arquivo enviado | Em botão |
 | **Alerta / revisão** | Âmbar, **sempre com ícone e borda tracejada** | "Revisão necessária", espera longa na fila, aviso de que salvar substitui | Sem ícone (precisa se distinguir do laranja da ação) |
 | **Recompensa** | Amarelo `--jc-recompensa` | XP, barra de nível | Em texto corrido |
-| **Especial** | Roxo `--jc-especial` | Emblemas, Fase 5 (Boss Fight) | Em estado de etapa |
+| **Especial** | Roxo `--jc-especial` | Emblemas, Fase 5 | Em estado de etapa |
 | **Erro / destrutivo** | Vermelho | Mensagem de erro, "Excluir", "Desmatricular" | Em qualquer outra coisa |
 | **Informação** | Azul claro `--jc-info-*` | Aviso de versão, "Em análise", sessão expirada | Para ação |
 

@@ -67,7 +67,7 @@ os nomes de cor sobram só como escala de valores.
 | Verde (`--jc-sucesso`) | Aprovado, fase concluída, arquivo enviado | Associar a conclusão a uma emoção positiva | Kaya e Epps (2004): o verde evocou sobretudo emoções positivas, como relaxamento e conforto |
 | Âmbar (`--jc-alerta-*`) | Revisão necessária, espera longa na fila, sempre com ícone e borda tracejada | Pedir atenção sem ser lido como erro; a borda e o ícone separam o âmbar do laranja da ação | Função definida pela equipe; distinção reforçada por WCAG 2.1 (W3C, 2018), critério 1.4.1 |
 | Amarelo (`--jc-recompensa`) | XP, barra de nível | Ligar a recompensa a uma cor própria, que não aparece em mais nada | Direção do professor |
-| Roxo (`--jc-especial`) | Emblemas, Fase 5 (Boss Fight), aviso de subida de nível | Marcar o que é raro ou especial, fora do fluxo comum | Direção do professor |
+| Roxo (`--jc-especial`) | Emblemas, Fase 5, aviso de subida de nível | Marcar o que é raro ou especial, fora do fluxo comum | Direção do professor |
 | Vermelho (`--jc-erro`) | Mensagem de erro, confirmação de ação destrutiva | Reservar o sinal de perigo para o que é erro de fato | Direção do professor. Elliot e Maier (2014) revisam a cor em contextos de desempenho (*achievement*); conferir no texto integral o que dizem do vermelho antes de citar |
 | Folha clara (`--jc-folha`) + Literata | Texto longo: editor, produção enviada, parecer, texto da orientação | Leitura confortável do texto que é avaliado, mesmo no modo escuro | Bonnardel, Piolat e Le Bigot (2011): a cor influenciou a navegação e o que os usuários memorizaram do site |
 
