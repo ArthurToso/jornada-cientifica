@@ -479,6 +479,12 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
   do botão. A estrela do XP é o único ícone preenchido.
 - **Sem emoji na interface.** O `gam_emblema.icone` do banco não aparece na tela.
 - Botão só com ícone tem `aria-label`.
+- **Favicon** (`frontend/public/`): o livro da marca em turquesa (`turquesa-300`) sobre
+  quadrado marinho (`marinho-900`, raio 7 em 32), com a estrela do XP (`amarelo-400`) no
+  canto de cima à direita. O `favicon.svg` é a fonte; o `favicon.ico` (16, 32 e 48 px) é
+  para navegador sem SVG e o `apple-touch-icon.png` (180 px, sem cantos arredondados,
+  porque o iOS aplica a própria máscara) é para quem salva a página na tela do celular.
+  Cores com hexadecimal no próprio SVG, como as medalhas: o arquivo é imagem, não lê token.
 
 ---
 

@@ -5,7 +5,14 @@
     <title>Jornada Científica</title>
     <base href="/" />
     <meta name="viewport" content="width=1280" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!--
+      O navegador que le SVG fica com o favicon.svg; o .ico e para os que nao leem.
+      A ordem importa: com sizes="32x32" no .ico e o SVG por ultimo, o Chrome prefere o
+      SVG (com sizes="any" no .ico, ele escolheria o .ico).
+    -->
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
