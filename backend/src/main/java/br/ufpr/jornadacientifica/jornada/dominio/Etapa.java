@@ -25,6 +25,13 @@ import java.util.UUID;
 @Table(name = "jrn_etapa")
 public class Etapa {
 
+    /**
+     * Limite das dicas que o professor escreve (JC0134). A coluna e TEXT e nao limita
+     * nada; o numero e uma trava para o quadro do aluno continuar sendo uma dica, e nao
+     * um segundo enunciado. As dicas do seed tem menos de 300 caracteres.
+     */
+    public static final int TAMANHO_MAXIMO_DAS_DICAS = 2000;
+
     @Id
     private UUID id;
 
@@ -98,6 +105,29 @@ public class Etapa {
     /** Troca o nome da etapa (RF90). Mesma regra e mesmo efeito de Fase.renomear. */
     public void renomear(String novoNome) {
         this.nome = NomeDoCatalogo.exigir(novoNome);
+    }
+
+    /**
+     * Troca as dicas da etapa, escritas pelo professor (RF22, JC0134).
+     *
+     * Dica em branco vira null de proposito: e o null que faz a tela do aluno esconder o
+     * quadro "Dicas para esta produção". Assim o professor tira o quadro apagando o texto,
+     * sem precisar de um botao "remover".
+     *
+     * O limite vale para o texto ja sem os espacos das pontas, como no nome.
+     *
+     * @throws IllegalArgumentException se o texto passar de {@link #TAMANHO_MAXIMO_DAS_DICAS}
+     */
+    public void alterarDicas(String novasDicas) {
+        if (novasDicas == null || novasDicas.isBlank()) {
+            this.dicas = null;
+            return;
+        }
+        String limpo = novasDicas.trim();
+        if (limpo.length() > TAMANHO_MAXIMO_DAS_DICAS) {
+            throw new IllegalArgumentException("dicas passam de " + TAMANHO_MAXIMO_DAS_DICAS + " caracteres");
+        }
+        this.dicas = limpo;
     }
 
     public UUID getId() {

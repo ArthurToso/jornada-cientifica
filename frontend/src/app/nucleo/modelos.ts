@@ -380,11 +380,13 @@ export interface FaseParaProfessor {
   etapas: EtapaDoCatalogo[];
 }
 
-/** jornada/api/EtapaDoCatalogoDTO — uma etapa na visao do professor. RF90. */
+/** jornada/api/EtapaDoCatalogoDTO — uma etapa na visao do professor. RF90, JC0134. */
 export interface EtapaDoCatalogo {
   id: string;
   ordem: number;
   nome: string;
+  /** O quadro "Dicas para esta produção" do aluno; null quando a etapa nao tem dicas. */
+  dicas: string | null;
 }
 
 /**

@@ -11,6 +11,12 @@ export interface NomeDaEtapa {
   nome: string;
 }
 
+/** Um item de PUT /professor/fases/{id}/dicas. Dicas em branco tiram o quadro do aluno. */
+export interface DicasDaEtapa {
+  etapaId: string;
+  dicas: string;
+}
+
 /** Orientacao de uma fase: texto e anexos. RF13. */
 @Injectable({ providedIn: 'root' })
 export class OrientacaoService {
@@ -27,6 +33,16 @@ export class OrientacaoService {
   renomearFase(faseId: string, nome: string, etapas: NomeDaEtapa[]): Observable<FaseParaProfessor> {
     return this.http.put<FaseParaProfessor>(`${API_BASE}/professor/fases/${faseId}/nomes`, {
       nome,
+      etapas,
+    });
+  }
+
+  /**
+   * Troca as dicas das etapas listadas (RF22, JC0134). Devolve a fase ja com as dicas
+   * novas, como renomearFase.
+   */
+  alterarDicas(faseId: string, etapas: DicasDaEtapa[]): Observable<FaseParaProfessor> {
+    return this.http.put<FaseParaProfessor>(`${API_BASE}/professor/fases/${faseId}/dicas`, {
       etapas,
     });
   }

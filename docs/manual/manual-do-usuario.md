@@ -212,7 +212,9 @@ mais recente: se o aluno enviou outra enquanto você lia, a tela pede para avali
 
 Escolha a fase à esquerda, escreva o texto da orientação e clique em **Salvar texto**.
 Em **Material de apoio**, anexe arquivos (PDF ou imagem) que os alunos podem baixar na
-introdução da fase.
+introdução da fase. Em **Dicas das etapas**, escreva as dicas de cada etapa e clique em
+**Salvar dicas**; o aluno as vê em **Dicas para esta produção**. Etapa com o campo vazio
+fica sem dicas.
 
 ![Orientações das fases](telas/20-orientacoes.jpg)
 

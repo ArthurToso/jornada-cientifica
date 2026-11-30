@@ -155,6 +155,7 @@ artigo e recompensas. Depois vêm os módulos de apoio.
 | `GET` | `/api/jornada` | Aluno | Trilha do aluno: as 5 fases com estado e progresso, indicando quais estão desbloqueadas e qual delas o aluno retoma agora. | RF09, RF11, RF12 |
 | `GET` | `/api/jornada/fases/{faseId}` | Aluno | Detalhe de uma fase: orientação do professor com anexo, etapas em ordem, estado e liberação de cada etapa, qual delas é a atual, e progresso do aluno. Fase ainda bloqueada não entrega conteúdo nenhum (409 FASE_BLOQUEADA). | RF10, RF12, RF13, RF25 |
 | `GET` | `/api/professor/fases` | Professor | As fases do catálogo com a orientação que o professor já publicou em cada uma, incluindo a lista de anexos. | RF13 |
+| `PUT` | `/api/professor/fases/{faseId}/dicas` | Professor | Troca as dicas das etapas da fase (o quadro "Dicas para esta produção" do aluno). Dica em branco deixa a etapa sem o quadro. | RF22 |
 | `PUT` | `/api/professor/fases/{faseId}/orientacao` | Professor | Publica ou revisa o texto da orientação de uma fase. | RF13 |
 | `POST` | `/api/professor/fases/{faseId}/orientacao/anexos` | Professor | Acrescenta um ou mais anexos à orientação da fase. | RF13 |
 | `DELETE` | `/api/professor/fases/{faseId}/orientacao/anexos/{arquivoId}` | Professor | Exclui um anexo da orientação. | RF13 |
