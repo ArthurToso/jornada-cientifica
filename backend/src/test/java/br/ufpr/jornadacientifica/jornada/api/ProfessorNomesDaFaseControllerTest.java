@@ -65,7 +65,7 @@ class ProfessorNomesDaFaseControllerTest {
 
     private FaseParaProfessorDTO faseRenomeada() {
         return new FaseParaProfessorDTO(faseId, 2, "Leitura e Introdução", "Descrição.", 180, 120, 1,
-                null, List.of(), null, List.of(new EtapaDoCatalogoDTO(etapaId, 1, "Abertura")));
+                null, List.of(), null, List.of(new EtapaDoCatalogoDTO(etapaId, 1, "Abertura", null)));
     }
 
     private String corpo(String nomeFase, String nomeEtapa) {

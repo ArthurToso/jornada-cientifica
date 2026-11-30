@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
+import br.ufpr.jornadacientifica.jornada.api.DicasDaEtapaRequest;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDoCatalogoDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
@@ -104,6 +105,61 @@ class CatalogoDeFasesServiceTest {
                 fase.getId(), "Nome", List.of(new NomeDaEtapaRequest(intrusa.getId(), "Outro"))))
                 .isInstanceOf(RequisicaoInvalidaException.class);
         assertThat(intrusa.getNome()).isEqualTo("Artigos de Referência");
+    }
+
+    // --- JC0134: o professor escreve as dicas das etapas -----------------------
+
+    @Test
+    void alterarDicasTrocaSoAsEtapasQueVieram() {
+        Fase fase = new Fase(2, "Especialista em Introdução", "Descrição.", 180, 120);
+        Etapa artigos = etapa(fase, 1, "Artigos de Referência");
+        Etapa introducao = etapa(fase, 2, "Introdução");
+        artigos.alterarDicas("Prefira artigos recentes.");
+        when(faseRepository.findById(fase.getId())).thenReturn(Optional.of(fase));
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId())).thenReturn(List.of(artigos, introducao));
+
+        FaseParaProfessorDTO salvo = catalogoDeFasesService.alterarDicas(
+                fase.getId(), List.of(new DicasDaEtapaRequest(introducao.getId(), "Feche no objetivo.")));
+
+        assertThat(salvo.etapas()).extracting(EtapaDoCatalogoDTO::dicas)
+                .containsExactly("Prefira artigos recentes.", "Feche no objetivo.");
+    }
+
+    @Test
+    void alterarDicasEmBrancoTiraAsDicasDaEtapa() {
+        Fase fase = new Fase(1, "Aprendiz de Título", "Descrição.", 30, 50);
+        Etapa titulo = etapa(fase, 1, "Título");
+        titulo.alterarDicas("Dica provisória.");
+        when(faseRepository.findById(fase.getId())).thenReturn(Optional.of(fase));
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId())).thenReturn(List.of(titulo));
+
+        FaseParaProfessorDTO salvo = catalogoDeFasesService.alterarDicas(
+                fase.getId(), List.of(new DicasDaEtapaRequest(titulo.getId(), "")));
+
+        assertThat(salvo.etapas().get(0).dicas()).isNull();
+    }
+
+    @Test
+    void alterarDicasDeFaseInexistenteDa404() {
+        UUID faseId = UUID.randomUUID();
+        when(faseRepository.findById(faseId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> catalogoDeFasesService.alterarDicas(faseId, List.of()))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void alterarDicasDeEtapaDeOutraFaseERecusado() {
+        Fase fase = new Fase(1, "Aprendiz de Título", "Descrição.", 30, 50);
+        Fase outra = new Fase(2, "Especialista em Introdução", "Descrição.", 180, 120);
+        when(faseRepository.findById(fase.getId())).thenReturn(Optional.of(fase));
+        when(etapaRepository.findByFaseIdOrderByOrdem(fase.getId())).thenReturn(List.of(etapa(fase, 1, "Título")));
+        Etapa intrusa = etapa(outra, 1, "Artigos de Referência");
+
+        assertThatThrownBy(() -> catalogoDeFasesService.alterarDicas(
+                fase.getId(), List.of(new DicasDaEtapaRequest(intrusa.getId(), "Dica."))))
+                .isInstanceOf(RequisicaoInvalidaException.class);
+        assertThat(intrusa.getDicas()).isNull();
     }
 
     private Etapa etapa(Fase fase, int ordem, String nome) {

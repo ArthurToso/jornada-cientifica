@@ -59,4 +59,19 @@ describe('CampoTexto', () => {
     fixture.detectChanges();
     expect(campo.classList).toContain('jc-campo__entrada--folha');
   });
+
+  it('liga o rotulo ao textarea pelo id; sem idCampo usa o padrao', () => {
+    const fixture = TestBed.createComponent(CampoTexto);
+    fixture.componentRef.setInput('valor', '');
+    fixture.componentRef.setInput('rotulo', 'Dicas');
+    fixture.detectChanges();
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(tela.querySelector('textarea')?.id).toBe('campo-texto');
+    expect(tela.querySelector('label')?.getAttribute('for')).toBe('campo-texto');
+
+    fixture.componentRef.setInput('idCampo', 'dicas-da-etapa-1');
+    fixture.detectChanges();
+    expect(tela.querySelector('textarea')?.id).toBe('dicas-da-etapa-1');
+    expect(tela.querySelector('label')?.getAttribute('for')).toBe('dicas-da-etapa-1');
+  });
 });

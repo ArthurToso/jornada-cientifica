@@ -76,4 +76,45 @@ class EtapaTest {
         assertThatThrownBy(() -> etapa.renomear("a".repeat(151))).isInstanceOf(IllegalArgumentException.class);
         assertThat(etapa.getNome()).isEqualTo("Titulo do Artigo");
     }
+
+    // --- JC0134: o professor escreve as dicas da etapa -------------------------
+
+    @Test
+    void alterarDicasTrocaODaEtapaSemOsEspacosDasPontas() {
+        Etapa etapa = new Etapa(faseId, 1, "Metodologia", "Escreva.", null, TipoProducao.TEXTO_RICO, 1500, 10000, 50);
+
+        etapa.alterarDicas("  Descreva o método passo a passo.  ");
+
+        assertThat(etapa.getDicas()).isEqualTo("Descreva o método passo a passo.");
+    }
+
+    @Test
+    void alterarDicasEmBrancoDeixaAEtapaSemDicas() {
+        Etapa etapa = new Etapa(faseId, 1, "Titulo", "Escreva.", "Seja especifico.", TipoProducao.TEXTO_RICO, 10, 200, 20);
+
+        etapa.alterarDicas("   ");
+        assertThat(etapa.getDicas()).isNull();
+
+        etapa.alterarDicas("Outra dica.");
+        etapa.alterarDicas(null);
+        assertThat(etapa.getDicas()).isNull();
+    }
+
+    @Test
+    void alterarDicasRecusaTextoAcimaDoLimiteEMantemODeAntes() {
+        Etapa etapa = new Etapa(faseId, 1, "Titulo", "Escreva.", "Seja especifico.", TipoProducao.TEXTO_RICO, 10, 200, 20);
+
+        assertThatThrownBy(() -> etapa.alterarDicas("a".repeat(Etapa.TAMANHO_MAXIMO_DAS_DICAS + 1)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(etapa.getDicas()).isEqualTo("Seja especifico.");
+    }
+
+    @Test
+    void alterarDicasAceitaExatamenteOLimite() {
+        Etapa etapa = new Etapa(faseId, 1, "Titulo", "Escreva.", null, TipoProducao.TEXTO_RICO, 10, 200, 20);
+
+        etapa.alterarDicas("a".repeat(Etapa.TAMANHO_MAXIMO_DAS_DICAS));
+
+        assertThat(etapa.getDicas()).hasSize(Etapa.TAMANHO_MAXIMO_DAS_DICAS);
+    }
 }

@@ -1,10 +1,10 @@
 <div class="jc-campo">
   @if (rotulo() !== null) {
-    <label class="jc-campo__rotulo" [attr.for]="'campo-texto'">{{ rotulo() }}</label>
+    <label class="jc-campo__rotulo" [attr.for]="idCampo()">{{ rotulo() }}</label>
   }
 
   <textarea
-    id="campo-texto"
+    [id]="idCampo()"
     class="jc-campo__entrada"
     [class.jc-campo__entrada--folha]="folha()"
     [class.jc-campo__entrada--invalida]="foraDoLimite()"

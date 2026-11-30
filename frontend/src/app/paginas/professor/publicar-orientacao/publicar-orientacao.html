@@ -153,6 +153,44 @@
           </div>
         </jc-cartao>
 
+        <!-- Dicas das etapas (JC0134): o quadro "Dicas para esta produção" da tarefa do aluno -->
+        @if (dicasDasEtapas().length > 0) {
+          <jc-cartao rotulo="Dicas" titulo="Dicas das etapas">
+            <p class="jc-descricao">
+              O aluno vê estas dicas no quadro “Dicas para esta produção”, enquanto faz a etapa.
+              Etapa com o campo vazio fica sem o quadro.
+            </p>
+
+            <div class="jc-dicas-etapas">
+              @for (etapa of dicasDasEtapas(); track etapa.etapaId) {
+                <jc-campo-texto
+                  [idCampo]="'dicas-da-etapa-' + etapa.ordem"
+                  [rotulo]="'Etapa ' + etapa.ordem + ' · ' + etapa.nome"
+                  [valor]="etapa.dicas"
+                  (valorChange)="trocarDicasDaEtapa(etapa.etapaId, $event)"
+                  placeholder="Cadastre aqui as dicas desta produção: o que o aluno deve observar para fazer esta etapa bem."
+                  [linhas]="4"
+                  [maximo]="tamanhoMaximoDasDicas"
+                  [desabilitado]="salvandoDicas()"
+                />
+              }
+            </div>
+
+            <div class="jc-rodape">
+              <span class="jc-rodape__aviso">
+                Qualquer professor pode alterar as dicas. Elas valem para todos os alunos.
+              </span>
+              <jc-botao
+                [desabilitado]="!podeSalvarDicas()"
+                [carregando]="salvandoDicas()"
+                (acionado)="salvarDicas()"
+              >
+                Salvar dicas
+              </jc-botao>
+            </div>
+          </jc-cartao>
+        }
+
         <!-- Frase da jornada (RF89): um trecho por fase, igual para todos os alunos -->
         <jc-cartao rotulo="Frase da jornada" titulo="Palavra desta fase">
           <p class="jc-descricao">

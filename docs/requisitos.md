@@ -76,7 +76,7 @@ RF57: só alunos da UFPR usam a plataforma, então **não há campo de institui�
 |---|---|---|---|---|
 | RF20 | Tarefa de escrita com enunciado da fase | ✅ | `/aluno/fases/:faseId/etapas/:etapaId/escrita` (enunciado da etapa, em banco) | `tarefa-escrita.spec` |
 | RF21 | Campo com contador de caracteres e limite | ✅ | `jc-editor-rico`, `jc-campo-texto`; limites da etapa validados em `SubmissaoService` | `SubmissaoServiceTest`, `ConteudoRicoTest`, `editor-rico.spec` |
-| RF22 | Dicas expansíveis durante a escrita | ✅ | `jc-dicas-etapa` (texto da etapa, em banco) | `dicas-etapa.spec` |
+| RF22 | Dicas expansíveis durante a escrita | ✅ | `jc-dicas-etapa` (texto da etapa, em banco); o professor edita em `PUT /api/professor/fases/{faseId}/dicas` (JC0134) | `dicas-etapa.spec`, `ProfessorDicasDaFaseControllerTest` |
 | RF23 | Voltar à introdução antes de enviar | ✅ | "Voltar à orientação" na escrita, nos PDFs e na edição final | — |
 | RF24 | Enviar a produção para avaliação | ✅ | `POST /api/jornada/etapas/{etapaId}/submissoes` (sempre uma versão nova) | `SubmissaoServiceTest`, `ProgressoEtapaTest` |
 | RF25 | Sub-etapas em sequência quando a fase tem várias produções | ✅ | `GET /api/jornada/fases/{faseId}` (409 `ETAPA_BLOQUEADA` no envio) | `SequenciaDeEtapasTest` |

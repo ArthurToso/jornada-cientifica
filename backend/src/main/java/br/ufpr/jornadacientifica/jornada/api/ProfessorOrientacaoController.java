@@ -65,6 +65,18 @@ public class ProfessorOrientacaoController {
     }
 
     /**
+     * Troca as dicas das etapas da fase, o quadro "Dicas para esta produção" do aluno.
+     * RF22, RNF14 (JC0134). Qualquer professor pode, como nos nomes: as etapas sao as
+     * mesmas para todas as turmas.
+     */
+    @PutMapping("/fases/{faseId}/dicas")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public FaseParaProfessorDTO alterarDicas(
+            @PathVariable UUID faseId, @Valid @RequestBody DicasDaFaseRequest requisicao) {
+        return catalogoDeFasesService.alterarDicas(faseId, requisicao.etapas());
+    }
+
+    /**
      * Publica ou revisa o TEXTO da orientacao de uma fase. RF13.
      *
      * Recebe JSON, e nao multipart: desde a V8 os anexos tem endpoints proprios, entao

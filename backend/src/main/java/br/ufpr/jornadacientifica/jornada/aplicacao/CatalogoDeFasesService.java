@@ -2,6 +2,7 @@ package br.ufpr.jornadacientifica.jornada.aplicacao;
 
 import br.ufpr.jornadacientifica.comum.excecao.RecursoNaoEncontradoException;
 import br.ufpr.jornadacientifica.comum.excecao.RequisicaoInvalidaException;
+import br.ufpr.jornadacientifica.jornada.api.DicasDaEtapaRequest;
 import br.ufpr.jornadacientifica.jornada.api.EtapaDoCatalogoDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseApresentadaDTO;
 import br.ufpr.jornadacientifica.jornada.api.FaseParaProfessorDTO;
@@ -106,6 +107,26 @@ public class CatalogoDeFasesService {
         return montar(fase);
     }
 
+    /**
+     * Troca as dicas das etapas que vieram (RF22, JC0134). Etapa que nao veio na lista
+     * fica como esta; dica em branco deixa a etapa sem dicas.
+     *
+     * Mesma transacao e mesmo "ou tudo, ou nada" de {@link #renomear}: sem save(), o JPA
+     * grava no commit, e uma etapa de outra fase desfaz as trocas ja feitas.
+     */
+    @Transactional
+    public FaseParaProfessorDTO alterarDicas(UUID faseId, List<DicasDaEtapaRequest> dicasDasEtapas) {
+        Fase fase = faseRepository.findById(faseId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Fase nao encontrada."));
+
+        List<Etapa> etapasDaFase = etapaRepository.findByFaseIdOrderByOrdem(faseId);
+        for (DicasDaEtapaRequest pedido : dicasDasEtapas) {
+            Etapa etapa = etapaDaFase(etapasDaFase, pedido.etapaId());
+            etapa.alterarDicas(pedido.dicas());
+        }
+        return montar(fase);
+    }
+
     private Etapa etapaDaFase(List<Etapa> etapasDaFase, UUID etapaId) {
         for (Etapa etapa : etapasDaFase) {
             if (etapa.getId().equals(etapaId)) {
@@ -140,7 +161,7 @@ public class CatalogoDeFasesService {
         List<Etapa> etapas = etapaRepository.findByFaseIdOrderByOrdem(fase.getId());
         List<EtapaDoCatalogoDTO> etapasDTO = new ArrayList<>();
         for (Etapa etapa : etapas) {
-            etapasDTO.add(new EtapaDoCatalogoDTO(etapa.getId(), etapa.getOrdem(), etapa.getNome()));
+            etapasDTO.add(new EtapaDoCatalogoDTO(etapa.getId(), etapa.getOrdem(), etapa.getNome(), etapa.getDicas()));
         }
 
         return new FaseParaProfessorDTO(

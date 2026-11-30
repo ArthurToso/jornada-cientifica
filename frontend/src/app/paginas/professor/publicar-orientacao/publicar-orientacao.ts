@@ -9,7 +9,7 @@ import { Cartao } from '../../../compartilhado/cartao/cartao';
 import { ArquivoService } from '../../../nucleo/arquivo-service';
 import { GamificacaoService } from '../../../nucleo/gamificacao-service';
 import { Arquivo, EmblemaDoCatalogo, FaseParaProfessor, TrechoDaFrase } from '../../../nucleo/modelos';
-import { NomeDaEtapa, OrientacaoService } from '../../../nucleo/orientacao-service';
+import { DicasDaEtapa, NomeDaEtapa, OrientacaoService } from '../../../nucleo/orientacao-service';
 import { imagemDaMedalha } from '../../aluno/medalha-da-fase';
 import { Icone } from '../../../compartilhado/icone/icone';
 import { Aviso } from '../../../compartilhado/aviso/aviso';
@@ -25,6 +25,9 @@ export const TAMANHO_MAXIMO_DO_TRECHO = 40;
 
 /** O tamanho das colunas de nome no banco (jrn_fase, jrn_etapa, gam_emblema). RF90. */
 export const TAMANHO_MAXIMO_DO_NOME = 150;
+
+/** O mesmo limite de Etapa.TAMANHO_MAXIMO_DAS_DICAS no backend (JC0134). */
+export const TAMANHO_MAXIMO_DAS_DICAS = 2000;
 
 /**
  * Publicacao da orientacao de uma fase: texto e anexos. RF13.
@@ -44,6 +47,10 @@ export const TAMANHO_MAXIMO_DO_NOME = 150;
  * O cartao "Nomes desta fase" (RF90) segue a mesma ideia: o nome da fase e das etapas
  * e do modulo jornada, e o da medalha e da gamificacao. Salvar faz ate duas chamadas,
  * uma de cada vez, e a mensagem de erro diz qual parte nao foi salva.
+ *
+ * O cartao "Dicas das etapas" (JC0134) edita o quadro "Dicas para esta produção" que o
+ * aluno ve na tarefa. E do modulo jornada, como os nomes, mas tem botao proprio: dicas
+ * e nomes sao revisados em momentos diferentes.
  */
 @Component({
   selector: 'jc-publicar-orientacao',
@@ -89,6 +96,11 @@ export class PublicarOrientacao implements OnInit {
   readonly salvandoNomes = signal(false);
   readonly tamanhoMaximoDoNome = TAMANHO_MAXIMO_DO_NOME;
   readonly imagemDaMedalha = imagemDaMedalha;
+
+  /** Dicas das etapas (JC0134): o que esta nos campos agora, uma entrada por etapa. */
+  readonly dicasDasEtapas = signal<{ etapaId: string; ordem: number; nome: string; dicas: string }[]>([]);
+  readonly salvandoDicas = signal(false);
+  readonly tamanhoMaximoDasDicas = TAMANHO_MAXIMO_DAS_DICAS;
 
   /** Anexo que o professor pediu para excluir e ainda nao confirmou. */
   readonly anexoParaExcluir = signal<Arquivo | null>(null);
@@ -166,6 +178,19 @@ export class PublicarOrientacao implements OnInit {
     return true;
   });
 
+  /** Alguma dica mudou e todas cabem no limite? Campo vazio vale: tira o quadro do aluno. */
+  readonly podeSalvarDicas = computed(() => {
+    if (this.etapasComDicasAlteradas().length === 0) {
+      return false;
+    }
+    for (const etapa of this.dicasDasEtapas()) {
+      if (etapa.dicas.trim().length > TAMANHO_MAXIMO_DAS_DICAS) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   ngOnInit(): void {
     this.carregar();
     this.carregarFrase();
@@ -180,6 +205,7 @@ export class PublicarOrientacao implements OnInit {
     this.texto.set(this.faseSelecionada()?.orientacaoTexto ?? '');
     this.trecho.set(this.textoDoTrecho(faseId) ?? '');
     this.preencherNomes();
+    this.preencherDicas();
   }
 
   // --- texto -------------------------------------------------------------
@@ -347,6 +373,84 @@ export class PublicarOrientacao implements OnInit {
         this.erro.set('Não foi possível carregar os nomes das medalhas.');
       },
     });
+  }
+
+  // --- dicas das etapas (JC0134) ----------------------------------------------
+
+  trocarDicasDaEtapa(etapaId: string, dicas: string): void {
+    this.dicasDasEtapas.set(
+      this.dicasDasEtapas().map((etapa) => {
+        if (etapa.etapaId !== etapaId) {
+          return etapa;
+        }
+        return { ...etapa, dicas };
+      }),
+    );
+  }
+
+  salvarDicas(): void {
+    const fase = this.faseSelecionada();
+    if (fase === null || !this.podeSalvarDicas()) {
+      return;
+    }
+
+    this.salvandoDicas.set(true);
+    this.erro.set(null);
+    this.sucesso.set(null);
+
+    this.orientacoes.alterarDicas(fase.id, this.etapasComDicasAlteradas()).subscribe({
+      next: (faseSalva) => {
+        this.salvandoDicas.set(false);
+        this.trocarFase(faseSalva);
+        this.preencherDicas();
+        this.sucesso.set(`Dicas da Fase ${fase.ordem} salvas. Os alunos já veem as dicas novas.`);
+      },
+      error: (erro: unknown) => {
+        this.salvandoDicas.set(false);
+        this.erro.set(mensagemDeErro(erro, 'Não foi possível salvar as dicas.'));
+      },
+    });
+  }
+
+  /**
+   * So as etapas cujas dicas mudaram, comparando o texto sem os espacos das pontas. A
+   * etapa sem dicas chega do servidor como null, e o campo dela como texto vazio: os dois
+   * contam como "sem dicas".
+   */
+  private etapasComDicasAlteradas(): DicasDaEtapa[] {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return [];
+    }
+    const mudaram: DicasDaEtapa[] = [];
+    for (const campo of this.dicasDasEtapas()) {
+      const salva = fase.etapas.find((etapa) => etapa.id === campo.etapaId);
+      if (salva === undefined) {
+        continue;
+      }
+      const dicasSalvas = salva.dicas ?? '';
+      const dicasDoCampo = campo.dicas.trim();
+      if (dicasDoCampo !== dicasSalvas) {
+        mudaram.push({ etapaId: campo.etapaId, dicas: dicasDoCampo });
+      }
+    }
+    return mudaram;
+  }
+
+  /** Poe nos campos as dicas salvas da fase aberta; etapa sem dicas vira campo vazio. */
+  private preencherDicas(): void {
+    const fase = this.faseSelecionada();
+    if (fase === null) {
+      return;
+    }
+    this.dicasDasEtapas.set(
+      fase.etapas.map((etapa) => ({
+        etapaId: etapa.id,
+        ordem: etapa.ordem,
+        nome: etapa.nome,
+        dicas: etapa.dicas ?? '',
+      })),
+    );
   }
 
   // --- frase da jornada (RF89) -----------------------------------------------
@@ -575,6 +679,7 @@ export class PublicarOrientacao implements OnInit {
           this.texto.set(fases[0].orientacaoTexto ?? '');
           this.trecho.set(this.textoDoTrecho(fases[0].id) ?? '');
           this.preencherNomes();
+          this.preencherDicas();
         }
 
         this.carregando.set(false);

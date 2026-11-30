@@ -19,8 +19,8 @@ function faseDoProfessor(ordem: number): FaseParaProfessor {
     anexos: [],
     orientacaoAtualizadaEm: null,
     etapas: [
-      { id: `etapa-${ordem}-1`, ordem: 1, nome: `Etapa ${ordem}.1` },
-      { id: `etapa-${ordem}-2`, ordem: 2, nome: `Etapa ${ordem}.2` },
+      { id: `etapa-${ordem}-1`, ordem: 1, nome: `Etapa ${ordem}.1`, dicas: `Dica ${ordem}.1` },
+      { id: `etapa-${ordem}-2`, ordem: 2, nome: `Etapa ${ordem}.2`, dicas: null },
     ],
   };
 }
@@ -222,5 +222,86 @@ describe('PublicarOrientacao, nomes desta fase', () => {
 
     expect(componente.erro()).toContain('foram salvos, mas o da medalha não');
     expect(componente.faseSelecionada()?.nome).toBe('Primeiros passos');
+  });
+});
+
+// JC0134: o cartao "Dicas das etapas" na tela de Orientacoes.
+describe('PublicarOrientacao, dicas das etapas', () => {
+  afterEach(() => http.verify());
+
+  it('abre com as dicas salvas; etapa sem dicas vira campo vazio com o pedido de cadastro', async () => {
+    const fixture = await abrir();
+    const tela = fixture.nativeElement as HTMLElement;
+    const componente = fixture.componentInstance;
+
+    expect(componente.dicasDasEtapas().map((etapa) => etapa.dicas)).toEqual(['Dica 1.1', '']);
+    const campoVazio = tela.querySelector('#dicas-da-etapa-2') as HTMLTextAreaElement;
+    expect(campoVazio.value).toBe('');
+    expect(campoVazio.placeholder).toContain('Cadastre aqui as dicas desta produção');
+    expect(tela.querySelector('label[for="dicas-da-etapa-2"]')?.textContent).toContain('Etapa 2 · Etapa 1.2');
+  });
+
+  it('sem mudanca nao deixa salvar; acima de 2000 caracteres tambem nao', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    expect(componente.podeSalvarDicas()).toBeFalse();
+
+    componente.trocarDicasDaEtapa('etapa-1-2', '   ');
+    expect(componente.podeSalvarDicas()).toBeFalse();
+
+    componente.trocarDicasDaEtapa('etapa-1-2', 'a'.repeat(2001));
+    expect(componente.podeSalvarDicas()).toBeFalse();
+
+    componente.trocarDicasDaEtapa('etapa-1-2', 'Descreva o método.');
+    expect(componente.podeSalvarDicas()).toBeTrue();
+  });
+
+  it('salva so as etapas que mudaram, sem os espacos das pontas; apagar manda texto vazio', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.trocarDicasDaEtapa('etapa-1-1', '');
+    componente.trocarDicasDaEtapa('etapa-1-2', '  Descreva o método.  ');
+    componente.salvarDicas();
+
+    const pedido = http.expectOne(`${API_BASE}/professor/fases/fase-1/dicas`);
+    expect(pedido.request.method).toBe('PUT');
+    expect(pedido.request.body).toEqual({
+      etapas: [
+        { etapaId: 'etapa-1-1', dicas: '' },
+        { etapaId: 'etapa-1-2', dicas: 'Descreva o método.' },
+      ],
+    });
+    const faseSalva = faseDoProfessor(1);
+    faseSalva.etapas[0].dicas = null;
+    faseSalva.etapas[1].dicas = 'Descreva o método.';
+    pedido.flush(faseSalva);
+
+    expect(componente.dicasDasEtapas().map((etapa) => etapa.dicas)).toEqual(['', 'Descreva o método.']);
+    expect(componente.podeSalvarDicas()).toBeFalse();
+    expect(componente.sucesso()).toContain('Dicas da Fase 1 salvas');
+  });
+
+  it('trocar de fase poe nos campos as dicas da outra fase', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.trocarDicasDaEtapa('etapa-1-1', 'Rascunho que nao foi salvo');
+    componente.selecionarFase('fase-2');
+
+    expect(componente.dicasDasEtapas()[0].dicas).toBe('Dica 2.1');
+  });
+
+  it('erro do servidor aparece e os campos continuam com o que foi digitado', async () => {
+    const fixture = await abrir();
+    const componente = fixture.componentInstance;
+
+    componente.trocarDicasDaEtapa('etapa-1-2', 'Descreva o método.');
+    componente.salvarDicas();
+    http.expectOne(`${API_BASE}/professor/fases/fase-1/dicas`).flush(null, { status: 500, statusText: 'Erro' });
+
+    expect(componente.erro()).toBe('Não foi possível salvar as dicas.');
+    expect(componente.dicasDasEtapas()[1].dicas).toBe('Descreva o método.');
   });
 });

@@ -35,4 +35,7 @@
   padding: 0 var(--jc-esp-4) var(--jc-esp-4);
   color: var(--jc-texto-secundario);
   font-size: var(--jc-texto-md);
+  /* Desde a JC0134 o professor escreve as dicas num textarea: as quebras de linha que
+     ele digitou precisam aparecer para o aluno, em vez de virar um paragrafo so. */
+  white-space: pre-line;
 }

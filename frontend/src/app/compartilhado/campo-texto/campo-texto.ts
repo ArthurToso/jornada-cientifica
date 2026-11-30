@@ -19,6 +19,13 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 export class CampoTexto {
   readonly valor = model.required<string>();
 
+  /**
+   * O id do textarea, ligado ao rotulo pelo `for`. Tem valor padrao para as telas que
+   * usam um campo so; a tela com varios campos (dicas das etapas, JC0134) passa um id
+   * por campo, senao todos os rotulos apontariam para o primeiro textarea.
+   */
+  readonly idCampo = input('campo-texto');
+
   readonly rotulo = input<string | null>(null);
   readonly placeholder = input('');
   readonly linhas = input(3);
