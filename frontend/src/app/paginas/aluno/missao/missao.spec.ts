@@ -167,19 +167,17 @@ describe('Missao, video da fase', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('toca o trecho da propria fase, com capa e legenda em portugues ligada', () => {
+  // A legenda vem gravada na imagem do video (JC0132): uma <track> mostraria o texto
+  // duas vezes.
+  it('toca o trecho da propria fase, com capa e sem faixa de legenda', () => {
     const tela = abrirFase(3);
 
     const video = tela.querySelector('video') as HTMLVideoElement;
     const fonte = tela.querySelector('video source') as HTMLSourceElement;
-    const legenda = tela.querySelector('video track') as HTMLTrackElement;
     expect(fonte.getAttribute('src')).toBe('videos/missao-fase-3.mp4');
     expect(fonte.getAttribute('type')).toBe('video/mp4');
-    expect(video.getAttribute('poster')).toBe('videos/missao-fase-3.png');
-    expect(legenda.getAttribute('src')).toBe('videos/missao-fase-3.vtt');
-    expect(legenda.getAttribute('kind')).toBe('captions');
-    expect(legenda.getAttribute('srclang')).toBe('pt-BR');
-    expect(legenda.hasAttribute('default')).toBeTrue();
+    expect(video.getAttribute('poster')).toBe('videos/missao-fase-3.jpg');
+    expect(tela.querySelector('video track')).toBeNull();
   });
 
   it('nao comeca sozinho e mostra os controles', () => {

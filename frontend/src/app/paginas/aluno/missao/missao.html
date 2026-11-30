@@ -40,7 +40,6 @@
           (error)="aoFalharOVideo()"
         >
           <source [src]="video().video" type="video/mp4" (error)="aoFalharOVideo()" />
-          <track kind="captions" srclang="pt-BR" label="Português" [src]="video().legenda" default />
           Seu navegador não reproduz vídeo. Você pode seguir para a produção.
         </video>
       }
