@@ -1,6 +1,6 @@
 # ADR-017 — Vídeo narrativo no lugar do jogo
 
-- **Status:** aceito
+- **Status:** aceito, com emenda de 30/11/2026 (JC0132, seção "Emenda" no fim)
 - **Data:** 2026-11-23
 - **Issue:** JC0131 (#243) · **Requisito:** RF91 (substitui RF16 e RF18)
 - **Substitui:** ADR-002 (integração do RPG Paper Maker via iframe)
@@ -39,22 +39,23 @@ Decisões do usuário em 23/11/2026:
    | 5 | 10 a 14 (boss, mentor e epílogo) | 1:10–1:50 |
 
 2. **Os trechos são arquivos estáticos do frontend**, escolhidos pela **ordem** da fase:
-   `frontend/public/videos/missao-fase-{ordem}.mp4`, a legenda `missao-fase-{ordem}.vtt`
-   e a capa `missao-fase-{ordem}.png`. É o mesmo critério das medalhas de fase
+   `frontend/public/videos/missao-fase-{ordem}.mp4` e a capa `missao-fase-{ordem}.jpg`
+   (sem arquivo de legenda, ver a Emenda). É o mesmo critério das medalhas de fase
    (`medalha-da-fase.ts`, `medalha-fase{ordem}.png`).
 
 3. **O vídeo é opcional.** Sem autoplay, porque o navegador bloqueia som automático e o
    aluno escolhe quando assistir. O botão para a produção fica sempre livre, e nada é
    gravado sobre ter assistido: não há "missão concluída", nem no frontend nem no backend.
 
-4. **Legenda em português ligada por padrão.** O vídeo tem narração falada, e a legenda
-   atende o critério 1.2.2 da WCAG 2.1 (legendas em mídia pré-gravada). O texto da
-   legenda sai do `video-tcc/roteiro.md`.
+4. **Legenda em português sempre visível.** O vídeo tem narração falada, e a legenda
+   atende o critério 1.2.2 da WCAG 2.1 (legendas em mídia pré-gravada). A legenda veio
+   gravada na imagem do vídeo, na montagem do CapCut; por isso não há arquivo `.vtt`
+   (Emenda).
 
 5. **O backend não muda.** Ele nunca soube da missão: não há tabela, campo nem rota.
 
-6. **A chave `MISSAO_HABILITADA` continua**, desligada até os arquivos de vídeo entrarem
-   no repositório (JC0132). Ligada sem vídeo, a tela mostraria um player vazio.
+6. **A chave `MISSAO_HABILITADA` continua.** Ficou desligada até os arquivos de vídeo
+   entrarem no repositório e foi ligada na JC0132.
 
 ## Consequências
 
@@ -70,9 +71,9 @@ Decisões do usuário em 23/11/2026:
   "integração em validação", a barra "Aguardando conclusão da missão…", os tokens
   `--jc-janela-*`, e o desenho de iframe e `postMessage` do ADR-002. Os tokens
   `--jc-jogo-*` viram `--jc-palco-*`, porque o fundo escuro atrás do vídeo continua.
-- **Peso no repositório:** cerca de 20 a 30 MB de vídeo, a medir na JC0132. Se pesar
-  demais, a qualidade do vídeo baixa; Git LFS fica de fora, para não trazer dependência
-  nova.
+- **Peso no repositório:** medido na JC0132: cerca de 16 MB (os cinco trechos em 720p
+  e as cinco capas). Os originais em 1080p (51 MB) ficam fora do Git, em `video-tcc/`.
+  Git LFS fica de fora, para não trazer dependência nova.
 - **O epílogo vem antes da escrita da Fase 5:** quem assiste ao trecho vê a volta para
   casa antes de escrever o Resumo e a Conclusão. Aceito para manter um trecho por fase.
 
@@ -87,3 +88,31 @@ Decisões do usuário em 23/11/2026:
   história, mas cria uma tela e uma regra de navegação a mais.
 - **Exigir que o aluno assista para liberar a escrita.** O vídeo é ambientação; quem avalia
   a produção continua sendo o professor (regra central do `CLAUDE.md`).
+
+## Emenda — 30/11/2026 (JC0132)
+
+Decisões do usuário ao receber os vídeos prontos:
+
+- **Sem arquivo `.vtt`.** A legenda já vem gravada na imagem (legenda aberta). Uma
+  `<track>` ligada mostraria o mesmo texto duas vezes. A legenda aberta continua
+  atendendo o critério 1.2.2 da WCAG; o que se perde é poder desligá-la.
+- **Os trechos já vieram separados**, um arquivo por fase, com 0:35, 0:10, 0:15, 0:10 e
+  0:34. Não houve corte de um vídeo único; só renomear para `missao-fase-{ordem}.mp4`.
+- **720p no sistema.** As cópias em `frontend/public/videos/` foram reduzidas de 1080p
+  para 1280×720 (H.264, CRF 23, `faststart` para começar a tocar antes de baixar tudo):
+  16 MB em vez de 51 MB, a favor do RNF04. O player tem no máximo uns 1040 px de largura.
+- **Capa em `.jpg`**, e não `.png`: o primeiro quadro em PNG pesava até 900 KB; em JPG,
+  menos de 110 KB. A capa aparece antes do vídeo, então pesa no tempo de abertura.
+- **Player próprio, no lugar dos controles do navegador** (proposta A do canvas "Missão
+  com vídeo", aprovada em 30/11/2026): o vídeo fica num "monitor da nave" com botão
+  grande de assistir, barra de controles nos tokens do sistema e, no fim, só "Assistir
+  de novo". Os controles nativos (`controls`) têm a cara de cada navegador e não se
+  deixam estilizar de forma portável. Descartadas: biblioteca de player (video.js,
+  Plyr), por ser dependência nova; e estilizar `::-webkit-media-controls`, que só vale
+  no Chrome.
+- **RF19 reescrito:** as instruções da missão deixam de ser um painel lateral e viram a
+  linha "O vídeo é opcional" na barra de baixo, para o vídeo ocupar a largura da tela.
+- **O último trecho tem o monitor roxo** (`--jc-especial`), como a última fase no mapa.
+  Quem diz qual é o último é a quantidade de trechos (`QUANTIDADE_DE_TRECHOS` em
+  `video-da-missao.ts`), fixa no código pela mesma exceção ao RNF14 dos arquivos; a API
+  da fase não muda.

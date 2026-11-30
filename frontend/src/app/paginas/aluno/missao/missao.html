@@ -8,6 +8,7 @@
 } @else if (fase(); as faseCarregada) {
   <jc-cabecalho-tela
     [titulo]="'Missão — ' + faseCarregada.nome"
+    [rotulo]="rotuloDoCapitulo()"
     subtitulo="O trecho da história da jornada que abre esta fase."
     [voltarPara]="destinoDoVoltar()"
     [voltarRotulo]="rotuloDoVoltar(faseCarregada)"
@@ -19,48 +20,15 @@
 
   <jc-stepper [passos]="passos()" />
 
-  <div class="jc-missao">
-    <section class="jc-missao__palco" aria-label="Vídeo da missão">
-      @if (videoComErro()) {
-        <div class="jc-palco jc-palco--aviso" role="status">
-          <p class="jc-palco__texto">
-            Não foi possível carregar o vídeo desta fase. Você pode seguir para a produção.
-          </p>
-        </div>
-      } @else {
-        <!-- Sem autoplay: o navegador bloqueia som automatico e o video e opcional.
-             preload="metadata" baixa so a duracao e o primeiro quadro, nao o video
-             inteiro, ate o aluno apertar o play. -->
-        <video
-          class="jc-palco"
-          controls
-          playsinline
-          preload="metadata"
-          [poster]="video().capa"
-          (error)="aoFalharOVideo()"
-        >
-          <source [src]="video().video" type="video/mp4" (error)="aoFalharOVideo()" />
-          <track kind="captions" srclang="pt-BR" label="Português" [src]="video().legenda" default />
-          Seu navegador não reproduz vídeo. Você pode seguir para a produção.
-        </video>
-      }
-    </section>
+  <jc-player-da-missao class="jc-missao__player" [video]="video()" [capitulo]="faseCarregada.ordem" />
 
-    <aside class="jc-instrucoes">
-      <h2 class="jc-instrucoes__titulo">
-        <jc-icone class="jc-instrucoes__icone" nome="info" [tamanho]="18" />
-        Instruções
-      </h2>
-      <p class="jc-instrucoes__texto">
-        Aperte o play para assistir ao trecho da história desta fase. A legenda vem ligada.
-      </p>
-      <p class="jc-instrucoes__texto">
-        O vídeo é opcional: siga para a produção quando quiser.
-      </p>
-    </aside>
-  </div>
-
+  <!-- A linha de instrucao e o RF19 (reescrito na JC0132): fica na barra, e nao num
+       painel ao lado, para o video ocupar a largura da tela. -->
   <div class="jc-barra">
+    <p class="jc-barra__instrucao">
+      <jc-icone class="jc-barra__icone" nome="info" [tamanho]="18" />
+      O vídeo é opcional: siga para a produção quando quiser.
+    </p>
     <div class="jc-barra__acoes">
       <jc-botao variante="texto" (acionado)="voltarParaOrientacao()">
         <jc-icone nome="voltar" [tamanho]="16" /> Voltar à orientação

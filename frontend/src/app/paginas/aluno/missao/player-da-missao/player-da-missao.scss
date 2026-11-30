@@ -1,0 +1,346 @@
+/*
+ * Monitor da nave (JC0132, design.md secao 8). O palco e escuro nos dois temas, como
+ * uma tela de cinema: tudo aqui usa os tokens fixos --jc-palco-*, e nao os que mudam
+ * com o tema.
+ *
+ * As variaveis --jc-monitor-* sao so deste componente: escolhem a cor do destaque
+ * (borda, botao de assistir, barra) uma vez, e a variante final troca as quatro de
+ * uma vez, sem repetir cada regra.
+ */
+:host {
+  display: block;
+}
+
+.jc-monitor {
+  --jc-monitor-destaque: var(--jc-atual);
+  --jc-monitor-destaque-texto: var(--jc-texto-sobre-atual);
+  --jc-monitor-rotulo: var(--jc-palco-rotulo);
+  --jc-monitor-anel: var(--jc-atual-anel);
+
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px 14px;
+  border: 2px solid var(--jc-monitor-destaque);
+  border-radius: var(--jc-raio-xl);
+  background-color: var(--jc-palco-fundo);
+  box-shadow: var(--jc-palco-brilho);
+
+  /* O --jc-destaque do modo claro e escuro demais para o palco: o anel de foco aqui
+     dentro usa o rotulo do monitor, que e claro nos dois temas. */
+  :focus-visible {
+    outline-color: var(--jc-monitor-rotulo);
+  }
+}
+
+/* Ultimo trecho: roxo, como a ultima fase no mapa e no card da trilha. */
+.jc-monitor--final {
+  --jc-monitor-destaque: var(--jc-especial);
+  --jc-monitor-destaque-texto: var(--jc-texto-sobre-cor);
+  --jc-monitor-rotulo: var(--jc-especial-texto-suave);
+  --jc-monitor-anel: var(--jc-especial-brilho);
+
+  border-color: var(--jc-especial-borda);
+  box-shadow: var(--jc-especial-brilho);
+}
+
+.jc-monitor__faixa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jc-esp-4);
+  min-height: 48px;
+  padding: 0 6px;
+}
+
+.jc-monitor__rotulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--jc-monitor-rotulo);
+  font-size: var(--jc-texto-xs);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+}
+
+/* A luz de "transmissao recebida" pulsa devagar; parada para quem pede menos movimento. */
+.jc-monitor__luz {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  animation: jc-monitor-pulso 2s ease-in-out infinite;
+}
+
+@keyframes jc-monitor-pulso {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.jc-monitor__info {
+  color: var(--jc-palco-texto);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-semi);
+}
+
+/* A proporcao 16:9 e a do video: a area nao pula de tamanho quando ele carrega. */
+.jc-monitor__tela {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--jc-raio-md);
+  background-color: var(--jc-palco-fundo);
+}
+
+.jc-monitor__tela--aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--jc-esp-6);
+  text-align: center;
+}
+
+.jc-monitor__aviso {
+  max-width: 520px;
+  margin: 0;
+  color: var(--jc-palco-texto);
+  font-size: 15px;
+  line-height: var(--jc-altura-corpo);
+}
+
+.jc-monitor__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* contain nao estica o video: sobra faixa escura, nunca pixel deformado. */
+  object-fit: contain;
+}
+
+.jc-monitor__sobreposicao {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jc-esp-4);
+}
+
+.jc-monitor__sobreposicao--fim {
+  /* O botao secundario le estas variaveis; aqui elas viram as do palco, porque o
+     fundo e escuro tambem no modo claro (mesma tecnica do modal especial). */
+  --jc-botao-sec-borda: var(--jc-palco-trilho);
+  --jc-botao-sec-texto: var(--jc-monitor-rotulo);
+  --jc-botao-sec-fundo: transparent;
+
+  gap: var(--jc-esp-3);
+  padding: var(--jc-esp-6);
+  background-color: var(--jc-palco-veu);
+  text-align: center;
+}
+
+.jc-monitor__assistir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  /* O triangulo pesa para a esquerda; o recuo centraliza ele no olho. */
+  padding: 0 0 0 6px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--jc-monitor-destaque);
+  color: var(--jc-monitor-destaque-texto);
+  box-shadow: var(--jc-monitor-anel);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.06);
+  }
+}
+
+.jc-monitor__pilula {
+  padding: var(--jc-esp-2) var(--jc-esp-4);
+  border-radius: var(--jc-raio-pilula);
+  background-color: var(--jc-palco-faixa);
+  color: var(--jc-texto-sobre-cor);
+  font-size: 15px;
+  font-weight: var(--jc-peso-forte);
+}
+
+.jc-monitor__girando {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--jc-palco-trilho);
+  border-top-color: var(--jc-monitor-destaque);
+  border-radius: 50%;
+  animation: jc-monitor-giro 0.9s linear infinite;
+}
+
+@keyframes jc-monitor-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.jc-monitor__rotulo-fim {
+  margin: 0;
+  color: var(--jc-monitor-rotulo);
+  font-size: var(--jc-texto-sm);
+  font-weight: var(--jc-peso-forte);
+  letter-spacing: var(--jc-espacamento-rotulo);
+  text-transform: uppercase;
+}
+
+.jc-monitor__titulo-fim {
+  margin: 0;
+  color: var(--jc-texto-sobre-cor);
+  font-size: 30px;
+  font-weight: var(--jc-peso-titulo);
+}
+
+.jc-monitor__texto-fim {
+  max-width: 460px;
+  margin: 0 0 var(--jc-esp-2);
+  color: var(--jc-palco-texto);
+  font-size: var(--jc-texto-base);
+  line-height: var(--jc-altura-corpo);
+}
+
+/* --- Barra de controles --- */
+
+.jc-monitor__controles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--jc-esp-3) 6px 0;
+}
+
+.jc-monitor__botao {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--jc-raio-sm);
+  background-color: transparent;
+  color: var(--jc-palco-texto);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--jc-palco-trilho);
+  }
+}
+
+.jc-monitor__botao--principal {
+  border-radius: 50%;
+  background-color: var(--jc-monitor-destaque);
+  color: var(--jc-monitor-destaque-texto);
+
+  &:hover {
+    background-color: var(--jc-monitor-destaque);
+  }
+}
+
+.jc-monitor__tempo {
+  min-width: 96px;
+  color: var(--jc-palco-texto);
+  font-size: 14px;
+  font-weight: var(--jc-peso-semi);
+  /* Algarismos da mesma largura: o texto nao treme enquanto os segundos mudam. */
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Barra de progresso. O <input> tem 24 px de altura para ser facil de acertar com o
+ * mouse; o trilho visivel tem 6 px. Cada navegador desenha o range com pseudo-elementos
+ * proprios (-webkit- no Chrome, Edge e Safari; -moz- no Firefox), entao cada regra
+ * aparece duas vezes. O trilho pinta ate --jc-progresso com a cor do destaque e o resto
+ * com a do trilho: a variavel vem do template e o pseudo-elemento a herda do <input>.
+ */
+.jc-monitor__progresso {
+  --jc-monitor-trilho: linear-gradient(
+    to right,
+    var(--jc-monitor-destaque) var(--jc-progresso, 0%),
+    var(--jc-palco-trilho) var(--jc-progresso, 0%)
+  );
+
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: var(--jc-raio-pilula);
+    background: var(--jc-monitor-trilho);
+  }
+
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: var(--jc-raio-pilula);
+    background: var(--jc-monitor-trilho);
+  }
+
+  &::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    /* O webkit alinha o topo do botao ao topo do trilho: sobe metade da diferenca. */
+    margin-top: -5px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--jc-texto-sobre-cor);
+    appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--jc-texto-sobre-cor);
+  }
+}
+
+/* --- Tela cheia: o monitor ocupa a tela, e o video cresce no espaco que sobra --- */
+
+.jc-monitor:fullscreen {
+  justify-content: center;
+  padding: 0 var(--jc-esp-5) var(--jc-esp-4);
+  border: 0;
+  border-radius: 0;
+
+  .jc-monitor__tela {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-monitor__luz,
+  .jc-monitor__girando {
+    animation: none;
+  }
+
+  .jc-monitor__assistir {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

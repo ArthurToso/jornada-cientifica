@@ -1,0 +1,142 @@
+<section
+  #monitor
+  class="jc-monitor"
+  [class.jc-monitor--final]="video().final"
+  aria-label="Vídeo da missão"
+>
+  <div class="jc-monitor__faixa">
+    <span class="jc-monitor__rotulo">
+      <span class="jc-monitor__luz" aria-hidden="true"></span>
+      {{ rotuloDaFaixa() }}
+    </span>
+    <span class="jc-monitor__info">{{ informacaoDaFaixa() }}</span>
+  </div>
+
+  @if (comErro()) {
+    <div class="jc-monitor__tela jc-monitor__tela--aviso" role="status">
+      <p class="jc-monitor__aviso">
+        Não foi possível carregar o vídeo desta fase. Você pode seguir para a produção.
+      </p>
+    </div>
+  } @else {
+    <div class="jc-monitor__tela">
+      <!-- Sem controls: os controles sao os botoes da barra abaixo. Sem autoplay: o
+           navegador bloqueia som automatico e o video e opcional. preload="metadata"
+           baixa so a duracao e o comeco do arquivo ate o aluno apertar o play. -->
+      <video
+        #elementoDoVideo
+        class="jc-monitor__video"
+        playsinline
+        preload="metadata"
+        [poster]="video().capa"
+        (loadedmetadata)="aoLerDuracao()"
+        (timeupdate)="aoAvancar()"
+        (play)="aoComecarATocar()"
+        (pause)="aoPausar()"
+        (ended)="aoTerminar()"
+        (waiting)="aoEsperarDados()"
+        (playing)="aoReceberDados()"
+        (error)="aoFalhar()"
+      >
+        <source [src]="video().video" type="video/mp4" (error)="aoFalhar()" />
+        Seu navegador não reproduz vídeo. Você pode seguir para a produção.
+      </video>
+
+      @if (estado() === 'CAPA') {
+        <div class="jc-monitor__sobreposicao">
+          <button
+            type="button"
+            class="jc-monitor__assistir"
+            [attr.aria-label]="rotuloDoAssistir()"
+            (click)="tocar()"
+          >
+            <jc-icone nome="reproduzir" [tamanho]="40" />
+          </button>
+          <!-- aria-hidden: o botao acima ja diz o mesmo pelo aria-label. -->
+          <span class="jc-monitor__pilula" aria-hidden="true">{{ textoDaPilula() }}</span>
+        </div>
+      }
+
+      @if (carregando()) {
+        <div class="jc-monitor__sobreposicao" role="status">
+          <span class="jc-monitor__girando" aria-hidden="true"></span>
+          <span class="jc-monitor__pilula">Carregando o vídeo…</span>
+        </div>
+      }
+
+      @if (estado() === 'FIM') {
+        <div class="jc-monitor__sobreposicao jc-monitor__sobreposicao--fim">
+          <p class="jc-monitor__rotulo-fim">Fim do capítulo {{ capitulo() }}</p>
+          <h2 class="jc-monitor__titulo-fim">Agora a missão é sua</h2>
+          <p class="jc-monitor__texto-fim">
+            A produção desta fase está logo abaixo, quando você quiser.
+          </p>
+          <jc-botao variante="secundario" (acionado)="assistirDeNovo()">
+            <jc-icone nome="revisitar" [tamanho]="18" /> Assistir de novo
+          </jc-botao>
+        </div>
+      }
+    </div>
+
+    <div class="jc-monitor__controles">
+      <button
+        type="button"
+        class="jc-monitor__botao jc-monitor__botao--principal"
+        [attr.aria-label]="rotuloDoBotaoPrincipal()"
+        (click)="acionarBotaoPrincipal()"
+      >
+        @if (estado() === 'TOCANDO') {
+          <jc-icone nome="pausar" [tamanho]="18" />
+        } @else if (estado() === 'FIM') {
+          <jc-icone nome="revisitar" [tamanho]="18" />
+        } @else {
+          <jc-icone nome="reproduzir" [tamanho]="18" />
+        }
+      </button>
+
+      <span class="jc-monitor__tempo">{{ textoDoTempo() }}</span>
+
+      <!-- A variavel --jc-progresso diz ate onde a trilha da barra e pintada (o .scss
+           le ela no trilho). Desabilitada ate o navegador saber a duracao. -->
+      <input
+        type="range"
+        class="jc-monitor__progresso"
+        min="0"
+        step="0.1"
+        aria-label="Posição do vídeo"
+        [max]="duracao()"
+        [value]="tempoAtual()"
+        [disabled]="!duracaoConhecida()"
+        [attr.aria-valuetext]="textoDaPosicao()"
+        [style.--jc-progresso]="larguraAssistida()"
+        (input)="aoMoverABarra($event)"
+      />
+
+      <button
+        type="button"
+        class="jc-monitor__botao"
+        [attr.aria-label]="rotuloDoSom()"
+        (click)="alternarSom()"
+      >
+        @if (semSom()) {
+          <jc-icone nome="sem-som" [tamanho]="22" />
+        } @else {
+          <jc-icone nome="som" [tamanho]="22" />
+        }
+      </button>
+
+      <button
+        type="button"
+        class="jc-monitor__botao"
+        [attr.aria-label]="rotuloDaTelaCheia()"
+        (click)="alternarTelaCheia()"
+      >
+        @if (emTelaCheia()) {
+          <jc-icone nome="sair-tela-cheia" [tamanho]="22" />
+        } @else {
+          <jc-icone nome="tela-cheia" [tamanho]="22" />
+        }
+      </button>
+    </div>
+  }
+</section>

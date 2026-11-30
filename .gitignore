@@ -31,6 +31,10 @@ dados/
 # Nunca vao para o repositorio.
 backups/
 
+# Originais do video narrativo em 1080p (51 MB). O sistema usa as copias em 720p de
+# frontend/public/videos (ADR-017, emenda da JC0132).
+video-tcc/*.mp4
+
 # SO
 .DS_Store
 Thumbs.db

@@ -206,7 +206,7 @@ RF20–RF23 · JC0073 (#84) · ✅
 - Não começa sozinho, e posso pular para a produção a qualquer momento.
 - A missão nunca substitui a avaliação humana da produção.
 
-RF15, RF17, RF19, RF91 · JC0131 (#243), JC0132 · 🟡 A tela toca o vídeo (ADR-017); fica desligada pela chave `MISSAO_HABILITADA` até os arquivos de vídeo entrarem (JC0132). O jogo (RF16, RF18) foi substituído
+RF15, RF17, RF19, RF91 · JC0131 (#243), JC0132 · ✅ A tela toca o trecho da fase no player do sistema (ADR-017, emenda da JC0132). O jogo (RF16, RF18) foi substituído
 
 ---
 
