@@ -39,8 +39,7 @@ sistema está montado**.
 | 4 | Resultados |
 | 5 | Resumo, Conclusão, Palavras-chave, Edição final do artigo |
 
-**O que ainda não existe:** os arquivos do vídeo narrativo (JC0132). A tela da missão já
-toca o vídeo da fase (ADR-017), mas fica desligada até eles entrarem. A recuperação de senha por e-mail ficou fora do escopo da entrega (`requisitos.md`,
+**O que ainda não existe:** a recuperação de senha por e-mail ficou fora do escopo da entrega (`requisitos.md`,
 seção 1.5). Detalhes em `requisitos.md`, tabela 1.4.
 
 ---

@@ -50,6 +50,29 @@
       <circle cx="12" cy="12" r="10" />
       <path d="m10 8 6 4-6 4z" />
     }
+    <!-- Controles do player da missao (JC0132). O 'play' acima, com circulo, marca a
+         missao no menu e nos botoes; o 'reproduzir' e so o triangulo do controle. -->
+    @case ('reproduzir') {
+      <path d="M6 3l14 9-14 9z" />
+    }
+    @case ('pausar') {
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    }
+    @case ('som') {
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+    }
+    @case ('sem-som') {
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      <path d="m22 9-6 6M16 9l6 6" />
+    }
+    @case ('tela-cheia') {
+      <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+    }
+    @case ('sair-tela-cheia') {
+      <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" />
+    }
     @case ('coroa') {
       <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z" />
       <path d="M5 20h14" />

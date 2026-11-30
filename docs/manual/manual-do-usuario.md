@@ -75,11 +75,14 @@ Ao abrir uma fase, você vê:
   oferece para quem concluir.
 
 As etapas são feitas em ordem: a seguinte abre quando o professor aprova a anterior. O
-passo a passo no topo (Escrever → Receber Feedback) mostra em que ponto você está. O
-botão laranja leva direto para a produção da etapa atual.
+passo a passo no topo (Assistir à missão → Escrever → Receber Feedback) mostra em que
+ponto você está. Numa etapa que você ainda não começou, o botão laranja abre a missão da
+fase; depois, ele leva direto para a produção da etapa atual.
 
-> A missão (o trecho da fase no vídeo narrativo) entra quando os vídeos estiverem prontos.
-> Aí o passo a passo ganha um primeiro passo, **Assistir à missão**, antes da escrita.
+**A missão** é o trecho da fase no vídeo narrativo da jornada. Aperte o botão redondo no
+meio do vídeo para assistir; a legenda já vem no próprio vídeo. A barra embaixo do vídeo
+pausa, avança, tira o som e abre a tela cheia (Esc para sair). O vídeo é opcional: o
+botão laranja da barra de baixo leva à produção a qualquer momento, assistindo ou não.
 
 ![Introdução da fase](telas/05-introducao-da-fase.jpg)
 

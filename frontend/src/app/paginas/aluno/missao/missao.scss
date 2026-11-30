@@ -1,80 +1,14 @@
-/* Missao: video da fase + instrucoes ao lado, botoes embaixo (ADR-017). */
-.jc-missao {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: var(--jc-esp-5);
-  align-items: start;
-}
-
-/*
- * O palco e sempre escuro, nos dois temas: e o fundo do video, como uma tela de
- * cinema. Por isso usa tokens fixos (--jc-palco-*), e nao os que mudam com o tema.
- * A proporcao 16:9 e a do video; assim a area nao pula de tamanho quando ele carrega.
- */
-.jc-palco {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  box-sizing: border-box;
-  border: 3px solid var(--jc-atual);
-  border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-palco-fundo);
-  box-shadow: var(--jc-palco-brilho);
-  /* object-fit nao estica o video: sobra faixa escura, nunca pixel deformado. */
-  object-fit: contain;
-}
-
-.jc-palco--aviso {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--jc-esp-6);
-  text-align: center;
-}
-
-.jc-palco__texto {
-  max-width: 520px;
-  margin: 0;
-  color: var(--jc-palco-texto);
-  font-size: 15px;
-  line-height: var(--jc-altura-corpo);
-}
-
-.jc-instrucoes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--jc-esp-4);
-  padding: 24px 28px;
-  border: 1px solid var(--jc-painel-borda);
-  border-radius: var(--jc-raio-lg);
-  background-color: var(--jc-painel);
-  box-shadow: var(--jc-painel-sombra);
-}
-
-.jc-instrucoes__titulo {
-  display: flex;
-  align-items: center;
-  gap: var(--jc-esp-2);
-  margin: 0;
-  font-size: var(--jc-texto-base);
-  font-weight: var(--jc-peso-titulo);
-}
-
-.jc-instrucoes__icone {
-  color: var(--jc-destaque);
-}
-
-.jc-instrucoes__texto {
-  margin: 0;
-  color: var(--jc-texto-secundario);
-  font-size: 15px;
-  line-height: var(--jc-altura-corpo);
+/* Missao: o monitor com o video na largura toda e a barra com a instrucao e os botoes
+   embaixo (ADR-017, emenda da JC0132). */
+.jc-missao__player {
+  margin-top: var(--jc-esp-5);
 }
 
 .jc-barra {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--jc-esp-4);
   margin-top: var(--jc-esp-5);
   padding: 14px 20px;
@@ -82,6 +16,20 @@
   border-radius: 18px;
   background-color: var(--jc-painel);
   box-shadow: var(--jc-painel-sombra);
+}
+
+.jc-barra__instrucao {
+  display: flex;
+  align-items: center;
+  gap: var(--jc-esp-2);
+  margin: 0;
+  color: var(--jc-texto-secundario);
+  font-size: 15px;
+  line-height: var(--jc-altura-corpo);
+}
+
+.jc-barra__icone {
+  color: var(--jc-destaque);
 }
 
 .jc-barra__acoes {

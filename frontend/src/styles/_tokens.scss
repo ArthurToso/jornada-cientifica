@@ -259,6 +259,15 @@
   --jc-palco-brilho: 0 0 0 6px rgba(20, 184, 166, 0.15), 0 0 40px rgba(20, 184, 166, 0.3);
   /* Texto sobre o palco escuro do video (aviso de erro), igual nos dois temas. */
   --jc-palco-texto: var(--jc-escala-lavanda-200);
+  /*
+   * Monitor da missao (JC0132): o palco e escuro nos dois temas, entao o que vai em
+   * cima dele tambem nao muda com o tema. O --jc-destaque do modo claro (#0F766E)
+   * quase some sobre o palco; por isso o rotulo tem token proprio.
+   */
+  --jc-palco-rotulo: var(--jc-escala-turquesa-300); /* "Transmissao da nave" e "Fim do capitulo" */
+  --jc-palco-trilho: var(--jc-escala-marinho-700); /* trilho da barra de progresso */
+  --jc-palco-faixa: rgba(5, 10, 28, 0.92); /* pilula "Assistir a missao" sobre a capa */
+  --jc-palco-veu: rgba(2, 5, 15, 0.78); /* veu sobre o ultimo quadro, no fim do trecho */
   /* Anel + brilho do passo atual (stepper) e da fase atual no mapa. */
   --jc-atual-anel: 0 0 0 4px rgba(94, 234, 212, 0.35), 0 0 18px rgba(94, 234, 212, 0.45);
   --jc-medalha-atual-brilho: 0 0 0 6px rgba(94, 234, 212, 0.35), 0 0 40px 8px rgba(94, 234, 212, 0.4);

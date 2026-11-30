@@ -180,11 +180,32 @@ describe('Missao, video da fase', () => {
     expect(tela.querySelector('video track')).toBeNull();
   });
 
-  it('nao comeca sozinho e mostra os controles', () => {
-    const video = abrirFase(1).querySelector('video') as HTMLVideoElement;
+  // JC0132: os controles sao os do sistema, no player da missao, e nao os do navegador.
+  it('nao comeca sozinho e mostra os controles do sistema', () => {
+    const tela = abrirFase(1);
+    const video = tela.querySelector('video') as HTMLVideoElement;
 
     expect(video.hasAttribute('autoplay')).toBeFalse();
-    expect(video.hasAttribute('controls')).toBeTrue();
+    expect(video.hasAttribute('controls')).toBeFalse();
+    expect(tela.querySelector('button[aria-label="Assistir à missão"]')).not.toBeNull();
+    expect(tela.querySelector('input[type="range"]')).not.toBeNull();
+  });
+
+  it('diz o capitulo da historia acima do titulo', () => {
+    const tela = abrirFase(2);
+
+    expect(tela.textContent).toContain('Missão · Capítulo 2 de 5');
+  });
+
+  // RF19, reescrito na JC0132: a instrucao fica na barra de baixo, e nao num painel
+  // ao lado do video.
+  it('diz que o video e opcional na barra, sem painel lateral', () => {
+    const tela = abrirFase(1);
+
+    expect(tela.querySelector('.jc-barra')?.textContent).toContain(
+      'O vídeo é opcional: siga para a produção quando quiser.',
+    );
+    expect(tela.querySelector('aside')).toBeNull();
   });
 
   it('o botao para a producao fica livre sem assistir ao video', () => {
