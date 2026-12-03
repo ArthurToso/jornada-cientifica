@@ -70,7 +70,7 @@ describe('Conquistas', () => {
     const tela = desenhar();
     const emblemas: HTMLElement[] = Array.from(tela.querySelectorAll('.jc-emblema'));
 
-    expect(emblemas[0].querySelector('img')?.getAttribute('src')).toBe('medalha-fase1.png');
+    expect(emblemas[0].querySelector('img')?.getAttribute('src')).toBe('medalha-fase1.svg');
     expect(emblemas[0].classList).not.toContain('jc-emblema--bloqueado');
     expect(emblemas[1].classList).toContain('jc-emblema--bloqueado');
     expect(emblemas[1].textContent).toContain('Bloqueado');

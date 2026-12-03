@@ -28,7 +28,7 @@ function conquistas(emblemas: EmblemaConquista[]): Conquistas {
 
 describe('imagemDaMedalha', () => {
   it('usa a medalha da propria fase, e nao a da Fase 1', () => {
-    expect(imagemDaMedalha(2)).toBe('medalha-fase2.png');
+    expect(imagemDaMedalha(2)).toBe('medalha-fase2.svg');
   });
 });
 
