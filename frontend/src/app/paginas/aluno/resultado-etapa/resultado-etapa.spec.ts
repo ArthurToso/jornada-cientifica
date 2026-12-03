@@ -131,7 +131,7 @@ describe('ResultadoEtapa', () => {
       tela.etapa.set(fundamentacaoAprovada);
 
       expect(tela.faseConcluida()).toBeTrue();
-      expect(tela.imagemDaMedalha()).toBe('medalha-fase2.png');
+      expect(tela.imagemDaMedalha()).toBe('medalha-fase2.svg');
     });
 
     // Aprovar uma etapa do meio nao da emblema: a medalha nao pode aparecer.

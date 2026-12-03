@@ -11,7 +11,7 @@ import { ProgressoDeNivel } from '../../../nucleo/modelos';
  *
  * Todo texto sai do ProgressoDeNivel que veio de GET /gamificacao/conquistas, ou seja,
  * de gam_nivel: nenhum nome de nivel e fixado aqui. A medalha segue a convencao
- * medalha-nivel{numero}.svg, como as de fase seguem medalha-fase{ordem}.png.
+ * medalha-nivel{numero}.svg, como as de fase seguem medalha-fase{ordem}.svg.
  */
 @Component({
   selector: 'jc-celebracao-de-nivel',

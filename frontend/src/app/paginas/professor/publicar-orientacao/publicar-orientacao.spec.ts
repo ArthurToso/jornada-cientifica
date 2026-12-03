@@ -133,7 +133,7 @@ describe('PublicarOrientacao, nomes desta fase', () => {
     expect(componente.nomeDaMedalha()).toBe('Medalha 1');
     expect(componente.nomesDasEtapas().map((etapa) => etapa.nome)).toEqual(['Etapa 1.1', 'Etapa 1.2']);
     expect((tela.querySelector('#nome-da-etapa-2') as HTMLInputElement).value).toBe('Etapa 1.2');
-    expect(tela.querySelector('.jc-nomes__imagem')?.getAttribute('src')).toBe('medalha-fase1.png');
+    expect(tela.querySelector('.jc-nomes__imagem')?.getAttribute('src')).toBe('medalha-fase1.svg');
   });
 
   it('sem mudanca nao deixa salvar; nome em branco tambem nao', async () => {
