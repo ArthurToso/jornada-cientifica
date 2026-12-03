@@ -1,13 +1,16 @@
 /* A moldura, o card e a tipografia sao as classes globais .jc-acesso* (styles.scss). */
+/* Sem gap: as orbitas ja deixam folga nas laterais de cada medalha. */
 .jc-login__medalhas {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 0;
 }
 
+/* 96 px: a medalha B2 (JC0135) ocupa so ~60% do quadro com o disco, porque as orbitas
+   vao ate a borda; abaixo disso o desenho e o nome da placa somem. */
 .jc-login__medalha {
-  width: 52px;
-  height: 52px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
 }
 

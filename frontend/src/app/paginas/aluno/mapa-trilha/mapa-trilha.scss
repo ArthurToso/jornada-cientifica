@@ -46,11 +46,17 @@
   border-radius: var(--jc-raio-pilula);
 }
 
+/* A caixa (.jc-mapa__medalha) continua do tamanho calculado em posicoes-do-mapa: e
+   ela que posiciona rotulo, selinho e brilho. So a imagem cresce 35%, porque na
+   medalha B2 (JC0135) o disco ocupa ~60% do quadro e as orbitas o resto; assim o disco
+   volta a ocupar o lugar da medalha antiga. O transform nao muda o layout: a sobra das
+   orbitas so se desenha por cima dos vizinhos, sem empurrar nada. */
 .jc-mapa__imagem {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transform: scale(1.35);
 }
 
 .jc-mapa__medalha--atual {
@@ -67,10 +73,11 @@
   box-shadow: var(--jc-especial-brilho);
 }
 
+/* No canto de cima: embaixo ele cobriria a placa com o nome da medalha (JC0135). */
 .jc-mapa__selinho {
   position: absolute;
+  top: -2px;
   right: -2px;
-  bottom: -2px;
   display: flex;
   align-items: center;
   justify-content: center;

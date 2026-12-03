@@ -288,8 +288,9 @@ As duas vêm do Google Fonts, como a Poppins hoje (troca o `<link>` do `index.ht
 - **Telas sem shell** (login, cadastro, sem turma): sobre o fundo cheio, seletor de tema
   no canto superior direito. Moldura, card (460 px, raio 24), marca (círculo turquesa
   de 44 px + nome) e títulos (30 px 900) são as classes globais `.jc-acesso*`.
-  - **Login:** card centralizado, com a fileira das cinco medalhas acima e "Do título ao
-    artigo completo, uma fase por vez." abaixo.
+  - **Login:** card centralizado, com a fileira das cinco medalhas acima (96 px, sem
+    espaço entre elas: as órbitas já dão a folga) e "Do título ao artigo completo, uma
+    fase por vez." abaixo.
   - **Sem turma:** card de 620 px centralizado, ícone de formatura num círculo de 96 px.
   - **Cadastro:** cartão dividido, opção B do canvas (decisão de 25/09/2026, que
     substitui as duas colunas soltas com as medalhas em arco). Um cartão de até
@@ -397,8 +398,11 @@ Na lista do fórum, a postagem fixada pelo professor (RF61) tem borda 2 px `--jc
   41% do espaçamento. Tamanhos: atual 108, última 88, conquistada 80, bloqueada 72. Tudo
   em % de uma caixa com `aspect-ratio`, que encolhe até caber em 1280 px. O mapa é
   `aria-hidden`: a mesma informação está nos cards logo abaixo. Cada fase é a **medalha** dela (`frontend/public/medalha-faseN.svg`):
-  colorida se conquistada ou atual, **em tons de cinza** se bloqueada, com selinho
-  (check verde, cadeado, cadeado roxo na Fase 5). A fase atual tem anel e brilho
+  colorida se conquistada ou atual, **em tons de cinza** se bloqueada, com selinho no
+  canto de cima à direita (check verde, cadeado, cadeado roxo na Fase 5; embaixo ele
+  cobriria a placa com o nome). A imagem é desenhada 35% maior que a caixa da medalha
+  (`transform: scale(1.35)`): na arte B2 o disco ocupa ~60% do quadro, e assim ele volta
+  ao tamanho da medalha antiga sem mexer na posição de rótulos e selos. A fase atual tem anel e brilho
   turquesa e o selo "Você está aqui". As posições saem da quantidade de fases vinda
   do banco (RNF14) — nunca fixas no código.
 - **Imagens das medalhas (JC0135):** proposta B2 do canvas de medalhas, *Constelação em
