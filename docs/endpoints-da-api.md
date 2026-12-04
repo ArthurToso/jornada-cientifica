@@ -79,28 +79,28 @@ rotas têm limite próprio menor: a foto de perfil, por exemplo, aceita até 2 M
 
 ## 2. Resumo
 
-**83 endpoints** em 17 controllers: GET 39 · POST 22 · PUT 11 · DELETE 11.
+**91 endpoints** em 19 controllers: GET 42 · POST 22 · PUT 15 · DELETE 12.
 
 | Módulo | Endpoints |
 |---|---:|
 | [`identidade`](#identidade) | 10 |
 | [`turma`](#turma) | 7 |
-| [`jornada`](#jornada) | 7 |
+| [`jornada`](#jornada) | 9 |
 | [`submissao`](#submissao) | 8 |
 | [`arquivo`](#arquivo) | 4 |
 | [`artigo`](#artigo) | 7 |
-| [`gamificacao`](#gamificacao) | 15 |
+| [`gamificacao`](#gamificacao) | 21 |
 | [`notificacao`](#notificacao) | 4 |
 | [`biblioteca`](#biblioteca) | 12 |
 | [`comunidade`](#comunidade) | 9 |
-| **Total** | **83** |
+| **Total** | **91** |
 
 | Quem pode chamar | Endpoints |
 |---|---:|
 | Público | 3 |
 | Autenticado | 7 |
-| Aluno | 19 |
-| Professor | 38 |
+| Aluno | 20 |
+| Professor | 45 |
 | Aluno, Professor | 16 |
 
 Dois endpoints não atendem um RF documentado: `GET` e `PUT /api/usuarios/eu/perfil-academico`.
@@ -156,6 +156,7 @@ artigo e recompensas. Depois vêm os módulos de apoio.
 | `GET` | `/api/jornada/fases/{faseId}` | Aluno | Detalhe de uma fase: orientação do professor com anexo, etapas em ordem, estado e liberação de cada etapa, qual delas é a atual, e progresso do aluno. Fase ainda bloqueada não entrega conteúdo nenhum (409 FASE_BLOQUEADA). | RF10, RF12, RF13, RF25 |
 | `GET` | `/api/professor/fases` | Professor | As fases do catálogo com a orientação que o professor já publicou em cada uma, incluindo a lista de anexos. | RF13 |
 | `PUT` | `/api/professor/fases/{faseId}/dicas` | Professor | Troca as dicas das etapas da fase (o quadro "Dicas para esta produção" do aluno). Dica em branco deixa a etapa sem o quadro. | RF22 |
+| `PUT` | `/api/professor/fases/{faseId}/nomes` | Professor | Troca o nome da fase e os das etapas dela. Qualquer professor pode, porque a trilha é uma só para todas as turmas. | RF90 |
 | `PUT` | `/api/professor/fases/{faseId}/orientacao` | Professor | Publica ou revisa o texto da orientação de uma fase. | RF13 |
 | `POST` | `/api/professor/fases/{faseId}/orientacao/anexos` | Professor | Acrescenta um ou mais anexos à orientação da fase. | RF13 |
 | `DELETE` | `/api/professor/fases/{faseId}/orientacao/anexos/{arquivoId}` | Professor | Exclui um anexo da orientação. | RF13 |
@@ -202,7 +203,7 @@ artigo e recompensas. Depois vêm os módulos de apoio.
 
 <a id="gamificacao"></a>
 
-### Gamificação: conquistas e benefícios
+### Gamificação: conquistas, benefícios, medalhas e frase
 
 | Método | Rota | Quem chama | O que faz | RF |
 |---|---|---|---|---|
@@ -221,6 +222,12 @@ artigo e recompensas. Depois vêm os módulos de apoio.
 | `GET` | `/api/professor/beneficios/{beneficioId}/concessoes` | Professor | Quem recebeu o benefício e o estado de cada um. | RF78 |
 | `POST` | `/api/professor/beneficios/{beneficioId}/concessoes/{concessaoId}/uso` | Professor | Marca que o aluno já usou o benefício. | RF78 |
 | `DELETE` | `/api/professor/beneficios/{beneficioId}/concessoes/{concessaoId}/uso` | Professor | Desfaz uma marcação errada. | RF78 |
+| `GET` | `/api/gamificacao/frase` | Aluno | As posições da frase da jornada, com o texto só nas fases que o aluno já concluiu (ADR-016). | RF89 |
+| `GET` | `/api/professor/frase` | Professor | As fases em ordem, cada uma com o seu trecho da frase da jornada, ou vazio. | RF89 |
+| `PUT` | `/api/professor/frase/fases/{faseId}` | Professor | Cria ou troca o trecho da frase da fase. Qualquer professor pode. | RF89 |
+| `DELETE` | `/api/professor/frase/fases/{faseId}` | Professor | Deixa a fase sem trecho da frase. | RF89 |
+| `GET` | `/api/professor/emblemas` | Professor | As medalhas das fases, com o nome atual. | RF90 |
+| `PUT` | `/api/professor/emblemas/fase/{faseOrdem}` | Professor | Troca o nome da medalha da fase. Qualquer professor pode. | RF90 |
 
 <a id="notificação"></a>
 

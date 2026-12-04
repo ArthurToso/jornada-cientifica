@@ -1,7 +1,7 @@
 # Modelo de dados — Jornada Científica
 
 Retrato do banco **como ele está**, extraído do PostgreSQL com todas as migrations
-aplicadas (até a `V49`). São 27 tabelas em 10 módulos. A seção 5 diz como regenerar
+aplicadas (até a `V51`). São 28 tabelas em 10 módulos. A seção 5 diz como regenerar
 este documento quando o schema mudar.
 
 Para o texto do TCC, os mesmos dados estão desenhados no draw.io, prontos para exportar como
@@ -86,6 +86,7 @@ flowchart LR
         gam_beneficio
         gam_beneficio_concedido
         gam_uso_de_beneficio
+        gam_trecho_da_frase
     end
     subgraph artigo
         art_referencia
@@ -114,6 +115,7 @@ flowchart LR
     gam_emblema_conquistado -.-> jrn_jornada
     gam_beneficio -.-> jrn_fase
     gam_beneficio -.-> arq_arquivo
+    gam_trecho_da_frase -.-> jrn_fase
     art_figura -.-> jrn_etapa
     art_figura -.-> arq_arquivo
     art_referencia -.-> arq_arquivo
@@ -379,6 +381,12 @@ erDiagram
         uuid professor_id "→ idt_usuario"
         timestamptz registrado_em
     }
+    gam_trecho_da_frase {
+        uuid id PK
+        uuid fase_id UK "→ jrn_fase"
+        varchar texto "até 40 caracteres"
+        timestamptz atualizado_em
+    }
 ```
 
 - `gam_credito_xp` é o **livro-razão do XP** (ADR-005). A unicidade de (`jornada_id`,
@@ -391,6 +399,10 @@ erDiagram
   cada benefício são ganhos uma vez só.
 - `gam_uso_de_beneficio` guarda cada marcação e cada desfazer do professor, em vez de
   só o último estado (ADR-009, RF78).
+- `gam_trecho_da_frase` guarda um trecho da frase da jornada por fase (`fase_id` único),
+  igual para todos os alunos (ADR-016, RF89). Não há tabela de "trecho ganho": o aluno
+  ganhou o trecho quando já tem o crédito de XP da fase em `gam_credito_xp`, e vê sempre
+  o texto atual.
 
 ### 3.6 `arquivo`
 
@@ -522,6 +534,7 @@ erDiagram
 | XP não é creditado duas vezes (RF73) | `UNIQUE (jornada_id, origem, origem_id)` | `gam_credito_xp` |
 | Emblema conquistado uma vez | `UNIQUE (jornada_id, emblema_id)` | `gam_emblema_conquistado` |
 | Benefício concedido uma vez por aluno | `UNIQUE (beneficio_id, aluno_id)` | `gam_beneficio_concedido` |
+| Um trecho da frase por fase | `UNIQUE (fase_id)` | `gam_trecho_da_frase` |
 | Aviso não duplica | `UNIQUE (destinatario_id, tipo, origem_id)` | `ntf_notificacao` |
 | Estado da etapa só assume os 5 valores de `CLAUDE.md` §10 | `CHECK` na coluna `estado` | `jrn_progresso_etapa` |
 

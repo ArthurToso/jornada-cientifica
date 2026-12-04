@@ -1,6 +1,6 @@
 # Histórias de Usuário — Jornada Científica
 
-**Versão:** 27/10/2026
+**Versão:** 03/12/2026
 
 ## Como este documento foi escrito
 
@@ -26,14 +26,15 @@ implementação. O texto completo de cada issue continua no GitHub.
 |---|---:|---:|---:|---:|---:|
 | 1. Conta e acesso | 6 | 5 | 0 | 0 | 1 |
 | 2. Turmas | 3 | 3 | 0 | 0 | 0 |
-| 3. Jornada | 7 | 6 | 0 | 1 | 0 |
+| 3. Jornada | 7 | 7 | 0 | 0 | 0 |
 | 4. Produção e avaliação | 6 | 6 | 0 | 0 | 0 |
 | 5. Artigo final | 4 | 4 | 0 | 0 | 0 |
 | 6. Gamificação | 6 | 6 | 0 | 0 | 0 |
 | 7. Notificações | 3 | 3 | 0 | 0 | 0 |
 | 8. Biblioteca | 5 | 5 | 0 | 0 | 0 |
 | 9. Comunidade | 4 | 4 | 0 | 0 | 0 |
-| **Total** | **44** | **42** | **0** | **1** | **1** |
+| 10. Conteúdo da trilha | 3 | 3 | 0 | 0 | 0 |
+| **Total** | **47** | **46** | **0** | **0** | **1** |
 
 ---
 
@@ -206,7 +207,7 @@ RF20–RF23 · JC0073 (#84) · ✅
 - Não começa sozinho, e posso pular para a produção a qualquer momento.
 - A missão nunca substitui a avaliação humana da produção.
 
-RF15, RF17, RF19, RF91 · JC0131 (#243), JC0132 · ✅ A tela toca o trecho da fase no player do sistema (ADR-017, emenda da JC0132). O jogo (RF16, RF18) foi substituído
+RF15, RF17, RF19, RF91 · JC0131 (#243), JC0132 · ✅ A tela toca o trecho da fase no player do sistema (ADR-017, emenda da JC0132). O jogo (RF16, RF18) foi substituído pelo vídeo.
 
 ---
 
@@ -509,10 +510,50 @@ RF61 · JC0061 (#72) · ✅
 
 ---
 
+## 10. Conteúdo da trilha
+
+As fases, as etapas e as medalhas são as mesmas para todas as turmas. As histórias deste
+tema deixam o professor ajustar esse conteúdo sem programador, para reaproveitar o
+sistema de um ano para o outro. Vieram depois das outras e por isso ganharam um tema
+próprio no fim, em vez de mudar a numeração das anteriores.
+
+### HU45 — Editar as dicas das etapas
+**Como** professor, **quero** editar as dicas de cada etapa **para** adaptar a orientação da
+escrita à minha turma sem depender de programador.
+
+- O professor vê e edita as dicas de todas as etapas de uma fase, na tela de Orientações.
+- Deixar a dica em branco tira o quadro de dicas daquela etapa.
+- O aluno vê a dica nova na próxima vez que abrir a etapa.
+
+RF22 · JC0134 (#249) · ✅
+
+### HU46 — Renomear fase, etapas e medalha
+**Como** professor, **quero** mudar o nome da fase, das etapas dela e da medalha da fase
+**para** reaproveitar a trilha de um ano para o outro.
+
+- Qualquer professor edita, e todos os alunos veem o nome novo na hora, inclusive quem
+  está no meio da jornada.
+- Os avisos já enviados no sino continuam com o nome antigo.
+- A imagem e a descrição da medalha, os enunciados e a quantidade de fases e etapas não
+  mudam por aqui.
+
+RF90 · JC0130 (#235) · ✅
+
+### HU47 — Montar a frase da jornada
+**Como** professor, **quero** cadastrar um trecho curto em cada fase **para** que, juntos, os
+trechos formem uma frase que o aluno completa ao longo da jornada.
+
+- Cada fase tem no máximo um trecho, de até 40 caracteres; qualquer professor altera.
+- O aluno ganha o trecho ao concluir a fase e vê, no painel, os trechos ganhos e os espaços
+  que faltam; ao concluir a jornada, vê a frase inteira.
+- O aluno sempre vê o texto atual, e reabrir uma etapa aprovada não tira o trecho ganho.
+
+RF89 · JC0129 (#233) · ✅
+
+---
+
 ## Histórias fora deste documento
 
-- **JC0090 (#127):** critério de cálculo do XP. Espera decisão da orientação; os valores
-  atuais são provisórios.
 - **JC0093 (#155):** dúvidas sobre o conteúdo do artigo final (abstract em inglês, ordem das
   seções). Também espera a orientação.
 - **Requisitos não funcionais:** compatibilidade, responsividade, desempenho, HTTPS,
