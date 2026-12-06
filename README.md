@@ -1,232 +1,89 @@
 # Jornada Científica
 
-Plataforma web gamificada para apoiar estudantes de graduação na escrita de artigos científicos, desenvolvida como TCC em TADS/UFPR.
+Plataforma web gamificada para apoiar estudantes de graduação na escrita de artigos
+científicos, desenvolvida como Trabalho de Conclusão de Curso em Tecnologia em Análise e
+Desenvolvimento de Sistemas (TADS/UFPR).
 
-A experiência é organizada como uma jornada em fases. O aluno recebe orientação, pode assistir ao trecho da fase no vídeo narrativo da jornada, produz conteúdo acadêmico e recebe avaliação humana do professor. A gamificação acompanha a evolução com XP, níveis e emblemas, mas **não substitui a avaliação do professor**.
+> **Para instalar e configurar o sistema, siga o [`LEIA-ME.md`](LEIA-ME.md).**
 
-## Stack
+## O que o sistema faz
 
-### Backend
+O aluno escreve o próprio artigo ao longo de uma jornada em cinco fases:
 
-- Java 21
-- Spring Boot 3.5
-- Spring Web
-- Spring Data JPA
-- Spring Security + JWT
-- Bean Validation
-- PostgreSQL 16
-- Flyway
-- Maven
+| Fase | Nome | Produção do aluno |
+|---|---|---|
+| 1 | Aprendiz de Título | título do artigo |
+| 2 | Especialista em Introdução e Fundamentação Teórica | artigos de referência em PDF, Introdução e Fundamentação |
+| 3 | Arquiteto de Metodologia | Metodologia |
+| 4 | Mestre de Resultados | Resultados |
+| 5 | O Criador de Artigos | Resumo, Conclusão e edição final do artigo, exportado em LaTeX para o Overleaf |
 
-### Frontend
+Em cada fase o aluno lê a orientação do professor, pode assistir ao trecho da fase no
+vídeo narrativo da jornada e envia as produções escritas. **Toda produção é avaliada por
+um professor**, que aprova ou pede revisão com um comentário; não há correção automática.
+Cada envio gera uma nova versão, e nenhuma versão ou parecer é apagado.
 
-- Angular 20 standalone
-- TypeScript 5.9
-- Bootstrap 5
-- Quill 2 / ngx-quill
-- RxJS
+Por cima desse fluxo fica a gamificação: XP, níveis, emblemas, uma frase que se completa
+ao longo das fases e benefícios oferecidos pelo professor, concedidos só quando uma etapa
+é aprovada. O sistema tem ainda biblioteca de materiais de apoio, fórum por fase e
+central de notificações.
 
-### Ambiente local
+## Situação
 
-- Docker Compose para PostgreSQL
-- filesystem local para conteúdo de arquivos, conforme ADR-003
-- perfis Spring `local` e `demo` para desenvolvimento e demonstração
+Dos 82 requisitos funcionais documentados, 79 estão atendidos. Os três restantes ficaram
+fora da entrega: a recuperação de senha por e-mail (RF03), que depende de um servidor de
+e-mail, e o jogo (RF16 e RF18), substituído pelo vídeo narrativo. A versão entregue roda
+localmente; o que falta para implantar em servidor está no `LEIA-ME.md` (seção 10) e no
+manual de implantação. O retrato detalhado está em [`docs/requisitos.md`](docs/requisitos.md).
+
+## Tecnologias
+
+| Parte | Tecnologias |
+|---|---|
+| Backend | Java 21, Spring Boot 3.5 (Web, Data JPA, Security com JWT, Bean Validation), Flyway, Maven |
+| Frontend | Angular 20 (componentes standalone e signals), TypeScript 5.9, Quill 2 com ngx-quill, SCSS com tokens próprios sobre o CSS base do Bootstrap 5 |
+| Banco | PostgreSQL 16, em container Docker |
+| Arquivos | PDFs e anexos no sistema de arquivos; o banco guarda só o caminho |
 
 ## Arquitetura
 
-O backend é organizado como **monólito modular**. Os módulos de negócio são separados por pacote e preservam fronteiras explícitas.
+O backend é um **monólito modular**: cada pasta em
+`backend/src/main/java/br/ufpr/jornadacientifica/` é um módulo (`identidade`, `turma`,
+`jornada`, `submissao`, `arquivo`, `gamificacao`, `artigo`, `biblioteca`, `comunidade`,
+`notificacao`, além de `comum`).
 
-Módulos atuais/principais:
+- Um módulo não importa as classes internas de outro.
+- A comunicação síncrona passa pela fachada pública de cada módulo (`*Facade`), trocando DTOs.
+- A comunicação assíncrona usa eventos de domínio do Spring: por exemplo, a aprovação de
+  uma submissão publica um evento, e a gamificação reage concedendo o XP.
+- Não há chave estrangeira entre tabelas de módulos diferentes.
+- O schema evolui só por migrations Flyway.
 
-- `identidade`
-- `turma`
-- `jornada`
-- `submissao`
-- `arquivo`
-- `gamificacao`
-- `artigo`
-- `biblioteca`
-- `comunidade`
+As decisões de arquitetura estão registradas em [`docs/decisoes/`](docs/decisoes).
 
-Regras centrais da arquitetura:
+## Estrutura do repositório
 
-- módulos não importam `dominio`, `infra` ou `aplicacao` de outro módulo;
-- comunicação síncrona entre módulos passa por Facades públicas;
-- comunicação assíncrona usa eventos Spring;
-- não existem foreign keys entre tabelas de módulos diferentes;
-- referências externas ao módulo são UUIDs opacos;
-- schema é evoluído exclusivamente por migrations Flyway.
-
-A decisão completa é registrada nos ADRs em [`docs/decisoes`](docs/decisoes).
-
-## Regras de domínio importantes
-
-- Submissões são imutáveis e versionadas.
-- Uma nova tentativa nunca sobrescreve uma produção anterior.
-- Feedback pertence à versão específica avaliada.
-- Uma etapa já aprovada pode receber nova versão e voltar para análise sem remover XP já concedido.
-- O valor atual de uma etapa é obtido pela regra de **valor do momento** centralizada no domínio de submissão.
-- Conteúdo pedagógico das fases deve ser configurável em banco.
-- Professor só avalia ou baixa produções de alunos sob sua responsabilidade.
-- Toda avaliação de produção científica é humana.
-
-## Como executar no Windows
-
-O caminho mais simples é usar o script de desenvolvimento da raiz:
-
-```powershell
-.\subir.ps1
-```
-
-O script:
-
-1. valida as dependências necessárias;
-2. cria `backend/.env` a partir de `.env.example` caso ainda não exista;
-3. instala dependências do frontend na primeira execução;
-4. sobe o PostgreSQL via Docker Compose;
-5. sobe o backend com os perfis `local,demo`;
-6. sobe o Angular em modo de desenvolvimento.
-
-Ele também mostra no terminal os usuários de demonstração disponíveis no perfil `demo`.
-
-Para recriar o estado de demonstração do zero, use:
-
-```powershell
-.\reset-demo.ps1
-```
-
-> O reset é destrutivo para os dados locais de demonstração. Leia a saída do script antes de confirmar a operação.
-
-## Como executar manualmente
-
-### 1. Banco
-
-Na raiz do repositório:
-
-```bash
-docker compose up -d
-```
-
-O PostgreSQL fica disponível em `localhost:5433` e o backend usa o banco `jornada_cientifica` no perfil local.
-
-### 2. Configuração do backend
-
-Copie o arquivo de exemplo:
-
-```bash
-cd backend
-cp .env.example .env
-```
-
-No Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-O `.env` é local e não deve ser versionado.
-
-### 3. Backend
-
-Linux/macOS:
-
-```bash
-cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local,demo
-```
-
-Windows:
-
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local,demo'
-```
-
-A API sobe em:
-
-```text
-http://localhost:8080
-```
-
-### 4. Frontend
-
-```bash
-cd frontend
-npm install
-npm start
-```
-
-A aplicação sobe em:
-
-```text
-http://localhost:4200
-```
-
-## Testes e build
-
-Backend:
-
-```bash
-cd backend
-./mvnw test
-./mvnw verify
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm test
-npm run build
-```
-
-No Windows, troque `./mvnw` por `.\mvnw.cmd`.
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| `backend/` | API em Spring Boot |
+| `frontend/` | aplicação Angular; os vídeos das missões ficam em `frontend/public/videos/` |
+| `docs/` | documentação do TCC (mapa em [`docs/README.md`](docs/README.md)) |
+| `video-tcc/` | roteiro, personagens e materiais de produção do vídeo narrativo |
+| `docker-compose.yml` | banco PostgreSQL para uso local |
+| `subir.ps1` | sobe banco, backend e frontend de uma vez (Windows) |
+| `reset-demo.*`, `backup.*`, `restaurar.*`, `verificar-arquivos.*` | scripts de demonstração, backup e conferência |
 
 ## Documentação
 
-O mapa completo está em [`docs/README.md`](docs/README.md).
+- [`LEIA-ME.md`](LEIA-ME.md): instalação e configuração
+- [`docs/manual-de-implantacao.md`](docs/manual-de-implantacao.md): instalação detalhada, backup e implantação em servidor
+- [`docs/manual/manual-do-usuario.md`](docs/manual/manual-do-usuario.md): uso do sistema por alunos e professores
+- [`docs/documento-de-requisitos.md`](docs/documento-de-requisitos.md) e [`docs/requisitos.md`](docs/requisitos.md): requisitos e situação de cada um
+- [`docs/historias-de-usuario.md`](docs/historias-de-usuario.md), [`docs/endpoints-da-api.md`](docs/endpoints-da-api.md) e [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md)
+- [`docs/relatorio-de-testes.md`](docs/relatorio-de-testes.md) e [`docs/processo-de-desenvolvimento.md`](docs/processo-de-desenvolvimento.md)
+- [`docs/decisoes/`](docs/decisoes): registros de decisões de arquitetura (ADRs)
 
-Principais documentos:
-
-- [`docs/requisitos.md`](docs/requisitos.md) — requisitos sustentados pelo comportamento/código documentado;
-- `docs/requisitos-originais-v1.1.md` — especificação histórica original;
-- [`docs/estado-da-implementacao.md`](docs/estado-da-implementacao.md) — retrato do estado da implementação;
-- `docs/modelagem-inicial.md` — diagramas e modelagem histórica;
-- `docs/prototipos/INVENTARIO.md` — inventário dos protótipos de UX;
-- [`docs/decisoes`](docs/decisoes) — Architecture Decision Records;
-- `docs/backlog-retroativo.md` — sequência canônica das issues `JCxxxx`;
-- [`CLAUDE.md`](CLAUDE.md) e `AGENTS.md` — regras operacionais para agentes e manutenção assistida.
-
-Alguns desses arquivos podem estar em PRs documentais separados durante a reconstrução histórica do projeto. Depois de todos os PRs serem integrados, os caminhos acima formam o conjunto canônico de documentação.
-
-## Como interpretar fontes que divergem
-
-O projeto evoluiu durante o TCC. Por isso, documentos antigos podem representar decisões que foram substituídas depois.
-
-Use esta leitura:
-
-- **requisitos originais**: o que foi especificado inicialmente;
-- **modelagem/protótipos**: intenção inicial de domínio e UX;
-- **ADRs**: decisões técnicas adotadas durante a evolução;
-- **código, testes e migrations**: comportamento efetivamente implementado;
-- **backlog retroativo**: reconstrução rastreável do trabalho realizado e pendente.
-
-Uma divergência entre essas fontes deve ser tratada como evolução histórica, e não apagada silenciosamente.
-
-## Backlog
-
-As issues usam identificadores funcionais sequenciais independentes do número interno do GitHub:
-
-```text
-JC0001 — Visão do produto, atores e objetivos da Jornada Científica
-JC0012 — Submissões versionadas e histórico de produções
-JC0036 — Missões interativas com RPG Paper Maker (substituída pela JC0131, vídeo narrativo)
-```
-
-O identificador `JCxxxx` é estável. Títulos descrevem funcionalidades, capacidades, decisões ou entregas — não nomes de commit.
-
-## Status geral
-
-Já existem fluxos implementados para identidade/autenticação, turmas, jornada, submissões, arquivos, gamificação e as duas primeiras fases. Entre as capacidades ainda em backlog estão a missão da fase (hoje um vídeo narrativo, ADR-017), Fases 3–5, artigo final, Biblioteca, Comunidade, configurações de conta e validações não funcionais.
-
-Para o retrato detalhado, consulte `docs/estado-da-implementacao.md` e as issues `JCxxxx`.
+O projeto mudou ao longo do TCC, e alguns documentos registram a ideia original (por
+exemplo, `docs/requisitos-originais-v1.1.md` e `docs/modelagem-inicial.md`). Quando eles
+divergem do código, valem o código, os testes e as migrations; as decisões que levaram à
+mudança estão nos ADRs.
