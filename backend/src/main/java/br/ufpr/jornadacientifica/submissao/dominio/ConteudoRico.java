@@ -129,8 +129,8 @@ public final class ConteudoRico {
             throw new ConteudoRicoInvalidoException("Uma operacao do Delta esta sem 'insert'.");
         }
         if (!insert.isTextual()) {
-            // Embed: imagem, video, formula. A toolbar nao oferece nenhum, e a Fase 5
-            // nao saberia converter — melhor recusar na entrada do que descobrir depois.
+            // Embed: o unico aceito e a figura do botao "Inserir figura". Imagem colada,
+            // video e formula a Fase 5 nao saberia converter — melhor recusar na entrada.
             validarFigura(insert);
             return;
         }
@@ -153,8 +153,18 @@ public final class ConteudoRico {
         }
     }
 
+    /**
+     * O Quill grava todo embed como { "nome do blot": valor }. O blot da figura se chama
+     * "figura" (FiguraBlot, em editor-rico.ts) e o valor dele e { "figuraId": "uuid" }, entao
+     * o Delta chega como {"insert": {"figura": {"figuraId": "..."}}}. Antes esta validacao
+     * procurava figuraId direto no insert, e todo envio com figura era recusado.
+     */
     private static void validarFigura(JsonNode insert) {
-        JsonNode figuraId = insert.get("figuraId");
+        JsonNode figura = insert.get("figura");
+        if (figura == null || !figura.isObject() || insert.size() != 1) {
+            throw new ConteudoRicoInvalidoException("Este editor so aceita figura inserida pelo botao Inserir figura.");
+        }
+        JsonNode figuraId = figura.get("figuraId");
         if (figuraId == null || !figuraId.isTextual()) {
             throw new ConteudoRicoInvalidoException("A figura precisa de um identificador.");
         }

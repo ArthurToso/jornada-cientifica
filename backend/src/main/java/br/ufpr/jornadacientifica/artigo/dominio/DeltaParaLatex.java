@@ -32,9 +32,9 @@ public final class DeltaParaLatex {
         for (JsonNode operacao : operacoes) {
             JsonNode insercaoNode = operacao.get("insert");
             if (insercaoNode.isObject()) {
-                linha.append("\\includegraphics[width=\\linewidth]{imagens/")
-                        .append(insercaoNode.get("figuraId").asText())
-                        .append("}\n");
+                // A figura nao e desenhada aqui. O ExportacaoArtigoService poe todas as
+                // figuras da etapa no fim da secao, com legenda (\caption), do mesmo jeito
+                // que o preview faz. Desenhar aqui tambem faria a imagem sair duas vezes.
                 continue;
             }
             String insercao = insercaoNode.asText();
