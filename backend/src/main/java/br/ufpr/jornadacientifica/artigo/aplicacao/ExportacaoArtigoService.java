@@ -170,13 +170,34 @@ public class ExportacaoArtigoService {
         return valor.replace("{", "\\{").replace("}", "\\}");
     }
 
+    /**
+     * O arquivo vai para o .zip COM extensao, mas o artigo.tex o chama SEM extensao
+     * ({imagens/<id>}). Quem completa o nome e o pacote graphicx: ao receber um nome sem
+     * extensao, ele procura o arquivo com cada extensao conhecida (.pdf, .png, .jpg...).
+     * Sem a extensao no arquivo, o Overleaf nao reconhecia o tipo da imagem e a figura
+     * sumia do PDF. O DeltaParaLatex nao sabe o tipo da figura, por isso o .tex fica sem.
+     */
     private void adicionarFigura(ZipOutputStream zip, FiguraDTO figura) throws IOException {
         ArquivoDTO arquivo = arquivoFacade.obterMetadado(figura.arquivoId()).orElseThrow();
-        zip.putNextEntry(new ZipEntry("imagens/" + figura.id()));
+        zip.putNextEntry(new ZipEntry("imagens/" + figura.id() + extensaoDaFigura(arquivo.tipoConteudo())));
         try (InputStream conteudo = arquivoFacade.abrirConteudo(arquivo.id())) {
             conteudo.transferTo(zip);
         }
         zip.closeEntry();
+    }
+
+    /** Os tres tipos que o FiguraService aceita no cadastro. */
+    static String extensaoDaFigura(String tipoConteudo) {
+        if ("image/png".equals(tipoConteudo)) {
+            return ".png";
+        }
+        if ("image/jpeg".equals(tipoConteudo)) {
+            return ".jpg";
+        }
+        if ("application/pdf".equals(tipoConteudo)) {
+            return ".pdf";
+        }
+        return "";
     }
 
     private void adicionar(ZipOutputStream zip, String nome, String conteudo) throws IOException {
