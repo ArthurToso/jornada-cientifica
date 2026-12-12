@@ -92,7 +92,9 @@ class ExportacaoArtigoServiceTest {
         when(arquivos.abrirConteudo(arquivoId)).thenReturn(new ByteArrayInputStream(new byte[] {1, 2, 3}));
         when(montagem.montar(jornadaId)).thenReturn(new ArtigoMontadoDTO(jornadaId, List.of(
                 new SecaoArtigoDTO("titulo", "Título", UUID.randomUUID(), "TEXTO_CURTO", "Meu artigo"),
-                new SecaoArtigoDTO("introducao", "Introdução", etapaId, "TEXTO_RICO", "{\"ops\":[{\"insert\":\"Texto\\n\"}]}"))));
+                new SecaoArtigoDTO("introducao", "Introdução", etapaId, "TEXTO_RICO",
+                        "{\"ops\":[{\"insert\":\"Texto\\n\"},{\"insert\":{\"figura\":{\"figuraId\":\"" + figuraId + "\"}}},"
+                                + "{\"insert\":\"\\n\"}]}"))));
 
         PacoteArtigoDTO pacote = new ExportacaoArtigoService(montagem, jornada, new ObjectMapper(), figuras, arquivos, identidade, referencias)
                 .exportarParaOverleaf(alunoId);
@@ -111,6 +113,9 @@ class ExportacaoArtigoServiceTest {
         }
         assertThat(nomes).contains("imagens/" + figuraId + ".png");
         assertThat(latex).contains("\\includegraphics[width=\\linewidth]{imagens/" + figuraId + "}");
+        // A figura embutida no texto nao e desenhada de novo: sai uma vez, com a legenda.
+        assertThat(latex.split("includegraphics", -1)).hasSize(2);
+        assertThat(latex).contains("\\caption{Painel do aluno}");
     }
 
     @Test

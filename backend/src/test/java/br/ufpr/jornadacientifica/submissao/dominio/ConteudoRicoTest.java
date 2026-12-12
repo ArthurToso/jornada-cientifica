@@ -84,9 +84,28 @@ class ConteudoRicoTest {
                 .isInstanceOf(ConteudoRicoInvalidoException.class);
     }
 
+    /** Formato que o Quill grava para o FiguraBlot: { "figura": { "figuraId": ... } }. */
     @Test
-    void aceitaFiguraPorIdentificadorEstavel() {
-        validar("{\"ops\":[{\"insert\":{\"figuraId\":\"00000000-0000-0000-0000-000000000001\"}}]}");
+    void aceitaFiguraNoFormatoGravadoPeloEditor() {
+        validar("{\"ops\":[{\"insert\":\"Texto\\n\"},"
+                + "{\"insert\":{\"figura\":{\"figuraId\":\"00000000-0000-0000-0000-000000000001\"}}},"
+                + "{\"insert\":\"\\n\"}]}");
+    }
+
+    /** Era o formato que esta validacao esperava, e nenhum editor grava assim. */
+    @Test
+    void recusaFiguraComIdentificadorSoltoNoInsert() {
+        assertThatThrownBy(() ->
+                validar("{\"ops\":[{\"insert\":{\"figuraId\":\"00000000-0000-0000-0000-000000000001\"}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
+    }
+
+    @Test
+    void recusaFiguraSemIdentificadorOuComIdentificadorInvalido() {
+        assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":{\"figura\":{}}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
+        assertThatThrownBy(() -> validar("{\"ops\":[{\"insert\":{\"figura\":{\"figuraId\":\"invalido\"}}}]}"))
+                .isInstanceOf(ConteudoRicoInvalidoException.class);
     }
 
     @Test
