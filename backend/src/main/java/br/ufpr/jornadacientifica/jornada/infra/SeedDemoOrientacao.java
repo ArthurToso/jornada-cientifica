@@ -46,23 +46,27 @@ public class SeedDemoOrientacao implements ApplicationRunner {
         {"demo/checklist-do-titulo.pdf", "checklist-do-titulo.pdf"},
     };
 
+    /** Texto escrito pelo professor orientador no sistema em 11/12/2026, copiado do banco. */
     private static final String TEXTO_DA_ORIENTACAO = """
             Bem-vindo à primeira fase da sua jornada.
 
-            O Professor deve escrever a orientação da fase
+            Nesta etapa, iremos aprender como fazer um título de um artigo científico. Você é convidado a ser um aprendiz de título. Isto significa que você terá a visão de como elaborar um título atraente, bem coeso o qual precisa ter a idéia total da proposta do artigo.
             """;
 
     private final OrientacaoService orientacaoService;
+    private final OrientacaoRepository orientacaoRepository;
     private final FaseRepository faseRepository;
     private final ArquivoFacade arquivoFacade;
     private final IdentidadeFacade identidadeFacade;
 
     public SeedDemoOrientacao(
             OrientacaoService orientacaoService,
+            OrientacaoRepository orientacaoRepository,
             FaseRepository faseRepository,
             ArquivoFacade arquivoFacade,
             IdentidadeFacade identidadeFacade) {
         this.orientacaoService = orientacaoService;
+        this.orientacaoRepository = orientacaoRepository;
         this.faseRepository = faseRepository;
         this.arquivoFacade = arquivoFacade;
         this.identidadeFacade = identidadeFacade;
@@ -76,7 +80,13 @@ public class SeedDemoOrientacao implements ApplicationRunner {
             return;
         }
 
-        orientacaoService.publicar(faseId.get(), TEXTO_DA_ORIENTACAO.strip());
+        // So publica se a fase ainda nao tem orientacao. publicar() sobrescreve o texto
+        // no lugar, e este seed roda a cada subida do backend: sem a guarda, o texto que
+        // o professor editou pela tela voltaria ao padrao a cada reinicio.
+        boolean faseJaTemOrientacao = orientacaoRepository.findByFaseId(faseId.get()).isPresent();
+        if (!faseJaTemOrientacao) {
+            orientacaoService.publicar(faseId.get(), TEXTO_DA_ORIENTACAO.strip());
+        }
 
         // Sem esta guarda, cada restart gravaria mais uma copia dos PDFs no disco e
         // mais linhas em arq_arquivo. O texto pode ser reescrito a vontade (publicar
